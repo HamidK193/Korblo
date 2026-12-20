@@ -931,10 +931,9 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .add-list-form .text-input { flex: 1 1 180px; min-height: 42px; }
 .add-list-form .button { min-height: 42px; }
 .add-list-form .form-error { flex-basis: 100%; }
-.list-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.list-row > .settings-row { flex: 1 1 auto; min-width: 0; }
-.list-row > .settings-row > svg { margin-left: auto; }
-.list-row-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.list-row { display: grid; min-width: 0; }
+.list-row-indicators { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; color: var(--muted); }
+.list-row-actions { display: inline-flex; align-items: center; gap: 4px; justify-self: end; }
 .list-share-button { min-height: 36px; padding: 0 14px; gap: 6px; }
 .list-edit-button { width: 36px; height: 36px; }
 .edit-list-actions { align-items: center; }
@@ -949,10 +948,6 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .profile-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font-weight: 800; font-size: 14.5px; color: var(--muted); cursor: pointer; }
 .profile-tab:hover { color: var(--ink); }
 .lists-tab { display: grid; gap: 14px; max-width: 760px; }
-.lists-tab-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.lists-tab-head .muted { font-size: 13.5px; margin-top: 2px; }
-.lists-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-right: -8px; }
-.lists-group-link { min-height: 36px; padding: 0 8px; font-size: 13.5px; }
 .profile-tab.active { background: var(--inverse); color: var(--on-inverse); }
 .tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 11.5px; font-weight: 800; }
 .groups-teaser { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; text-align: left; cursor: pointer; }

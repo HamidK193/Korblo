@@ -42,7 +42,7 @@ export const GROUP_MAX_MEMBERS = 6;
 export type ListService = {
   ensurePersonalHousehold(displayName: string): Promise<string>;
   loadOverview(): Promise<Overview>;
-  createList(householdId: string, name: string, emoji: string): Promise<SharedList>;
+  createList(householdId: string, name: string, emoji: string, requestId?: string): Promise<SharedList>;
   loadItems(listId: string): Promise<ListItem[]>;
   pushChanges(listId: string, upserts: ListItem[], deletes: string[]): Promise<void>;
   // Live-Abgleich: ruft onChange bei jeder Änderung an der Liste auf; gibt das Abmelden zurück.
@@ -309,14 +309,27 @@ export function supabaseListService(client: SupabaseClient): ListService {
         lists: rows(lists).map(toList)
       };
     },
-    async createList(householdId, name, emoji) {
-      const { data, error } = await client
-        .from("shared_lists")
-        .insert({ household_id: householdId, name, emoji })
-        .select("id, household_id, name, emoji")
-        .single();
-      if (error) throw error;
-      return toList(data as Row);
+    async createList(householdId, name, emoji, requestId) {
+      const columns = "id, household_id, name, emoji";
+      try {
+        const { data, error } = await client
+          .from("shared_lists")
+          .insert({ id: requestId, household_id: householdId, name, emoji })
+          .select(columns)
+          .single();
+        if (error) throw error;
+        return toList(data as Row);
+      } catch (error) {
+        // Ein Commit kann trotz verlorener Antwort erfolgt sein. Dieselbe ID nur lesen,
+        // damit ein späterer Versuch keinen zweiten Korb anlegt oder den ersten überschreibt.
+        if (requestId) {
+          const existing = await client.from("shared_lists").select(columns)
+            .eq("id", requestId).eq("household_id", householdId).maybeSingle()
+            .then((result) => result.error ? null : result.data, () => null);
+          if (existing) return toList(existing as Row);
+        }
+        throw error;
+      }
     },
     async loadItems(listId) {
       const result = await client.from("shared_list_items").select("product_id, quantity, checked, added_by, checked_by").eq("list_id", listId).order("updated_at");

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   articleProduct,
   copyListForShopping,
@@ -263,5 +263,58 @@ describe("Plus limits of groups", () => {
     const service = supabaseListService({ rpc } as unknown as SupabaseClient);
     await expect(service.loadHouseholdLimits()).resolves.toBeNull();
     expect(rpc).toHaveBeenCalledWith("my_household_limits");
+  });
+});
+
+describe("createList", () => {
+  const groupId = "00000000-0000-4000-8000-000000000001";
+  const listId = "00000000-0000-4000-8000-000000000002";
+  const list = { id: listId, householdId: groupId, name: "Testkorb", emoji: "🛒" };
+  const row = { id: list.id, household_id: list.householdId, name: list.name, emoji: list.emoji };
+
+  function fixture(failFirstLookup: boolean) {
+    const saved = new Map<string, typeof row>();
+    const insertIds: string[] = [];
+    let lookups = 0;
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      const url = new URL(String(input));
+      expect(url.pathname).toBe("/rest/v1/shared_lists");
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body)) as typeof row;
+        insertIds.push(body.id);
+        if (saved.has(body.id)) return Response.json({ code: "23505", message: "duplicate key" }, { status: 409 });
+        saved.set(body.id, body);
+        throw new TypeError("fetch failed");
+      }
+
+      expect(init?.method).toBe("GET");
+      expect(url.searchParams.get("id")).toBe(`eq.${listId}`);
+      expect(url.searchParams.get("household_id")).toBe(`eq.${groupId}`);
+      lookups += 1;
+      if (failFirstLookup && lookups === 1) return Response.json({ message: "lookup unavailable" }, { status: 400 });
+      return Response.json(saved.has(listId) ? [saved.get(listId)] : []);
+    });
+    const client = createClient("https://fixture.supabase.co", "local-fixture", {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: fetcher }
+    });
+    return { service: supabaseListService(client), saved, insertIds };
+  }
+
+  it("findet den bestätigten Gruppenkorb nach verlorener POST-Antwort", async () => {
+    const { service, saved, insertIds } = fixture(false);
+    await expect(service.createList(groupId, list.name, list.emoji, listId)).resolves.toEqual(list);
+    expect(insertIds).toEqual([listId]);
+    expect([...saved.values()]).toEqual([row]);
+  });
+
+  it("öffnet bei Wiederholung dieselbe Liste, wenn auch die erste Statusabfrage fehlschlägt", async () => {
+    const { service, saved, insertIds } = fixture(true);
+    await expect(service.createList(groupId, list.name, list.emoji, listId)).rejects.toMatchObject({
+      message: expect.stringContaining("fetch failed")
+    });
+    await expect(service.createList(groupId, "Anderer Entwurf", list.emoji, listId)).resolves.toEqual(list);
+    expect(insertIds).toEqual([listId, listId]);
+    expect([...saved.values()]).toEqual([row]);
   });
 });

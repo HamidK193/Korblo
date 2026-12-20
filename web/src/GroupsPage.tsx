@@ -292,16 +292,25 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
             <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : `${members.length} von ${GROUP_MAX_MEMBERS} Mitgliedern`}</p>
           </div>
         </div>
-        {!full ? showLink ? (
-          <InvitePanel basket={basket} group={group} />
-        ) : (
-          <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
-            <UserPlus size={16} aria-hidden="true" /> Mitglied einladen
-          </button>
-        ) : null}
       </div>
 
       <div className="group-detail-grid">
+        <div className="surface-card" role="region" aria-labelledby="group-lists-title">
+          <p id="group-lists-title" className="kicker">Gemeinsame Körbe</p>
+          {lists.length ? (
+            <ul className="settings-list">
+              {lists.map((list) => {
+                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsamer Korb");
+                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
+              })}
+            </ul>
+          ) : <p className="note">Noch kein Korb. Leg einen an oder hol einen eigenen Korb dazu.</p>}
+          <div className="managed-group-actions">
+            <NewListButton basket={basket} group={group} label="Neuer gemeinsamer Korb" onCreated={(list) => onOpenList(list.id)} />
+            {personal.length && !groupListsFull(limit) ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
+          </div>
+        </div>
+
         <div className="surface-card" role="region" aria-labelledby="group-members-title">
           <p id="group-members-title" className="kicker">Mitglieder</p>
           <ul className="member-list">
@@ -320,27 +329,6 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
           </button>
           {me ? null : <p className="note">Du bist nicht (mehr) in dieser Gruppe.</p>}
         </div>
-
-        <div className="surface-card" role="region" aria-labelledby="group-lists-title">
-          <p id="group-lists-title" className="kicker">Gemeinsame Körbe</p>
-          {lists.length ? (
-            <ul className="settings-list">
-              {lists.map((list) => {
-                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsamer Korb");
-                return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
-              })}
-            </ul>
-          ) : <p className="note">Noch kein Korb. Leg einen an oder hol einen eigenen Korb dazu.</p>}
-          {freeLimit && groupListsFull(freeLimit) ? (
-            <p className="note">Kostenlos hat jede Gruppe 1 gemeinsamen Korb, mit Plus unbegrenzt. <PlusLink /></p>
-          ) : (
-            <div className="group-actions">
-              <NewListButton basket={basket} householdId={group.id} label="Neuer gemeinsamer Korb" />
-              {personal.length ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
-            </div>
-          )}
-          {freeLimit && !groupListsFull(freeLimit) ? <p className="note">Kostenlos ist 1 gemeinsamer Korb je Gruppe möglich.</p> : null}
-        </div>
       </div>
 
       <div className="surface-card" role="region" aria-labelledby="group-invite-title">
@@ -352,7 +340,16 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
             <p className="note">Diese Gruppe hat schon {GROUP_MAX_MEMBERS} Mitglieder.</p>
           )
         ) : (
-          <EmailInviteForm basket={basket} group={group} />
+          <>
+            {showLink ? (
+              <InvitePanel basket={basket} group={group} />
+            ) : (
+              <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
+                <UserPlus size={16} aria-hidden="true" /> Mitglied einladen
+              </button>
+            )}
+            <EmailInviteForm basket={basket} group={group} />
+          </>
         )}
       </div>
 

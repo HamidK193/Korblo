@@ -2008,8 +2008,7 @@ function App() {
               lists={{
                 basket: basketSync,
                 onBackToBasket: listManagerFromBasket ? () => go("basket") : undefined,
-                onOpenList: (listId) => {
-                  void basketSync.selectList(listId);
+                onShowBasket: () => {
                   setBasketView("einkauf");
                   go("basket");
                   window.scrollTo({ top: 0 });

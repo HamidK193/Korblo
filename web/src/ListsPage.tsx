@@ -47,7 +47,6 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
   const { account } = basket;
   const [editing, setEditing] = useState<SharedList | null>(null);
   const [sharing, setSharing] = useState<SharedList | null>(null);
-  const [created, setCreated] = useState("");
   const allLists = account?.overview.lists ?? [];
   const counts = useListCounts(basket, allLists);
 
@@ -68,20 +67,6 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
 
   return (
     <div className="lists-tab">
-      <div className="lists-tab-head korb-sub-actions">
-        <NewListButton basket={basket} className="button button-primary" onCreated={setCreated} />
-        <button className="button button-soft" type="button" onClick={() => onOpenGroup()}>
-          <Users size={18} aria-hidden="true" /> Gruppen &amp; Einladungen
-          {inviteCount ? (
-            <>
-              <span className="tab-badge" aria-hidden="true">{inviteCount}</span>
-              <span className="sr-only">{plural(inviteCount, "neue Einladung", "neue Einladungen")}</span>
-            </>
-          ) : null}
-        </button>
-      </div>
-      {created && allLists.some((list) => list.name === created) ? <p className="login-sent" role="status">„{created}“ ist angelegt und im Korb geöffnet.</p> : null}
-
       <div className="surface-card" role="region" aria-labelledby="lists-personal-title">
         <h2 id="lists-personal-title" className="kicker">Eigene Körbe</h2>
         {browserBasket ? (
@@ -98,6 +83,9 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
         {basket.note ? <p className="note">{basket.note}</p> : null}
         {!account && !browserBasket ? <p className="note" role="status">Deine Körbe werden geladen …</p> : null}
         {account && !personal.length && !browserBasket && !basket.note ? <p className="note">Du hast gerade keinen eigenen Korb.</p> : null}
+        <div className="managed-group-actions">
+          <NewListButton basket={basket} personalOnly onCreated={(list) => onOpenList(list.id)} />
+        </div>
       </div>
 
       {account && groups.length ? (
@@ -106,15 +94,27 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
           {groups.map((group) => (
             <GroupLists
               key={group.id}
+              basket={basket}
               group={group}
               lists={allLists.filter((list) => list.householdId === group.id)}
               names={account.overview.members.filter((member) => member.householdId === group.id && member.userId !== basket.userId).map((member) => member.displayName)}
               row={row}
+              onOpenList={onOpenList}
               onOpenGroup={onOpenGroup}
             />
           ))}
         </section>
       ) : null}
+
+      <button className="button button-text managed-group-navigation" type="button" onClick={() => onOpenGroup()}>
+        <Users size={18} aria-hidden="true" /> Gruppen &amp; Einladungen
+        {inviteCount ? (
+          <>
+            <span className="tab-badge" aria-hidden="true">{inviteCount}</span>
+            <span className="sr-only">{plural(inviteCount, "neue Einladung", "neue Einladungen")}</span>
+          </>
+        ) : null}
+      </button>
 
       {editing ? <EditListDialog basket={basket} list={editing} onClose={() => setEditing(null)} /> : null}
       {sharing ? <ShareListDialog basket={basket} list={sharing} groups={groups} defaultDisplayName={displayName} onClose={() => setSharing(null)} /> : null}
@@ -122,28 +122,32 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
   );
 }
 
-function GroupLists({ group, lists, names, row, onOpenGroup }: {
+function GroupLists({ basket, group, lists, names, row, onOpenList, onOpenGroup }: {
+  basket: CloudBasket;
   group: Household;
   lists: SharedList[];
   names: string[];
   row: (list: SharedList, fallback: string, share: boolean) => ReactElement;
+  onOpenList: (listId: string) => void;
   onOpenGroup: (groupId: string) => void;
 }) {
   const titleId = `lists-group-${group.id}`;
   return (
     <div className="surface-card" role="region" aria-labelledby={titleId}>
-      <div className="lists-group-head">
-        <h3 id={titleId} className="kicker"><span aria-hidden="true">{group.emoji || "🏠"}</span> {group.name}</h3>
-        <button className="button button-text lists-group-link" type="button" onClick={() => onOpenGroup(group.id)} aria-label={`Mitglieder und Einladungen für ${group.name}`}>
-          Mitglieder &amp; Einladungen <ChevronRight size={15} aria-hidden="true" />
+      <h3 id={titleId} className="managed-group-name">
+        <button className="settings-row" type="button" onClick={() => onOpenGroup(group.id)} aria-description="Mitglieder und Einladungen ansehen">
+          <span aria-hidden="true">{group.emoji || "🏠"}</span> {group.name} <ChevronRight size={18} aria-hidden="true" />
         </button>
-      </div>
-      <TogetherLine names={names} />
+      </h3>
       {lists.length ? (
         <ul className="settings-list">{lists.map((list) => row(list, "Gemeinsamer Korb", false))}</ul>
       ) : (
         <p className="note">Noch kein Korb in dieser Gruppe.</p>
       )}
+      <div className="managed-group-actions">
+        <NewListButton basket={basket} group={group} onCreated={(list) => onOpenList(list.id)} />
+      </div>
+      <TogetherLine names={names} />
     </div>
   );
 }

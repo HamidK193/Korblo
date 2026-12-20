@@ -11,7 +11,6 @@ import {
   type SharedList
 } from "./cloudLists";
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog, ShareListDialog } from "./GroupSharing";
-import { EditListDialog, NewListButton } from "./ListCreate";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
 import { plural } from "./ui";
@@ -19,7 +18,7 @@ import { ActionError } from "./PlusHint";
 
 // Profil, angemeldet: eigene Listen, Familie & Gruppen (beitreten per Code) und Konto löschen.
 
-// Liste öffnen (ganze Zeile), daneben Teilen (nur eigene Listen) und Bearbeiten.
+// Die ganze Zeile öffnet den Korb. Teilen und Bearbeiten sind eigene Aktionen darunter.
 export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
   list: SharedList;
   active: boolean;
@@ -36,7 +35,11 @@ export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
           <strong>{list.name}</strong>
           <span>{detail}</span>
         </span>
-        {active ? <Check className="active-basket-check" size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+        <span className="list-row-indicators">
+          {active ? <Check className="active-basket-check" size={18} aria-hidden="true" /> : null}
+          <span className="sr-only">Öffnen</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </span>
       </button>
       <span className="list-row-actions">
         {onShare ? (

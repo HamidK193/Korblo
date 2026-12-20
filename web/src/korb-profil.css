@@ -55,14 +55,15 @@
 .profile-subhead .display-title { font-size: 28px; }
 .profile-subhead .muted { font-size: var(--text-support); }
 .profile-sub .lists-tab, .profile-sub .alerts-tab, .profile-sub .groups-tab { max-width: none; }
-.lists-tab-head.korb-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .managed-groups { display: grid; gap: 12px; min-width: 0; }
-.managed-groups .lists-group-head { flex-wrap: wrap; margin-right: 0; overflow-wrap: anywhere; }
-.managed-groups .lists-group-link { min-height: var(--touch-size); }
-.settings-row > .active-basket-check { color: var(--green); flex-shrink: 0; }
-.lists-tab .list-row { flex-wrap: wrap; row-gap: 0; }
-.lists-tab .list-row > .settings-row { flex-basis: 12rem; }
-.lists-tab .list-row-actions { margin-left: auto; }
+.managed-group-name { margin: 0; overflow-wrap: anywhere; }
+.managed-group-name .settings-row { font-size: 1rem; font-weight: 800; border-bottom: 1px solid var(--divider); }
+.managed-group-name svg { flex: none; }
+.managed-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.managed-group-actions:empty { display: none; }
+.managed-group-actions .note { flex-basis: 100%; }
+.managed-group-navigation { justify-self: start; }
+.settings-row .active-basket-check { color: var(--green); flex-shrink: 0; }
 .lists-tab :is(.list-share-button, .list-edit-button) { min-height: var(--touch-size); }
 .lists-tab .list-edit-button { width: var(--touch-size); }
 .alerts-head .kicker { margin: 0; }

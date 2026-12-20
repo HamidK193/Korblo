@@ -79,7 +79,7 @@ export type CloudBasket = {
   others: Member[];
   // Offene Artikel, die jemand anderes hinzugefügt hat: Korb-ID → Name („von Anna“).
   byOthers: ReadonlyMap<string, string>;
-  selectList: (listId: string | null) => Promise<void>;
+  selectList: (listId: string | null) => Promise<boolean>;
   copyForShopping: (listId: string) => Promise<string | undefined>;
   // Geteilter Korb aus einem Link, während man angemeldet ist.
   sharedOffer: Cart | null;
@@ -94,7 +94,7 @@ export type CloudBasket = {
   refreshOverview: () => Promise<Overview | undefined>;
   createGroup: (name: string, kind: GroupKind, displayName: string) => Promise<string>;
   // Neue Liste (eigene oder in einer Gruppe); wird danach im Korb geöffnet.
-  createList: (name: string, emoji: string, householdId: string) => Promise<SharedList>;
+  createList: (name: string, emoji: string, householdId: string, requestId?: string) => Promise<SharedList>;
   renameList: (listId: string, name: string, emoji: string) => Promise<void>;
   // Plus-Grenzen je Gruppe (my_household_limits); null = unbekannt (abgemeldet, Server ohne Funktion, Fehler).
   limits: HouseholdLimits | null;
@@ -205,6 +205,7 @@ export function useCloudBasket(input: {
   const requested = useRef(new Set<string>());
   // Zählt Anmeldungen; Antworten aus einer früheren Sitzung werden verworfen.
   const session = useRef(0);
+  const listRegistration = useRef(0);
 
   function setModeNow(next: BasketMode) {
     refs.current.mode = next;
@@ -521,6 +522,7 @@ export function useCloudBasket(input: {
   async function refreshOverview() {
     const current = refs.current.account;
     const token = session.current;
+    const registration = listRegistration.current;
     if (!service || !current) return;
     let overview: Overview;
     try {
@@ -528,7 +530,8 @@ export function useCloudBasket(input: {
     } catch {
       return;
     }
-    if (token !== session.current || !refs.current.account) return;
+    // Eine ältere Übersicht darf einen seither bestätigten Korb nicht aus dem Konto entfernen.
+    if (token !== session.current || registration !== listRegistration.current || !refs.current.account) return;
     const nextAccount = { ...refs.current.account, overview };
     refs.current.account = nextAccount;
     setAccount(nextAccount);
@@ -543,8 +546,10 @@ export function useCloudBasket(input: {
   }
 
   async function selectList(listId: string | null) {
-    if (listId === refs.current.listId) return;
+    if (listId === refs.current.listId) return true;
+    const token = session.current;
     await flush();
+    if (token !== session.current) return false;
     window.clearTimeout(retryTimer.current);
     if (!listId) {
       // Nur im Notbetrieb: zurück zum Korb in diesem Browser.
@@ -553,12 +558,14 @@ export function useCloudBasket(input: {
       setListState({ items: [], base: [], localOnly: {}, preferred: new Map() });
       setModeNow("local");
       setStatus("saved");
-      return;
+      return true;
     }
     try {
-      await enqueue(() => enterList(listId, session.current));
+      await enqueue(() => enterList(listId, token));
+      return token === session.current && refs.current.listId === listId;
     } catch {
-      setStatus("offline");
+      if (token === session.current) setStatus("offline");
+      return false;
     }
   }
 
@@ -633,12 +640,36 @@ export function useCloudBasket(input: {
     return householdId;
   }
 
-  async function createList(name: string, emoji: string, householdId: string) {
+  async function createList(name: string, emoji: string, householdId: string, requestId?: string) {
     if (!service) throw new Error("not authenticated");
-    const list = await service.createList(householdId, name.trim().slice(0, LIST_NAME_MAX) || "Korb", emoji || "🛒");
-    await refreshOverview();
-    await selectList(list.id);
+    const token = session.current;
+    await flush();
+    const list = await enqueue(async () => {
+      if (token !== session.current || !refs.current.account) throw new Error("not authenticated");
+      const created = await service.createList(householdId, name.trim().slice(0, LIST_NAME_MAX) || "Korb", emoji || "🛒", requestId);
+      if (!registerList(created, token)) throw new Error("not authenticated");
+      // Der Server hat den leeren Korb angelegt. Er lässt sich vor dem ersten Artikelabgleich öffnen.
+      await enterList(created.id, token, { loadedItems: [] });
+      return created;
+    });
+    void enqueue(async () => {
+      if (token === session.current && refs.current.listId === list.id) await pullNow();
+    });
     return list;
+  }
+
+  function registerList(list: SharedList, token: number) {
+    const account = refs.current.account;
+    if (token !== session.current || !account) return false;
+    const overview = {
+      ...account.overview,
+      lists: [...account.overview.lists.filter((entry) => entry.id !== list.id), list]
+    };
+    const next = { ...account, overview };
+    listRegistration.current += 1;
+    refs.current.account = next;
+    setAccount(next);
+    return true;
   }
 
   async function copyForShopping(listId: string) {
@@ -657,15 +688,7 @@ export function useCloudBasket(input: {
         currentItems: current.listId === source.id ? current.items : undefined,
         existingNames: account.overview.lists.filter((list) => list.householdId === account.personalId).map((list) => list.name)
       });
-      if (token !== session.current || !refs.current.account) return;
-      const latest = refs.current.account;
-      const overview = {
-        ...latest.overview,
-        lists: [...latest.overview.lists.filter((entry) => entry.id !== list.id), list]
-      };
-      const next = { ...latest, overview };
-      refs.current.account = next;
-      setAccount(next);
+      if (!registerList(list, token)) return;
       await enterList(list.id, token, { loadedItems: items });
       return token === session.current ? list.id : undefined;
     });

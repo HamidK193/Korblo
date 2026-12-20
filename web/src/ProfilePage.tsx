@@ -162,7 +162,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   onOpenPlus: () => void;
   // Preisalarme (Profil → Mitteilungen, #alarme); basicReference: Bezugsmenge eines Basics-Typs.
   alerts?: { controller: PriceAlerts; basicReference: (itemId: string) => string | undefined };
-  lists?: { basket: CloudBasket; onOpenList: (listId: string | null) => void; onBackToBasket?: () => void };
+  lists?: { basket: CloudBasket; onShowBasket: () => void; onBackToBasket?: () => void };
   // Meine Märkte (dieselbe Wahl wie im Filter); ohne diese Angabe fehlt die Zeile.
   markets?: { selection: MarketSelection; onChange: (next: Set<ChainId>) => void };
   location: {
@@ -206,11 +206,14 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   const unreadAlerts = alerts?.controller.unread ?? 0;
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [groupsFromLists, setGroupsFromLists] = useState(false);
+  const [listStatus, setListStatus] = useState<"opening" | "failed" | null>(null);
+  const openingList = useRef(false);
   const myInvites = useMyInvites(signedIn && lists ? lists.basket : undefined);
   const account = lists?.basket.account;
   const groupCount = account ? groupsOf(account.overview, account.personalId).length : 0;
   const listCount = account?.overview.lists.length ?? 0;
   const chooseTab = (next: ProfileTab, groupId: string | null = null) => {
+    setListStatus(null);
     setGroupsFromLists(next === "groups" && tab === "lists");
     setTab(next);
     setOpenGroup(groupId);
@@ -224,6 +227,21 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     window.scrollTo({ top: 0 });
   };
   const back = () => chooseTab("overview");
+  async function openList(listId: string | null) {
+    if (!lists || openingList.current) return;
+    openingList.current = true;
+    setListStatus("opening");
+    const opened = await lists.basket.selectList(listId);
+    openingList.current = false;
+    setListStatus(opened ? null : "failed");
+    if (opened) lists.onShowBasket();
+    else window.scrollTo({ top: 0 });
+  }
+  const listFeedback = listStatus === "opening" ? (
+    <p className="note" role="status">Korb wird geöffnet …</p>
+  ) : (
+    <ActionError text={listStatus === "failed" ? "Der Korb konnte nicht geöffnet werden. Versuch es erneut." : ""} />
+  );
   useEffect(() => {
     if (!linkInvite.groupId) return;
     chooseTab("groups", linkInvite.groupId);
@@ -303,7 +321,8 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
         <SubpageHead title="Meine Körbe" onBack={lists.onBackToBasket ?? back} backLabel={lists.onBackToBasket ? "Zurück zum Korb" : undefined} />
-        <ListsTab basket={lists.basket} displayName={displayName} inviteCount={myInvites.invites.length} onOpenList={lists.onOpenList} onOpenGroup={(id) => chooseTab("groups", id)} />
+        {listFeedback}
+        <ListsTab basket={lists.basket} displayName={displayName} inviteCount={myInvites.invites.length} onOpenList={openList} onOpenGroup={(id) => chooseTab("groups", id)} />
       </section>
     );
   }
@@ -315,6 +334,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           onBack={groupsFromLists ? () => chooseTab("lists") : back}
           backLabel={groupsFromLists ? "Zurück zur Korbverwaltung" : undefined}
         />
+        {listFeedback}
         {linkInvite.error ? (
           <div className="surface-card">
             <ActionError text={linkInvite.error} />
@@ -331,7 +351,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           userId={signedIn.id}
           displayName={displayName}
           myInvites={myInvites}
-          onOpenList={lists.onOpenList}
+          onOpenList={openList}
           initialGroup={openGroup}
           key={openGroup ?? "all"}
         /> : accountCard}

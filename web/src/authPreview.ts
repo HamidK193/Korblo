@@ -158,8 +158,10 @@ export function previewListService(client: SupabaseClient | null): ListService {
         lists: lists.map((list) => ({ ...list }))
       };
     },
-    async createList(householdId, name, emoji) {
-      const list = { id: `preview-list-${lists.length + 1}`, householdId, name, emoji };
+    async createList(householdId, name, emoji, requestId) {
+      const existing = requestId && lists.find((list) => list.id === requestId && list.householdId === householdId);
+      if (existing) return { ...existing };
+      const list = { id: requestId ?? `preview-list-${lists.length + 1}`, householdId, name, emoji };
       lists.push(list);
       if (householdId === PERSONAL) await seedPersonalList(list.id);
       return { ...list };
