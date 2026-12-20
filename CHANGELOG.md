@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Vorgaben für den Erststart, die Store-Motive, den Website-Footer und die Sicherheitsabnahme
+  in [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md) festgehalten. Der
+  Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus dem eigenen Repository auf `main`.
+
 - Testversionen vom 20.12.2026 mit „Gemeinsam einkaufen“ und den einheitlichen Angebotskarten.
   [Android 0.0.32 (37)](https://github.com/HamidK193/Korblo/actions/runs/50646200563) ist im internen
   Play-Test aktiv. iPhone 1.0.1 (13) ist nach Apples Beta-Prüfung in der TestFlight-Gruppe

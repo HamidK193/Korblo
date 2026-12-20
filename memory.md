@@ -1,5 +1,13 @@
 # Memory
 
+## Erster Nutzen und Vertrauen (20.12.2026)
+
+- Den ersten Korbvergleich ohne Konto ermöglichen. Optionale Rechte, Bewertung und Feedback an
+  den passenden Nutzungsschritt knüpfen. Beispiele als Demo zeigen und Preisbeobachtungen datieren.
+- Die ersten drei Store-Motive zeigen Angebote, den Korbvergleich und gemeinsames Einkaufen.
+  Website, App-Zustände und Abnahme folgen [Erster Nutzen und Vertrauen](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md).
+- Der Packshot-Folgelauf akzeptiert erfolgreiche Datenbankläufe aus demselben Repository auf `main`.
+
 ## Gemeinsam einkaufen und Angebotskarten (20.12.2026)
 
 - „Teilen“ steht im Korb neben „…“. „Gemeinsam bearbeiten“ führt zur Einladung, „Als Kopie senden“

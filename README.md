@@ -56,6 +56,8 @@ Der aktuelle Plan enthält den Stand der iOS-Probe, die gemessene Preisabdeckung
 und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 [Arbeitsplan öffnen](docs/ARBEITSPLAN.md)
 
+[Erststart, Store-Motive, Website und Sicherheitsabnahme](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md)
+
 ## Arbeitsstand: 20. Dezember 2026
 
 Auf iPhone, Android und in der Web-App steht „Teilen“ direkt im Korb. Gemeinsam bearbeitete
