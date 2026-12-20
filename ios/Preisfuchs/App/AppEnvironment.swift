@@ -10,7 +10,10 @@ struct AppEnvironment: Sendable {
     /// Preisalarme auf dem Server (docs/PREISALARME.md); nil im Demo-Modus.
     var priceAlerts: (any PriceAlertServicing)? = nil
 
-    var baskets: SupabaseBasketService? = nil
+    /// Körbe im Konto (eigene und gemeinsame); nil im Demo-Modus.
+    var baskets: (any BasketSyncing)? = nil
+    /// Gruppen für gemeinsame Körbe (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“); nil im Demo-Modus.
+    var groups: (any GroupServicing)? = nil
 
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
@@ -24,7 +27,8 @@ struct AppEnvironment: Sendable {
             reports: reports,
             feedback: reports,
             priceAlerts: SupabasePriceAlertService(client: client, config: config),
-            baskets: SupabaseBasketService(client: client)
+            baskets: SupabaseBasketService(client: client),
+            groups: SupabaseGroupService(client: client, config: config)
         )
     }
 

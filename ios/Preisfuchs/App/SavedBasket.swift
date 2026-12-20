@@ -46,6 +46,8 @@ struct BasketLink: Codable, Equatable {
     var readOnly = false
     var personal = true
     var detached: Bool?
+    /// Gemeinsame Körbe: wer welchen Artikel hinzugefügt oder abgehakt hat (Schlüssel: Artikel-ID im Korb).
+    var authors: [String: BasketItemAuthors]?
 }
 
 struct BasketLine: Codable, Equatable, Sendable {

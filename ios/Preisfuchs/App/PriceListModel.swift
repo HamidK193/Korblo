@@ -6,7 +6,7 @@ import PreisfuchsDomain
 @MainActor
 @Observable
 final class PriceListModel {
-    private let environment: AppEnvironment
+    let environment: AppEnvironment
     let account: AccountModel
     let priceAlarms: PriceAlarmStore
     /// Preisalarme im Konto (Server); ohne Dienst (Demo) nicht verfügbar.
@@ -32,7 +32,12 @@ final class PriceListModel {
     private(set) var savedBaskets: SavedBaskets
     var activeBasket: SavedBasket { savedBaskets.active }
     private(set) var basketSyncMessage: String?
-    @ObservationIgnored private var syncingBaskets = false
+    /// Ein Abgleich der Körbe läuft; „Gemeinsam bearbeiten“ wartet darauf (`waitForBasketSync`).
+    @ObservationIgnored var syncingBaskets = false
+    /// Kurz nach einer Änderung an einem gemeinsamen Korb gleicht die App ab, statt auf den 20-Sekunden-Takt zu warten.
+    @ObservationIgnored private var basketSyncSoon: Task<Void, Never>?
+    /// Gruppen für gemeinsame Körbe (Profil → „Gemeinsam einkaufen“, Blatt „Korb teilen“).
+    let groups: GroupsModel
 
     var canEditActiveBasket: Bool {
         guard let link = activeBasket.link, link.owner == account.user?.id else { return true }
@@ -186,6 +191,7 @@ final class PriceListModel {
         }
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         account = AccountModel(auth: environment.auth)
+        groups = GroupsModel(service: environment.groups)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         priceAlerts = PriceAlertsModel(service: environment.priceAlerts,
@@ -316,6 +322,18 @@ final class PriceListModel {
         basket.updatedAt = .now
         savedBaskets.active = basket
         persistBaskets()
+        if let link = basket.link, !link.personal, link.detached != true { syncBasketsSoon() }
+    }
+
+    /// Änderungen an einem gemeinsamen Korb nach kurzer Pause hochladen (mehrere Tipps ergeben einen Abgleich).
+    private func syncBasketsSoon() {
+        guard account.user != nil, environment.baskets != nil else { return }
+        basketSyncSoon?.cancel()
+        basketSyncSoon = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await self?.syncBaskets()
+        }
     }
 
     private func persistBaskets() {
@@ -1018,7 +1036,10 @@ extension PriceListModel {
     /// Fängt Änderungen anderer Geräte auch ab, wenn die App im Vordergrund bleibt.
     func observeBasketAccount() async {
         basketSyncMessage = nil
-        guard account.user != nil, environment.baskets != nil else { return }
+        guard account.user != nil, environment.baskets != nil else {
+            if account.user == nil { groups.reset() }
+            return
+        }
         while !Task.isCancelled {
             await syncBaskets()
             do { try await Task.sleep(for: .seconds(20)) }
@@ -1026,7 +1047,7 @@ extension PriceListModel {
         }
     }
 
-    private func syncBaskets() async {
+    func syncBaskets() async {
         guard !syncingBaskets, let user = account.user, let service = environment.baskets else { return }
         syncingBaskets = true
         defer { syncingBaskets = false }
@@ -1034,7 +1055,14 @@ extension PriceListModel {
             let personal = try await service.personalHousehold(email: user.email)
             guard account.user?.id == user.id else { return }
             let lists = try await service.lists()
-            let limits = try await service.limitedGroups()
+            // Mit Gruppen-Dienst kommen Gruppen, Mitglieder und Grenzen in einem Zug (Namen für „Gemeinsam mit …“).
+            let limits: [UUID: UUID]
+            if groups.isAvailable {
+                try await groups.refresh()
+                limits = groups.overview.restrictedLiveLists
+            } else {
+                limits = try await service.limitedGroups()
+            }
             try verifyBasketSession(user.id)
             let deleted = Set(savedBaskets.pendingDeletes.filter { $0.owner == user.id }.map(\.listID))
             let visible = lists.filter { !deleted.contains($0.id) }
@@ -1122,7 +1150,7 @@ extension PriceListModel {
         }
     }
 
-    private func verifyBasketSession(_ userID: UUID) throws {
+    func verifyBasketSession(_ userID: UUID) throws {
         try Task.checkCancellation()
         guard account.user?.id == userID else { throw CancellationError() }
     }
@@ -1144,8 +1172,9 @@ extension PriceListModel {
     }
 
     private func reconcileBasket(_ id: UUID, remote: AccountBasket, userID: UUID, personal: UUID,
-                                 readOnly: Bool, service: SupabaseBasketService) async throws {
-        let serverItems = try await service.items(remote.id)
+                                 readOnly: Bool, service: any BasketSyncing) async throws {
+        let server = try await service.items(remote.id)
+        let serverItems = server.lines
         try verifyBasketSession(userID)
         guard let before = savedBaskets.baskets.first(where: { $0.id == id }), var link = before.link else { return }
         let local = before.syncLines
@@ -1205,11 +1234,15 @@ extension PriceListModel {
         link.detached = nil
         link.baseName = link.personal ? name : SavedBasket.displayName(remote.name)
         link.baseItems = merged
+        // Urheber nur bei gemeinsamen Körben („von Anna“); eigene Körbe brauchen sie nicht.
+        let authors = Dictionary(server.authors.map { (SavedBasket.localProductID($0.key), $0.value) },
+                                 uniquingKeysWith: { first, _ in first })
+        link.authors = link.personal || authors.isEmpty ? nil : authors
         current.link = link
         updateBasket(current)
     }
 
-    private func updateBasket(_ basket: SavedBasket) {
+    func updateBasket(_ basket: SavedBasket) {
         guard let index = savedBaskets.baskets.firstIndex(where: { $0.id == basket.id }),
               savedBaskets.baskets[index] != basket else { return }
         savedBaskets.baskets[index] = basket

@@ -1,0 +1,329 @@
+import Foundation
+import PreisfuchsData
+import PreisfuchsDomain
+import Testing
+@testable import Preisfuchs
+
+/// Gemeinsame Körbe auf dem iPhone mit gemockten Diensten (kein Server, kein zweites Konto): Abgleich von Gruppenkörben,
+/// „Gemeinsam bearbeiten“, Nur-lesen ohne Plus und Verlassen (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
+@Suite("Gemeinsame Körbe: Abgleich und Teilen")
+@MainActor
+struct GroupBasketSyncTests {
+    @Test("Gruppenkorb erscheint, lässt sich nutzen, gleicht Menge, Haken und Entfernen ab und zeigt „von Anna“")
+    func groupBasketSyncs() async throws {
+        let setup = try await Setup(groups: [family], lists: [AccountBasket(id: groupList, householdID: family.id, name: "WG-Korb")])
+        await setup.server.setItems(groupList, [
+            "milk_15": BasketLine(quantity: 2, checked: false),
+            "butter_250": BasketLine(quantity: 1, checked: true),
+        ], authors: [
+            "milk_15": BasketItemAuthors(addedBy: anna, checkedBy: nil),
+            "butter_250": BasketItemAuthors(addedBy: me, checkedBy: anna),
+        ])
+        let model = setup.model
+        await sync(model)
+
+        let shared = try #require(model.savedBaskets.baskets.first { $0.link?.listID == groupList })
+        #expect(shared.name == "WG-Korb")
+        #expect(model.sharedGroupID(of: shared) == family.id)
+        #expect(model.partners(of: shared).map(\.displayName) == ["Anna"])
+        #expect(Set(shared.products.map(\.id)) == ["milk_15", "butter_250"])
+        #expect(shared.products.allSatisfy { $0.name != "Artikel aus deinem Konto" })
+
+        model.selectBasket(shared.id)
+        #expect(model.shoppingProgress.quantity(for: "milk_15") == 2)
+        #expect(model.shoppingProgress.isChecked("butter_250"))
+        #expect(model.byline(for: "milk_15") == "von Anna")
+        #expect(model.byline(for: "butter_250") == "von Anna")
+
+        // Eigene Änderungen gehen hoch.
+        let pasta = try #require(model.products.first { $0.id == "pasta_500" })
+        model.setShoppingQuantity(3, for: "milk_15")
+        model.toggleShopping(pasta)
+        model.shoppingProgress.toggle("butter_250")
+        await sync(model)
+        #expect(await setup.server.items[groupList] == [
+            "milk_15": BasketLine(quantity: 3, checked: false),
+            "butter_250": BasketLine(quantity: 1, checked: false),
+            "pasta_500": BasketLine(quantity: 1, checked: false),
+        ])
+        #expect(model.byline(for: "pasta_500") == nil)
+
+        // Annas Änderungen kommen an: Butter entfernt, Milch abgehakt.
+        await setup.server.setItems(groupList, [
+            "milk_15": BasketLine(quantity: 3, checked: true),
+            "pasta_500": BasketLine(quantity: 1, checked: false),
+        ], authors: [
+            "milk_15": BasketItemAuthors(addedBy: anna, checkedBy: anna),
+            "pasta_500": BasketItemAuthors(addedBy: me, checkedBy: nil),
+        ])
+        await sync(model)
+        #expect(model.shoppingIDs == ["milk_15", "pasta_500"])
+        #expect(model.shoppingProgress.isChecked("milk_15"))
+        #expect(model.byline(for: "milk_15") == "von Anna")
+        #expect(model.byline(for: "pasta_500") == nil)
+    }
+
+    @Test("Ohne Plus ist nur der älteste Gruppenkorb änderbar; ein anderer bleibt nur lesbar und lädt nichts hoch")
+    func readOnlyWithoutPlus() async throws {
+        let live = UUID()
+        let limits = [family.id: HouseholdLimit(householdID: family.id, plus: false, members: 2, memberLimit: 2, lists: 2,
+                                                listLimit: 1, liveListID: live)]
+        let setup = try await Setup(groups: [family], limits: limits, lists: [
+            AccountBasket(id: live, householdID: family.id, name: "Wochenkorb"),
+            AccountBasket(id: groupList, householdID: family.id, name: "Party"),
+        ])
+        await setup.server.setItems(groupList, ["milk_15": BasketLine(quantity: 1, checked: false)])
+        let model = setup.model
+        await sync(model)
+
+        let party = try #require(model.savedBaskets.baskets.first { $0.link?.listID == groupList })
+        #expect(party.link?.readOnly == true)
+        model.selectBasket(party.id)
+        #expect(!model.canEditActiveBasket)
+        let pasta = try #require(model.products.first { $0.id == "pasta_500" })
+        model.toggleShopping(pasta)
+        model.setShoppingQuantity(5, for: "milk_15")
+        #expect(model.shoppingIDs == ["milk_15"])
+        await sync(model)
+        #expect(await setup.server.pushCount(groupList) == 0)
+        #expect(await setup.server.items[groupList] == ["milk_15": BasketLine(quantity: 1, checked: false)])
+    }
+
+    @Test("„Gemeinsam bearbeiten“ ohne Gruppe: „Mein Haushalt“ entsteht, der eigene Korb wandert mit Artikeln hinein")
+    func togetherCreatesHousehold() async throws {
+        let setup = try await Setup(groups: [], lists: [])
+        let model = setup.model
+        for id in ["milk_15", "butter_250", "pasta_500"] {
+            model.toggleShopping(try #require(model.products.first { $0.id == id }))
+        }
+        await sync(model)
+        let listID = try #require(model.activeBasket.link?.listID)
+        #expect(await setup.server.household(of: listID) == personalHousehold)
+
+        let outcome = try await model.shareTogether(model.activeBasket.id)
+        guard case let .invite(code, group) = outcome else {
+            Issue.record("Erwartet: Einladung, bekommen: \(outcome)")
+            return
+        }
+        #expect(code == "ABCD2345")
+        #expect(group.name == "Mein Haushalt")
+        #expect(await setup.groups.createdNames == ["Mein Haushalt"])
+        #expect(await setup.server.household(of: listID) == group.id)
+        #expect(model.isShared(model.activeBasket))
+        #expect(model.activeBasket.link?.listID == listID)
+        #expect(await setup.server.items[listID]?.count == 3)
+        // Ein zweites „Gemeinsam bearbeiten“ lädt nur erneut ein.
+        let again = try await model.shareTogether(model.activeBasket.id)
+        #expect(again == .invite(code: "ABCD2345", group: group))
+        #expect(await setup.groups.createdNames.count == 1)
+        #expect(await setup.groups.invites == 2)
+    }
+
+    @Test("„Gemeinsam bearbeiten“ vor dem ersten Abgleich legt den Korb direkt in der Gruppe an und lädt die Artikel hoch")
+    func togetherBeforeFirstSync() async throws {
+        let setup = try await Setup(groups: [family], lists: [])
+        let model = setup.model
+        for id in ["milk_15", "bananas_1kg", "pasta_500"] {
+            model.toggleShopping(try #require(model.products.first { $0.id == id }))
+        }
+        let outcome = try await model.shareTogether(model.activeBasket.id)
+        #expect(outcome == .invite(code: "ABCD2345", group: family))
+        let listID = try #require(model.activeBasket.link?.listID)
+        #expect(await setup.server.household(of: listID) == family.id)
+        let uploaded = await setup.server.items[listID] ?? [:]
+        #expect(Set(uploaded.keys) == ["milk_15", "bananas_1kg", "pasta_500"])
+    }
+
+    @Test("Mehrere Gruppen: Die App fragt nach der Gruppe")
+    func chooseGroup() async throws {
+        let wg = Household(id: UUID(), name: "WG", kind: "wg", emoji: "🏡")
+        let setup = try await Setup(groups: [family, wg], lists: [])
+        let model = setup.model
+        model.toggleShopping(try #require(model.products.first { $0.id == "milk_15" }))
+        #expect(try await model.shareTogether(model.activeBasket.id) == .chooseGroup([family, wg]))
+        #expect(try await model.shareTogether(model.activeBasket.id, group: wg.id) == .invite(code: "ABCD2345", group: wg))
+        #expect(model.sharedGroupID(of: model.activeBasket) == wg.id)
+    }
+
+    @Test("Verlassen: Gruppenkörbe bleiben als eigene Körbe im Konto")
+    func leaveKeepsBaskets() async throws {
+        let setup = try await Setup(groups: [family], lists: [AccountBasket(id: groupList, householdID: family.id, name: "WG-Korb")])
+        await setup.server.setItems(groupList, ["milk_15": BasketLine(quantity: 2, checked: false)])
+        let model = setup.model
+        await sync(model)
+        let shared = try #require(model.savedBaskets.baskets.first { $0.link?.listID == groupList })
+
+        try await model.leaveGroup(family.id)
+        let kept = try #require(model.savedBaskets.baskets.first { $0.id == shared.id })
+        #expect(!model.isShared(kept))
+        #expect(kept.link?.personal == true)
+        #expect(kept.products.map(\.id) == ["milk_15"])
+        let newList = try #require(kept.link?.listID)
+        #expect(newList != groupList)
+        #expect(await setup.server.household(of: newList) == personalHousehold)
+        #expect(await setup.server.items[newList] == ["milk_15": BasketLine(quantity: 2, checked: false)])
+        #expect(model.groups.households.isEmpty)
+    }
+
+    /// Wartet auf einen laufenden Abgleich (z. B. den kurz nach einer Änderung) und gleicht dann sicher ab.
+    private func sync(_ model: PriceListModel) async {
+        await model.waitForBasketSync()
+        await model.syncBaskets()
+    }
+}
+
+// MARK: - Testdaten
+
+private let me = UUID(uuidString: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")!
+private let anna = UUID(uuidString: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")!
+private let personalHousehold = UUID(uuidString: "22222222-2222-4222-8222-222222222222")!
+private let groupList = UUID(uuidString: "44444444-4444-4444-8444-444444444444")!
+private let family = Household(id: UUID(uuidString: "11111111-1111-4111-8111-111111111111")!, name: "Mein Haushalt")
+
+@MainActor
+private struct Setup {
+    let model: PriceListModel
+    let server: FakeBasketServer
+    let groups: FakeGroups
+
+    init(groups households: [Household], limits: [UUID: HouseholdLimit] = [:], lists: [AccountBasket]) async throws {
+        let suite = "group-baskets-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        server = FakeBasketServer(personal: personalHousehold, lists: lists)
+        let members = households.flatMap { household in
+            [HouseholdMember(householdID: household.id, userID: me, displayName: "Ich", role: "admin"),
+             HouseholdMember(householdID: household.id, userID: anna, displayName: "Anna")]
+        }
+        groups = FakeGroups(server: server, overview: GroupOverview(households: households, members: members, limits: limits))
+        let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupTestAuth(),
+                                         baskets: server, groups: groups)
+        model = PriceListModel(environment: environment, defaults: defaults)
+        await model.loadIfNeeded()
+        await model.account.observe()
+    }
+}
+
+private actor FakeBasketServer: BasketSyncing {
+    let personal: UUID
+    private var lists: [AccountBasket]
+    private(set) var items: [UUID: [String: BasketLine]] = [:]
+    private var authors: [UUID: [String: BasketItemAuthors]] = [:]
+    private var pushes: [UUID: Int] = [:]
+
+    init(personal: UUID, lists: [AccountBasket]) {
+        self.personal = personal
+        self.lists = lists
+    }
+
+    func setItems(_ id: UUID, _ lines: [String: BasketLine], authors: [String: BasketItemAuthors] = [:]) {
+        items[id] = lines
+        self.authors[id] = authors
+    }
+
+    func household(of id: UUID) -> UUID? { lists.first { $0.id == id }?.householdID }
+    func pushCount(_ id: UUID) -> Int { pushes[id] ?? 0 }
+
+    /// RLS nach dem Verlassen: Körbe der Gruppe sind nicht mehr sichtbar.
+    func hide(household: UUID) { lists.removeAll { $0.householdID == household } }
+
+    func personalHousehold(email: String?) async throws -> UUID { personal }
+    func lists() async throws -> [AccountBasket] { lists }
+    func limitedGroups() async throws -> [UUID: UUID] { [:] }
+
+    func create(_ id: UUID, household: UUID, name: String) async throws {
+        guard !lists.contains(where: { $0.id == id }) else { return }
+        lists.append(AccountBasket(id: id, householdID: household, name: name))
+    }
+
+    func rename(_ id: UUID, name: String) async throws {
+        guard let index = lists.firstIndex(where: { $0.id == id }) else { return }
+        lists[index] = AccountBasket(id: id, householdID: lists[index].householdID, name: name)
+    }
+
+    func delete(_ id: UUID, household: UUID) async throws { lists.removeAll { $0.id == id } }
+
+    func move(_ id: UUID, to household: UUID) async throws {
+        guard let index = lists.firstIndex(where: { $0.id == id }) else { return }
+        lists[index] = AccountBasket(id: id, householdID: household, name: lists[index].name)
+    }
+
+    func items(_ id: UUID) async throws -> RemoteBasketItems {
+        RemoteBasketItems(lines: items[id] ?? [:], authors: authors[id] ?? [:])
+    }
+
+    func push(_ id: UUID, from remote: [String: BasketLine], to merged: [String: BasketLine]) async throws {
+        var current = items[id] ?? [:]
+        for (key, line) in merged where remote[key] != line {
+            current[key] = line
+            let addedBy = authors[id]?[key]?.addedBy ?? me
+            authors[id, default: [:]][key] = BasketItemAuthors(addedBy: addedBy, checkedBy: line.checked ? me : nil)
+        }
+        for key in remote.keys where merged[key] == nil { current.removeValue(forKey: key) }
+        items[id] = current
+        pushes[id, default: 0] += 1
+    }
+}
+
+private actor FakeGroups: GroupServicing {
+    let server: FakeBasketServer
+    private var current: GroupOverview
+    private(set) var createdNames: [String] = []
+    private(set) var invites = 0
+
+    init(server: FakeBasketServer, overview: GroupOverview) {
+        self.server = server
+        current = overview
+    }
+
+    func overview() async throws -> GroupOverview { current }
+
+    func createGroup(name: String, displayName: String) async throws -> UUID {
+        let id = UUID()
+        createdNames.append(name)
+        current = GroupOverview(households: current.households + [Household(id: id, name: name)],
+                                members: current.members + [HouseholdMember(householdID: id, userID: me,
+                                                                            displayName: displayName, role: "admin")],
+                                limits: current.limits)
+        return id
+    }
+
+    func createInvite(householdID: UUID) async throws -> String {
+        invites += 1
+        return "ABCD2345"
+    }
+
+    func previewInvite(code: String) async throws -> InvitePreview? { nil }
+
+    func join(code: String, displayName: String) async throws -> UUID { throw GroupFailure.invalidCode }
+
+    func leave(householdID: UUID) async throws {
+        current = GroupOverview(households: current.households.filter { $0.id != householdID },
+                                members: current.members.filter { $0.householdID != householdID },
+                                limits: current.limits.filter { $0.key != householdID })
+        await server.hide(household: householdID)
+    }
+
+    func rename(householdID: UUID, userID: UUID, displayName: String) async throws {}
+}
+
+private actor GroupTestAuth: AuthClient {
+    nonisolated let user = AuthUser(id: me, email: "ich@example.org")
+
+    func sendEmailCode(to email: String) async throws {}
+    func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
+    func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { user }
+    func signInWithBrowser(
+        _ provider: SocialProvider,
+        launch: @escaping @MainActor @Sendable (URL) async throws -> URL
+    ) async throws -> AuthUser { user }
+    func signOut() async throws {}
+    func deleteAccount() async throws {}
+
+    nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
+        let user = self.user
+        return AsyncStream { continuation in
+            continuation.yield(user)
+            continuation.finish()
+        }
+    }
+}
