@@ -98,9 +98,16 @@ def profile_basket(out: Path) -> list[str]:
         time.sleep(3)
         shot(out, "klein-grosse-schrift-korb-aus-profil")
         texts = labels(out, "klein-grosse-schrift-korb-aus-profil")
-        if not all(any(expected in text for text in texts)
-                   for expected in ("Testkorb", "Körbe verwalten", "Dein Korb ist leer")):
+        basket_picker = any("Korb wechseln: Testkorb" in text or "Körbe verwalten" in text for text in texts)
+        if not basket_picker or not all(any(expected in text for text in texts)
+                                        for expected in ("Testkorb", "Dein Korb ist leer")):
             return ["Nach der Auswahl im Profil ist der leere Testkorb im Korb-Tab nicht sichtbar"]
+        if any("Korb wechseln: Testkorb" in text for text in texts):
+            if not tap_text("Korb wechseln: Testkorb", exact=False):
+                return ["Korbwechsel: Auswahltaste am Titel nicht antippbar"]
+            shot(out, "klein-grosse-schrift-korbwechsel")
+            if not tap_text("Testkorb", exact=False):
+                return ["Korbwechsel: Testkorb in der Übersicht fehlt"]
         return []
     finally:
         if font_scale == "null":

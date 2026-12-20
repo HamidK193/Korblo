@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -87,6 +87,7 @@ function ByCategory({ lines }: { lines: Line[] }) {
 // Einkaufen im Markt: derselbe Plan wie in der Liste. Bei mehreren Märkten stehen die Artikel
 // nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“), darin nach Gang. Der Bildschirm bleibt an.
 export default function ShoppingModeScreen() {
+  const router = useRouter();
   useKeepAwake();
   const { checked, finishShopping, clearList, getStore } = useAppState();
   const { plan, products, loading } = useListPlan();

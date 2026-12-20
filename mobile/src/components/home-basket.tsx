@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { SharedWith } from '@/components/shared-basket';
@@ -36,6 +36,7 @@ export function HomeBasket() {
 }
 
 function CurrentBasket() {
+  const router = useRouter();
   const { cart, getStore, lists, activeListId } = useAppState();
   // Geteilter Korb: „Gemeinsam mit Anna“ wie im Korb-Kopf (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
   const shared = lists.find((list) => list.id === activeListId)?.shared;
@@ -86,6 +87,8 @@ function SavedBaskets({ lists }: { lists: ShoppingList[] }) {
 }
 
 function SavedBasket({ list }: { list: ShoppingList }) {
+  // Der Hook bleibt an die Navigation dieses Screens gebunden, auch bei einem Android-Deep-Link.
+  const router = useRouter();
   const { activeStoreIds, getStore, planChoices, setActiveList } = useAppState();
   const { active: plus } = usePlus();
   const { products, loading } = usePricedProducts(list.lines.map((line) => line.productId));
@@ -119,6 +122,7 @@ function SavedBasket({ list }: { list: ShoppingList }) {
 }
 
 function EmptyBasket() {
+  const router = useRouter();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, paddingLeft: Spacing.four,
       borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>

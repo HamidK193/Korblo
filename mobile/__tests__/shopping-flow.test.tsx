@@ -45,11 +45,15 @@ jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => undefined }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 const mockScreenOptions: { title?: string }[] = [];
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn() },
-  useLocalSearchParams: () => ({ id: 't1' }),
-  Stack: { Screen: ({ options }: { options: { title?: string } }) => { mockScreenOptions.push(options); return null; } },
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+  return {
+    router,
+    useRouter: () => router,
+    useLocalSearchParams: () => ({ id: 't1' }),
+    Stack: { Screen: ({ options }: { options: { title?: string } }) => { mockScreenOptions.push(options); return null; } },
+  };
+});
 
 import ShoppingModeScreen from '@/app/einkaufsmodus';
 import TripDoneScreen from '@/app/einkauf-fertig';

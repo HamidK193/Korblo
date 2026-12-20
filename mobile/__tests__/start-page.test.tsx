@@ -196,7 +196,10 @@ jest.mock('@/lib/ki-basic-images', () => {
   const map = new Map([['local_basic', image] as const]);
   return { useKiBasicImage: (id: string) => map.get(id), useKiBasicImages: () => map };
 });
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() }, Link: ({ children }: { children: React.ReactNode }) => children }));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), navigate: jest.fn() };
+  return { router, useRouter: () => router, Link: ({ children }: { children: React.ReactNode }) => children };
+});
 const mockLocalBasics: BasicSummary[] = [{
   id: 'local_basic', name: 'Lokales Basic · 500 g', referenceAmount: 500, referenceUnit: 'g', offerCount: 1, retailerCount: 1, minComparablePrice: 0.5,
 }];

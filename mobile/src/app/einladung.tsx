@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
@@ -13,6 +13,7 @@ import { clearInvitation, currentInvitation, INVALID_INVITATION, useInvitation }
 import { useFamily } from '@/state/family-state';
 
 export default function InvitationScreen() {
+  const router = useRouter();
   const invitation = useInvitation();
   const navigation = useNavigation();
   const { authReady, available, session, refresh } = useFamily();
@@ -48,7 +49,7 @@ export default function InvitationScreen() {
         if (stillCurrent()) setFailure({ invitation, userId, text: familyErrorText(cause) });
       });
     return () => { active = false; };
-  }, [authReady, displayName, error, invitation, refresh, userId]));
+  }, [authReady, displayName, error, invitation, refresh, router, userId]));
 
   const close = () => {
     if (invitation) clearInvitation(invitation);

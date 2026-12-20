@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { GroupInvite } from '@/components/group-invite';
@@ -16,6 +16,7 @@ import { useFamily } from '@/state/family-state';
 const articleCount = (count: number) => `${count} Artikel`;
 
 export default function ListsScreen() {
+  const router = useRouter();
   const { lists, activeListId, setActiveList, copyForShopping } = useAppState();
   const { session, households, members, sharedLists, limits, isReadOnly, personalHouseholdId, openSharedList } = useFamily();
   const groups = session ? households : [];
@@ -86,6 +87,7 @@ export default function ListsScreen() {
 function BasketRow({ list, active, detail, onSelect, onCopy }: {
   list: ShoppingList; active: boolean; detail?: string; onSelect: () => void; onCopy: () => void;
 }) {
+  const router = useRouter();
   const count = list.lines.length;
   return (
     <View style={{ paddingHorizontal: Inset.row, borderTopWidth: 1, borderTopColor: Colors.border,

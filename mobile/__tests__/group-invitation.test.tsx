@@ -21,11 +21,15 @@ const mockFamily = {
 
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('expo-router', () => ({
-  router: { replace: jest.fn(), dismissTo: jest.fn(), canGoBack: () => false },
-  useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
-  useNavigation: () => ({ addListener: () => () => undefined }),
-}));
+jest.mock('expo-router', () => {
+  const router = { replace: jest.fn(), dismissTo: jest.fn(), canGoBack: () => false };
+  return {
+    router,
+    useRouter: () => router,
+    useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
+    useNavigation: () => ({ addListener: () => () => undefined }),
+  };
+});
 jest.mock('expo-linking', () => ({ useLinkingURL: () => 'korblo://auth/callback?code=login-code' }));
 jest.mock('@/state/family-state', () => ({ useFamily: () => mockFamily }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));

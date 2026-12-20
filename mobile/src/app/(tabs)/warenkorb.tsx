@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -43,6 +43,7 @@ function useSyncError(): boolean {
 }
 
 function SyncLine() {
+  const router = useRouter();
   const { activeList } = useAppState();
   const { households, personalHouseholdId } = useFamily();
   const error = useSyncError();
@@ -85,6 +86,7 @@ const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', 
 function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
+  const router = useRouter();
   const { activeList } = useAppState();
   const { households } = useFamily();
   const group = households.find((entry) => entry.id === activeList.shared?.householdId);
@@ -126,6 +128,7 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
 
 // Menü „…“: Bon scannen, Läden wählen, Karte; darunter, was den Korb leert.
 function useBasketMenu(extra: readonly BasketMenuItem[] = []) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const main: BasketMenuItem[] = [
     { label: 'Bon scannen', icon: { ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }, onPress: () => router.push('/kassenbon') },
@@ -159,6 +162,7 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
 }
 
 function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => void; cleared?: ClearedList; onUndo: () => void }) {
+  const router = useRouter();
   const { favorites, addToCart, activeStoreIds, nearby, activeList } = useAppState();
   const { isReadOnly } = useFamily();
   const top = useAndroidInsets().top;
@@ -350,6 +354,7 @@ const SHOPPING_STRATEGIES = [
 ] as const;
 
 function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
+  const router = useRouter();
   const { getStore, setPlanChoice } = useAppState();
   const card = { gap: Spacing.three, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
 
@@ -443,6 +448,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   onCleared: (snapshot: ClearedList) => void;
   onUndo: () => void;
 }) {
+  const router = useRouter();
   const { cart, checked, clearChecked, clearList, activeList, setQuantity, replaceListContent, priceData } = useAppState();
   const { itemMeta, memberName, session, isReadOnly, personalHouseholdId } = useFamily();
   const readOnly = isReadOnly(activeList);

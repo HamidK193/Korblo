@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -23,6 +23,7 @@ import { useFamily } from '@/state/family-state';
 
 // Gruppe: Mitglieder, Einladen, gemeinsame Listen, Verlassen.
 export default function GroupScreen() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { households, members, sharedLists, limits, session, personalHouseholdId, leaveGroup, createGroupBasket, shareListWithGroup, openSharedList } = useFamily();
   const { lists } = useAppState();

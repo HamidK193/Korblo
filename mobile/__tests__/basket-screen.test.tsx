@@ -106,11 +106,15 @@ jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), navigate: jest.fn() },
-  Link: ({ children }: { children: React.ReactNode }) => children,
-  useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), navigate: jest.fn() };
+  return {
+    router,
+    useRouter: () => router,
+    Link: ({ children }: { children: React.ReactNode }) => children,
+    useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
+  };
+});
 
 import ListScreen from '@/app/(tabs)/warenkorb';
 

@@ -12,7 +12,10 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), dismissTo: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), dismissTo: jest.fn(), back: jest.fn() };
+  return { router, useRouter: () => router };
+});
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('@/lib/family', () => ({
   ...jest.requireActual('@/lib/family'),

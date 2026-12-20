@@ -32,7 +32,10 @@ jest.mock('@/lib/use-basket', () => ({
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), navigate: jest.fn() };
+  return { router, useRouter: () => router };
+});
 
 import { HomeBasket } from '@/components/home-basket';
 

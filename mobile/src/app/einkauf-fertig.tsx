@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { useAppState } from '@/state/app-state';
 
 // Einkauf abgeschlossen: Zusammenfassung mit geschaetzter Summe und Ersparnis.
 export default function TripDoneScreen() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trips, getStore, activeList } = useAppState();
   const trip = trips.find((item) => item.id === id);

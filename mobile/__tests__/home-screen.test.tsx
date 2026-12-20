@@ -69,10 +69,14 @@ jest.mock('@/lib/ki-basic-images', () => {
   const map = new Map(Array.from({ length: 14 }, (_, index) => [`basic_${index}`, image] as const));
   return { useKiBasicImage: (id: string) => map.get(id), useKiBasicImages: () => map };
 });
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), navigate: jest.fn() },
-  Link: ({ children }: { children: React.ReactNode }) => children,
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), navigate: jest.fn() };
+  return {
+    router,
+    useRouter: jest.fn(() => router),
+    Link: ({ children }: { children: React.ReactNode }) => children,
+  };
+});
 
 // 14 Basics mit einem echten Lidl-Angebot: die Reihe zeigt höchstens 12.
 const mockBasics: BasicSummary[] = Array.from({ length: 14 }, (_, index) => ({
@@ -90,7 +94,7 @@ jest.mock('@/lib/basics', () => ({
   loadAllBasicOffers: async () => mockOffers,
 }));
 
-import { router } from 'expo-router';
+import { router, useRouter } from 'expo-router';
 
 import StartScreen from '@/app/(tabs)/index';
 
@@ -244,17 +248,29 @@ describe('Startseite UX v3 (docs/UX_V3_EINFACH.md)', () => {
       baseState.lists[0], list('woche', 'Wochen-Korb', ['plain', 'deal0']), list('leer', 'Leerer Korb', []),
       list('montag', 'Montags-Korb', ['deal2']), list('dritter', 'Dritter Korb', ['deal3']),
     ] };
-    await renderStart();
-    expect(screen.getByText('Wochen-Korb')).toBeOnTheScreen();
-    expect(screen.getByText('Am günstigsten bei Lidl · 1,50 €')).toBeOnTheScreen();
-    expect(screen.getByText('Montags-Korb')).toBeOnTheScreen();
-    expect(screen.queryByText('Leerer Korb')).not.toBeOnTheScreen();
-    expect(screen.queryByText('Dritter Korb')).not.toBeOnTheScreen();
-    // Mit gespeicherten Körben keine Zeile „Lege deinen ersten Korb an“.
-    expect(screen.queryByText('Lege deinen ersten Korb an')).not.toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: /^Wochen-Korb/ }));
-    expect(mockState.setActiveList).toHaveBeenCalledWith('woche');
-    expect(router.navigate).toHaveBeenCalledWith('/warenkorb');
+    const navigate = jest.fn();
+    const scopedRouter = jest.mocked(useRouter);
+    scopedRouter.mockReturnValue({ ...router, navigate });
+    const globalNavigate = jest.mocked(router.navigate).mockClear().mockImplementation(() => {
+      throw new Error('The imperative router is unavailable before the first render has finished.');
+    });
+    try {
+      await renderStart();
+      expect(screen.getByText('Wochen-Korb')).toBeOnTheScreen();
+      expect(screen.getByText('Am günstigsten bei Lidl · 1,50 €')).toBeOnTheScreen();
+      expect(screen.getByText('Montags-Korb')).toBeOnTheScreen();
+      expect(screen.queryByText('Leerer Korb')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Dritter Korb')).not.toBeOnTheScreen();
+      // Mit gespeicherten Körben keine Zeile „Lege deinen ersten Korb an“.
+      expect(screen.queryByText('Lege deinen ersten Korb an')).not.toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: /^Wochen-Korb/ }));
+      expect(mockState.setActiveList).toHaveBeenCalledWith('woche');
+      expect(navigate).toHaveBeenCalledWith('/warenkorb');
+      expect(globalNavigate).not.toHaveBeenCalled();
+    } finally {
+      globalNavigate.mockReset();
+      scopedRouter.mockReturnValue(router);
+    }
   });
 
   test('„Oft gekauft“: most bought first, then favourites and recently viewed, nothing twice; tracked products can have a placeholder', async () => {

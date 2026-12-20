@@ -23,11 +23,15 @@ jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() },
-  useLocalSearchParams: () => ({ id: 'h1' }),
-  Stack: { Screen: () => null },
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn() };
+  return {
+    router,
+    useRouter: () => router,
+    useLocalSearchParams: () => ({ id: 'h1' }),
+    Stack: { Screen: () => null },
+  };
+});
 
 import GroupScreen from '@/app/familie/[id]';
 

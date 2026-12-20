@@ -25,12 +25,16 @@ jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), navigate: jest.fn() },
-  Link: ({ children }: { children: React.ReactNode }) => children,
-  // Tab sichtbar: wie useEffect.
-  useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), navigate: jest.fn() };
+  return {
+    router,
+    useRouter: () => router,
+    Link: ({ children }: { children: React.ReactNode }) => children,
+    // Tab sichtbar: wie useEffect.
+    useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
+  };
+});
 const mockOffers: BasicOffer[] = [{
   id: '11111111-2222-4333-8444-555566667777', basicType: 'butter_250', basicName: 'Butter · 250 g', productName: 'Butter',
   brandName: 'Milsani', retailerName: 'Aldi Süd', retailerKey: 'aldi süd', price: 0.99, comparablePrice: 0.99,
