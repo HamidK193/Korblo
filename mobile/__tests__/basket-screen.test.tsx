@@ -8,6 +8,7 @@ import { applyColorScheme } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { planForList, type ListPlan } from '@/lib/list-plan';
 import { markShoppingClosed, markShoppingDone, takePendingReview } from '@/lib/review-prompt';
+import { clearShareHint, SHARE_HINT_KEY } from '@/lib/share-hint';
 import { commitUndo, undoNow } from '@/lib/undo';
 
 // Große Systemschrift (1,3) wie auf dem Handy des Betreibers.
@@ -63,7 +64,10 @@ const mockState = {
   cart: lines,
   checked: [] as string[],
   lists: [{ id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines, checked: [], createdAt: '2026-12-01' }],
-  activeList: { id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines, checked: [] as string[], createdAt: '2026-12-01' },
+  activeList: {
+    id: 'l1', name: 'Wocheneinkauf', emoji: '🛒', lines, checked: [] as string[], createdAt: '2026-12-01',
+    shared: undefined as undefined | { listId: string; householdId: string },
+  },
   activeStoreIds: ['lidl', 'rewe'],
   nearby: null,
   planChoice: { kind: 'auto' },
@@ -80,9 +84,20 @@ const mockState = {
   setQuantity: jest.fn(),
 };
 let mockReadOnly = false;
+type Member = { householdId: string; userId: string; displayName: string; role: 'admin' | 'mitglied' };
+const mockFamily = {
+  households: [] as { id: string; name: string; emoji: string; kind: string }[],
+  members: [] as Member[],
+  personalHouseholdId: undefined as string | undefined,
+  session: null as null | { user: { id: string } },
+  itemMeta: {} as Record<string, Record<string, { addedBy: string | null; checkedBy: string | null }>>,
+};
 jest.mock('@/state/app-state', () => ({ useAppState: () => mockState }));
 jest.mock('@/state/family-state', () => ({
-  useFamily: () => ({ households: [], syncStatus: {}, itemMeta: {}, memberName: () => undefined, session: null, limits: {}, isReadOnly: () => mockReadOnly }),
+  useFamily: () => ({
+    syncStatus: {}, limits: {}, isReadOnly: () => mockReadOnly, ...mockFamily,
+    memberName: (id: string) => mockFamily.members.find((member) => member.userId === id)?.displayName,
+  }),
 }));
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
@@ -98,8 +113,13 @@ import ListScreen from '@/app/(tabs)/warenkorb';
 
 afterEach(() => applyColorScheme('light'));
 
+beforeEach(() => clearShareHint());
+
 afterEach(() => {
   mockReadOnly = false;
+  mockState.cart = lines;
+  mockState.activeList.shared = undefined;
+  Object.assign(mockFamily, { households: [], members: [], personalHouseholdId: undefined, session: null, itemMeta: {} });
   mockState.checked = [];
   mockState.setQuantity.mockClear();
   mockState.setPlanChoice.mockClear();
@@ -143,11 +163,14 @@ test('switches between a three-store cart and the honest single-store subtotal',
   }
 });
 
-// UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“, der Umschalter klein darunter.
-test('header: „Korb“ with the menu „…“ and a small switch „Einkauf · Favoriten“; no other buttons in the header', async () => {
+// UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit „Teilen“ und dem Menü „…“, der Umschalter klein darunter.
+test('header: „Korb“ with „Teilen“ and the menu „…“ and a small switch „Einkauf · Favoriten“', async () => {
   await render(<ListScreen />);
   expect(screen.getByText('Korb')).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: 'Korb teilen' })).not.toBeOnTheScreen();
+  const share = screen.getByRole('button', { name: 'Korb teilen' });
+  expect(within(share).getByText('Teilen')).toBeOnTheScreen();
+  const json = JSON.stringify(screen.toJSON());
+  expect(json.indexOf('"Korb teilen"')).toBeLessThan(json.indexOf('"Mehr zum Korb"'));
   expect(screen.queryByLabelText('Favoriten')).not.toBeOnTheScreen();
 
   const switcher = screen.getByLabelText('Ansicht im Korb');
@@ -156,8 +179,17 @@ test('header: „Korb“ with the menu „…“ and a small switch „Einkauf �
   expect(within(switcher).getByRole('tab', { name: 'Favoriten' })).not.toBeSelected();
 });
 
+// docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 1.
+test('„Teilen“ in the header opens the sheet „Korb teilen“; the menu no longer has „Korb teilen“', async () => {
+  await render(<ListScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Korb teilen' }));
+  expect(router.push).toHaveBeenCalledWith({ pathname: '/liste-teilen/[id]', params: { id: 'l1' } });
+  await openMenu();
+  expect(screen.getAllByRole('button', { name: 'Korb teilen' })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Körbe verwalten' })).toBeOnTheScreen();
+});
+
 test.each([
-  ['Korb teilen', { pathname: '/liste-teilen/[id]', params: { id: 'l1' } }],
   ['Körbe verwalten', '/listen'],
   ['Bon scannen', '/kassenbon'],
   ['Läden wählen', '/marktvergleich'],
@@ -165,7 +197,7 @@ test.each([
 ])('the menu „…“ leads to „%s“', async (label, target) => {
   await render(<ListScreen />);
   await openMenu();
-  const entries = ['Korb teilen', 'Körbe verwalten', 'Bon scannen', 'Läden wählen', 'Karte', 'Korb leeren'];
+  const entries = ['Körbe verwalten', 'Bon scannen', 'Läden wählen', 'Karte', 'Korb leeren'];
   const json = JSON.stringify(screen.toJSON());
   const at = entries.map((entry) => json.indexOf(`"${entry}"`));
   expect(at.every((index, position) => index > -1 && (position === 0 || index > at[position - 1]))).toBe(true);
@@ -294,6 +326,92 @@ test('a read-only list: no − and +, no removing, no „Korb leeren“, no „A
   expect(screen.queryByText('Artikel hinzufügen')).not.toBeOnTheScreen();
   await openMenu();
   expect(screen.queryByText('Korb leeren')).not.toBeOnTheScreen();
+});
+
+// docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 3 und 4.
+describe('Gemeinsam einkaufen im Korb', () => {
+  const HINT = 'Zusammen einkaufen?';
+  const shareWithGroup = () => {
+    mockState.activeList.shared = { listId: 's1', householdId: 'h1' };
+    Object.assign(mockFamily, {
+      personalHouseholdId: 'p1',
+      session: { user: { id: 'me' } },
+      households: [{ id: 'h1', name: 'WG Gartenstraße', emoji: '🛋️', kind: 'wg' }],
+      members: [
+        { householdId: 'h1', userId: 'me', displayName: 'Ich', role: 'admin' },
+        { householdId: 'h1', userId: 'u2', displayName: 'Anna', role: 'mitglied' },
+        { householdId: 'h1', userId: 'u3', displayName: 'Ben Meier', role: 'mitglied' },
+        { householdId: 'h1', userId: 'u4', displayName: 'cem', role: 'mitglied' },
+      ],
+      itemMeta: { s1: { a: { addedBy: 'u2', checkedBy: null }, b: { addedBy: 'me', checkedBy: null } } },
+    });
+  };
+
+  test.each(['light', 'dark'] as const)('a hint card from 3 articles, below the result card and above the articles (%s)', async (scheme) => {
+    applyColorScheme(scheme);
+    await render(<ListScreen />);
+    expect(screen.getByText(HINT)).toBeOnTheScreen();
+    expect(screen.getByText('Teile den Korb mit jemandem aus deinem Haushalt. Neue Artikel und Haken seht ihr beide sofort.')).toBeOnTheScreen();
+    const json = JSON.stringify(screen.toJSON());
+    expect(json.indexOf('"Einkaufen"')).toBeLessThan(json.indexOf(HINT));
+    expect(json.indexOf(HINT)).toBeLessThan(json.indexOf('Spaghetti'));
+    expect(json.indexOf('"Jemanden einladen"')).toBeLessThan(json.indexOf('"Schließen"'));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Jemanden einladen' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/liste-teilen/[id]', params: { id: 'l1', start: 'gemeinsam' } });
+  });
+
+  test('„Schließen“ hides the card for good', async () => {
+    const first = await render(<ListScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByText(HINT)).not.toBeOnTheScreen();
+    expect(await AsyncStorage.getItem(SHARE_HINT_KEY)).toBe('1');
+    await first.unmount();
+    await render(<ListScreen />);
+    expect(screen.queryByText(HINT)).not.toBeOnTheScreen();
+  });
+
+  test('no card below 3 articles', async () => {
+    mockState.cart = lines.slice(0, 2);
+    await render(<ListScreen />);
+    expect(screen.queryByText(HINT)).not.toBeOnTheScreen();
+    mockState.cart = lines.slice(0, 3);
+    await render(<ListScreen />);
+    expect(screen.getByText(HINT)).toBeOnTheScreen();
+  });
+
+  test('a Korb only in the own account still gets the card', async () => {
+    mockState.activeList.shared = { listId: 's1', householdId: 'p1' };
+    Object.assign(mockFamily, { personalHouseholdId: 'p1', session: { user: { id: 'me' } } });
+    await render(<ListScreen />);
+    expect(screen.getByText(HINT)).toBeOnTheScreen();
+    expect(screen.queryByText(/^Gemeinsam mit/)).not.toBeOnTheScreen();
+  });
+
+  test('a shared Korb: no card, „Gemeinsam mit Anna und 2 weiteren“ with initials, „von Anna“ at her article', async () => {
+    shareWithGroup();
+    await render(<ListScreen />);
+    expect(screen.queryByText(HINT)).not.toBeOnTheScreen();
+    const together = screen.getByRole('button', { name: 'Gemeinsam mit Anna und 2 weiteren' });
+    for (const initials of ['A', 'BM', 'C']) expect(within(together).getByText(initials)).toBeOnTheScreen();
+    expect(within(together).queryByText('I')).not.toBeOnTheScreen();
+    await fireEvent.press(together);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/familie/[id]', params: { id: 'h1' } });
+
+    expect(screen.getByText(/von Anna$/)).toBeOnTheScreen();
+    expect(screen.queryByText(/von Ich/)).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^1 × TEST Spaghetti.*von Anna/ })).toBeOnTheScreen();
+  });
+
+  test('a shared Korb with one other person: „Gemeinsam mit Anna“; before anyone joined: the group', async () => {
+    shareWithGroup();
+    mockFamily.members = mockFamily.members.slice(0, 2);
+    const view = await render(<ListScreen />);
+    expect(screen.getByRole('button', { name: 'Gemeinsam mit Anna' })).toBeOnTheScreen();
+    mockFamily.members = mockFamily.members.slice(0, 1);
+    await view.rerender(<ListScreen />);
+    expect(screen.getByRole('button', { name: 'Gemeinsam mit 🛋️ WG Gartenstraße' })).toBeOnTheScreen();
+  });
 });
 
 describe('Bitte um Bewertung nach dem Einkauf (Regel wie auf dem iPhone)', () => {

@@ -39,8 +39,7 @@ const renderOnboarding = () => render(
 );
 
 async function toLocationStep() {
-  await fireEvent.press(await screen.findByText('Weiter'));
-  await fireEvent.press(await screen.findByText('Weiter'));
+  for (let slide = 0; slide < 3; slide += 1) await fireEvent.press(await screen.findByText('Weiter'));
   await fireEvent.press(await screen.findByText("Los geht's"));
 }
 

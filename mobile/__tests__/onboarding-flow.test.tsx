@@ -59,34 +59,47 @@ test('with a searched location the setup continues at „Märkte“ with all sto
   expect(mockState.toggleStore).toHaveBeenCalledWith('lidl');
 });
 
-test('the back key goes Märkte → Standort → slide 3 → slide 2, the system takes over on slide 1', async () => {
+test('the back key goes Märkte → Standort → slide 4 → slide 3 …, the system takes over on slide 1', async () => {
   await render(<Onboarding />);
   expect(await pressBack()).toBe(true);
   expect(screen.getByText('PLZ-Formular')).toBeOnTheScreen();
   // Die Fortschrittsleiste steht auch beim Standort.
   expect(screen.getByLabelText('Schritt 1 von 2')).toBeOnTheScreen();
   expect(await pressBack()).toBe(true);
-  expect(screen.getByLabelText('Seite 3 von 3')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Seite 4 von 4')).toBeOnTheScreen();
   expect(screen.getByText("Los geht's")).toBeOnTheScreen();
   expect(await pressBack()).toBe(true);
-  expect(screen.getByLabelText('Seite 2 von 3')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Seite 3 von 4')).toBeOnTheScreen();
   expect(await pressBack()).toBe(true);
-  expect(screen.getByLabelText('Seite 1 von 3')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Seite 2 von 4')).toBeOnTheScreen();
+  expect(await pressBack()).toBe(true);
+  expect(screen.getByLabelText('Seite 1 von 4')).toBeOnTheScreen();
   expect(await pressBack()).toBe(false);
 });
 
 test('the intro has no theme choice („Darstellung“)', async () => {
   mockState.storesFromOsm = false;
   await render(<Onboarding />);
-  expect(screen.getByLabelText('Seite 1 von 3')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Seite 1 von 4')).toBeOnTheScreen();
   expect(screen.queryByText(/Darstellung/)).not.toBeOnTheScreen();
   // Folie 2 ist noch verborgen (nur die sichtbare Folie liest TalkBack vor).
   expect(screen.getByText(/ob ein Markt reicht/, { includeHiddenElements: true })).toBeTruthy();
   expect(screen.queryByText(/Darstellung/, { includeHiddenElements: true })).toBeNull();
 });
 
+// docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 5: neue Folie nach „Einkauf clever aufteilen“.
+test('slide 3 is „Gemeinsam einkaufen“, right after „Einkauf clever aufteilen“', async () => {
+  mockState.storesFromOsm = false;
+  await render(<Onboarding />);
+  const titles = screen.getAllByRole('header', { includeHiddenElements: true }).map((node) => node.props.children);
+  expect(titles).toEqual(['Angebote vergleichen, bevor du losgehst', 'Einkauf clever aufteilen', 'Gemeinsam einkaufen', 'Ehrliche Preise mit Datum']);
+  expect(screen.getByText('Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort.', {
+    includeHiddenElements: true,
+  })).toBeTruthy();
+});
+
 // Durchgang 13.12.: „Preise sind Beobachtungen, im Markt kann er abweichen.“ – Bezug falsch; wie auf dem iPhone.
-test('slide 3 says „im Markt kann der Preis abweichen“', async () => {
+test('the last slide says „im Markt kann der Preis abweichen“', async () => {
   mockState.storesFromOsm = false;
   await render(<Onboarding />);
   expect(

@@ -102,6 +102,7 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
               `${item.quantity} × ${title}, ${product.packageSize}${isChecked ? ', erledigt' : ''}`,
               product.imageAi ? 'KI-Bild der Packung' : undefined,
               note,
+              person,
               item.lineTotal !== undefined ? `${formatEuro(item.lineTotal)}${dated ? `, ${observationText(dated)}` : ''}` : undefined,
             ].filter(Boolean).join('. ')}
             accessibilityHint={readOnly ? 'Preise ansehen' : 'Preise ansehen oder entfernen'}
@@ -117,7 +118,7 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
             <AppText size={13} color={Colors.textSecondary}>{product.packageSize}</AppText>
             {note || person ? (
               <AppText size={12} numberOfLines={2} weight={observation ? 'regular' : 'bold'} color={observation ? Colors.textSecondary : Colors.warningText}>
-                {note}{person}
+                {[note, person].filter(Boolean).join(' · ')}
               </AppText>
             ) : null}
           </Pressable>

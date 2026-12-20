@@ -49,6 +49,31 @@ export type HouseholdLimit = {
 
 export const PLUS_MEMBER_LIMIT = 6;
 export const READ_ONLY_LIST_TEXT = 'Nur lesen – mit Plus wieder bearbeitbar';
+export const GROUP_FULL_TEXT = `Diese Gruppe hat schon ${PLUS_MEMBER_LIMIT} Mitglieder.`;
+
+// „Gemeinsam bearbeiten“ ohne Gruppe: diese Gruppe entsteht ohne weitere Abfrage
+// (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 2).
+export const DEFAULT_GROUP = { name: 'Mein Haushalt', kind: 'familie', emoji: '🏠' } as const satisfies Pick<Household, 'name' | 'kind' | 'emoji'>;
+
+// Einladung per Nachricht: Web-Link (wie auf korblo.de, öffnet sich auf jedem Gerät), in der App gilt der Code.
+export function inviteMessage(groupName: string, code: string): string {
+  const link = `https://korblo.de/app/?einladung=${code}`;
+  return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`;
+}
+
+// „Gemeinsam mit Anna“ bzw. „Gemeinsam mit Anna und 2 weiteren“ (Punkt 4). Solange noch niemand
+// beigetreten ist, steht dort die Gruppe.
+export function sharedWithText(names: readonly string[], group?: Pick<Household, 'name' | 'emoji'>): string {
+  if (names.length === 0) return `Gemeinsam mit ${group ? `${group.emoji} ${group.name}` : 'deiner Gruppe'}`;
+  if (names.length === 1) return `Gemeinsam mit ${names[0]}`;
+  return `Gemeinsam mit ${names[0]} und ${names.length - 1} weiteren`;
+}
+
+// Initialen für die kleinen Kreise: „Anna“ → „A“, „anna.mueller“ → „AM“.
+export function initials(name: string): string {
+  const parts = name.trim().split(/[\s._-]+/).filter(Boolean).slice(0, 2);
+  return parts.map((part) => Array.from(part)[0].toLocaleUpperCase('de-DE')).join('') || '?';
+}
 
 export function parseHouseholdLimits(data: unknown): Record<string, HouseholdLimit> {
   if (!Array.isArray(data)) return {};
@@ -114,7 +139,7 @@ export function familyErrorText(error: unknown): string {
   if (message.includes('plus_required')) return PLUS_REQUIRED_TEXT;
   if (message.includes('too many groups')) return 'Mit Plus kannst du in bis zu 3 Gruppen sein.';
   if (message.includes('invalid or expired code')) return 'Der Code ist ungültig oder abgelaufen.';
-  if (message.includes('household full')) return 'Diese Gruppe hat schon 6 Mitglieder.';
+  if (message.includes('household full')) return GROUP_FULL_TEXT;
   if (message.includes('not authenticated')) return 'Bitte melde dich zuerst an.';
   if (message.includes('Network request failed') || message.includes('fetch')) return 'Keine Verbindung. Versuch es gleich noch einmal.';
   return 'Das hat nicht geklappt. Versuch es gleich noch einmal.';

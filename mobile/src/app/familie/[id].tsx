@@ -10,6 +10,7 @@ import { listRoute } from '@/lib/cloud-lists';
 import {
   createInvite,
   familyErrorText,
+  inviteMessage,
   isGroupFull,
   isPlusRequiredError,
   isReadOnlyList,
@@ -64,11 +65,7 @@ export default function GroupScreen() {
   const invite = () =>
     run(async () => {
       const code = await createInvite(household.id);
-      // Web-Link (wie auf korblo.de): öffnet sich auf jedem Gerät; in der App gilt der Code.
-      const link = `https://korblo.de/app/?einladung=${code}`;
-      await Share.share({
-        message: `Komm in unsere Korblo-Gruppe „${household.name}“! Dann haben wir dieselben Körbe.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`,
-      });
+      await Share.share({ message: inviteMessage(household.name, code) });
     });
 
   const shareList = (list: (typeof unsharedLists)[number]) => {

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { SharedWith } from '@/components/shared-basket';
 import { AppText, Card, ContentTitle, DisplayText, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { partialTotalLabel, planForList, planHeadline, type ListPlan } from '@/lib/list-plan';
@@ -35,7 +36,9 @@ export function HomeBasket() {
 }
 
 function CurrentBasket() {
-  const { cart, getStore } = useAppState();
+  const { cart, getStore, lists, activeListId } = useAppState();
+  // Geteilter Korb: „Gemeinsam mit Anna“ wie im Korb-Kopf (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
+  const shared = lists.find((list) => list.id === activeListId)?.shared;
   const { plan, loading } = useListPlan();
   const count = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
   const priced = !loading && plan && plan.storeIds.length > 0;
@@ -59,6 +62,7 @@ function CurrentBasket() {
         {priced ? <DisplayText size={24}>{formatEuro(plan.total)}</DisplayText> : null}
       </Pressable>
       {partial ? <SupportingText weight="bold">{partial}</SupportingText> : null}
+      {shared ? <SharedWith list={{ shared }} surface={Colors.card} /> : null}
       <Pressable
         onPress={() => router.push('/einkaufsmodus')}
         accessibilityRole="button"

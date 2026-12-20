@@ -72,7 +72,7 @@ function RankRow({ place, name, total }: { place: number; name: string; total: n
   );
 }
 
-// Ein „Gerät“ mit derselben Liste: zeigt, dass App und Website den gleichen Stand haben.
+// Ein Korb bei zwei Personen: zeigt, dass beide denselben Stand sehen.
 function DeviceList({ label, icon }: { label: string; icon: IconName }) {
   return (
     <View style={{ flex: 1, borderRadius: Radius.row, backgroundColor: Colors.card, padding: 10, gap: 8 }}>
@@ -152,20 +152,20 @@ export const TUTORIAL_CARDS: TutorialCard[] = [
   {
     key: 'teilen',
     tint: 'lavender',
-    title: 'Teilen und Konto',
-    text: 'Mit „Korb teilen“ kauft die Familie mit. Mit Konto ist dein Korb auch auf korblo.de.',
+    title: 'Gemeinsam einkaufen',
+    text: 'Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort.',
     visual: () => (
       <View style={{ alignSelf: 'stretch', gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <DeviceList label="App" icon={{ ios: 'iphone', android: 'smartphone', web: 'smartphone' }} />
+          <DeviceList label="Du" icon={{ ios: 'person.fill', android: 'person', web: 'person' }} />
           <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.card }}>
             <Icon name={{ ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' }} size={15} color={Colors.green} />
           </View>
-          <DeviceList label="korblo.de" icon={{ ios: 'globe', android: 'language', web: 'language' }} />
+          <DeviceList label="Anna" icon={{ ios: 'person.fill', android: 'person', web: 'person' }} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.pill, backgroundColor: Colors.card }}>
-          <Icon name={{ ios: 'square.and.arrow.up', android: 'ios_share', web: 'ios_share' }} size={13} color={Colors.text} />
-          <AppText weight="bold" size={12}>Korb teilen</AppText>
+          <Icon name={{ ios: 'person.2.fill', android: 'group', web: 'group' }} size={13} color={Colors.text} />
+          <AppText weight="bold" size={12}>Teilen</AppText>
         </View>
       </View>
     ),
@@ -267,7 +267,7 @@ export function Tutorial({ onClose, cards = TUTORIAL_CARDS }: { onClose: (comple
 export function TutorialHint() {
   const { tutorialHint, markTutorialSeen } = useAppState();
   if (!tutorialHint) return null;
-  const text = tutorialHint === 'updated' ? 'Die Einführung ist jetzt kürzer.' : `${TUTORIAL_CARDS.length} Karten, etwa eine Minute.`;
+  const text = tutorialHint === 'updated' ? 'Jetzt mit „Gemeinsam einkaufen“.' : `${TUTORIAL_CARDS.length} Karten, etwa eine Minute.`;
   return (
     <View style={{ marginHorizontal: PAGE, gap: Spacing.two, padding: Spacing.four, borderRadius: Radius.large, backgroundColor: pastel('lavender') }}>
       <View style={{ gap: 2 }}>

@@ -24,6 +24,12 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
     title: 'Einkauf clever aufteilen',
     text: 'Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
   },
+  // docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 5.
+  {
+    icon: { ios: 'person.2.fill', android: 'group', web: 'group' },
+    title: 'Gemeinsam einkaufen',
+    text: 'Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort.',
+  },
   {
     icon: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },
     title: 'Ehrliche Preise mit Datum',
@@ -33,7 +39,7 @@ const SLIDES: { icon?: IconName; title: string; text: string }[] = [
 
 const LAST_SLIDE = SLIDES.length - 1;
 
-// Kurzer Start: drei Folien, dann Standort und Märkte (beides optional), danach direkt Start.
+// Kurzer Start: vier Folien, dann Standort und Märkte (beides optional), danach direkt Start.
 // Die kurze Einführung kommt einmal als Hinweis-Karte auf Start. Ohne Darstellungswahl: Der Wechsel
 // Hell/Dunkel baut die App neu auf und flackerte hier (Profil → Darstellung).
 // Fortsetzbar: Mit gesuchtem Standort beginnt die Einrichtung bei „Märkte“. Die Zurücktaste geht

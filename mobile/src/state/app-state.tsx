@@ -13,6 +13,7 @@ import type { ListPlan, PlanChoice } from '@/lib/list-plan';
 import { readStoredPriceCache, writeStoredPriceCache } from '@/lib/price-cache';
 import { clearOftenBought, noteBought } from '@/lib/often-bought';
 import { clearRecentProducts } from '@/lib/recent-products';
+import { clearShareHint, SHARE_HINT_KEY } from '@/lib/share-hint';
 import { loadRealProducts } from '@/lib/prices';
 import { hydrateCatalogProducts } from '@/lib/catalog';
 import { waitForStartGate } from '@/lib/start-gate';
@@ -183,7 +184,7 @@ const FIRST_LIST_ID = 'wocheneinkauf';
 const SAVE_DEBOUNCE_MS = 300;
 // Eigene Module mit eigenem Speicher („Zuletzt angesehen“, Ansicht Kacheln/Liste, Bitte um Bewertung): „Alle Daten löschen“
 // entfernt auch sie, nur über die Schlüssel.
-const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1', 'korblo-review-v1', 'korblo-often-bought-v1'];
+const OTHER_STORAGE_KEYS = ['korblo-recent-products-v1', 'korblo-view-v1', 'korblo-review-v1', 'korblo-often-bought-v1', SHARE_HINT_KEY];
 // Standard-Marktwahl einer Liste: immer dasselbe Objekt, damit sich der Kontextwert nicht ohne Grund ändert.
 const AUTO_CHOICE: PlanChoice = { kind: 'auto' };
 
@@ -359,7 +360,8 @@ export function clearListContent(lists: ShoppingList[], listId: string): Shoppin
 // Fassung kennt, bekommt den Hinweis auf Start dann noch einmal.
 // 1: erste Fassung (8 Karten). 2: Karte „Dein Konto“ (Listen in App und auf korblo.de).
 // 3: kürzere Einführung (5 Karten, ohne Darstellungswahl).
-export const TUTORIAL_VERSION = 3;
+// 4: Karte „Gemeinsam einkaufen“ statt „Teilen und Konto“ (docs/UX_V3_EINFACH.md, 19.12.2026).
+export const TUTORIAL_VERSION = 4;
 
 // Ältere Stände kennen nur „gesehen ja/nein“: gesehen heißt Fassung 1.
 function restoreTutorialVersion(saved: SavedState): number {
@@ -718,6 +720,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       // „Zuletzt angesehen“ auch in der laufenden App leeren, nicht erst nach dem Neustart.
       clearRecentProducts();
       clearOftenBought();
+      clearShareHint();
       setState(initialState);
     },
     completeOnboarding: () => setState((current) => ({ ...current, onboarded: true })),

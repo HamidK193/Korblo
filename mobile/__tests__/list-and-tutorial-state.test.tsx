@@ -286,9 +286,9 @@ describe('AppStateProvider', () => {
 describe('Fassung der Einführung und letzte Suchen', () => {
   const wrapper = ({ children }: { children: ReactNode }) => <AppStateProvider>{children}</AppStateProvider>;
 
-  test('TUTORIAL_VERSION 3 (kürzere Einführung): wer Fassung 2 kennt, bekommt den Hinweis erneut', () => {
-    expect(TUTORIAL_VERSION).toBe(3);
-    expect(showTutorialHint({ onboarded: true, tutorialVersion: 2 })).toBe('updated');
+  test('TUTORIAL_VERSION 4 (Karte „Gemeinsam einkaufen“): wer Fassung 3 kennt, bekommt den Hinweis erneut', () => {
+    expect(TUTORIAL_VERSION).toBe(4);
+    expect(showTutorialHint({ onboarded: true, tutorialVersion: 3 })).toBe('updated');
   });
 
   test('es bleiben die 8 letzten Suchen (wie Website und Konzept), neueste zuerst', async () => {

@@ -7,6 +7,7 @@ import { BasketRow } from '@/components/basket-row';
 import FavoritesScreen from '@/components/list-favorites';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
+import { openShareSheet, ShareButton, ShareHintCard, SharedWith } from '@/components/shared-basket';
 import { AppText, ContentTitle, DisplayText, Icon, Kicker, MetaTag, ObservedDate, RoundButton, Segmented, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, Inset, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
@@ -17,6 +18,7 @@ import { READ_ONLY_LIST_TEXT } from '@/lib/family';
 import { coverageText, partialTotalLabel, planAlternatives, planHeadline, type ListPlan, type PlanAlternative, type PlanItem } from '@/lib/list-plan';
 import { cheapestPrice, formatEuro, formatKm, scopedToNearby, type CartLine } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
+import { showShareHint, useShareHintDismissed } from '@/lib/share-hint';
 import { offerUndo } from '@/lib/undo';
 import { knownProducts, useListPlan } from '@/lib/use-basket';
 import { useReviewAfterShopping } from '@/lib/use-review-prompt';
@@ -35,15 +37,19 @@ const KICKER_GAP = { marginTop: 2, marginBottom: -4 };
 const STAPLES = ['milk_15', 'butter_250', 'bananas_1kg', 'pasta_500', 'eggs_10'];
 
 // Hinweis bei Listen im Konto, nur mit Anlass (UX v3, Regel 4): wenn der Abgleich gerade nicht klappt.
+function useSyncError(): boolean {
+  const { activeList } = useAppState();
+  const { syncStatus } = useFamily();
+  return Boolean(activeList.shared && syncStatus[activeList.shared.listId]?.error);
+}
+
 function SyncLine() {
   const { activeList } = useAppState();
-  const { households, syncStatus, personalHouseholdId } = useFamily();
-  if (!activeList.shared || !syncStatus[activeList.shared.listId]?.error) return null;
+  const { households, personalHouseholdId } = useFamily();
+  const error = useSyncError();
+  if (!error || !activeList.shared) return null;
   const personal = listRoute(activeList, personalHouseholdId) === 'personal';
   const household = personal ? undefined : households.find((item) => item.id === activeList.shared?.householdId);
-  const status = syncStatus[activeList.shared.listId];
-  const time = status?.syncedAt ? new Date(status.syncedAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : undefined;
-  const synced = time ? ` · synchronisiert ${time}` : '';
   return (
     <Pressable
       // Führt zum Konto bzw. zur Gruppe; ohne bekannte Gruppe ist die Zeile nur Text.
@@ -52,18 +58,14 @@ function SyncLine() {
         if (personal) router.push('/konto');
         else if (household) router.push({ pathname: '/familie/[id]', params: { id: household.id } });
       }}
-      style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: status?.error ? Colors.warningSoft : Colors.greenSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
+      style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, backgroundColor: Colors.warningSoft, borderRadius: Radius.pill, paddingHorizontal: Inset.compact, paddingVertical: Inset.stepperV }}>
       <Icon
         name={personal ? { ios: 'icloud.fill', android: 'cloud_done', web: 'cloud_done' } : { ios: 'person.2.fill', android: 'group', web: 'group' }}
         size={14}
-        color={status?.error ? Colors.warning : Colors.green}
+        color={Colors.warning}
       />
-      <AppText size={12} weight="semibold" color={status?.error ? Colors.warningText : Colors.green} style={{ flex: 1 }}>
-        {status?.error
-          ? 'Abgleich gerade nicht möglich – Änderungen werden nachgeholt'
-          : personal
-            ? `In deinem Konto${synced}`
-            : `Gemeinsam mit ${household ? `${household.emoji} ${household.name}` : 'deiner Gruppe'}${synced}`}
+      <AppText size={12} weight="semibold" color={Colors.warningText} style={{ flex: 1 }}>
+        Abgleich gerade nicht möglich – Änderungen werden nachgeholt
       </AppText>
     </Pressable>
   );
@@ -79,8 +81,9 @@ function ReadOnlyNote() {
 type BasketView = 'liste' | 'favoriten';
 const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', label: 'Einkauf' }, { value: 'favoriten', label: 'Favoriten' }];
 
-// Kopf nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ und das Menü „…“, darunter klein der
-// Umschalter „Einkauf · Favoriten“. Der Korbname steht nur bei mehr als einem Korb da.
+// Kopf nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“, der Knopf „Teilen“ und das Menü „…“,
+// darunter „Gemeinsam mit …“ bei geteilten Körben und klein der Umschalter „Einkauf · Favoriten“. Der Korbname
+// steht nur bei mehr als einem Korb da.
 function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
@@ -94,8 +97,10 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
             {lists.length > 1 ? `${activeList.emoji} ${activeList.name} · ` : ''}{subtitle}
           </SupportingText>
         </View>
+        <ShareButton onPress={() => openShareSheet(activeList.id)} />
         <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label="Mehr zum Korb" onPress={onMenu} />
       </View>
+      {view === 'liste' ? <SharedWith list={activeList} /> : null}
       <Segmented label="Ansicht im Korb" options={VIEW_OPTIONS} value={view} onChange={onView} compact />
       {view === 'liste' ? (
         <>
@@ -107,13 +112,11 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
   );
 }
 
-// Menü „…“: Korb teilen, Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter, was den Korb leert.
+// Menü „…“: Körbe verwalten, Bon scannen, Läden wählen, Karte; darunter, was den Korb leert. „Korb teilen“
+// steht seit 19.12.2026 als eigener Knopf „Teilen“ im Kopf.
 function useBasketMenu(extra: readonly BasketMenuItem[] = []) {
-  const { activeList } = useAppState();
   const [open, setOpen] = useState(false);
   const main: BasketMenuItem[] = [
-    { label: 'Korb teilen', icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
-      onPress: () => router.push({ pathname: '/liste-teilen/[id]', params: { id: activeList.id } }) },
     { label: 'Körbe verwalten', icon: { ios: 'list.bullet', android: 'list', web: 'list' }, onPress: () => router.push('/listen') },
     { label: 'Bon scannen', icon: { ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }, onPress: () => router.push('/kassenbon') },
     { label: 'Läden wählen', icon: { ios: 'storefront', android: 'storefront', web: 'storefront' }, onPress: () => router.push('/marktvergleich') },
@@ -440,8 +443,10 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   onUndo: () => void;
 }) {
   const { cart, checked, clearChecked, clearList, activeList, setQuantity, replaceListContent } = useAppState();
-  const { itemMeta, memberName, session, isReadOnly } = useFamily();
+  const { itemMeta, memberName, session, isReadOnly, personalHouseholdId } = useFamily();
   const readOnly = isReadOnly(activeList);
+  const syncError = useSyncError();
+  const hintDismissed = useShareHintDismissed();
   const { plan, products, loading } = useListPlan();
   const top = useAndroidInsets().top;
   const meta = activeList.shared ? itemMeta[activeList.shared.listId] : undefined;
@@ -457,12 +462,12 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   ];
   const { openMenu, menu } = useBasketMenu(extra);
 
-  // Bei gemeinsamen Listen: wer etwas hinzugefuegt bzw. abgehakt hat (nicht man selbst).
+  // Bei gemeinsamen Körben klein „von Anna“: wer etwas hinzugefügt bzw. abgehakt hat (nicht man selbst).
   const personLabel = (entry: { addedBy: string | null; checkedBy: string | null } | undefined, isChecked: boolean) => {
     const userId = isChecked ? entry?.checkedBy : entry?.addedBy;
     if (!userId || userId === session?.user.id) return '';
     const name = memberName(userId);
-    return name ? ` · ${isChecked ? 'abgehakt' : 'von'} ${name}` : '';
+    return name ? `von ${name}` : '';
   };
 
   if (cart.length === 0 || !plan) {
@@ -485,6 +490,13 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   // „4 Artikel“ zählt Zeilen, nicht Packungen.
   const subtitle = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
   const demo = !loading && plan.items.some((item) => (item.observation ?? item.elsewhere)?.demo);
+  // Einmalige Hinweis-Karte „Zusammen einkaufen?“ (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
+  const shareHint = showShareHint({
+    itemCount: cart.length,
+    shared: listRoute(activeList, personalHouseholdId) === 'group',
+    dismissed: hintDismissed,
+    otherHint: syncError || readOnly,
+  });
 
   return (
     <ScrollView
@@ -495,6 +507,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
       <ListHeader subtitle={subtitle} view="liste" onView={onView} onMenu={openMenu} />
       {menu}
       <AnswerCard plan={plan} loading={loading} nameOf={nameOf} />
+      {shareHint ? <ShareHintCard onInvite={() => openShareSheet(activeList.id, true)} /> : null}
 
       <View style={{ gap: Spacing.two }}>
         {plan.items.map((item) => (
