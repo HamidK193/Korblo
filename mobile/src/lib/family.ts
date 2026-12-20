@@ -223,14 +223,27 @@ export async function loadSharedLists(): Promise<SharedList[]> {
   return data.map((row) => ({ id: row.id, householdId: row.household_id, name: row.name, emoji: row.emoji }));
 }
 
-export async function createSharedList(householdId: string, name: string, emoji: string): Promise<string> {
-  const { data, error } = await client()
-    .from('shared_lists')
-    .insert({ household_id: householdId, name: serverListName(name), emoji: serverListEmoji(emoji) })
-    .select('id')
-    .single();
-  if (error) throw error;
-  return data.id as string;
+export async function createSharedList(householdId: string, name: string, emoji: string, requestId?: string): Promise<string> {
+  const db = client();
+  const values = { household_id: householdId, name: serverListName(name), emoji: serverListEmoji(emoji) };
+  try {
+    const { data, error } = await db.from('shared_lists')
+      .insert(requestId ? { ...values, id: requestId } : values)
+      .select('id')
+      .single();
+    if (error) throw error;
+    return data.id as string;
+  } catch (failure) {
+    // Nach einer verlorenen Antwort kann der Korb schon existieren. Dieselbe UUID
+    // funktioniert auch dann, wenn inzwischen die Gruppen-Korbgrenze erreicht ist.
+    if (requestId) {
+      const confirmed = await db.from('shared_lists').select('id')
+        .eq('household_id', householdId).eq('id', requestId).maybeSingle()
+        .then(({ data, error }) => !error && data?.id === requestId, () => false);
+      if (confirmed) return requestId;
+    }
+    throw failure;
+  }
 }
 
 // Persönlichen Haushalt holen oder anlegen (idempotent, nur angemeldet).

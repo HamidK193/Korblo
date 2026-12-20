@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
@@ -19,6 +20,7 @@ export default function NewGroupBasketScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; plus: boolean }>();
   const saving = useRef(false);
+  const attempt = useRef<{ groupId: string; name: string; id: string } | undefined>(undefined);
   const focused = useRef(false);
 
   useFocusEffect(useCallback(() => {
@@ -29,10 +31,13 @@ export default function NewGroupBasketScreen() {
   const save = () => {
     const clean = name.trim();
     if (!group || !clean || saving.current) return;
+    if (attempt.current?.groupId !== group.id || attempt.current.name !== clean) {
+      attempt.current = { groupId: group.id, name: clean, id: randomUUID() };
+    }
     saving.current = true;
     setBusy(true);
     setError(undefined);
-    void createGroupBasket(group.id, clean)
+    void createGroupBasket(group.id, clean, attempt.current.id)
       .then(() => {
         if (focused.current) router.dismissTo('/warenkorb');
       })

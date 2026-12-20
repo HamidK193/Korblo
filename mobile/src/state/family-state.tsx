@@ -75,7 +75,7 @@ type FamilyState = {
   createGroup: (name: string, kind: HouseholdKind, emoji: string, displayName: string) => Promise<string>;
   joinGroup: (code: string, displayName: string) => Promise<string>;
   leaveGroup: (householdId: string) => Promise<void>;
-  createGroupBasket: (householdId: string, name: string) => Promise<void>;
+  createGroupBasket: (householdId: string, name: string, requestId: string) => Promise<void>;
   shareListWithGroup: (list: ShoppingList, householdId: string) => Promise<void>;
   openSharedList: (shared: SharedList) => Promise<void>;
 };
@@ -592,11 +592,11 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       }));
       await refresh();
     },
-    createGroupBasket: async (householdId, name) => {
+    createGroupBasket: async (householdId, name, requestId) => {
       if (!userId || !current || !groupIds.has(householdId)) throw new Error('not authenticated');
       const basketName = serverListName(name);
       const emoji = '🛒';
-      const id = await createSharedList(householdId, basketName, emoji);
+      const id = await createSharedList(householdId, basketName, emoji, requestId);
       if (signedInUser.current !== userId) throw new Error('not authenticated');
       const basket = { id, name: basketName, emoji, householdId };
       await openSharedList(basket);
