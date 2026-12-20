@@ -5229,6 +5229,26 @@
       "article_id": "f792f577-444c-5cc7-bdf3-15ba62ce0eae",
       "run": "studio-20261220-2005",
       "model": "imagegen"
+    },
+    "eigen_b3f436e5bb1152ddb7060ec2fe7e0588": {
+      "article_id": "b3f436e5-bb11-52dd-b706-0ec2fe7e0588",
+      "run": "studio-20261220-2010",
+      "model": "imagegen"
+    },
+    "eigen_e831f4ea749256248ea801aae891ecf2": {
+      "article_id": "e831f4ea-7492-5624-8ea8-01aae891ecf2",
+      "run": "studio-20261220-2010",
+      "model": "imagegen"
+    },
+    "eigen_8ccb1bd368d950e8ab7dbf0e621c41e5": {
+      "article_id": "8ccb1bd3-68d9-50e8-ab7d-bf0e621c41e5",
+      "run": "studio-20261220-2010",
+      "model": "imagegen"
+    },
+    "eigen_212c972f9eab594da483827de2b42a08": {
+      "article_id": "212c972f-9eab-594d-a483-827de2b42a08",
+      "run": "studio-20261220-2010",
+      "model": "imagegen"
     }
   }
 }
