@@ -78,7 +78,7 @@ struct ListScreen: View {
         }
     }
 
-    /// Überschrift mit Menü und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
+    /// Korbwechsel und Aktionen bleiben oberhalb des scrollbaren Inhalts erreichbar.
     private var header: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             let titleLayout = dynamicTypeSize.prefersStackedLayout
@@ -91,12 +91,6 @@ struct ListScreen: View {
                     menu
                 }
             }
-            Button { showsBaskets = true } label: {
-                Label(Wording.manageBaskets, systemImage: "basket")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .buttonStyle(.korbloSecondaryCompact)
-            .accessibilityIdentifier("list.manageBaskets")
             let partners = model.partners(of: model.activeBasket).map(\.displayName)
             if !partners.isEmpty {
                 Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {

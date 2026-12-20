@@ -42,9 +42,10 @@ final class ShareTogetherTests: XCTestCase {
         settle()
         attachScreenshot(of: app, named: "Korb-Hinweis-Teilen-\(appearance)")
 
-        XCTAssertTrue(app.buttons["list.manageBaskets"].waitForExistence(timeout: 5))
+        let picker = app.buttons["basket.title"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@", "Korb teilen")).count, 1)
-        app.buttons["list.manageBaskets"].tap()
+        picker.tap()
         XCTAssertTrue(app.navigationBars.buttons["Schließen"].waitForExistence(timeout: 5))
         app.navigationBars.buttons["Schließen"].tap()
 
@@ -99,9 +100,9 @@ final class ShareTogetherTests: XCTestCase {
 
     @MainActor
     private func createBasket(_ title: String, in app: XCUIApplication) {
-        let manage = app.buttons["list.manageBaskets"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 5))
-        manage.tap()
+        let picker = app.buttons["basket.title"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        picker.tap()
         app.buttons["basket.create"].tap()
         let name = app.alerts.textFields.firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5))

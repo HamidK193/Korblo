@@ -165,9 +165,7 @@ final class BasketUXTests: XCTestCase {
         let menu = app.buttons["list.menu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
         attachScreenshot(of: app, named: "UX-v3-Korb-hell")
-        let manage = app.buttons["list.manageBaskets"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 5))
-        manage.tap()
+        openManagement(in: app)
         let create = app.buttons["basket.create"]
         XCTAssertTrue(create.waitForExistence(timeout: 5))
         create.tap()
@@ -194,12 +192,35 @@ final class BasketUXTests: XCTestCase {
     }
 
     @MainActor
+    func testBasketHeaderAtStandardText() {
+        let app = launchApp(["--tab=Korb", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL"])
+        let title = app.buttons["basket.title"]
+        let share = app.buttons["list.share"]
+        let menu = app.buttons["list.menu"]
+        XCTAssertTrue(title.waitForExistence(timeout: 20))
+        XCTAssertTrue(title.isHittable)
+        XCTAssertTrue(share.isHittable)
+        XCTAssertTrue(menu.isHittable)
+        XCTAssertFalse(app.buttons["Körbe verwalten"].exists)
+        XCTAssertEqual(title.frame.midY, share.frame.midY, accuracy: 3)
+        XCTAssertEqual(share.frame.midY, menu.frame.midY, accuracy: 3)
+        XCTAssertLessThan(title.frame.maxX, share.frame.minX)
+        openManagement(in: app)
+    }
+
+    @MainActor
     func testBasketOverviewFromBasketAndProfileAtLargeText() {
         let app = launchApp(["--tab=Korb", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
-        let manage = app.buttons["list.manageBaskets"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 20))
-        XCTAssertTrue(manage.isHittable)
-        XCTAssertTrue(app.buttons["list.share"].isHittable)
+        let title = app.buttons["basket.title"]
+        let share = app.buttons["list.share"]
+        let menu = app.buttons["list.menu"]
+        XCTAssertTrue(title.waitForExistence(timeout: 20))
+        XCTAssertTrue(title.isHittable)
+        XCTAssertTrue(share.isHittable)
+        XCTAssertTrue(menu.isHittable)
+        XCTAssertFalse(app.buttons["Körbe verwalten"].exists)
+        XCTAssertLessThan(title.frame.maxY, share.frame.minY)
+        XCTAssertEqual(share.frame.midY, menu.frame.midY, accuracy: 3)
         createBasket("Proviant", in: app)
         createBasket("Wochenmarkt", in: app)
 
@@ -216,8 +237,8 @@ final class BasketUXTests: XCTestCase {
         previous.tap()
 
         XCTAssertTrue(app.tabBars.buttons["Korb"].isSelected)
-        XCTAssertEqual(app.buttons["basket.title"].label, "Proviant")
-        app.buttons["basket.title"].tap()
+        XCTAssertEqual(title.label, "Proviant")
+        title.tap()
         XCTAssertTrue(basketOverviewRow(named: "Proviant", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(basketOverviewRow(named: "Proviant", in: app).isSelected)
         let join = app.buttons["basket.join"]
@@ -329,9 +350,9 @@ final class BasketUXTests: XCTestCase {
 
     @MainActor
     private func openManagement(in app: XCUIApplication) {
-        let manage = app.buttons["list.manageBaskets"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 5))
-        manage.tap()
+        let title = app.buttons["basket.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
         XCTAssertTrue(app.buttons["basket.create"].waitForExistence(timeout: 5))
     }
 
