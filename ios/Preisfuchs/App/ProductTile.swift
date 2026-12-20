@@ -2,11 +2,14 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Produktkarte des Konzepts „Markt“ (Android `ProductCard`): weiße Karte, Foto, Name (höchstens zwei Zeilen),
-/// Packung in eigener Zeile, Preis und Rabatt, Kette links und Datum rechts. Der Korb-Knopf sitzt rund oben rechts
-/// halb auf der Kartenkante (`ProductCornerButton`); die Karte hält darüber Platz frei, damit er in Raster und Reihe
-/// weder abgeschnitten wird noch die Karte darüber berührt. Ohne Preis eine ruhige Karte mit „Noch kein Preis“ und
-/// „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster (`width: nil`) so breit wie die Spalte.
+/// Produktkarte des Konzepts „Markt“ (Android `ProductCard`) mit festen Fächern (docs/UX_V3_EINFACH.md, „Angebote
+/// auf Produktkarten einheitlich“): Bild mit dem Angebotsfeld oben links, Name mit Platz für zwei Zeilen, Packung,
+/// Preis in einer Zeile (Angebot in Aktion-Rot, daneben klein der Normalpreis durchgestrichen) und unten bündig der
+/// Fuß mit Kette, „Demo“ und Datum. Nur bei Schriftgrößen der Bedienungshilfen brechen Name, Packung und Preis um.
+/// Der Korb-Knopf sitzt rund oben rechts halb auf der Kartenkante (`ProductCornerButton`); die Karte hält darüber
+/// Platz frei, damit er in Raster und Reihe weder abgeschnitten wird noch die Karte darüber berührt. Ohne Preis eine
+/// ruhige Karte mit „Noch kein Preis“ und „Preis melden“. In Reihen zum Wischen 150 pt breit, im Raster
+/// (`width: nil`) so breit wie die Spalte. Raster und Reihe machen alle Karten einer Reihe gleich hoch.
 struct ProductTile: View {
     let model: PriceListModel
     let product: GroceryProduct
@@ -55,7 +58,8 @@ struct ProductTile: View {
             }
         }
         .frame(width: width)
-        .frame(maxWidth: width == nil ? .infinity : nil)
+        // Wächst auf die Höhe der höchsten Karte der Reihe (`ProductRail`, `ProductGrid`); der Fuß bleibt unten.
+        .frame(maxWidth: width == nil ? .infinity : nil, maxHeight: .infinity, alignment: .top)
         .korbloSurface()
         // Mitte des Knopfs auf der Oberkante, rechte Knopfkante 10 pt vor der rechten Kartenkante.
         .overlay(alignment: .topTrailing) {
@@ -69,55 +73,92 @@ struct ProductTile: View {
         }
     }
 
+    /// Name, Packung und Preis brechen nur bei Schriftgrößen der Bedienungshilfen um.
+    private var wraps: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    private var isOffer: Bool { best.map { OfferPriceBadge.accessibilityText(for: $0) != nil } ?? false }
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 6) {
             ProductImage(url: product.imageURL, category: product.category, size: 104,
                          tile: ProductTileText(product: product), fill: true, background: AppColors.card)
                 .frame(height: 104)
-            // Platz für zwei Zeilen Name und die Packung; die Packung steht direkt unter dem Namen.
+                .overlay(alignment: .topLeading) {
+                    // Angebotsfeld auf dem Bild, gegenüber dem Eckknopf; ohne Angebot kein Feld.
+                    if let best, isOffer {
+                        OfferPriceBadge(price: best)
+                            .padding([.top, .leading], 8)
+                    }
+                }
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.name)
                     .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                    .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                     .multilineTextAlignment(.leading)
-                if !product.packageSize.isEmpty {
-                    // Packung in eigener Zeile und nie abgeschnitten, auch bei großer Schrift.
-                    Text(product.packageSize)
-                        .korbloText(.body)
-                        .foregroundStyle(AppColors.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                    .tileLines(2, wraps: wraps)
+                // Packung in eigener Zeile; ohne Packungsangabe bleibt die Zeile leer, damit alle Preise gleich hoch stehen.
+                Text(product.packageSize.isEmpty ? " " : product.packageSize)
+                    .korbloText(.body)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .minimumScaleFactor(0.85)
+                    .tileLines(1, wraps: wraps)
             }
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             price
-            if let best {
-                let stacked = dynamicTypeSize.prefersStackedLayout
-                let detailsLayout = stacked
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
-                detailsLayout {
-                    Text(best.marketName)
-                        .korbloText(.body)
-                        .foregroundStyle(AppColors.inkSecondary)
-                        .lineLimit(stacked ? nil : 1)
-                    if !stacked { Spacer(minLength: 0) }
-                    ObservedDate(observation: best)
-                }
-            }
+            Spacer(minLength: 0)
+            if let best { footer(for: best) }
         }
         .padding(10)
+        .frame(maxHeight: .infinity, alignment: .top)
         .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.card, style: .continuous))
     }
 
+    /// Preisfach: eine Zeile, beide Beträge auf derselben Grundlinie, ohne rosa Fläche.
     @ViewBuilder
     private var price: some View {
         if let best {
-            ProductPriceAmount(price: best, priceFont: .display(21), isDemo: model.origin == .demo)
+            let layout = wraps
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+            layout {
+                Text(PriceFormatting.euro(best.price))
+                    .font(.display(21))
+                    .foregroundStyle(isOffer ? AppColors.offerPrice : AppColors.accent)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
+                if let regular = best.regularPrice, regular > best.price {
+                    Text(PriceFormatting.euro(regular))
+                        .strikethrough()
+                        .korbloText(11, relativeTo: .caption2)
+                        .foregroundStyle(AppColors.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             Text("Noch kein Preis")
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
+                .tileLines(1, wraps: wraps)
+        }
+    }
+
+    /// Fuß: Kette links, „Demo“ bei Beispieldaten, Datum rechts.
+    @ViewBuilder
+    private func footer(for best: PriceObservation) -> some View {
+        let layout = wraps
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
+        layout {
+            Text(best.marketName)
+                .korbloText(.body)
+                .foregroundStyle(AppColors.inkSecondary)
+                .lineLimit(wraps ? nil : 1)
+            if model.origin == .demo { MetaTag("Demo") }
+            if !wraps { Spacer(minLength: 0) }
+            ObservedDate(observation: best)
         }
     }
 
@@ -169,13 +210,15 @@ struct ProductRail: View {
 
     var body: some View {
         // HStack statt LazyHStack: höchstens zwölf Karten, und die Reihe ist so hoch wie die höchste Karte. Die
-        // träge Reihe maß die Höhe zu knapp, wenn der Normalpreis umbrach, und schnitt Karten unten ab.
+        // träge Reihe maß die Höhe zu knapp und schnitt Karten unten ab. `fixedSize` macht alle Karten so hoch wie
+        // die höchste, damit jeder Fuß unten bündig steht.
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: Metrics.Space.three) {
                 ForEach(products) { product in
                     ProductTile(model: model, product: product, width: min(tileWidth, 270), observation: observation?(product))
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Metrics.page)
         }
         .scrollClipDisabled()
@@ -183,7 +226,8 @@ struct ProductRail: View {
 }
 
 /// Raster aus Produktkarten in zwei Spalten (Angebote, Suche und Kategorie in der Kachel-Ansicht). Über jeder Karte
-/// steht Platz für ihren Eckknopf; zwischen Kartenfuß und dem Knopf der Karte darunter bleiben 12 pt.
+/// steht Platz für ihren Eckknopf; zwischen Kartenfuß und dem Knopf der Karte darunter bleiben 12 pt. Jede Reihe ist
+/// ein eigener Stapel, damit beide Karten gleich hoch sind (ein `LazyVGrid` lässt jede Karte bei ihrer Höhe).
 struct ProductGrid: View {
     let model: PriceListModel
     let products: [GroceryProduct]
@@ -191,16 +235,37 @@ struct ProductGrid: View {
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: Metrics.Space.three, alignment: .top),
-              count: dynamicTypeSize.prefersStackedLayout ? 1 : 2)
-    }
+    private var columns: Int { dynamicTypeSize.prefersStackedLayout ? 1 : 2 }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: Metrics.Space.three) {
-            ForEach(products) { product in
-                ProductTile(model: model, product: product, width: nil, observation: observation?(product))
+        let perRow = columns
+        LazyVStack(spacing: Metrics.Space.three) {
+            ForEach(Array(stride(from: 0, to: products.count, by: perRow)), id: \.self) { start in
+                let row = products[start..<min(start + perRow, products.count)]
+                HStack(alignment: .top, spacing: Metrics.Space.three) {
+                    ForEach(row) { product in
+                        ProductTile(model: model, product: product, width: nil, observation: observation?(product))
+                    }
+                    // Die letzte Karte bleibt halb breit, wenn ihr die Nachbarin fehlt.
+                    ForEach(row.count..<perRow, id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Feste Zeilenzahl mit reserviertem Platz (gleiche Fächer auf jeder Karte); bei Schriftgrößen der
+    /// Bedienungshilfen ohne Grenze.
+    @ViewBuilder
+    func tileLines(_ count: Int, wraps: Bool) -> some View {
+        if wraps {
+            lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        } else {
+            lineLimit(count, reservesSpace: true)
         }
     }
 }

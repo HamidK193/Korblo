@@ -24,7 +24,7 @@ struct AppearanceAndPaletteTests {
 
     @Test("Text auf Seite, Leiste, Karte und Butter erreicht mindestens 4,5:1", arguments: [false, true])
     func textContrast(dark: Bool) {
-        let texts = [Palette.ink, Palette.inkSecondary, Palette.accent, Palette.savings, Palette.warning]
+        let texts = [Palette.ink, Palette.inkSecondary, Palette.accent, Palette.offerPrice, Palette.savings, Palette.warning]
         let grounds = [Palette.paper, Palette.chrome, Palette.card, Palette.soft]
         for text in texts {
             for ground in grounds {

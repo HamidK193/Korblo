@@ -133,6 +133,61 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertFalse(results.contains { $0.contains("keine Reihe") }, summary)
     }
 
+    /// Angebote auf Produktkarten einheitlich (docs/UX_V3_EINFACH.md): Start, Angebote und Suche als Kacheln mit
+    /// echten Daten, hell und dunkel. Geprüft wird, dass die Karten einer Reihe gleich hoch sind; welche Angebote
+    /// erscheinen, ändert sich täglich.
+    @MainActor
+    func testLiveOfferTiles() {
+        executionTimeAllowance = 1500
+        for appearance in ["light", "dark"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=\(appearance)"]
+            app.launch()
+            XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 20))
+            if appearance == "light" { setPostalCode("70173", in: app) }
+            settle(8)
+            attachScreenshot(of: app, named: "Kacheln-Start-\(appearance)")
+            app.swipeUp()
+            settle(2)
+            attachScreenshot(of: app, named: "Kacheln-Start-\(appearance)-2")
+
+            app.tabBars.buttons["Angebote"].tap()
+            showTiles(in: app, timeout: 60)
+            let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.open."))
+            XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
+            settle(4)
+            attachScreenshot(of: app, named: "Kacheln-Angebote-\(appearance)")
+            assertRowsHaveEqualHeight(cards)
+            app.swipeUp()
+            settle(2)
+            attachScreenshot(of: app, named: "Kacheln-Angebote-\(appearance)-2")
+
+            app.tabBars.buttons["Suche"].tap()
+            let search = app.searchFields.firstMatch
+            if search.waitForExistence(timeout: 5) {
+                search.tap()
+                search.typeText("milch\n")
+                settle(5)
+                attachScreenshot(of: app, named: "Kacheln-Suche-\(appearance)")
+            }
+            app.terminate()
+        }
+    }
+
+    /// Je zwei Karten mit derselben Oberkante (eine Reihe im Raster) sind gleich hoch.
+    @MainActor
+    private func assertRowsHaveEqualHeight(_ cards: XCUIElementQuery) {
+        let frames = (0..<min(cards.count, 6)).map { cards.element(boundBy: $0).frame }
+        var pairs = 0
+        for (index, frame) in frames.enumerated() {
+            for other in frames[(index + 1)...] where abs(other.minY - frame.minY) < 1 {
+                XCTAssertEqual(other.height, frame.height, accuracy: 1, "Karten einer Reihe: \(frame) und \(other)")
+                pairs += 1
+            }
+        }
+        XCTAssertGreaterThan(pairs, 0, "Keine Reihe mit zwei Karten gefunden")
+    }
+
     /// Eckknopf auf den Angebots-Kacheln mit echten Daten (docs/UX_V3_EINFACH.md, „Produktkarte und Produktseite“):
     /// eine Karte mit Menge 2, eine mit Haken, die übrigen Butter-Gelb, dazu die Produktseite mit der Mengenwahl.
     /// Hell und dunkel. Geprüft werden nur die Zustände; welche Angebote erscheinen, ändert sich täglich.

@@ -19,6 +19,9 @@ enum Palette {
     static let border = ColorPair(light: 0xECE4D8, dark: 0x3F3250)
     static let accent = ColorPair(light: 0xB32E18, dark: 0xFF8F73)
     static let action = ColorPair(light: 0xC2341D, dark: 0xC2341D)
+    /// Angebotspreis auf Produktkarten: Aktion-Rot; dunkel das aufgehellte Tomate, weil `#C2341D` als Schrift auf
+    /// dunklen Karten nur 2,7:1 erreicht.
+    static let offerPrice = ColorPair(light: 0xC2341D, dark: 0xFF8F73)
     static let savings = ColorPair(light: 0x1F6B4A, dark: 0xA6E8C8)
     static let inkSecondary = ColorPair(light: 0x5E4D6B, dark: 0xC9B8D6)
     static let warning = ColorPair(light: 0x8A4B00, dark: 0xFFB86B)
@@ -78,7 +81,9 @@ enum AppColors {
     static let accent = adaptive(Palette.accent)
     /// Fläche für Hauptaktionen mit weißer Schrift (5,5:1 in beiden Modi).
     static let action = adaptive(Palette.action)
-    /// Dezente Fläche für ein Angebot hinter Preis und Rabatt.
+    /// Angebotspreis auf Produktkarten (docs/UX_V3_EINFACH.md „Angebote auf Produktkarten einheitlich“).
+    static let offerPrice = adaptive(Palette.offerPrice)
+    /// Dezente Fläche für ein Angebot hinter Preis und Rabatt (Listenzeilen und Produktseite, nicht auf Kacheln).
     static let offerTint = action.opacity(0.10)
     /// Ersparnis und Erfolg.
     static let savings = adaptive(Palette.savings)
