@@ -4388,6 +4388,21 @@
       "article_id": "beaab989-5fbc-58bf-a758-6668e3cf85fc",
       "run": "studio-20261220-1345",
       "model": "imagegen"
+    },
+    "eigen_09bf1ae2b5c65ec4a71599e187565f19": {
+      "article_id": "09bf1ae2-b5c6-5ec4-a715-99e187565f19",
+      "run": "studio-20261220-1350",
+      "model": "imagegen"
+    },
+    "eigen_2277cc94e2ab556ca35b869969a9fd94": {
+      "article_id": "2277cc94-e2ab-556c-a35b-869969a9fd94",
+      "run": "studio-20261220-1350",
+      "model": "imagegen"
+    },
+    "eigen_1e8c9766b7ed548787ef67b27d687598": {
+      "article_id": "1e8c9766-b7ed-5487-87ef-67b27d687598",
+      "run": "studio-20261220-1350",
+      "model": "imagegen"
     }
   }
 }
