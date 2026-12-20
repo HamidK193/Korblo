@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { memo, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, useWindowDimensions, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
-import { AppText, DisplayText, Icon, MetaTag, ObservedDate, OfferPrice, observationText } from '@/components/ui';
-import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { AppText, DisplayText, Icon, MAX_TEXT_SCALE, MetaTag, ObservedDate, observationText } from '@/components/ui';
+import { Colors, Radius, TOUCH } from '@/constants/theme';
 import { getProduct, rememberCatalogProducts, type PriceObservation, type Product } from '@/data/products';
 import { getChain, type StoreId } from '@/data/stores';
 import { isBasicTypeId } from '@/lib/basics';
@@ -68,6 +68,75 @@ export function PriceFooter({ observation, hideChain }: { observation: PriceObse
       </View>
       <ObservedDate observation={observation} />
     </View>
+  );
+}
+
+// Feste Fächer jeder Produktkachel in Rastern und Reihen (docs/UX_V3_EINFACH.md, „Angebote auf Produktkarten
+// einheitlich“): Bild, Name (immer zwei Zeilen Platz), Packung (eine Zeile), Preis (eine Zeile), Fuß „Kette | Datum“
+// unten bündig. Die Höhen wachsen mit der Systemschrift wie der Text (höchstens 1,25-fach, siehe AppText), so sind
+// alle Karten einer Reihe gleich hoch. Listenzeilen und Produktseite haben ihr eigenes Format.
+const NAME_LINE = 17;
+const PACK_LINE = 16;
+const PRICE_LINE = 26;
+const FOOTER_LINE = 18;
+export const TILE_IMAGE = 104;
+const TILE_GAP = 6;
+
+function useTileScale(): number {
+  const { fontScale } = useWindowDimensions();
+  return Math.min(fontScale || 1, MAX_TEXT_SCALE);
+}
+
+// Angebotsfeld oben links auf dem Bild, gegenüber dem Eckknopf: „−41 %“ oder „Angebot“, immer gleich hoch.
+function OfferBadge({ label }: { label: string }) {
+  return (
+    <View testID="offer-badge" style={{
+      position: 'absolute', top: 8, left: 8, height: 24, justifyContent: 'center', paddingHorizontal: 7,
+      borderRadius: 6, backgroundColor: Colors.action,
+    }}>
+      <AppText size={13} weight="extrabold" color="#FFFFFF" maxFontSizeMultiplier={1} style={{ lineHeight: 16, fontVariant: ['tabular-nums'] }}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+// Name, Packung, Preis und Fuß einer Kachel. `footer: false` lässt den Fuß weg (dort steht dann „Preis melden“).
+export function TileDetails({ product, observation, hideChain, footer = true }: {
+  product: Pick<Product, 'packageSize'> & { title: string }; observation?: PriceObservation; hideChain?: boolean; footer?: boolean;
+}) {
+  const scale = useTileScale();
+  const offer = offerBadgeLabel(observation);
+  const regular = observation?.regularPrice && observation.regularPrice > observation.price ? formatEuro(observation.regularPrice) : undefined;
+  return (
+    <>
+      <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: NAME_LINE, minHeight: NAME_LINE * 2 * scale }}>{product.title}</AppText>
+      <AppText size={12} color={Colors.textSecondary} numberOfLines={1} style={{ lineHeight: PACK_LINE, minHeight: PACK_LINE * scale }}>
+        {product.packageSize}
+      </AppText>
+      {/* Preisfach: eine Zeile, Angebotspreis und klein der durchgestrichene Normalpreis auf derselben Grundlinie. */}
+      <View testID="tile-price" style={{ height: PRICE_LINE * scale, flexDirection: 'row', alignItems: 'baseline', gap: 6, overflow: 'hidden' }}>
+        {observation ? (
+          <>
+            <DisplayText size={21} numberOfLines={1} color={offer ? Colors.offerPrice : Colors.priceText} style={{ lineHeight: PRICE_LINE, flexShrink: 0 }}>
+              {formatEuro(observation.price)}
+            </DisplayText>
+            {regular ? (
+              <AppText size={12} numberOfLines={1} color={Colors.textSecondary} style={{ lineHeight: PACK_LINE, flexShrink: 1, textDecorationLine: 'line-through' }}>
+                {regular}
+              </AppText>
+            ) : null}
+          </>
+        ) : (
+          <AppText weight="bold" size={13} numberOfLines={1} color={Colors.textSecondary} style={{ lineHeight: PRICE_LINE }}>{NO_PRICE_LABEL}</AppText>
+        )}
+      </View>
+      {footer ? (
+        <View testID="tile-footer" style={{ height: FOOTER_LINE * scale, marginTop: 'auto', justifyContent: 'center' }}>
+          {observation ? <PriceFooter observation={observation} hideChain={hideChain} /> : null}
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -151,6 +220,7 @@ function BasketKnob({ title, quantity, onAdd, onOpen }: { title: string; quantit
 // Die Produktfläche öffnet die Details. Der runde Eckknopf oben rechts legt den Artikel in den Korb.
 export const ProductCard = memo(function ProductCard({ product, width = 150, storeId, storeIds, hideChain, onOpen, onImageError }: ProductCardProps) {
   const { addToCart, activeStoreIds, nearby, cart } = useAppState();
+  const scale = useTileScale();
   const best = shownPrice(product, { storeId, storeIds: storeIds ?? activeStoreIds, nearby });
   const offer = offerBadgeLabel(best);
   const title = productTitle(product);
@@ -170,36 +240,24 @@ export const ProductCard = memo(function ProductCard({ product, width = 150, sto
     : () => router.push({ pathname: '/preis-melden/[id]', params: { id: product.id } });
   return (
     <View style={{ width, paddingTop: CARD_TOP }}>
-      <View style={{ flexGrow: 1, padding: 10, gap: Spacing.two, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
+      <View style={{ flexGrow: 1, padding: 10, gap: TILE_GAP, borderRadius: Radius.card, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
         <Pressable
           onPress={open}
           accessibilityRole="button"
           accessibilityLabel={productAccessibilityLabel(product, best, { hideChain })}
-          style={({ pressed }) => ({ flexGrow: 1, gap: 6, opacity: pressed ? 0.85 : 1 })}>
-          <View style={{ height: 104 }}>
+          style={({ pressed }) => ({ flexGrow: 1, gap: TILE_GAP, opacity: pressed ? 0.85 : 1 })}>
+          <View style={{ height: TILE_IMAGE }}>
             <ProductImage product={product} thumbnail iconSize={54} onImageError={onImageError ? () => onImageError(product.id) : undefined}
               style={{ flex: 1, borderRadius: Radius.medium, backgroundColor: Colors.card }} />
+            {offer ? <OfferBadge label={offer} /> : null}
           </View>
-          <AppText weight="bold" size={13} numberOfLines={2} style={{ lineHeight: 17 }}>{title}</AppText>
-          <AppText size={12} color={Colors.textSecondary}>{product.packageSize}</AppText>
-          <View style={[
-            { marginTop: 'auto', gap: 6 },
-            offer ? { padding: 6, backgroundColor: Colors.offerSurface, borderRadius: Radius.medium } : undefined,
-          ]}>
-            {best && offer ? (
-              <OfferPrice observation={best} label={offer} size={21} />
-            ) : best ? (
-              <DisplayText size={21} color={Colors.priceText}>{formatEuro(best.price)}</DisplayText>
-            ) : (
-              <AppText weight="bold" size={13} color={Colors.textSecondary}>{NO_PRICE_LABEL}</AppText>
-            )}
-            {best ? <PriceFooter observation={best} hideChain={hideChain} /> : null}
-          </View>
+          <TileDetails product={{ title, packageSize: product.packageSize }} observation={best} hideChain={hideChain} footer={!report} />
         </Pressable>
+        {/* Ohne Preis steht „Preis melden“ im Fuß; die Tippfläche reicht über hitSlop bis 48 dp. */}
         {report ? (
-          <Pressable onPress={report}
-            accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
-            <AppText weight="bold" size={13} color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Preis melden</AppText>
+          <Pressable onPress={report} hitSlop={Math.max(0, (TOUCH - FOOTER_LINE * scale) / 2)}
+            accessibilityRole="link" accessibilityLabel={`Preis melden für ${title}`} style={{ height: FOOTER_LINE * scale, justifyContent: 'center' }}>
+            <AppText weight="bold" size={13} color={Colors.primary} numberOfLines={1} style={{ lineHeight: FOOTER_LINE, textDecorationLine: 'underline' }}>Preis melden</AppText>
           </Pressable>
         ) : null}
       </View>

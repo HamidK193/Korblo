@@ -5,8 +5,21 @@ import { AccessibilityInfo, Animated, Dimensions, StyleSheet } from 'react-nativ
 
 import { CARD_TOP, ProductCard } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
+import { applyColorScheme, Colors, TOUCH } from '@/constants/theme';
 import type { Product } from '@/data/products';
 import { mockState, testProduct } from './red/fixtures';
+
+// Systemschrift je Test (Breite und Höhe wie Dimensions, damit die Suchzeile bei 360 dp bleibt).
+let mockFontScale = 1;
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => ({ ...require('react-native/Libraries/Utilities/Dimensions').default.get('window'), fontScale: mockFontScale }),
+}));
+afterEach(() => {
+  mockFontScale = 1;
+  applyColorScheme('light');
+});
+const flat = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
 
 // Synthetischer Artikel mit langer Packungsangabe und einem Lidl-Preis vom 03.12.2026.
 const sixPack: Product = {
@@ -15,12 +28,63 @@ const sixPack: Product = {
 };
 const unpriced: Product = { ...testProduct, id: 'ux-no-price', prices: [] };
 
-test('the package stands in its own line without numberOfLines; the name has at most two lines', async () => {
-  await render(<ProductCard product={sixPack} />);
+// docs/UX_V3_EINFACH.md, „Angebote auf Produktkarten einheitlich“: feste Fächer, alle Karten einer Reihe gleich hoch.
+test('fixed slots: the name always has room for two lines, the package one line, the price one line', async () => {
+  await render(<ProductCard product={{ ...sixPack, name: 'TEST Ei' }} />);
+  const name = screen.getByText('TEST Ei', { exact: false });
+  expect(name.props.numberOfLines).toBe(2);
+  expect(flat(name)).toMatchObject({ lineHeight: 17, minHeight: 34 });
   const pack = screen.getByText('6 × 1,5 l');
-  expect(pack.props.numberOfLines).toBeUndefined();
+  expect(pack.props.numberOfLines).toBe(1);
   expect(pack).toHaveTextContent('6 × 1,5 l', { exact: true });
-  expect(screen.getByText('TEST Mineralwasser', { exact: false }).props.numberOfLines).toBe(2);
+  expect(flat(screen.getByTestId('tile-price'))).toMatchObject({ height: 26, flexDirection: 'row', alignItems: 'baseline' });
+  expect(flat(screen.getByTestId('tile-footer'))).toMatchObject({ height: 18, marginTop: 'auto' });
+});
+
+test.each([1, 1.3])('a tile with price and one without have the same slot heights (font scale %s)', async (fontScale) => {
+  mockFontScale = fontScale;
+  const scale = Math.min(fontScale, 1.25);
+  const priced = await render(<ProductCard product={sixPack} />);
+  const heights = [flat(screen.getByText('TEST Mineralwasser', { exact: false })).minHeight, flat(screen.getByTestId('tile-price')).height,
+    flat(screen.getByTestId('tile-footer')).height];
+  expect(heights).toEqual([34 * scale, 26 * scale, 18 * scale]);
+  await priced.unmount();
+
+  // Ohne Preis: „Noch kein Preis“ im Preisfach, „Preis melden“ im Fuß, gleich hoch.
+  await render(<ProductCard product={unpriced} />);
+  expect(within(screen.getByTestId('tile-price')).getByText('Noch kein Preis')).toBeOnTheScreen();
+  const report = screen.getByRole('link', { name: 'Preis melden für TEST Produkt' });
+  expect([flat(screen.getByText('TEST Produkt', { exact: false })).minHeight, flat(screen.getByTestId('tile-price')).height, flat(report).height])
+    .toEqual(heights);
+  expect(18 * scale + 2 * (report.props.hitSlop as number)).toBe(TOUCH);
+});
+
+test.each(['light', 'dark'] as const)('an offer: the badge sits top left on the image, the price slot is one line, no pink surface (%s)', async (scheme) => {
+  applyColorScheme(scheme);
+  await render(<ProductCard product={sixPack} width={153} />);
+  const badge = screen.getByTestId('offer-badge');
+  expect(flat(badge)).toMatchObject({ position: 'absolute', top: 8, left: 8, height: 24, backgroundColor: '#C2341D' });
+  expect(within(badge).getByText('−20 %')).toHaveStyle({ color: '#FFFFFF', fontWeight: '800', fontSize: 13 });
+  // Das Feld liegt im Bildfach (104), nie im Preisfach.
+  expect(flat(badge.parent as never)).toMatchObject({ height: 104 });
+  const price = screen.getByTestId('tile-price');
+  expect(within(price).queryByText('−20 %')).toBeNull();
+  expect(within(price).getByText(/^1,99\s€/)).toHaveStyle({ color: Colors.offerPrice });
+  expect(within(price).getByText(/^2,49\s€/)).toHaveStyle({ textDecorationLine: 'line-through', color: Colors.textSecondary });
+  expect(JSON.stringify(screen.toJSON())).not.toContain(Colors.offerSurface);
+});
+
+test('without an offer: no badge, the price in the usual price colour; „Demo“ stands in the footer', async () => {
+  const demo = { ...sixPack.prices[0], regularPrice: undefined, demo: true };
+  await render(<ProductCard product={{ ...sixPack, prices: [demo] }} />);
+  expect(screen.queryByTestId('offer-badge')).toBeNull();
+  const price = screen.getByTestId('tile-price');
+  expect(within(price).getByText(/^1,99\s€/)).toHaveStyle({ color: Colors.priceText });
+  expect(within(price).queryByText('Demo')).toBeNull();
+  const footer = within(screen.getByTestId('tile-footer'));
+  expect(footer.getByText('Demo')).toBeOnTheScreen();
+  expect(footer.getByText('Lidl')).toBeOnTheScreen();
+  expect(footer.getByText('03.12.26')).toBeOnTheScreen();
 });
 
 test('the date reads 03.12.26 without „Beobachtet am“, the chain stands bottom left, no AI label', async () => {
@@ -51,7 +115,7 @@ test('without a price the tile is a quiet card with „Noch kein Preis“ and �
 test('an offer without a comparison price shows „Angebot“ but no made-up percentage', async () => {
   const observation = { ...sixPack.prices[0], regularPrice: undefined, isOffer: true };
   await render(<ProductCard product={{ ...sixPack, prices: [observation] }} />);
-  expect(screen.getByText('Angebot')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('offer-badge')).getByText('Angebot')).toBeOnTheScreen();
   expect(screen.queryByText(/%/)).toBeNull();
 });
 

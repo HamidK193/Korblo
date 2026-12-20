@@ -12,6 +12,8 @@ export const LightColors = {
   action: '#C2341D',
   actionPressed: '#9A2814',
   offerSurface: '#C2341D1F',
+  // Angebotspreis auf Produktkacheln: Aktion-Rot (5,5:1 auf Weiß).
+  offerPrice: '#C2341D',
   // Roter Text auf hellem Grund (Preise), Ring der Wortmarke
   priceText: '#B32E18',
   ring: '#D23A22',
@@ -72,6 +74,8 @@ export const DarkColors: Record<ColorName, string> = {
   action: '#C2341D',
   actionPressed: '#9A2814',
   offerSurface: '#C2341D1F',
+  // Aktion-Rot als Schrift erreicht auf dunklen Karten nur etwa 2,6:1: hier der Akzent wie beim Preis.
+  offerPrice: '#FF8F73',
   priceText: '#FF8F73',
   ring: '#E0492F',
   butter: '#4A3C1D',
