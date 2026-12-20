@@ -10,7 +10,11 @@ import UIKit
 /// (`listScreenRow`), damit Wischen zum Entfernen nativ bleibt.
 struct ShoppingScreen: View {
     let model: PriceListModel
+    /// „Jemanden einladen“ der Hinweis-Karte: öffnet „Korb teilen“ und startet „Gemeinsam bearbeiten“.
+    var invite: () -> Void = {}
     @Environment(\.requestReview) private var requestReview
+    /// Hinweis-Karte „Zusammen einkaufen?“ geschlossen oder Einladung geteilt (`ShareHintStore`).
+    @AppStorage(ShareHintStore.dismissedKey) private var shareHintDismissed = false
     @State private var showingShoppingMode = false
     @State private var editing: GroceryProduct?
     /// Zeitpunkt, zu dem der Einkaufsmodus nach einem abgeschlossenen Einkauf zuging und gefragt werden darf.
@@ -108,7 +112,18 @@ struct ShoppingScreen: View {
                 model.shoppingProgress.setPlanChoice(.auto)
             }
             .listScreenRow()
+            if showsShareHint(plan) {
+                ShareHintCard(invite: invite) { shareHintDismissed = true }
+                    .listScreenRow()
+            }
         }
+    }
+
+    /// Einmalige Hinweis-Karte unter der Ergebnis-Karte (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
+    private func showsShareHint(_ plan: ListPlan) -> Bool {
+        ShareHint.isVisible(articleCount: plan.items.count, isShared: model.isShared(model.activeBasket),
+                            isDismissed: shareHintDismissed, canEdit: model.canEditActiveBasket,
+                            hasWarning: model.selectionError != nil || model.shoppingProgress.message != nil)
     }
 
     private var loadingCard: some View {
@@ -133,7 +148,7 @@ struct ShoppingScreen: View {
 
     /// Zeile mit Wischen zum Entfernen; Tippen öffnet Menge, Preise und Entfernen (`ListItemSheet`).
     private func row(_ item: ListPlan.Item, plan: ListPlan) -> some View {
-        ListItemRow(item: item, plan: plan, progress: model.shoppingProgress, open: {
+        ListItemRow(item: item, plan: plan, progress: model.shoppingProgress, byline: model.byline(for: item.id), open: {
             editing = item.product
         }, onQuantity: { quantity in
             model.setShoppingQuantity(quantity, for: item.id)
@@ -217,6 +232,8 @@ struct ListItemRow: View {
     let item: ListPlan.Item
     let plan: ListPlan
     let progress: ShoppingProgressStore
+    /// „von Anna“ bei gemeinsamen Körben, wenn jemand anderes den Artikel hinzugefügt oder abgehakt hat.
+    var byline: String? = nil
     let open: () -> Void
     /// Neue Menge aus Minus und Plus; ohne Angabe schreibt die Zeile die Menge direkt in `progress`.
     var onQuantity: ((Int) -> Void)? = nil
@@ -250,6 +267,7 @@ struct ListItemRow: View {
 
     private var spokenLabel: String {
         var parts = ["\(item.quantity) × \(ProductTile.title(for: product))", detail]
+        if let byline { parts.append(byline) }
         if let total = item.lineTotal { parts.append(PriceFormatting.euro(total)) }
         if let dated { parts.append(ObservedDate.accessibilityText(for: dated)) }
         return parts.joined(separator: ", ")
@@ -321,6 +339,12 @@ struct ListItemRow: View {
                 Text(visibleDetail)
                     .korbloText(item.observation == nil ? .label : .body)
                     .foregroundStyle(item.observation == nil ? AppColors.warning : AppColors.inkSecondary)
+            }
+            if let byline {
+                Text(byline)
+                    .korbloText(12, .semibold, relativeTo: .caption)
+                    .foregroundStyle(AppColors.inkSecondary)
+                    .accessibilityIdentifier("list.byline.\(product.id)")
             }
         }
         .multilineTextAlignment(.leading)

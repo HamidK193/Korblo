@@ -20,6 +20,7 @@ struct AppRoot: View {
 
     /// Einmal beim App-Start (aus `PreisfuchsApp.init`): `--reset-onboarding` löscht den gespeicherten Stand.
     static func prepareLaunch(defaults: UserDefaults = .standard) {
+        if LaunchFlags.resetShareHint { defaults.removeObject(forKey: ShareHintStore.dismissedKey) }
         guard LaunchFlags.resetOnboarding else { return }
         defaults.removeObject(forKey: onboardingDoneKey)
         defaults.removeObject(forKey: OnboardingTutorial.seenKey)

@@ -92,7 +92,10 @@ private struct OnboardingSlides: View {
                             + "Preisen am günstigsten sind."),
         OnboardingSlide(id: 1, systemImage: "cart.fill", title: "Einkauf clever aufteilen",
                         text: "Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind."),
-        OnboardingSlide(id: 2, systemImage: "checkmark.shield.fill", title: "Ehrliche Preise mit Datum",
+        // Tester-Feedback 19.12.2026: gemeinsames Einkaufen gleich beim ersten Start zeigen (docs/UX_V3_EINFACH.md).
+        OnboardingSlide(id: 2, systemImage: "person.2.fill", title: "Gemeinsam einkaufen",
+                        text: "Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort."),
+        OnboardingSlide(id: 3, systemImage: "checkmark.shield.fill", title: "Ehrliche Preise mit Datum",
                         text: "Jeder Preis zeigt, wann er beobachtet wurde. Preise sind Beobachtungen, im Markt kann der Preis abweichen."),
     ]
 
@@ -498,8 +501,8 @@ struct OnboardingTutorial: View {
     }
 }
 
-/// Karten der kurzen Einführung. Gegenüber Android fehlen „Mehrere Listen“, Gruppen und „Listen im Konto“,
-/// weil es sie auf dem iPhone noch nicht gibt (docs/APP_ABGLEICH.md, „Offene Punkte“).
+/// Karten der kurzen Einführung. Die Karte „Gemeinsam einkaufen“ heißt auf Android bisher „Teilen und Konto“
+/// (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“, Punkt 5).
 private enum OnboardingTutorialTopic: Int, CaseIterable, Identifiable {
     case basket, comparison, stores, shoppingMode, sharing, prices, helpers
 
@@ -538,7 +541,7 @@ private enum OnboardingTutorialTopic: Int, CaseIterable, Identifiable {
         case .shoppingMode:
             "Du startest ihn oben im \(Wording.basket) mit „\(Wording.shoppingMode)“ für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an."
         case .sharing:
-            "Das Teilen-Symbol oben im \(Wording.basket) schickt ihn als Link, zum Beispiel per Nachricht. Wer den Link öffnet, bekommt eine eigene Kopie; spätere Änderungen kommen dort nicht an."
+            "Mit „\(Wording.share)“ oben im \(Wording.basket) kauft die Familie mit: Neue Artikel und Haken seht ihr sofort. Mit Konto ist dein \(Wording.basket) auch auf korblo.de."
         case .prices:
             "Preise sind Beobachtungen, keine Live-Preise. Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ist es älter als \(PricingRules.staleAfterDays) Tage, ist es farbig markiert. Basics zeigen je Kette das günstigste vergleichbare Produkt aller Marken, auf die gleiche Menge umgerechnet."
         case .helpers:
@@ -693,8 +696,8 @@ private struct OnboardingTutorialVisual: View {
     private var sharing: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .semibold))
-                Text(Wording.shareBasket).korbloText(13, .bold, relativeTo: .footnote)
+                Image(systemName: "person.2.fill").font(.system(size: 13, weight: .semibold))
+                Text(Wording.share).korbloText(13, .bold, relativeTo: .footnote)
             }
             .foregroundStyle(AppColors.onInverse)
             .padding(.horizontal, 12)
@@ -702,7 +705,7 @@ private struct OnboardingTutorialVisual: View {
             .background(AppColors.inverse, in: Capsule())
             OnboardingMiniCard {
                 OnboardingMiniRow("Brot · 500 g")
-                OnboardingMiniRow("Äpfel · 1 kg", checked: true)
+                OnboardingMiniRow("Äpfel · 1 kg", meta: "von Anna", checked: true)
             }
         }
     }

@@ -31,6 +31,8 @@ struct HomeBasketCard: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Öffnet den \(Wording.basket)")
                 .accessibilityIdentifier("home.basket.open")
+            // Gemeinsamer Korb: „Gemeinsam mit Anna“ mit Initialen (docs/UX_V3_EINFACH.md, Punkt 4).
+            SharedWithLine(names: model.partners(of: model.activeBasket).map(\.displayName))
             if model.canEditActiveBasket {
                 Button {
                     model.requestsShoppingMode = true

@@ -13,6 +13,7 @@ import Foundation
 /// - `--legacy-start`: Start ohne `start_page`, Reihen aus allen Preisen wie vor dem 14.12.2026 (Messung der Ladezeit).
 /// - `--no-price-snapshot`: ohne den gespeicherten Preisstand vom letzten Start (Messung der Ladezeit).
 /// - `--measure-start`: zeigt auf Start, nach wie vielen Sekunden die erste Reihe mit Bildern stand.
+/// - `--reset-share-hint`: Hinweis-Karte „Zusammen einkaufen?“ im Korb wieder zeigen (löscht „geschlossen“).
 enum LaunchFlags {
     static let arguments: [String] = ProcessInfo.processInfo.arguments
 
@@ -24,6 +25,7 @@ enum LaunchFlags {
     static var legacyStart: Bool { arguments.contains("--legacy-start") }
     static var noPriceSnapshot: Bool { arguments.contains("--no-price-snapshot") }
     static var measureStart: Bool { arguments.contains("--measure-start") }
+    static var resetShareHint: Bool { arguments.contains("--reset-share-hint") }
 
     static var appearance: AppearancePreference? {
         value(of: "--appearance", in: arguments).flatMap(AppearancePreference.init(rawValue:))

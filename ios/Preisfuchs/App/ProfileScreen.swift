@@ -79,6 +79,12 @@ struct ProfileScreen: View {
 
     private var unreadCount: Int { model.priceAlerts.unreadCount }
 
+    /// „1 Gruppe“, „2 Gruppen“; ohne Konto oder ohne Gruppe nichts.
+    private var groupsDetail: String? {
+        let count = model.account.user == nil ? 0 : model.groups.households.count
+        return count == 0 ? nil : count == 1 ? "1 Gruppe" : "\(count) Gruppen"
+    }
+
     private var shoppingGroup: some View {
         KorbloGroup("Einkauf") {
             Button { showsLocation = true } label: {
@@ -99,6 +105,14 @@ struct ProfileScreen: View {
             }
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("profile.stores")
+
+            // Gruppen, Einladen und Einladungscode (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
+            NavigationLink { GroupsScreen(model: model).buttonStyle(.automatic) } label: {
+                KorbloRow(Wording.groups, systemImage: "person.2", tint: AppColors.tintViolet,
+                          detail: groupsDetail, chevron: true)
+            }
+            .buttonStyle(.profileRow)
+            .accessibilityIdentifier("profile.groups")
 
             NavigationLink { PriceAlertsScreen(model: model) } label: {
                 KorbloRow("Mitteilungen", systemImage: "bell", tint: AppColors.tintRed,

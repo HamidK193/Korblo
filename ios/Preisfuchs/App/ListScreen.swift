@@ -2,8 +2,9 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Menü „…“ (Korb teilen,
-/// Bon scannen, Läden wählen, Karte, Korb leeren), darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
+/// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Knopf „Teilen“ und dem Menü „…“
+/// (Körbe verwalten, Bon scannen, Läden wählen, Karte, Korb leeren), bei gemeinsamen Körben „Gemeinsam mit …“,
+/// darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
 struct ListScreen: View {
     let model: PriceListModel
@@ -14,6 +15,14 @@ struct ListScreen: View {
     @State private var showsBaskets = false
     /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
     @State private var undo: UndoOffer?
+    /// Offenes Blatt „Korb teilen“.
+    @State private var sharing: ShareRequest?
+
+    private struct ShareRequest: Identifiable {
+        let id = UUID()
+        let basketID: UUID
+        var startsTogether = false
+    }
 
     private enum Selection: Hashable, CaseIterable {
         case shopping, favorites
@@ -30,8 +39,10 @@ struct ListScreen: View {
         VStack(spacing: 0) {
             header
             if selection == .shopping {
-                ShoppingScreen(model: model)
-                    .id(model.activeBasket.id)
+                ShoppingScreen(model: model) {
+                    sharing = ShareRequest(basketID: model.activeBasket.id, startsTogether: true)
+                }
+                .id(model.activeBasket.id)
             } else {
                 FavoritesScreen(model: model)
             }
@@ -59,6 +70,9 @@ struct ListScreen: View {
         .onChange(of: model.activeBasket.id) { undo = nil; selection = .shopping }
         .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
         .sheet(isPresented: $showsMap) { LocationSheet() }
+        .sheet(item: $sharing) { request in
+            ShareBasketSheet(model: model, basketID: request.basketID, startsTogether: request.startsTogether)
+        }
     }
 
     /// Überschrift mit Menü und Umschalter bleiben oben stehen; der Inhalt darunter rollt.
@@ -71,7 +85,16 @@ struct ListScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("basket.title")
                 Spacer(minLength: Metrics.Space.two)
+                shareButton
                 menu
+            }
+            let partners = model.partners(of: model.activeBasket).map(\.displayName)
+            if !partners.isEmpty {
+                Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {
+                    SharedWithLine(names: partners)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Zeigt, mit wem du den \(Wording.basket) teilst")
             }
             if !model.canEditActiveBasket {
                 Text("Dieser geteilte Korb ist nur lesbar.")
@@ -87,16 +110,28 @@ struct ListScreen: View {
         .padding(.bottom, Metrics.Space.two)
     }
 
-    // MARK: Menü „…“
+    // MARK: Teilen und Menü „…“
+
+    /// Sichtbarer Knopf „Teilen“ neben „…“ (Punkt 1 der Vorgabe); öffnet das Blatt „Korb teilen“.
+    private var shareButton: some View {
+        Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {
+            Label(Wording.share, systemImage: "person.2.fill")
+                .labelStyle(.titleAndIcon)
+                .korbloText(14, .bold, relativeTo: .subheadline)
+                .foregroundStyle(AppColors.ink)
+                .padding(.horizontal, Metrics.Inset.chipH)
+                .frame(minHeight: Metrics.touch)
+                .korbloSurface(radius: Metrics.touch / 2)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel("\(Wording.basket) teilen")
+        .accessibilityIdentifier("list.share")
+    }
 
     private var menu: some View {
         Menu {
-            if let shareURL {
-                ShareLink(item: shareURL, subject: Text(verbatim: shareSubject), message: Text(verbatim: shareMessage)) {
-                    Label(Wording.shareBasket, systemImage: "square.and.arrow.up")
-                }
-                .accessibilityIdentifier("list.share")
-            }
             Button { showsBaskets = true } label: {
                 Label("Körbe verwalten", systemImage: "basket")
             }
@@ -153,18 +188,6 @@ struct ListScreen: View {
         }
     }
 
-    // MARK: Teilen
-
-    /// Gleicher Link wie Web und Android: öffnet den Korb in der Web-App, ohne Konto. Nur mit teilbaren Artikeln.
-    /// https://korblo.de/app/?cart=<id>:<menge>,… mit den Mengen des Korbs; nil ohne teilbaren Artikel.
-    private var shareURL: URL? {
-        ListShareLink.url(items: model.shoppingProducts.map { product in
-            (id: product.id, quantity: model.shoppingProgress.quantity(for: product.id))
-        })
-    }
-
-    private var shareSubject: String { "\(Wording.basket) von Korblo" }
-    private var shareMessage: String { "Mein \(Wording.basket) bei Korblo" }
 }
 
 /// Hinweise oben im Inhalt des Korbs (Einkauf und Favoriten) als kleine Karten: Datenstand (`DataNotice`),

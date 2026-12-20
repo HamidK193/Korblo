@@ -10,12 +10,15 @@ enum LoginPurpose {
     case account
     /// Aus „Preisalarm“ am Produkt oder „Mitteilungen“.
     case priceAlert
+    /// Aus „Gemeinsam bearbeiten“, „Gemeinsam einkaufen“ oder „Einladungscode eingeben“.
+    case groups
 
     var intro: String {
         switch self {
         case .report: "Zum Senden einer Nutzermeldung brauchst du ein Konto."
         case .account: "Mit einem Konto meldest du Preise, scannst Kassenbons und nutzt Preisalarme."
         case .priceAlert: "Für Preisalarme brauchst du ein Konto. Deine Alarme liegen dann in deinem Konto."
+        case .groups: "Zum gemeinsamen Einkaufen brauchst du ein Konto. Danach geht es direkt weiter."
         }
     }
 }

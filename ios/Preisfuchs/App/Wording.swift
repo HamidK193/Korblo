@@ -34,8 +34,28 @@ enum Wording {
     static let baskets = "Körbe"
     static let myBaskets = "Meine Körbe"
     static let newBasket = "Neuer Korb"
-    /// Korb mit anderen teilen.
+    /// Korb mit anderen teilen: Titel des Blatts.
     static let shareBasket = "Korb teilen"
+
+    // MARK: Gemeinsam einkaufen (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“)
+
+    /// Sichtbarer Knopf im Korb-Kopf neben „…“.
+    static let share = "Teilen"
+    static let shareTogether = "Gemeinsam bearbeiten"
+    static let shareTogetherText =
+        "Lade Partner, Familie oder WG ein. Neue Artikel und Haken seht ihr sofort. Zu zweit kostenlos."
+    static let shareCopy = "Als Kopie senden"
+    static let shareCopyText = "Spätere Änderungen kommen nicht an."
+    /// Einmalige Hinweis-Karte im Korb ab 3 Artikeln.
+    static let shareHintTitle = "Zusammen einkaufen?"
+    static let shareHintText =
+        "Teile den Korb mit jemandem aus deinem Haushalt. Neue Artikel und Haken seht ihr beide sofort."
+    static let shareHintInvite = "Jemanden einladen"
+    static let shareHintClose = "Schließen"
+    /// Profil-Eintrag und Seite für Gruppen, Einladungen und Code.
+    static let groups = "Gemeinsam einkaufen"
+    static let enterInviteCode = "Einladungscode eingeben"
+    static let inviteSomeone = "Jemanden einladen"
     /// Korb ohne Rückfrage leeren; danach kurz „Rückgängig“ (Festlegung 13.12.2026 für alle Plattformen).
     static let clearBasket = "Korb leeren"
     static let basketCleared = "Korb geleert"

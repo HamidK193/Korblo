@@ -82,7 +82,7 @@ final class ScreenshotTests: XCTestCase {
         wait(for: [expectation(for: gone, evaluatedWith: intro)], timeout: 15)
         settle()
         attachScreenshot(of: app, named: "Einfuehrung-01")
-        // Drei Folien, Standort, Märkte, Angebot der kurzen Einführung und sieben Karten: 13 Tipps auf
+        // Vier Folien, Standort, Märkte, Angebot der kurzen Einführung und sieben Karten: 14 Tipps auf
         // „Weiter“, dann ist die Einführung zu Ende. Kein Schritt verlangt eine Eingabe.
         let next = app.buttons["onboarding.next"]
         for step in 2...16 {

@@ -1,3 +1,4 @@
+import PreisfuchsDomain
 import SwiftUI
 
 struct BasketManagementSheet: View {
@@ -19,7 +20,7 @@ struct BasketManagementSheet: View {
                         } label: {
                             VStack(alignment: .leading) {
                                 Text(basket.name).fontWeight(.semibold)
-                                Text(Wording.articleCount(basket.products.count))
+                                Text(detail(basket))
                                     .font(.footnote).foregroundStyle(AppColors.inkSecondary)
                             }
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -27,7 +28,7 @@ struct BasketManagementSheet: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(basket.name)
-                        .accessibilityValue(Wording.articleCount(basket.products.count))
+                        .accessibilityValue(detail(basket))
                         .accessibilityAddTraits(basket.id == model.activeBasket.id ? .isSelected : [])
                         if basket.id == model.activeBasket.id {
                             Image(systemName: "checkmark").foregroundStyle(AppColors.accent).accessibilityHidden(true)
@@ -84,6 +85,18 @@ struct BasketManagementSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
+    }
+
+    /// „4 Artikel“, bei gemeinsamen Körben mit „Gemeinsam mit Anna“ bzw. der Gruppe und ggf. „Nur lesen“.
+    private func detail(_ basket: SavedBasket) -> String {
+        var parts = [Wording.articleCount(basket.products.count)]
+        if let group = model.sharedGroupID(of: basket) {
+            let names = model.partners(of: basket).map(\.displayName)
+            parts.append(SharedBasketText.together(names)
+                ?? model.groups.overview.group(group).map { "In „\($0.name)“" } ?? Wording.sharedBasket)
+            if basket.link?.readOnly == true { parts.append("Nur lesen") }
+        }
+        return parts.joined(separator: " · ")
     }
 
     private func editName(_ basket: SavedBasket?) {
