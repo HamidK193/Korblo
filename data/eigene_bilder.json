@@ -2943,6 +2943,16 @@
       "article_id": "f9181f94-4bda-56a9-ba2c-0e04e848ac5b",
       "run": "studio-20261220-0435",
       "model": "imagegen"
+    },
+    "eigen_8ab24b503bbc5746ae8a377684833ea4": {
+      "article_id": "8ab24b50-3bbc-5746-ae8a-377684833ea4",
+      "run": "studio-20261220-0440",
+      "model": "imagegen"
+    },
+    "eigen_0fab01938c20574f8cd9636f7e8ad944": {
+      "article_id": "0fab0193-8c20-574f-8cd9-636f7e8ad944",
+      "run": "studio-20261220-0440",
+      "model": "imagegen"
     }
   }
 }
