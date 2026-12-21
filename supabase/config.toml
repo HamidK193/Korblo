@@ -3,6 +3,12 @@ project_id = "eanggjsdpjjskqycvknx"
 [functions.report-price]
 verify_jwt = true # Legacy anon JWT is sent by the client.
 
+[functions.plus-refresh]
+verify_jwt = false # The function verifies the user JWT with Supabase Auth.
+
+[functions.plus-revenuecat-webhook]
+verify_jwt = false # RevenueCat sends its own Authorization header.
+
 [api]
 enabled = true
 
