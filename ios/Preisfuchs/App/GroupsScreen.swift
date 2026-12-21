@@ -22,7 +22,7 @@ struct GroupsScreen: View {
                 content
             }
         }
-        .navigationTitle(Wording.groups)
+        .navigationTitle(LocalizedStringKey(Wording.groups))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showsLogin) { LoginScreen(account: model.account, purpose: .groups) }
         .onChange(of: model.account.user?.id) { _, user in if user != nil { showsLogin = false } }
@@ -51,7 +51,7 @@ struct GroupsScreen: View {
             KorbloGroup("Deine Gruppen") {
                 ForEach(Array(households.enumerated()), id: \.element.id) { index, household in
                     NavigationLink { GroupDetailScreen(model: model, householdID: household.id) } label: {
-                        KorbloRow("\(household.emoji) \(household.name)", subtitle: subtitle(household),
+                        KorbloRow("\(household.emoji) \(household.name)", verbatimTitle: true, subtitle: subtitle(household),
                                   chevron: true, divider: index < households.count - 1)
                     }
                     .buttonStyle(.profileRow)
@@ -126,7 +126,7 @@ struct GroupFailureView: View {
                         .buttonStyle(.korbloSecondaryCompact)
                 }
             } else {
-                Text(failure.userMessage)
+                Text(LocalizedStringKey(failure.userMessage))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.danger)
             }
@@ -202,7 +202,7 @@ struct GroupDetailScreen: View {
                     model.selectedTab = .list
                     onOpenBasket?()
                 } label: {
-                    KorbloRow(basket.name, subtitle: basketSubtitle(basket), systemImage: "basket",
+                    KorbloRow(basket.name, verbatimTitle: true, subtitle: basketSubtitle(basket), systemImage: "basket",
                               tint: AppColors.tintOrange, chevron: true)
                 }
                 .buttonStyle(.profileRow)
@@ -224,7 +224,7 @@ struct GroupDetailScreen: View {
         }
         KorbloGroup("Mitglieder (\(members.count))") {
             ForEach(members, id: \.userID) { member in
-                KorbloRow(member.userID == model.account.user?.id ? "\(member.displayName) (du)" : member.displayName,
+                KorbloRow(member.userID == model.account.user?.id ? "\(member.displayName) (du)" : member.displayName, verbatimTitle: true,
                           badge: member.isAdmin ? "Admin" : nil) {
                     Text(SharedBasketText.initials(member.displayName))
                         .font(.custom("Fredoka-Bold", fixedSize: 13))
@@ -385,7 +385,7 @@ struct JoinGroupScreen: View {
         }
         .disabled(isWorking)
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Wording.enterInviteCode)
+        .navigationTitle(LocalizedStringKey(Wording.enterInviteCode))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showsLogin) { LoginScreen(account: model.account, purpose: .groups) }
         .onChange(of: model.account.user?.id) { _, user in if user != nil { showsLogin = false } }

@@ -63,7 +63,7 @@ struct ShoppingDoneScreen: View {
             .padding(.vertical, Metrics.Space.five)
         }
         .korbloScreen()
-        .navigationTitle(Wording.shoppingDone)
+        .navigationTitle(LocalizedStringKey(Wording.shoppingDone))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(Text(verbatim: "\(emptyLabel)?"), isPresented: $confirmingEmpty, titleVisibility: .visible) {
             Button(role: .destructive) {
@@ -90,7 +90,7 @@ struct ShoppingDoneScreen: View {
         VStack(spacing: Metrics.Space.three) {
             IconBadge(systemImage: "checkmark.seal", size: 80)
             Text("Einkauf erledigt!")
-                .font(.displayBold(26, relativeTo: .title))
+                .korbloDisplay(26, bold: true, relativeTo: .title)
                 .foregroundStyle(AppColors.ink)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
@@ -138,7 +138,7 @@ struct ShoppingDoneScreen: View {
             Kicker(summary.isPartial ? "Summe der erledigten Artikel (geschätzt)" : "Summe (geschätzt)")
             if summary.hasPrices {
                 Text(verbatim: "ca. \(PriceFormatting.euro(summary.total))")
-                    .font(.displayBold(30, relativeTo: .largeTitle))
+                    .korbloDisplay(30, bold: true, relativeTo: .largeTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityIdentifier("shopping.done.total")
             } else {

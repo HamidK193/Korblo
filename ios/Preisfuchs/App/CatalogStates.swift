@@ -34,7 +34,7 @@ struct CatalogEmptyView: View {
 
     var body: some View {
         KorbloEmptyState(title, text: message, systemImage: symbol) {
-            Button(actionTitle, action: action)
+            Button(LocalizedStringKey(actionTitle), action: action)
                 .buttonStyle(.korbloPrimaryCompact)
                 .padding(.top, Metrics.Space.one)
         }
@@ -50,7 +50,7 @@ struct CatalogOfflineView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Label(title, systemImage: "wifi.exclamationmark")
+            Label(LocalizedStringKey(title), systemImage: "wifi.exclamationmark")
                 .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             Group {
@@ -145,7 +145,7 @@ struct DataNotice: View {
                         Image(systemName: line.symbol)
                             .font(.system(size: 14))
                             .accessibilityHidden(true)
-                        Text(line.text).korbloText(.body)
+                        Text(LocalizedStringKey(line.text)).korbloText(.body)
                     }
                 }
             }

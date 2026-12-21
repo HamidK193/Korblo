@@ -4,6 +4,7 @@ import SwiftUI
 enum LegalLinks {
     static let imprint = URL(string: "https://korblo.de/impressum/")!
     static let privacy = URL(string: "https://korblo.de/datenschutz/")!
+    static let subscriptionTerms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let support = URL(string: "https://korblo.de/support/")!
     /// Hilfe, Support und Feedback; das Impressum nennt weiter hallo@korblo.de.
     static let supportMail = URL(string: "mailto:support@korblo.de")!

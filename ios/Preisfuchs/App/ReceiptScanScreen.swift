@@ -378,7 +378,7 @@ struct ReceiptScanScreen: View {
             VStack(spacing: Metrics.Space.three) {
                 IconBadge(systemImage: "checkmark", size: 56)
                 Text(ReceiptFailure.successMessage)
-                    .font(.display(19, relativeTo: .title3))
+                    .korbloDisplay(19, relativeTo: .title3)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityIdentifier("receipt.sent")
                 Text("Angenommene Preise erscheinen mit dem Kaufdatum. Das Foto löschen wir nach der Prüfung.")
@@ -463,7 +463,7 @@ private struct ReceiptRowLabel: View {
                     .foregroundStyle(AppColors.ink)
                 Spacer(minLength: 8)
                 Text(ReceiptFormatting.amount(row.item))
-                    .font(.display(15, relativeTo: .subheadline))
+                    .korbloDisplay(15, relativeTo: .subheadline)
                     .foregroundStyle(AppColors.ink)
             }
             if row.item.discount > 0 {

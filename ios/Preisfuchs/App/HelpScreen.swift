@@ -87,7 +87,7 @@ private struct HelpQuestionRow: View {
         Button(action: toggle) {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
                 HStack(alignment: .center, spacing: Metrics.Space.three) {
-                    Text(item.question)
+                    Text(LocalizedStringKey(item.question))
                         .korbloText(15, .semibold, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +97,7 @@ private struct HelpQuestionRow: View {
                         .accessibilityHidden(true)
                 }
                 if expanded {
-                    Text(item.answer)
+                    Text(LocalizedStringKey(item.answer))
                         .korbloText(14, relativeTo: .subheadline)
                         .lineSpacing(2)
                         .foregroundStyle(AppColors.inkSecondary)

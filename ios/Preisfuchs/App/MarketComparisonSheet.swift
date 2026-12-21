@@ -266,7 +266,7 @@ private struct MarketComparisonChoice: View {
     private var sums: some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(amount)
-                .font(.display(18, relativeTo: .headline))
+                .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(amountColor)
             if let amountNote {
                 Text(amountNote)

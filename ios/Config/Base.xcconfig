@@ -6,6 +6,11 @@
 SUPABASE_HOST =
 SUPABASE_ANON_KEY =
 
+// Explizit erst nach der Store- und Server-Abnahme einschalten.
+PLUS_PURCHASE_ENABLED = NO
+REVENUECAT_APPLE_SDK_KEY =
+LANGUAGE_PREVIEW_ENABLED = NO
+
 // Signierung: leer = keine Team-ID. Fuer kostenlose Signierung auf dem eigenen
 // iPhone in Secrets.xcconfig die Personal-Team-ID und eine eigene Bundle-ID setzen.
 DEVELOPMENT_TEAM =
