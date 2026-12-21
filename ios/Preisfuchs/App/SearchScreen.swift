@@ -8,6 +8,7 @@ import SwiftUI
 /// je Gruppe zuerst sechs, dann „Mehr zeigen“.
 struct SearchScreen: View {
     @Bindable var model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @State private var showsFilters = false
     @State private var showsScanner = false
     @State private var pager = CatalogPager()
@@ -72,7 +73,7 @@ struct SearchScreen: View {
             }
         }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Lebensmittel suchen")
+                    prompt: Text(verbatim: language.text("Lebensmittel suchen")))
         .searchSuggestions {
             ForEach(pager.loadedQuery == current && pager.hasLoadedPage ? [] : model.searchSuggestions) { product in
                 Button {
@@ -383,20 +384,21 @@ private struct SearchResults: View {
             let title = CategoryStyle.title(for: category, language: language)
             chips.append(SearchFilterChip(id: "category", label: title, selected: true) { model.clearCatalogCategory() })
         }
-        chips.append(SearchFilterChip(id: "offersOnly", label: "Angebote", selected: filters.offersOnly) {
+        chips.append(SearchFilterChip(id: "offersOnly", label: language.text("Angebote"), selected: filters.offersOnly) {
             model.filters.offersOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "organicOnly", label: "Bio", selected: filters.organicOnly) {
+        chips.append(SearchFilterChip(id: "organicOnly", label: language.text("Bio"), selected: filters.organicOnly) {
             model.filters.organicOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "privateLabelOnly", label: "Eigenmarke", selected: filters.privateLabelOnly) {
+        chips.append(SearchFilterChip(id: "privateLabelOnly", label: language.text("Eigenmarke"), selected: filters.privateLabelOnly) {
             model.filters.privateLabelOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "basicsOnly", label: "Basics", selected: filters.basicsOnly) {
+        chips.append(SearchFilterChip(id: "basicsOnly", label: language.text("Basics"), selected: filters.basicsOnly) {
             model.filters.basicsOnly.toggle()
         })
         if filters.sort != .recommended {
-            chips.append(SearchFilterChip(id: "sort", label: "Sortierung: \(filters.sort.rawValue)", selected: true) {
+            let title = language.text("Sortierung: %@", fallback: "Sortierung: %@", language.text(filters.sort.rawValue))
+            chips.append(SearchFilterChip(id: "sort", label: title, selected: true) {
                 model.filters.sort = .recommended
             })
         }
@@ -410,7 +412,7 @@ private struct SearchResults: View {
             }
         }
         if filters.recentOnly {
-            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle, selected: true) {
+            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle(in: language), selected: true) {
                 model.filters.recentOnly = false
             })
         }
@@ -434,7 +436,7 @@ private struct SearchResults: View {
                 .accessibilityLabel(active == 0 ? Text("Filter") : Text("Filter, \(active) gesetzt"))
                 .accessibilityIdentifier("search.filter")
                 ForEach(chips) { chip in
-                    let label = language.text(chip.label)
+                    let label = chip.label
                     KorbloChip(label: label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
                                action: chip.toggle)
                         .accessibilityLabel(chip.selected ? Text("Filter \(label) entfernen") : Text("Filter \(label)"))

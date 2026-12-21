@@ -190,8 +190,8 @@ struct ShoppingScreen: View {
 
     /// Summen sind Beobachtungen, keine Garantie (AGENTS.md); kurz, weil die Daten an den Preisen stehen.
     private var footnote: String {
-        (model.origin == .demo ? "Einige Preise sind Beispielpreise zum Testen. " : "")
-            + "Summen sind Schätzungen aus Preisbeobachtungen. Im Markt kann der Preis abweichen."
+        (model.origin == .demo ? language.text("Einige Preise sind Beispielpreise zum Testen.") + " " : "")
+            + language.text("Summen sind Schätzungen aus Preisbeobachtungen. Im Markt kann der Preis abweichen.")
     }
 
     // MARK: Leerer Korb
