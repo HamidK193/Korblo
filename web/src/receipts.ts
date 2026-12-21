@@ -2,12 +2,13 @@
 // die den Supabase-Client als Abhängigkeit bekommen (testbar ohne Netz).
 import { normalizeRetailerName, type ChainId } from "./chains";
 import { localDay } from "./feedback";
+import { translator, type Translate } from "./locales/messages";
+
+const defaultText = translator("de");
 
 export const RECEIPT_BUCKET = "receipt-photos";
 export const MAX_RECEIPT_PHOTO_BYTES = 3 * 1024 * 1024;
-export const RECEIPT_SUCCESS_MESSAGE = "Danke! Wir prüfen deinen Bon. Die Preise erscheinen nach der Prüfung.";
-export const RECEIPT_LOGIN_MESSAGE = "Bitte melde dich an, um einen Kassenbon zu senden.";
-export const RECEIPT_NETWORK_MESSAGE = "Keine Verbindung. Prüfe dein Internet und versuche es erneut.";
+export const RECEIPT_LOGIN_MESSAGE = defaultText("receipt.error.login");
 // Vorschlag ab diesem Wert vorauswählen (siehe Vertrag), darunter nur anbieten.
 export const PRESELECT_SCORE = 0.6;
 const MAX_AGE_DAYS = 30;
@@ -50,9 +51,7 @@ export const NETTO_MEMBERS = [
   { retailerId: "netto_dansk", name: "Netto mit Hund (Stavenhagen)" }
 ] as const;
 export type NettoMemberId = (typeof NETTO_MEMBERS)[number]["retailerId"];
-export const NETTO_QUESTION = "Welcher Netto?";
-export const NETTO_QUESTION_HINT = "Netto Marken-Discount und Netto mit Hund (Stavenhagen) sind zwei Firmen mit eigenen Preisen. Bitte wähle, wo du eingekauft hast.";
-export const NETTO_MEMBER_PROBLEM = "Bitte wähle aus, welcher Netto es war.";
+export const NETTO_MEMBER_PROBLEM = defaultText("receipt.error.netto");
 
 export function isNettoMember(retailerId: string | null | undefined): retailerId is NettoMemberId {
   return NETTO_MEMBERS.some((member) => member.retailerId === retailerId);
@@ -152,11 +151,11 @@ export function receiptRetailerId(choice: string | null, member: NettoMemberId |
 
 // Erkannte Kette, die es bei Korblo (noch) nicht gibt, z. B. dm oder Rossmann.
 const HINT_NAMES: Record<string, string> = { dm: "dm", rossmann: "Rossmann", aldi: "Aldi" };
-export function unknownChainHint(preview: Pick<ReceiptPreview, "retailer_id" | "retailer_hint">): string | null {
+export function unknownChainHint(preview: Pick<ReceiptPreview, "retailer_id" | "retailer_hint">, t: Translate = defaultText): string | null {
   if (preview.retailer_id || !preview.retailer_hint || receiptChain(preview.retailer_hint)) return null;
-  if (preview.retailer_hint === "aldi") return "Wir konnten nicht erkennen, ob es Aldi Nord oder Aldi Süd ist. Bitte wähle die Kette.";
+  if (preview.retailer_hint === "aldi") return t("receipt.store.aldi");
   const name = HINT_NAMES[preview.retailer_hint] ?? preview.retailer_hint;
-  return `Diese Kette ist bei Korblo noch nicht dabei (${name}). Bons von dort können wir noch nicht übernehmen.`;
+  return t("receipt.store.unsupported", { name });
 }
 
 // Bester Vorschlag, wenn er sicher genug ist (bestätigte Zuordnung oder Ähnlichkeit ≥ 0,6).
@@ -173,11 +172,11 @@ export function purchaseDateRange(today = new Date()) {
   return { min: localDay(new Date(today.getTime() - MAX_AGE_DAYS * DAY_MS)), max: localDay(today) };
 }
 
-export function purchaseDateProblem(value: string, today = new Date()): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Bitte gib das Kaufdatum an.";
+export function purchaseDateProblem(value: string, today = new Date(), t: Translate = defaultText): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return t("receipt.error.date.required");
   const { min, max } = purchaseDateRange(today);
-  if (value > max) return "Das Kaufdatum darf nicht in der Zukunft liegen.";
-  if (value < min) return "Bons nehmen wir bis 30 Tage nach dem Einkauf an. Dieser Bon ist leider zu alt.";
+  if (value > max) return t("receipt.error.date.future");
+  if (value < min) return t("receipt.error.date.cutoff");
   return null;
 }
 
@@ -210,15 +209,15 @@ export type ReceiptDraft = {
 const round = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 // Was fehlt noch vor dem Senden? null = alles in Ordnung.
-export function receiptDraftProblem(draft: ReceiptDraft, today = new Date()): string | null {
-  if (!draft.retailerId) return "Bitte wähle den Markt aus.";
-  if (draft.retailerId === NETTO_CHAIN) return NETTO_MEMBER_PROBLEM;
-  const dateProblem = purchaseDateProblem(draft.purchasedOn, today);
+export function receiptDraftProblem(draft: ReceiptDraft, today = new Date(), t: Translate = defaultText): string | null {
+  if (!draft.retailerId) return t("receipt.error.store");
+  if (draft.retailerId === NETTO_CHAIN) return t("receipt.error.netto");
+  const dateProblem = purchaseDateProblem(draft.purchasedOn, today, t);
   if (dateProblem) return dateProblem;
   const kept = draft.items.filter((entry) => !entry.dropped);
-  if (!kept.length) return "Bitte behalte mindestens eine Position.";
-  if (kept.length > 100) return "Ein Bon darf höchstens 100 Positionen haben.";
-  if (!kept.some((entry) => entry.article)) return "Bitte ordne mindestens einer Position einen Artikel zu.";
+  if (!kept.length) return t("receipt.error.items.empty");
+  if (kept.length > 100) return t("receipt.error.items.maximum");
+  if (!kept.some((entry) => entry.article)) return t("receipt.error.items.unmatched");
   return null;
 }
 
@@ -246,34 +245,38 @@ export function receiptBody(draft: ReceiptDraft, photoPath: string) {
   };
 }
 
-const ITEM_FIELDS: Record<string, string> = {
-  unit_price: "Preis",
-  quantity: "Menge",
-  discount: "Rabatt",
-  article_id: "Artikel",
-  name: "Name"
-};
+const ITEM_FIELDS = ["unit_price", "quantity", "discount", "article_id", "name"] as const;
+
+function isItemField(field: string): field is typeof ITEM_FIELDS[number] {
+  return ITEM_FIELDS.some((value) => value === field);
+}
 
 type DbError = { message?: string; code?: string; status?: number } | null | undefined;
 
-// Fehler von receipt_preview, submit_receipt oder Storage in freundliche Sätze übersetzen.
-export function receiptErrorMessage(error: DbError): string {
+function receiptLoginRequired(error: DbError) {
+  return error?.message === "login_required" || error?.status === 401 || error?.code === "PGRST301";
+}
+
+// Nur bekannte Servermeldungen in UI-Text umsetzen.
+export function receiptErrorMessage(error: DbError, t: Translate = defaultText): string {
   const text = error?.message ?? "";
-  if (text === "login_required" || error?.status === 401 || error?.code === "PGRST301") return RECEIPT_LOGIN_MESSAGE;
-  if (text === "rate_limited") return "Du hast heute schon viele Bons geschickt. Bitte versuche es morgen erneut.";
-  if (text === "duplicate") return "Diesen Bon hast du schon gesendet. Danke!";
-  if (text === "photo_required") return "Bitte füge ein Foto vom Bon hinzu.";
-  if (text === "photo_missing") return "Das Foto ist nicht angekommen. Bitte versuche es erneut.";
-  if (text === "invalid_field:lines") return "Auf dem Foto wurde kein lesbarer Bontext gefunden. Bitte versuche ein schärferes Foto.";
-  if (text === "invalid_field:purchased_on") return "Das Kaufdatum muss in den letzten 30 Tagen liegen und darf nicht in der Zukunft sein.";
-  if (text === "invalid_field:retailer_id" || text === "invalid_field:store_id") return "Bitte wähle den Markt aus.";
-  if (text === "invalid_field:items") return "Bitte behalte mindestens eine Position (höchstens 100).";
+  if (receiptLoginRequired(error)) return t("receipt.error.login");
+  if (text === "rate_limited") return t("receipt.error.rate");
+  if (text === "duplicate") return t("receipt.error.duplicate");
+  if (text === "photo_required") return t("receipt.error.photo.required");
+  if (text === "photo_missing") return t("receipt.error.photo.missing");
+  if (text === "invalid_field:lines") return t("receipt.preview.noText");
+  if (text === "invalid_field:purchased_on") return t("receipt.error.date.invalid");
+  if (text === "invalid_field:retailer_id" || text === "invalid_field:store_id") return t("receipt.error.store");
+  if (text === "invalid_field:items") return t("receipt.error.items.invalid");
   const item = /^invalid_field:items\.(\d+)(?:\.(\w+))?$/.exec(text);
   if (item) {
-    const label = item[2] ? ITEM_FIELDS[item[2]] : undefined;
-    return `Bitte prüfe Position ${item[1]}${label ? ` (${label})` : ""}.`;
+    const [, position, field] = item;
+    return field && isItemField(field)
+      ? t("receipt.error.position.field", { position, field: t(`receipt.field.${field}`) })
+      : t("receipt.error.position", { position });
   }
-  return "Der Bon konnte gerade nicht gesendet werden. Bitte versuche es später.";
+  return t("receipt.error.send");
 }
 
 // Pfad im privaten Bucket: <auth.uid()>/<uuid>.jpg (das Foto wird vorher als JPEG verkleinert).
@@ -295,22 +298,22 @@ function isPreview(value: unknown): value is ReceiptPreview {
 }
 
 // Erst hier verlässt der erkannte Text das Gerät (nach „Bon prüfen“).
-export async function previewReceipt(client: ReceiptClient, lines: readonly string[], retailerId: string | null = null): Promise<PreviewResult> {
+export async function previewReceipt(client: ReceiptClient, lines: readonly string[], retailerId: string | null = null, t: Translate = defaultText): Promise<PreviewResult> {
   const cleaned = lines.map((line) => line.slice(0, 200)).slice(0, 200);
-  if (!cleaned.some((line) => line.trim())) return { ok: false, message: receiptErrorMessage({ message: "invalid_field:lines" }) };
+  if (!cleaned.some((line) => line.trim())) return { ok: false, message: receiptErrorMessage({ message: "invalid_field:lines" }, t) };
   try {
     const { data, error } = await client.rpc("receipt_preview", { p_lines: cleaned, p_retailer_id: retailerId });
     if (error) {
-      const message = receiptErrorMessage(error);
+      const message = receiptErrorMessage(error, t);
       if (!error.message || !/^[a-z_:.0-9]+$/.test(error.message)) {
-        return { ok: false, message: message === RECEIPT_LOGIN_MESSAGE ? message : "Der Bon konnte gerade nicht geprüft werden. Bitte versuche es später." };
+        return { ok: false, message: receiptLoginRequired(error) ? message : t("receipt.error.preview") };
       }
-      return { ok: false, message, loginRequired: message === RECEIPT_LOGIN_MESSAGE || undefined };
+      return { ok: false, message, loginRequired: receiptLoginRequired(error) || undefined };
     }
-    if (!isPreview(data)) return { ok: false, message: "Der Bon konnte gerade nicht geprüft werden. Bitte versuche es später." };
+    if (!isPreview(data)) return { ok: false, message: t("receipt.error.preview") };
     return { ok: true, preview: { ...data, skipped: data.skipped ?? [] } };
   } catch {
-    return { ok: false, message: RECEIPT_NETWORK_MESSAGE };
+    return { ok: false, message: t("receipt.error.network") };
   }
 }
 
@@ -322,38 +325,39 @@ export type SubmitResult =
 export async function submitReceipt(
   client: ReceiptClient,
   draft: ReceiptDraft,
-  options: { photo: Blob | null; photoPath?: string; uuid?: () => string; today?: Date }
+  options: { photo: Blob | null; photoPath?: string; uuid?: () => string; today?: Date; t?: Translate }
 ): Promise<SubmitResult> {
-  const problem = receiptDraftProblem(draft, options.today);
+  const t = options.t ?? defaultText;
+  const problem = receiptDraftProblem(draft, options.today, t);
   if (problem) return { ok: false, message: problem };
-  if (!options.photo && !options.photoPath) return { ok: false, message: receiptErrorMessage({ message: "photo_required" }) };
+  if (!options.photo && !options.photoPath) return { ok: false, message: receiptErrorMessage({ message: "photo_required" }, t) };
   let photoPath = options.photoPath;
   try {
     const { data } = await client.auth.getSession();
     const user = data.session?.user;
-    if (!user || user.is_anonymous) return { ok: false, message: RECEIPT_LOGIN_MESSAGE, loginRequired: true };
+    if (!user || user.is_anonymous) return { ok: false, message: t("receipt.error.login"), loginRequired: true };
 
     if (!photoPath && options.photo) {
-      if (options.photo.size > MAX_RECEIPT_PHOTO_BYTES) return { ok: false, message: "Das Foto ist größer als 3 MB. Bitte wähle ein kleineres." };
+      if (options.photo.size > MAX_RECEIPT_PHOTO_BYTES) return { ok: false, message: t("receipt.error.photo.large") };
       const path = receiptPhotoPath(user.id, options.uuid);
       const { error } = await client.storage.from(RECEIPT_BUCKET).upload(path, options.photo, { contentType: "image/jpeg", upsert: false });
       if (error) {
         const status = Number((error as { statusCode?: string | number }).statusCode);
-        if (status === 401 || status === 403) return { ok: false, message: RECEIPT_LOGIN_MESSAGE, loginRequired: true };
-        return { ok: false, message: "Das Foto konnte nicht hochgeladen werden. Bitte versuche es erneut." };
+        if (status === 401 || status === 403) return { ok: false, message: t("receipt.error.login"), loginRequired: true };
+        return { ok: false, message: t("receipt.error.photo.upload") };
       }
       photoPath = path;
     }
 
     const { data: id, error } = await client.rpc("submit_receipt", { p_receipt: receiptBody(draft, photoPath!) });
     if (error) {
-      const message = receiptErrorMessage(error);
+      const message = receiptErrorMessage(error, t);
       // Nach „photo_missing“ muss das Foto neu hoch, sonst das schon hochgeladene wiederverwenden.
       const keep = error.message === "photo_missing" ? undefined : photoPath;
-      return { ok: false, message, loginRequired: message === RECEIPT_LOGIN_MESSAGE || undefined, photoPath: keep };
+      return { ok: false, message, loginRequired: receiptLoginRequired(error) || undefined, photoPath: keep };
     }
     return { ok: true, id: typeof id === "string" ? id : null };
   } catch {
-    return { ok: false, message: RECEIPT_NETWORK_MESSAGE, photoPath };
+    return { ok: false, message: t("receipt.error.network"), photoPath };
   }
 }

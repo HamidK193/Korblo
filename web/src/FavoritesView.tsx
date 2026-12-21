@@ -1,7 +1,9 @@
 import { Heart, Plus, Search } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
-import { NBSP, formatPackageSize } from "./format";
+import { NBSP } from "./format";
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizedPackage } from "./locales/catalogLabels";
 import { retailerLabel } from "./chains";
 import { displayTitle } from "./productTitle";
 import { AppPriceBadge, ChainName, ObservedDate, OfferPrice, ProductVisual } from "./ui";
@@ -18,25 +20,26 @@ export function FavoritesView({ products, priceOf, inCart, onOpen, onAdd, onRemo
   onRemove: (productId: string) => void;
   onBrowse: () => void;
 }) {
+  const { t } = useLanguage();
   if (!products.length) {
     return (
       <div className="empty-card korb-empty">
         <span className="korb-empty-icon" aria-hidden="true"><Heart size={28} /></span>
-        <h2 className="display-title">Noch keine Favoriten</h2>
-        <p>Tippe im Produkt auf das Herz, um es hier zu speichern.</p>
+        <h2 className="display-title">{t("favorites.empty")}</h2>
+        <p>{t("favorites.empty.help")}</p>
         <button className="button button-primary" type="button" onClick={onBrowse}>
-          <Search size={17} aria-hidden="true" /> Produkte suchen
+          <Search size={17} aria-hidden="true" /> {t("search.input")}
         </button>
       </div>
     );
   }
   return (
     <>
-      <p className="note favorites-intro">Behalte die Preise deiner Lieblingsprodukte im Blick. Für einen Wunschpreis setzt du im Produkt einen Preisalarm.</p>
+      <p className="note favorites-intro">{t("favorites.help")}</p>
       <ul className="favorites">
         {products.map((product) => {
           const title = displayTitle(product);
-          const size = formatPackageSize(product.packageSize);
+          const size = localizedPackage(t, product.packageSize);
           const price = priceOf(product);
           const quantity = inCart(product.id);
           return (
@@ -54,15 +57,15 @@ export function FavoritesView({ products, priceOf, inCart, onOpen, onAdd, onRemo
                         <ObservedDate value={price.observedAt} />
                       </span>
                     </>
-                  ) : <small className="muted">Keine Preisbeobachtung</small>}
+                  ) : <small className="muted">{t("favorites.price.none")}</small>}
                 </span>
               </button>
               <div className="favorite-actions">
-                <button className="icon-button favorite-heart" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} aus Favoriten entfernen`} title="Aus Favoriten entfernen">
+                <button className="icon-button favorite-heart" type="button" onClick={() => onRemove(product.id)} aria-label={t("favorites.remove.item", { name: title })} title={t("detail.favorite.remove")}>
                   <Heart size={20} aria-hidden="true" fill="currentColor" />
                 </button>
-                <button className="button button-primary favorite-add" type="button" onClick={() => onAdd(product.id)} aria-label={`${title} in den Korb legen`}>
-                  <Plus size={16} aria-hidden="true" /> {quantity ? `Im Korb (${quantity})` : "In den Korb"}
+                <button className="button button-primary favorite-add" type="button" onClick={() => onAdd(product.id)} aria-label={t("basket.item.add.aria", { name: title })}>
+                  <Plus size={16} aria-hidden="true" /> {quantity ? t("favorites.added", { count: quantity }) : t("basket.item.add")}
                 </button>
               </div>
             </li>

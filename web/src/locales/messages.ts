@@ -3,9 +3,21 @@ import { shopMessages } from "./shop";
 import { basketMessages } from "./basket";
 import { groupsMessages } from "./groups";
 import { plusMessages } from "./plus";
+import { alertMessages } from "./alert";
+import { receiptMessages } from "./receipt";
+import { detailMessages } from "./details";
 import { LANGUAGES, type Language } from "./preferences";
 
-export const messages = { ...coreMessages, ...shopMessages, ...basketMessages, ...groupsMessages, ...plusMessages };
+export const messages = {
+  ...coreMessages,
+  ...shopMessages,
+  ...basketMessages,
+  ...groupsMessages,
+  ...plusMessages,
+  ...alertMessages,
+  ...receiptMessages,
+  ...detailMessages
+};
 export type MessageKey = keyof typeof messages;
 type Values = Readonly<Record<string, string | number>>;
 

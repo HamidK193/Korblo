@@ -27,7 +27,7 @@ type TesseractModule = {
   ): Promise<TesseractWorker>;
 };
 
-export type OcrProgress = { label: string; progress: number };
+export type OcrProgress = { phase: "loading" | "reading"; progress: number };
 
 // Wörter aus der Tesseract-Antwort (v5 liefert words direkt, sonst aus den Blöcken).
 export function tesseractWords(page: TesseractPage): OcrWord[] {
@@ -35,11 +35,6 @@ export function tesseractWords(page: TesseractPage): OcrWord[] {
     ? page.words
     : (page.blocks ?? []).flatMap((block) => block.paragraphs.flatMap((paragraph) => paragraph.lines.flatMap((line) => line.words)));
   return words.map((word) => wordFromBbox(word.text, word.bbox));
-}
-
-function progressLabel(status: string) {
-  if (status.includes("load") || status.includes("initializ")) return "Texterkennung wird geladen …";
-  return "Bon wird gelesen …";
 }
 
 // Bild → Bonzeilen. Wirft bei Ladefehlern (offline, CDN blockiert).
@@ -50,7 +45,10 @@ export async function recognizeReceipt(image: Blob, onProgress?: (progress: OcrP
     workerPath: WORKER_PATH,
     corePath: CORE_PATH,
     langPath: LANG_PATH,
-    logger: (message) => onProgress?.({ label: progressLabel(message.status), progress: message.progress ?? 0 })
+    logger: ({ status, progress }) => onProgress?.({
+      phase: status.includes("load") || status.includes("initializ") ? "loading" : "reading",
+      progress: progress ?? 0
+    })
   });
   try {
     const { data } = await worker.recognize(image, {}, { text: false, blocks: true, hocr: false, tsv: false });

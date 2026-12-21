@@ -1,5 +1,6 @@
 import { chainName, resolveChain, type ChainId } from "./chains";
 import type { StoreInfo } from "./stores";
+import { numberMessage, translator, type Translate } from "./locales/messages";
 
 // Karte mit Filialen (Betreiberwunsch 12./13.12.2026, wie in den Apps): alle Filialen der Standardketten
 // im gewählten Umkreis; dichte Filialen fasst die Karte zu einer Kachel mit Zähler zusammen. Der Umkreis gilt
@@ -19,11 +20,12 @@ export function mapStores(stores: StoreInfo[], radiusKm: number): MapStore[] {
 }
 
 // Kurzfassung unter der Karte. Der gewählte Umkreis steht in der Auswahl darüber.
-export function mapSummary(stores: MapStore[], radiusKm: number) {
+export function mapSummary(stores: MapStore[], radiusKm: number, t: Translate = translator("de")) {
   const chains = new Set(stores.map((store) => store.chainId)).size;
-  if (!stores.length) return `Keine Filiale der großen Ketten im Umkreis von ${radiusKm} km`;
-  const count = (n: number, one: string, many: string) => `${n.toLocaleString("de-DE")} ${n === 1 ? one : many}`;
-  return `${count(stores.length, "Filiale", "Filialen")} · ${count(chains, "Kette", "Ketten")}`;
+  if (!stores.length) return t("store.map.empty", { radius: radiusKm });
+  const branchesLabel = numberMessage(t, "store.map.branch.one", "store.map.branch.other", stores.length);
+  const chainsLabel = numberMessage(t, "stores.chain.one", "stores.chain.other", chains);
+  return `${branchesLabel} · ${chainsLabel}`;
 }
 
 // „450 m“ unter 1 km, sonst „1,2 km“.

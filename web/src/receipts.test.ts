@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nettoCases from "../../data/fixtures/receipt-netto-cases.json";
+import { translator } from "./locales/messages";
 import {
   NETTO_CHAIN,
   NETTO_MEMBER_PROBLEM,
@@ -145,6 +146,19 @@ describe("Fehlertexte", () => {
 });
 
 describe("Vorschau", () => {
+  it("behält die Anmeldungspflicht bei englischen und türkischen Fehlermeldungen", async () => {
+    const expired = fakeClient({ rpcError: { message: "login_required" } });
+    expect(await previewReceipt(expired.client, ["Butter 1,79"], null, translator("en"))).toEqual({
+      ok: false, message: "Sign in to submit a receipt.", loginRequired: true
+    });
+    const anonymous = fakeClient({ user: { id: USER, is_anonymous: true } });
+    expect(await submitReceipt(anonymous.client, draft(), { photo, today, t: translator("tr") })).toEqual({
+      ok: false, message: "Fiş göndermek için giriş yap.", loginRequired: true
+    });
+    expect(anonymous.calls.uploads).toHaveLength(0);
+    expect(anonymous.calls.rpc).toHaveLength(0);
+  });
+
   it("schickt die Zeilen und die gewählte Kette", async () => {
     const { client, calls } = fakeClient({ data: preview });
     const result = await previewReceipt(client, ["LIDL", "Butter 1,79 A"], "lidl");
@@ -188,6 +202,14 @@ describe("Senden", () => {
     expect(second.calls.uploads).toHaveLength(0);
     const missing = fakeClient({ rpcError: { message: "photo_missing" } });
     expect(await submitReceipt(missing.client, draft(), { photo, uuid: () => PHOTO_ID, today })).toMatchObject({ ok: false, photoPath: undefined });
+  });
+
+  it("übersetzt den beanstandeten Positionswert und behält den privaten Pfad für einen erneuten Versuch", async () => {
+    const first = fakeClient({ rpcError: { message: "invalid_field:items.2.unit_price" } });
+    expect(await submitReceipt(first.client, draft(), { photo, today, uuid: () => PHOTO_ID, t: translator("tr") })).toEqual({
+      ok: false, message: "2. satırı kontrol et (fiyat).", loginRequired: undefined, photoPath: `${USER}/${PHOTO_ID}.jpg`
+    });
+    expect(receiptErrorMessage({ message: "invalid_field:items.2.internal_value" }, translator("en"))).toBe("Please check line 2.");
   });
 
   it("ruft die Datenbank nicht, wenn der Upload scheitert", async () => {

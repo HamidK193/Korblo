@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { loadFamilySizes, type SizeOption } from "./families";
 import { formatUnitPrice } from "./format";
 import { ObservedDate, PriceText } from "./ui";
-import { NO_PRICE_LABEL } from "./unpriced";
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizedPackage, localizedUnit } from "./locales/catalogLabels";
 
 // „Andere Größen“ im Produktblatt: dieselbe Familie (family_key) in anderen Packungen, nach Grundpreis.
 // Öffnen geht nur bei Artikeln, die die Website als Produkt mit Preisen kennt (productForArticle).
@@ -11,6 +12,7 @@ export function OtherSizes({ articleId, productForArticle, onOpenProduct }: {
   productForArticle: (articleId: string) => string | undefined;
   onOpenProduct: (productId: string) => void;
 }) {
+  const { t } = useLanguage();
   const [sizes, setSizes] = useState<SizeOption[]>([]);
 
   useEffect(() => {
@@ -25,15 +27,15 @@ export function OtherSizes({ articleId, productForArticle, onOpenProduct }: {
   if (!sizes.length) return null;
   return (
     <>
-      <h3 className="detail-heading">Andere Größen</h3>
+      <h3 className="detail-heading">{t("detail.sizes")}</h3>
       <ol className="price-list">
         {sizes.map(size => {
           const productId = productForArticle(size.articleId);
           const content = (
             <>
               <span className="size-row-copy">
-                <strong>{size.size}</strong>
-                {size.unitPrice && size.unit ? <span>{formatUnitPrice(size.unitPrice, size.unit)}</span> : null}
+                <strong>{localizedPackage(t, size.size)}</strong>
+                {size.unitPrice && size.unit ? <span>{formatUnitPrice(size.unitPrice, localizedUnit(t, size.unit))}</span> : null}
               </span>
               <span className="price-list-price">
                 {size.price !== undefined ? (
@@ -41,7 +43,7 @@ export function OtherSizes({ articleId, productForArticle, onOpenProduct }: {
                     <PriceText price={size.price} size="md" tone="ink" />
                     {size.observedAt ? <ObservedDate value={size.observedAt} /> : null}
                   </>
-                ) : <span className="muted">{NO_PRICE_LABEL}</span>}
+                ) : <span className="muted">{t("item.price.empty")}</span>}
               </span>
             </>
           );
