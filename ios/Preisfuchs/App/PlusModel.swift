@@ -118,7 +118,8 @@ final class PlusModel {
         await confirm(id: id, server: server)
     }
 
-    private func storeAction(checkSales: Bool = false, _ action: (any PlusPurchasing) async throws -> Result?) async {
+    private func storeAction(checkSales: Bool = false,
+                             _ action: @MainActor (any PlusPurchasing) async throws -> Result?) async {
         guard !isWorking, let id = activeAccount, let store, let server else { return }
         isWorking = true
         result = nil

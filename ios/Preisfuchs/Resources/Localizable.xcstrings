@@ -52,6 +52,23 @@
         }
       }
     },
+    "%@ günstiger, dafür zwei Wege": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %@ with two stops"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki markete uğrayarak %@ tasarruf et"
+          }
+        }
+      }
+    },
     "%@ · Demo-Daten": {
       "extractionState": "manual",
       "localizations": {
@@ -511,6 +528,23 @@
         }
       }
     },
+    "1 von 2 erledigt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 of 2 done"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 üründen 1’i tamamlandı"
+          }
+        }
+      }
+    },
     "12 Monate": {
       "extractionState": "manual",
       "localizations": {
@@ -677,6 +711,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tüm ürünler var"
+          }
+        }
+      }
+    },
+    "Alle Artikel in zwei Märkten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All items across two stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ürünler iki markette"
           }
         }
       }
@@ -1238,6 +1289,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otomatik"
+          }
+        }
+      }
+    },
+    "Automatisch wählen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose automatically"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik seç"
           }
         }
       }
@@ -2364,6 +2432,23 @@
         }
       }
     },
+    "Du kannst deinen Korb trotzdem als Einkaufsliste nutzen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can still use your basket as a shopping list."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetini yine de alışveriş listesi olarak kullanabilirsin."
+          }
+        }
+      }
+    },
     "Du nutzt Korblo ohne Konto.": {
       "extractionState": "manual",
       "localizations": {
@@ -2581,6 +2666,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bazı fiyat gözlemleri eksik."
+          }
+        }
+      }
+    },
+    "Einige Preise sind Beispielpreise zum Testen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some prices are examples for testing."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı fiyatlar test için örnek olarak gösteriliyor."
           }
         }
       }
@@ -5968,6 +6070,23 @@
         }
       }
     },
+    "Noch keine Preise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No prices yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz fiyat yok"
+          }
+        }
+      }
+    },
     "Noch keine Preise für deine Artikel": {
       "extractionState": "manual",
       "localizations": {
@@ -7702,6 +7821,23 @@
         }
       }
     },
+    "Teilt deinen Einkauf auf diese zwei Märkte auf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Splits your shopping between these two stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alışverişini bu iki market arasında böler"
+          }
+        }
+      }
+    },
     "Testphase bis %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -8327,6 +8463,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sepetin için bu marketi seçer"
+          }
+        }
+      }
+    },
+    "Wählt wieder automatisch einen passenden Einkaufsplan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chooses a suitable shopping plan automatically again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygun alışveriş planını yeniden otomatik seçer"
           }
         }
       }

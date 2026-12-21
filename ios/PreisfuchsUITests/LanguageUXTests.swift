@@ -23,7 +23,9 @@ final class LanguageUXTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Language"].waitForExistence(timeout: 8))
         app.buttons["language.tr"].tap()
         XCTAssertTrue(app.buttons["language.tr"].isSelected)
-        XCTAssertTrue(app.navigationBars["Dil"].waitForExistence(timeout: 8))
+        let turkishLanguageScreen = app.navigationBars["Dil"]
+        XCTAssertTrue(turkishLanguageScreen.waitForExistence(timeout: 8))
+        turkishLanguageScreen.buttons.firstMatch.tap()
         app.tabBars.buttons["Ara"].tap()
         XCTAssertTrue(query.waitForExistence(timeout: 8))
         XCTAssertEqual(query.value as? String, "milch")

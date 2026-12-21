@@ -124,13 +124,13 @@ struct MarketComparisonSheet: View {
             MarketComparisonChoice(
                 storeIDs: [market.id],
                 title: market.retailer,
-                pill: cheapest ? "Am günstigsten" : nil,
+                pill: cheapest ? language.text("Am günstigsten") : nil,
                 meta: meta,
                 metaColor: market.isComplete ? AppColors.inkSecondary : AppColors.warning,
                 metaBold: !market.isComplete,
                 amount: PriceFormatting.euro(market.total),
                 amountColor: cheapest ? AppColors.savings : (market.isComplete ? AppColors.ink : AppColors.inkSecondary),
-                amountNote: market.isComplete ? nil : "unvollständig",
+                amountNote: market.isComplete ? nil : language.text("unvollständig"),
                 selected: selected
             )
         }
@@ -153,8 +153,8 @@ struct MarketComparisonSheet: View {
     private func splitRow(_ split: ListPlan.Split, plan: ListPlan) -> some View {
         let selected = plan.mode == .split
         let saving = split.saving > 0
-            ? "\(PriceFormatting.euro(split.saving)) günstiger, dafür zwei Wege"
-            : "Alle Artikel in zwei Märkten"
+            ? language.text("%@ günstiger, dafür zwei Wege", fallback: "%@ günstiger, dafür zwei Wege", PriceFormatting.euro(split.saving))
+            : language.text("Alle Artikel in zwei Märkten")
         return Button {
             choose(.split)
         } label: {
