@@ -56,7 +56,7 @@ struct ListScreen: View {
         }
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift im Kopf.
-        .navigationTitle(Wording.basket)
+        .navigationTitle(LocalizedStringKey(Wording.basket))
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsReceipt) {
             ReceiptScanScreen(account: model.account, service: model.receiptService,
@@ -152,7 +152,7 @@ struct ListScreen: View {
     /// Sichtbarer Knopf „Teilen“ neben „…“ (Punkt 1 der Vorgabe); öffnet das Blatt „Korb teilen“.
     private var shareButton: some View {
         Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {
-            Label(Wording.share, systemImage: "person.2.fill")
+            Label(LocalizedStringKey(Wording.share), systemImage: "person.2.fill")
                 .labelStyle(.titleAndIcon)
                 .korbloText(14, .bold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
@@ -173,7 +173,7 @@ struct ListScreen: View {
                 Button {
                     if model.copyBasketForShopping(model.activeBasket.id) { selection = .shopping }
                 } label: {
-                    Label(Wording.copyBasketForShopping, systemImage: "plus.square.on.square")
+                    Label(LocalizedStringKey(Wording.copyBasketForShopping), systemImage: "plus.square.on.square")
                 }
                 .accessibilityIdentifier("list.menu.copyForShopping")
             }
@@ -195,9 +195,9 @@ struct ListScreen: View {
             if model.canEditActiveBasket && !model.shoppingProducts.isEmpty {
                 Divider()
                 Button(role: .destructive, action: clearBasket) {
-                    Label(Wording.clearBasket, systemImage: "trash")
+                    Label(LocalizedStringKey(Wording.clearBasket), systemImage: "trash")
                 }
-                .accessibilityHint(Wording.clearBasketHint)
+                .accessibilityHint(LocalizedStringKey(Wording.clearBasketHint))
                 .accessibilityIdentifier("list.clear")
             }
         } label: {

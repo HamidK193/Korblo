@@ -318,7 +318,7 @@ struct ProductQuantityControl: View {
                 }
             }
             Text(Wording.inBasketCount(quantity))
-                .font(.display(18, relativeTo: .headline))
+                .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(AppColors.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

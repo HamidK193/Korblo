@@ -90,12 +90,16 @@ extension DynamicTypeSize {
 }
 
 extension View {
+    func korbloDisplay(_ size: CGFloat, bold: Bool = false, relativeTo style: Font.TextStyle = .title3) -> some View {
+        modifier(KorbloDisplayModifier(size: size, bold: bold, style: style))
+    }
+
     @ViewBuilder func korbloText(_ role: KorbloTextRole) -> some View {
         switch role {
         case .pageTitle:
-            font(.display(28, relativeTo: .largeTitle))
+            korbloDisplay(28, relativeTo: .largeTitle)
         case .sectionTitle:
-            font(.display(21, relativeTo: .title2))
+            korbloDisplay(21, relativeTo: .title2)
         case .label:
             korbloText(15, .semibold, relativeTo: .subheadline)
         case .body:
@@ -108,6 +112,22 @@ extension View {
     func korbloText(_ size: CGFloat, _ weight: Font.Weight = .regular,
                     relativeTo style: Font.TextStyle = .body) -> some View {
         modifier(KorbloTextModifier(size: size, weight: weight, relativeTo: style))
+    }
+}
+
+private struct KorbloDisplayModifier: ViewModifier {
+    let size: CGFloat
+    let bold: Bool
+    let style: Font.TextStyle
+    @Environment(\.appLanguage) private var language
+
+    func body(content: Content) -> some View {
+        if language == .tr {
+            // Die gebündelten Fredoka-Dateien decken das türkische Alphabet nicht vollständig ab.
+            content.korbloText(size, bold ? .bold : .semibold, relativeTo: style).fontDesign(.rounded)
+        } else {
+            content.font(bold ? .displayBold(size, relativeTo: style) : .display(size, relativeTo: style))
+        }
     }
 }
 

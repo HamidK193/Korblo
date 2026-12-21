@@ -6,6 +6,8 @@ import SwiftUI
 /// danach Gruppen mit farbigen Symbolzeilen (docs/APP_ABGLEICH.md „Profil“). Jeder Eintrag steht nur einmal da.
 struct ProfileScreen: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
+    @AppStorage(LanguagePreference.storageKey) private var languagePreference = LanguagePreference.system
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
@@ -38,7 +40,7 @@ struct ProfileScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
-        .navigationTitle(Wording.tabProfile)
+        .navigationTitle(LocalizedStringKey(Wording.tabProfile))
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsLocation) { LocationSheet() }
         .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
@@ -58,7 +60,7 @@ struct ProfileScreen: View {
             Button("Konto löschen", role: .destructive) { Task { await model.account.deleteAccount() } }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text(Self.deletionWarning)
+            Text(LocalizedStringKey(Self.deletionWarning))
         }
     }
 
@@ -155,6 +157,14 @@ struct ProfileScreen: View {
     private var appGroup: some View {
         KorbloGroup("App") {
             appearanceRow
+            if LanguagePreference.isPreviewEnabled {
+                NavigationLink { LanguageScreen() } label: {
+                    KorbloRow(language.text("profile.language", fallback: "Sprache"), systemImage: "globe",
+                              tint: AppColors.tintBlue, detail: languagePreference.title(in: language), chevron: true)
+                }
+                .buttonStyle(.profileRow)
+                .accessibilityIdentifier("profile.language")
+            }
             NavigationLink { DataSourcesScreen(model: model) } label: {
                 KorbloRow("Datenquellen", systemImage: "chart.bar.doc.horizontal", tint: AppColors.tintGreen,
                           detail: model.origin == .demo ? "Demo" : nil, chevron: true)
@@ -249,7 +259,7 @@ struct ProfileScreen: View {
                     .frame(maxWidth: .infinity)
             }
             if let message = model.account.message {
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.danger)
                     .padding(.horizontal, Metrics.Space.one)

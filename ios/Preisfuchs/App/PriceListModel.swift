@@ -8,6 +8,7 @@ import PreisfuchsDomain
 final class PriceListModel {
     let environment: AppEnvironment
     let account: AccountModel
+    let plus: PlusModel
     let priceAlarms: PriceAlarmStore
     /// Preisalarme im Konto (Server); ohne Dienst (Demo) nicht verfügbar.
     let priceAlerts: PriceAlertsModel
@@ -191,7 +192,10 @@ final class PriceListModel {
             StartPageLoader(retryDelay: startPageRetryDelay) { try await service.startPage($0) }
         }
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
-        account = AccountModel(auth: environment.auth)
+        let account = AccountModel(auth: environment.auth)
+        self.account = account
+        plus = PlusModel(account: account, server: environment.plusStatus,
+                         store: environment.plusAppleKey.map { RevenueCatPlusStore(apiKey: $0) })
         groups = GroupsModel(service: environment.groups)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")

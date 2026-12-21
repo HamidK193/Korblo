@@ -156,7 +156,7 @@ struct ListAnswerCard: View {
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                 Text(PriceFormatting.euro(plan.total))
-                    .font(.displayBold(28))
+                    .korbloDisplay(28, bold: true)
                     .foregroundStyle(AppColors.ink)
             }
             Text(plan.partialTotalLabel ?? "\(plan.pricedCount) von \(plan.items.count) Artikeln mit Preis")
@@ -173,7 +173,7 @@ struct ListAnswerCard: View {
     private var noPrices: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Text("Noch keine Preise")
-                .font(.display(21))
+                .korbloDisplay(21)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
             if canStartShopping {

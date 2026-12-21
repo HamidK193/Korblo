@@ -85,7 +85,7 @@ struct HomeBasketCard: View {
                             .korbloText(13, .bold, relativeTo: .footnote)
                             .foregroundStyle(AppColors.inkSecondary)
                         Text(PriceFormatting.euro(plan.total))
-                            .font(.displayBold(24))
+                            .korbloDisplay(24, bold: true)
                             .foregroundStyle(AppColors.ink)
                     }
                     .fixedSize()
@@ -155,7 +155,7 @@ struct HomeBasketCard: View {
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Metrics.Space.two)
-            Button(Wording.findProducts) { model.selectedTab = .search }
+            Button(LocalizedStringKey(Wording.findProducts)) { model.selectedTab = .search }
                 .buttonStyle(.korbloPrimaryCompact)
                 .accessibilityIdentifier("home.basket.start")
         }

@@ -26,6 +26,9 @@ packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     exactVersion: 2.55.8
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm.git
+    exactVersion: 5.114.0
   PreisfuchsKit:
     path: Packages/PreisfuchsKit
 targets:
@@ -47,11 +50,14 @@ targets:
         CFBundleDisplayName: Korblo
         CFBundleName: Korblo
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de]
+        CFBundleLocalizations: [de, en, tr]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PFSupabaseHost: $(SUPABASE_HOST)
         PFSupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        PFPlusPurchaseEnabled: $(PLUS_PURCHASE_ENABLED)
+        PFRevenueCatAppleKey: $(REVENUECAT_APPLE_SDK_KEY)
+        PFLanguagePreviewEnabled: $(LANGUAGE_PREVIEW_ENABLED)
         # Startbild in der Seitenfarbe (hell/dunkel) statt Weiß/Schwarz: Assets.xcassets/LaunchBackground.
         UILaunchScreen:
           UIColorName: LaunchBackground
@@ -85,6 +91,8 @@ targets:
         product: PreisfuchsData
       - package: Supabase
         product: Supabase
+      - package: RevenueCat
+        product: RevenueCat
   PreisfuchsTests:
     type: bundle.unit-test
     platform: iOS

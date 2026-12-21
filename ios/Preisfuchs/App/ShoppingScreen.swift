@@ -161,7 +161,7 @@ struct ShoppingScreen: View {
                 Button(role: .destructive) {
                     model.removeFromShopping(item.product)
                 } label: {
-                    Label(Wording.removeFromBasket, systemImage: "trash")
+                    Label(LocalizedStringKey(Wording.removeFromBasket), systemImage: "trash")
                 }
                 .tint(AppColors.action)
             }
@@ -204,7 +204,7 @@ struct ShoppingScreen: View {
                     notices.padding(.horizontal, Metrics.page)
                 }
                 KorbloEmptyState(Wording.basketEmptyTitle, text: Wording.basketEmptyText, systemImage: "basket") {
-                    Button(Wording.findProducts) { model.selectedTab = .search }
+                    Button(LocalizedStringKey(Wording.findProducts)) { model.selectedTab = .search }
                         .buttonStyle(.korbloPrimaryCompact)
                         .padding(.top, Metrics.Space.one)
                         .accessibilityIdentifier("basket.empty.findProducts")
@@ -356,7 +356,7 @@ struct ListItemRow: View {
     private var priceColumn: some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
-                .font(.display(18, relativeTo: .headline))
+                .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(item.lineTotal == nil || checked ? AppColors.inkSecondary : AppColors.ink)
             if let dated {
                 ObservedDate(observation: dated)
@@ -395,7 +395,7 @@ struct ListQuantityStepper: View {
                 }
             }
             Text(verbatim: "\(quantity)")
-                .font(.display(16, relativeTo: .subheadline))
+                .korbloDisplay(16, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
                 .frame(minWidth: 22)
                 .accessibilityLabel(Text(verbatim: "Menge \(quantity)"))

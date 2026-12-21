@@ -19,7 +19,7 @@ struct BasketManagementSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(Wording.ownBaskets) {
+                Section(LocalizedStringKey(Wording.ownBaskets)) {
                     Button(action: { editName(nil) }) { Label("Neuer Korb", systemImage: "plus") }
                         .accessibilityIdentifier("basket.create")
                         .listRowBackground(AppColors.card)
@@ -29,20 +29,20 @@ struct BasketManagementSheet: View {
                 }
                 ForEach(groups) { group in groupSection(group) }
                 if !unmatchedBaskets.isEmpty {
-                    Section(Wording.sharedBaskets) {
+                    Section(LocalizedStringKey(Wording.sharedBaskets)) {
                         ForEach(unmatchedBaskets) { basket in basketRow(basket) }
                     }
                 }
                 Section {
                     if groups.isEmpty {
-                        Button { showsSharing = true } label: { Label(Wording.groups, systemImage: "person.2") }
+                        Button { showsSharing = true } label: { Label(LocalizedStringKey(Wording.groups), systemImage: "person.2") }
                             .accessibilityIdentifier("basket.shareTogether")
                             .listRowBackground(AppColors.card)
                     }
                     NavigationLink {
                         JoinGroupScreen(model: model, onOpenBasket: { dismiss() })
                     } label: {
-                        Label(Wording.enterInviteCode, systemImage: "ticket")
+                        Label(LocalizedStringKey(Wording.enterInviteCode), systemImage: "ticket")
                     }
                     .accessibilityIdentifier("basket.join")
                     .listRowBackground(AppColors.card)
@@ -53,7 +53,7 @@ struct BasketManagementSheet: View {
             }
             .scrollContentBackground(.hidden)
             .korbloScreen()
-            .navigationTitle(Wording.manageBaskets)
+            .navigationTitle(LocalizedStringKey(Wording.manageBaskets))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
@@ -155,7 +155,7 @@ struct BasketManagementSheet: View {
     @ViewBuilder
     private func basketActions(_ basket: SavedBasket) -> some View {
         if !basket.products.isEmpty {
-            Button(Wording.copyBasketForShopping) {
+            Button(LocalizedStringKey(Wording.copyBasketForShopping)) {
                 if model.copyBasketForShopping(basket.id) { openActiveBasket() }
             }
             .accessibilityIdentifier("basket.copyForShopping")

@@ -44,10 +44,10 @@ struct ShareHintCard: View {
             HStack(alignment: .top, spacing: Metrics.Space.three) {
                 TintedIcon(systemImage: "person.2.fill", tint: AppColors.tintViolet)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Wording.shareHintTitle)
+                    Text(LocalizedStringKey(Wording.shareHintTitle))
                         .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
-                    Text(Wording.shareHintText)
+                    Text(LocalizedStringKey(Wording.shareHintText))
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -55,10 +55,10 @@ struct ShareHintCard: View {
                 .accessibilityElement(children: .combine)
             }
             HStack(spacing: Metrics.Space.two) {
-                Button(Wording.shareHintInvite, action: invite)
+                Button(LocalizedStringKey(Wording.shareHintInvite), action: invite)
                     .buttonStyle(.korbloSecondaryCompact)
                     .accessibilityIdentifier("list.shareHint.invite")
-                Button(Wording.shareHintClose, action: close)
+                Button(LocalizedStringKey(Wording.shareHintClose), action: close)
                     .buttonStyle(.plain)
                     .korbloText(14, .bold, relativeTo: .subheadline)
                     .foregroundStyle(AppColors.inkSecondary)

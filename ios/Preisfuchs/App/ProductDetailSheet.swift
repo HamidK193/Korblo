@@ -168,7 +168,7 @@ struct ProductDetailSheet: View {
                     .foregroundStyle(AppColors.inkSecondary)
             }
             Text(product.name)
-                .font(.display(24))
+                .korbloDisplay(24)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -346,7 +346,7 @@ struct ProductDetailSheet: View {
                 }
             } else {
                 Button { model.toggleShopping(product) } label: {
-                    Label(Wording.addToBasket, systemImage: "plus")
+                    Label(LocalizedStringKey(Wording.addToBasket), systemImage: "plus")
                 }
                 .buttonStyle(.korbloPrimary)
                 .accessibilityIdentifier("product.listAction")

@@ -118,7 +118,7 @@ private struct OnboardingSlides: View {
                 Button(isLast ? "Los geht’s" : "Weiter") { next() }
                     .buttonStyle(.korbloPrimary)
                     .accessibilityIdentifier("onboarding.next")
-                Button(Wording.findProducts, action: onSearch)
+                Button(LocalizedStringKey(Wording.findProducts), action: onSearch)
                     .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("onboarding.search")
             }
@@ -164,11 +164,11 @@ private struct OnboardingSlidePage: View {
                 } else {
                     OnboardingBrandMark(size: 128)
                 }
-                Text(slide.title)
-                    .font(.display(28, relativeTo: .title))
+                Text(LocalizedStringKey(slide.title))
+                    .korbloDisplay(28, relativeTo: .title)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(slide.text)
+                Text(LocalizedStringKey(slide.text))
                     .korbloText(16)
                     .lineSpacing(3)
                     .foregroundStyle(AppColors.inkSecondary)
@@ -258,7 +258,7 @@ private struct OnboardingLocationStep: View {
                 .font(.system(size: 13))
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityHidden(true)
-            Text(LocationTexts.privacy)
+            Text(LocalizedStringKey(LocationTexts.privacy))
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
         }
@@ -333,11 +333,11 @@ private struct OnboardingStepHeader: View {
     var body: some View {
         VStack(spacing: Metrics.Space.three) {
             IconBadge(systemImage: systemImage, size: 72)
-            Text(title)
-                .font(.display(26, relativeTo: .title2))
+            Text(LocalizedStringKey(title))
+                .korbloDisplay(26, relativeTo: .title2)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .korbloText(15, relativeTo: .subheadline)
                 .lineSpacing(3)
                 .foregroundStyle(AppColors.inkSecondary)
@@ -384,7 +384,7 @@ private struct OnboardingTutorialOffer: View {
                                     in: RoundedRectangle(cornerRadius: Metrics.Radius.hero, style: .continuous))
                     VStack(alignment: .leading, spacing: Metrics.Space.three) {
                         Text("Kurze Einführung?")
-                            .font(.display(28, relativeTo: .title))
+                            .korbloDisplay(28, relativeTo: .title)
                             .foregroundStyle(AppColors.ink)
                             .accessibilityAddTraits(.isHeader)
                         Text("In \(OnboardingTutorialTopic.allCases.count) Karten zeigen wir dir, was nicht von selbst klar ist: \(Wording.basket), Märkte, \(Wording.shoppingMode), Teilen und Preise.")
@@ -570,11 +570,11 @@ private struct OnboardingTutorialPage: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Metrics.Space.three) {
-                    Text(topic.title)
-                        .font(.display(27, relativeTo: .title))
+                    Text(LocalizedStringKey(topic.title))
+                        .korbloDisplay(27, relativeTo: .title)
                         .foregroundStyle(AppColors.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(topic.text)
+                    Text(LocalizedStringKey(topic.text))
                         .korbloText(16)
                         .lineSpacing(4)
                         .foregroundStyle(AppColors.ink)
@@ -654,7 +654,7 @@ private struct OnboardingTutorialVisual: View {
                 .foregroundStyle(AppColors.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(OnboardingExample.euro(cents))
-                .font(.display(first ? 19 : 17))
+                .korbloDisplay(first ? 19 : 17)
                 .foregroundStyle(AppColors.ink)
         }
         .padding(8)
@@ -703,7 +703,7 @@ private struct OnboardingTutorialVisual: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "person.2.fill").font(.system(size: 13, weight: .semibold))
-                Text(Wording.share).korbloText(13, .bold, relativeTo: .footnote)
+                Text(LocalizedStringKey(Wording.share)).korbloText(13, .bold, relativeTo: .footnote)
             }
             .foregroundStyle(AppColors.onInverse)
             .padding(.horizontal, 12)
@@ -730,7 +730,7 @@ private struct OnboardingTutorialVisual: View {
                 .foregroundStyle(AppColors.ink)
                 .lineLimit(1)
             Text(OnboardingExample.euro(cents))
-                .font(.display(19))
+                .korbloDisplay(19)
                 .foregroundStyle(AppColors.accent)
             HStack(spacing: 4) {
                 Text("Markt A")
@@ -760,7 +760,7 @@ private struct OnboardingTutorialVisual: View {
                 .foregroundStyle(AppColors.accent)
                 .frame(width: 34, height: 34)
                 .background(AppColors.soft, in: Circle())
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .korbloText(14, .heavy, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
         }
@@ -807,7 +807,7 @@ private struct OnboardingMiniRow<Trailing: View>: View {
         HStack(spacing: 10) {
             if let checked { CheckCircle(checked: checked) }
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .strikethrough(isDone)
                     .korbloText(14, .heavy, relativeTo: .subheadline)
                     .foregroundStyle(isDone ? AppColors.inkSecondary : AppColors.ink)

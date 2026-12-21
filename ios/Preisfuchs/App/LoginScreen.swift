@@ -117,7 +117,7 @@ struct LoginScreen: View {
                 .frame(maxWidth: .infinity)
         }
         if let message = account.message {
-            Text(message)
+            Text(LocalizedStringKey(message))
                 .korbloText(14, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.danger)
                 .accessibilityIdentifier("login.message")
@@ -125,8 +125,8 @@ struct LoginScreen: View {
     }
 
     private func heading(_ title: String) -> some View {
-        Text(title)
-            .font(.display(24, relativeTo: .title2))
+        Text(LocalizedStringKey(title))
+            .korbloDisplay(24, relativeTo: .title2)
             .foregroundStyle(AppColors.ink)
             .accessibilityAddTraits(.isHeader)
     }
@@ -135,7 +135,7 @@ struct LoginScreen: View {
     @ViewBuilder
     private var providerStep: some View {
         heading("Anmelden oder registrieren")
-        Text(purpose.intro)
+        Text(LocalizedStringKey(purpose.intro))
             .korbloText(15, relativeTo: .subheadline)
             .lineSpacing(2)
             .foregroundStyle(AppColors.inkSecondary)

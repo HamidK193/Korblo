@@ -108,7 +108,7 @@ struct ProfileParagraph: View {
     }
 
     var body: some View {
-        Text(text)
+        Text(LocalizedStringKey(text))
             .korbloText(.body)
             .lineSpacing(2)
             .foregroundStyle(secondary ? AppColors.inkSecondary : AppColors.ink)
@@ -146,12 +146,12 @@ struct ProfileNote: View {
                             .font(.system(size: 15, weight: .semibold))
                             .accessibilityHidden(true)
                     }
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                         .korbloText(.label)
                 }
                 .foregroundStyle(titleColor)
             }
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .korbloText(.body)
                 .lineSpacing(2)
                 .foregroundStyle(textColor)
