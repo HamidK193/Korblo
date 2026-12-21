@@ -1,5 +1,14 @@
 # Memory
 
+## Sprachübergreifende Katalogsuche (21.12.2026)
+
+- iPhone, Android und Web senden Suchanfragen online an `catalog_page`. Die kuratierte Zuordnung
+  englischer und türkischer Begriffe liegt in `20261221193434_katalogsuche_sprachen.sql` und gilt
+  unabhängig von der Oberflächensprache. Offline bleibt die Abdeckung auf den verfügbaren lokalen
+  Katalog und die jeweilige lokale Suchlogik beschränkt.
+- Der SQL-Prüflauf deckt `water` und `su`, Anfragen mit Marke oder Packungsgröße, Preisfilter und
+  Folgeseiten ab. [Suchvertrag](docs/SUCHE.md#deutsch-englisch-und-türkisch) · [SQL-Prüfung](https://github.com/HamidK193/Korblo/actions/runs/50926574794)
+
 ## Erster Nutzen und Vertrauen (20.12.2026)
 
 - Den ersten Korbvergleich ohne Konto ermöglichen. Optionale Rechte, Bewertung und Feedback an

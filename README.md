@@ -34,6 +34,9 @@ SwiftUI zeigt Suche, Packungsgrößen und beobachtete Preise in kompakten Zeilen
 Das Preisschild-Zeichen ist in iOS, Expo und Web eingebunden. Alle freigegebenen
 Katalogartikel sind seitenweise über Suche und Kategorien erreichbar.
 Die gemeinsame Katalogsuche findet Produkte nach Warengruppe, etwa Schokolade, Wasser oder Katzenfutter.
+Online erkennt sie auch ausgewählte englische und türkische Suchbegriffe wie `milk`, `süt` und
+`1 l süt` bei jeder Oberflächensprache. Ohne Netz durchsuchen die Apps ihren verfügbaren lokalen Bestand.
+[Mehrsprachige Suche](docs/SUCHE.md#deutsch-englisch-und-türkisch)
 Gespeicherte Körbe lassen sich für einen neuen Einkauf kopieren.
 Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.
 Hinweise, Beschreibungen und Statusmeldungen folgen auch in aufgeklappten Produktdetails
