@@ -4,6 +4,9 @@ import { OTP_LENGTH, PROVIDER_NAMES, isValidEmail, normalizeOtp, secondsUntilRes
 import { AppleLogo, GoogleLogo } from "./brandLogos";
 import type { AuthController } from "./useAccount";
 
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage } from "./locales/messages";
+
 const PROVIDER_LOGOS: Record<OAuthProvider, ReactNode> = {
   apple: <AppleLogo size={20} />,
   google: <GoogleLogo size={20} />
@@ -12,6 +15,7 @@ const PROVIDER_LOGOS: Record<OAuthProvider, ReactNode> = {
 // Anmeldung wie in der App: erst „Anmelden oder registrieren“ mit Apple, Google oder E-Mail,
 // bei E-Mail danach die Adresse und der 6-stellige Code aus der Mail.
 export function LoginPanel({ auth }: { auth: AuthController }) {
+  const { t } = useLanguage();
   const { state } = auth;
   const [method, setMethod] = useState<"choose" | "email">(state.email ? "email" : "choose");
   const [email, setEmail] = useState(state.email);
@@ -31,7 +35,7 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
   }, [resendAvailableAt]);
 
   if (state.phase === "unavailable") {
-    return <p className="form-error" role="alert">Anmelden ist in dieser Version der Website nicht verfügbar.</p>;
+    return <p className="form-error" role="alert">{t("auth.unavailable")}</p>;
   }
 
   if (state.phase === "code-sent") {
@@ -44,11 +48,10 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
         <p className="login-sent">
           <Mail size={18} aria-hidden="true" />
           <span>
-            Wir haben einen {OTP_LENGTH}-stelligen Code an <strong>{state.email}</strong> geschickt.
-            Die Mail kommt von login@korblo.de – schau auch im Spam-Ordner nach.
+            {t("auth.code.sent", { count: OTP_LENGTH, email: state.email })}
           </span>
         </p>
-        <label className="field-label" htmlFor="login-code">Code aus der E-Mail</label>
+        <label className="field-label" htmlFor="login-code">{t("auth.code.email")}</label>
         <input
           id="login-code"
           className="text-input otp-input"
@@ -64,7 +67,7 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
           aria-describedby={state.error ? "login-error" : undefined}
         />
         <button className="button button-primary button-block" type="submit" disabled={code.length !== OTP_LENGTH || verifying}>
-          {verifying ? "Wird geprüft …" : "Anmelden"}
+          {verifying ? t("auth.code.checking") : t("auth.signin")}
         </button>
         <div className="login-links">
           <button
@@ -76,7 +79,7 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
               auth.changeEmail();
             }}
           >
-            Andere Adresse
+            {t("auth.email.other")}
           </button>
           <button
             className="link-button"
@@ -87,10 +90,10 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
               void auth.resendCode();
             }}
           >
-            {sending ? "Wird gesendet …" : waitSeconds > 0 ? `Code erneut senden (in ${waitSeconds} s)` : "Code erneut senden"}
+            {sending ? t("auth.code.sending") : waitSeconds > 0 ? t("auth.code.resend.wait", { seconds: waitSeconds }) : t("auth.code.resend")}
           </button>
         </div>
-        {state.error ? <p id="login-error" className="form-error" role="alert">{state.error}</p> : null}
+        {state.error ? <p id="login-error" className="form-error" role="alert">{localizeMessage(t, state.error)}</p> : null}
       </form>
     );
   }
@@ -103,17 +106,17 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
           <button key={provider} type="button" className={`provider-button provider-${provider}`} disabled={redirecting || state.phase === "loading"}
             onClick={() => void auth.signInWith(provider)}>
             {PROVIDER_LOGOS[provider]}
-            <span>Mit {PROVIDER_NAMES[provider]} fortfahren</span>
+            <span>{t("auth.provider", { provider: PROVIDER_NAMES[provider] })}</span>
           </button>
         ))}
         <button type="button" className="provider-button" disabled={redirecting} onClick={() => setMethod("email")}>
           <Mail size={20} aria-hidden="true" />
-          <span>Mit E-Mail fortfahren</span>
+          <span>{t("auth.email.continue")}</span>
         </button>
         {redirecting ? (
-          <p className="login-redirect" role="status"><LoaderCircle size={16} className="spin" aria-hidden="true" /> Weiterleitung zur Anmeldung …</p>
+          <p className="login-redirect" role="status"><LoaderCircle size={16} className="spin" aria-hidden="true" /> {t("auth.provider.redirect")}</p>
         ) : null}
-        {state.error ? <p id="login-error" className="form-error" role="alert">{state.error}</p> : null}
+        {state.error ? <p id="login-error" className="form-error" role="alert">{localizeMessage(t, state.error)}</p> : null}
       </div>
     );
   }
@@ -128,7 +131,7 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
   };
   return (
     <form className="login-form" onSubmit={submitEmail} noValidate>
-      <label className="field-label" htmlFor="login-email">E-Mail-Adresse</label>
+      <label className="field-label" htmlFor="login-email">{t("auth.email")}</label>
       <input
         id="login-email"
         className="text-input"
@@ -147,12 +150,12 @@ export function LoginPanel({ auth }: { auth: AuthController }) {
         aria-describedby={state.error ? "login-error" : "login-hint"}
       />
       <button className="button button-primary button-block" type="submit" disabled={!emailValid || sending || blocked || state.phase === "loading"}>
-        {sending ? "Wird gesendet …" : blocked ? `Code senden (in ${emailWait} s)` : "Code per E-Mail senden"}
+        {sending ? t("auth.code.sending") : blocked ? t("auth.code.send.wait", { seconds: emailWait }) : t("auth.code.send")}
       </button>
-      <p id="login-hint" className="note">Kein Passwort nötig: Du bekommst einen Code per Mail. Ist die Adresse neu, legen wir dabei ein Konto an.</p>
-      {state.error ? <p id="login-error" className="form-error" role="alert">{state.error}</p> : null}
+      <p id="login-hint" className="note">{t("auth.email.hint")}</p>
+      {state.error ? <p id="login-error" className="form-error" role="alert">{localizeMessage(t, state.error)}</p> : null}
       <button className="link-button login-back" type="button" onClick={() => { auth.changeEmail(); setMethod("choose"); }}>
-        <ArrowLeft size={16} aria-hidden="true" /> Andere Anmeldeart wählen
+        <ArrowLeft size={16} aria-hidden="true" /> {t("auth.method.other")}
       </button>
     </form>
   );

@@ -112,3 +112,10 @@
 .share-hint p { margin: 0; color: var(--muted); font-size: var(--text-support); line-height: 1.45; }
 .share-hint-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
 .share-hint-actions .button { min-height: var(--touch-size); }
+
+.profile-language summary { list-style: none; }
+.profile-language summary::-webkit-details-marker { display: none; }
+.profile-language[open] summary > svg { transform: rotate(90deg); }
+.language-options { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 8px; margin: 0 0 0 48px; min-width: 0; border: 0; }
+.language-options label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; cursor: pointer; }
+.language-options input { accent-color: var(--primary); }
