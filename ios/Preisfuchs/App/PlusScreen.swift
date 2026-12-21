@@ -35,23 +35,7 @@ struct PlusScreen: View {
 
     // MARK: Testphase
 
-    /// Testphase (docs/MONETARISIERUNG.md „Testphase vor der Bezahlschranke“, Betreiberentscheidung 11.12.2026):
-    /// Solange Korblo getestet wird, hat jedes angemeldete Konto Plus (Server-Schalter `plus_open_phase`).
-    /// Die App liest den Schalter noch nicht; endet die Testphase, hier auf `false` stellen.
-    static let isOpenPhase = true
-
-    /// Texte der Plus-Karte im Profil, damit Karte und Seite dasselbe sagen.
-    static var cardBadge: String { isOpenPhase ? "Korblo Plus · Testphase" : "Korblo Plus · bald" }
-    static var cardTitle: String { isOpenPhase ? "Plus ist gerade für alle frei" : "Mehr sparen mit Plus" }
-    static var cardText: String {
-        isOpenPhase ? "Für jedes angemeldete Konto, ohne Abo und ohne Kosten." : "Ohne Werbung, ein Abo für deine ganze Familie oder WG."
-    }
-
     private static let openPhaseText = "Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto freigeschaltet. Du brauchst kein Abo, und es fallen keine Kosten an."
-
-    private var showsOpenPhase: Bool {
-        purchase.status?.source == "testphase" || (purchase.status == nil && !purchase.storeConfigured && Self.isOpenPhase)
-    }
 
     @ScaledMetric(relativeTo: .footnote) private var freeWidth: CGFloat = 76
     @ScaledMetric(relativeTo: .footnote) private var plusWidth: CGFloat = 84
@@ -59,13 +43,15 @@ struct PlusScreen: View {
     var body: some View {
         ProfilePage {
             hero
-            if showsOpenPhase {
-                ProfileNote(Self.openPhaseText, title: "Testphase: \(Self.cardTitle)", systemImage: "gift", tone: .green)
+            if purchase.showsOpenPhase {
+                ProfileNote(Self.openPhaseText, title: "Testphase: Plus ist gerade für alle frei", systemImage: "gift", tone: .green)
                     .accessibilityIdentifier("plus.openPhase")
                 if let until = purchase.status?.until {
                     Text("Testphase bis \(PriceFormatting.date(until)).")
                         .korbloText(.body)
                 }
+            } else if purchase.status?.active == true {
+                Text("Plus ist für dein Konto aktiv.").korbloText(.body)
             }
             benefits
             comparisonTable
@@ -116,9 +102,6 @@ struct PlusScreen: View {
                         .buttonStyle(.korbloPrimary)
                         .accessibilityIdentifier("plus.buy.\(offer.id)")
                 }
-            } else if purchase.status?.active == true && !showsOpenPhase {
-                Text("Plus ist für dein Konto aktiv.")
-                    .korbloText(.body)
             }
 
             if purchase.isWorking { ProgressView("Plus wird geprüft …") }
@@ -132,11 +115,11 @@ struct PlusScreen: View {
                 Text("Dein Korblo-Konto hat ein bestätigtes Plus-Abo.")
                     .korbloText(.body)
             }
-            if purchase.activeAccount != nil, purchase.result == .storeUnavailable {
+            if purchase.activeAccount != nil, purchase.result == .storeUnavailable || purchase.result == .salesPaused {
                 Button("Plus erneut laden") { Task { await purchase.refreshAccount(loadOffers: true) } }
                     .buttonStyle(.korbloSecondary)
             }
-            if !showsOpenPhase, purchase.activeAccount != nil, purchase.confirmation != .pending {
+            if purchase.activeAccount != nil, purchase.confirmation != .pending {
                 Button("Käufe wiederherstellen") { Task { await purchase.restore() } }
                     .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("plus.restore")
@@ -179,8 +162,10 @@ struct PlusScreen: View {
         case .purchaseComplete: Text("Der App Store hat den Kauf bestätigt.")
         case .restoreComplete: Text("Der App Store hat den Kauf gefunden.")
         case .nothingToRestore: Text("Der App Store hat kein aktives Plus-Abo gefunden.")
+        case .salesPaused: Text("Neue Plus-Abos sind gerade pausiert.")
         case .storeUnavailable: Text("Der App Store ist gerade nicht verfügbar. Versuche es erneut.")
         case .storePending: Text("Die Bestätigung durch den App Store steht noch aus.")
+        case .otherAccount: Text("Dieser Kauf gehört zu einem anderen Korblo-Konto. Melde dich dort an, um ihn wiederherzustellen.")
         }
     }
 
@@ -208,10 +193,10 @@ struct PlusScreen: View {
                 .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .korbloText(15, .bold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
         }
@@ -262,15 +247,15 @@ struct PlusScreen: View {
 
     private func comparisonRow(_ row: Row) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-            Text(row.feature)
+            Text(LocalizedStringKey(row.feature))
                 .foregroundStyle(AppColors.ink)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(row.free)
+            Text(LocalizedStringKey(row.free))
                 .foregroundStyle(AppColors.inkSecondary)
                 .multilineTextAlignment(.center)
                 .frame(width: freeWidth)
-            Text(row.plus)
+            Text(LocalizedStringKey(row.plus))
                 .fontWeight(.bold)
                 .foregroundStyle(AppColors.ink)
                 .multilineTextAlignment(.center)

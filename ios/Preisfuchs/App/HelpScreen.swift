@@ -5,6 +5,7 @@ import SwiftUI
 struct HelpScreen: View {
     /// Aufgeklappte Frage; beim Öffnen ist es die erste.
     @State private var openID: Int? = 0
+    @Environment(\.appLanguage) private var language
 
     /// „support@korblo.de“, aus der Adresse in `LegalLinks`.
     private static let mailAddress = LegalLinks.supportMail.absoluteString.replacingOccurrences(of: "mailto:", with: "")
@@ -33,7 +34,8 @@ struct HelpScreen: View {
     }
 
     private var contactGroup: some View {
-        KorbloGroup("Kontakt", footer: "Ohne Mail-App: Schreib uns an \(Self.mailAddress).") {
+        KorbloGroup("Kontakt", footer: language.text("Ohne Mail-App: Schreib uns an %@.",
+                                                      fallback: "Ohne Mail-App: Schreib uns an %@.", Self.mailAddress)) {
             ProfileLinkRow("Feedback per E-Mail", subtitle: "Was können wir verbessern? Welcher Markt fehlt dir?",
                            systemImage: "text.bubble", tint: AppColors.tintOrange,
                            destination: Self.feedbackMail ?? LegalLinks.supportMail)
@@ -56,18 +58,12 @@ struct HelpScreen: View {
                      answer: "Für manche Ketten liegen noch keine Preise vor. Unter Profil → Meine Märkte siehst du, welche Märkte im Vergleich sind, und wählst deine aus."),
         HelpQuestion(id: 2, question: "Wie funktioniert der Marktvergleich?",
                      answer: "Korblo addiert je Markt die beobachteten Preise der Artikel im Tab „\(Wording.basket)“. Fehlende Artikel werden nicht eingerechnet, sondern angezeigt. Decken zwei Märkte zusammen alles ab, zeigt Korblo auch diese Aufteilung."),
-        HelpQuestion(id: 3, question: "Was kostet Korblo Plus?", answer: plusAnswer),
+        HelpQuestion(id: 3, question: "Was kostet Korblo Plus?",
+                     answer: "Preisvergleich, Korb und Preise melden sind kostenlos. Unter Profil → Korblo Plus siehst du die Testphase und den Preis verfügbarer Abos."),
         HelpQuestion(id: 4, question: "Wie lösche ich meine Daten?",
                      answer: "Mit Konto: Profil → Konto → Konto löschen. Ohne Konto liegen deine Daten nur auf diesem Gerät."),
     ]
 
-    /// Ohne Preise und Laufzeiten: Die stehen erst in der App, wenn man Plus kaufen kann.
-    private static var plusAnswer: String {
-        let free = "Preisvergleich, \(Wording.basket) und Preise melden sind kostenlos."
-        let purchase = "Kaufen kann man Plus in der App noch nicht."
-        guard PlusScreen.isOpenPhase else { return "\(free) \(purchase)" }
-        return "Derzeit nichts: Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto frei. \(free) \(purchase)"
-    }
 }
 
 private struct HelpQuestion: Identifiable, Sendable {
@@ -113,8 +109,8 @@ private struct HelpQuestionRow: View {
             }
         }
         .buttonStyle(.profileRow)
-        .accessibilityValue(Text(expanded ? "aufgeklappt" : "zugeklappt"))
-        .accessibilityHint(Text(expanded ? "Schließt die Antwort" : "Zeigt die Antwort"))
+        .accessibilityValue(Text(LocalizedStringKey(expanded ? "aufgeklappt" : "zugeklappt")))
+        .accessibilityHint(Text(LocalizedStringKey(expanded ? "Schließt die Antwort" : "Zeigt die Antwort")))
         .accessibilityIdentifier("help.question.\(item.id)")
     }
 }

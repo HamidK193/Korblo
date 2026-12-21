@@ -6,6 +6,7 @@ import SwiftUI
 /// Sortierung und dem Umschalter Kacheln ↔ Zeilen, darunter die Produkte der Kategorie mit Preis
 /// (günstigste zuerst) und – mit Katalog – weitere Artikel ohne geladenen Preis.
 struct CategoryScreen: View {
+    @Environment(\.appLanguage) private var language
     let model: PriceListModel
     let category: String
     @AppStorage(ResultLayout.storageKey) private var layout = ResultLayout.tiles
@@ -60,7 +61,7 @@ struct CategoryScreen: View {
             .padding(.vertical, Metrics.Space.four)
         }
         .korbloScreen()
-        .navigationTitle(category)
+        .navigationTitle(CategoryStyle.title(for: category, language: language))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .task(id: current) { await pager.reload(current, model: model) }
@@ -86,7 +87,7 @@ struct CategoryScreen: View {
     private var header: some View {
         HStack(spacing: Metrics.Space.three) {
             CategoryCircle(category: category, size: 56)
-            Text(category)
+            Text(CategoryStyle.title(for: category, language: language))
                 .korbloDisplay(24, relativeTo: .title2)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +98,7 @@ struct CategoryScreen: View {
 
     private func bar(count: Int) -> some View {
         HStack(spacing: Metrics.Space.two) {
-            Text(count == 1 ? "1 Artikel mit Preis" : "\(count) Artikel mit Preis")
+            (count == 1 ? Text("1 Artikel mit Preis") : Text("\(count) Artikel mit Preis"))
                 .korbloText(14, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.inkSecondary)
                 .lineLimit(1)

@@ -6,6 +6,7 @@ import SwiftUI
 struct FilterSheet: View {
     @Bindable var model: PriceListModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
 
     /// „Höchstens 14 Tage alt“ (auch als Chip in der Suche).
     static let recentTitle = "Höchstens \(CatalogFilters.recentMaxAgeDays) Tage alt"
@@ -147,13 +148,14 @@ struct FilterSheet: View {
     // MARK: Kategorie
 
     private var categoryGroup: some View {
-        let current = model.catalogCategory ?? Self.allCategories
+        let current = model.catalogCategory.map { CategoryStyle.title(for: $0, language: language) }
+            ?? language.text(Self.allCategories)
         return KorbloGroup("Kategorie") {
             Menu {
                 Picker("Kategorie", selection: categoryBinding) {
-                    Text(Self.allCategories).tag(String?.none)
+                    Text(LocalizedStringKey(Self.allCategories)).tag(String?.none)
                     ForEach(model.categories, id: \.self) { category in
-                        Text(category).tag(String?.some(category))
+                        Text(CategoryStyle.title(for: category, language: language)).tag(String?.some(category))
                     }
                 }
             } label: {
@@ -190,10 +192,10 @@ struct FilterSheet: View {
                            divider: Bool = true) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                Text(hint)
+                Text(LocalizedStringKey(hint))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }

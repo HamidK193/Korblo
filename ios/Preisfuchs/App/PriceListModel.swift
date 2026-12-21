@@ -195,7 +195,7 @@ final class PriceListModel {
         let account = AccountModel(auth: environment.auth)
         self.account = account
         plus = PlusModel(account: account, server: environment.plusStatus,
-                         store: environment.plusAppleKey.map { RevenueCatPlusStore(apiKey: $0) })
+                         store: environment.plusAppleKey.map { RevenueCatPlusStore(apiKey: $0) }, defaults: defaults)
         groups = GroupsModel(service: environment.groups)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")

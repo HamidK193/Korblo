@@ -49,7 +49,7 @@ struct HomeCategories: View {
     private func circle(for entry: Entry) -> some View {
         VStack(spacing: 6) {
             CategoryCircle(category: entry.name, size: 56)
-            Text(CategoryStyle.shortLabel(for: entry.name))
+            Text(LocalizedStringKey(CategoryStyle.shortLabel(for: entry.name)))
                 .korbloText(11, .heavy, relativeTo: .caption2)
                 .foregroundStyle(AppColors.ink)
                 .lineLimit(1)

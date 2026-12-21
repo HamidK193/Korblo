@@ -7,14 +7,15 @@ import UIKit
 struct SharedWithLine: View {
     let names: [String]
     var circle: CGFloat = 24
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
-        if let text = SharedBasketText.together(names) {
+        if let text = language.sharedWith(names) {
             HStack(spacing: Metrics.Space.two) {
                 HStack(spacing: -circle / 3) {
                     ForEach(Array(names.prefix(3).enumerated()), id: \.offset) { _, name in
                         Text(SharedBasketText.initials(name))
-                            .font(.custom("Fredoka-Bold", fixedSize: circle * 0.42))
+                            .font(.system(size: circle * 0.42, weight: .bold, design: .rounded))
                             .foregroundStyle(AppColors.accent)
                             .frame(width: circle, height: circle)
                             .background(AppColors.soft, in: Circle())
@@ -102,8 +103,13 @@ enum SystemShare {
 
 /// Einladung für eine Gruppe teilen. Eine geteilte Einladung blendet die Hinweis-Karte im Korb dauerhaft aus.
 @MainActor
-func shareInvite(code: String, group: Household) {
-    SystemShare.present(GroupInvite.message(groupName: group.name, code: code)) {
+func shareInvite(code: String, group: Household, language: AppLanguage) {
+    let clean = GroupInvite.code(from: code)
+    let link = GroupInvite.link(code: clean)?.absoluteString ?? GroupInvite.baseURL
+    let text = language.text("groups.invite.message",
+                             fallback: "Komm in unsere Korblo-Gruppe „%@“! Dann haben wir dieselben Körbe.\n%@\nOder in der Korblo-App im Profil unter „Gemeinsam einkaufen“ den Code %@ eingeben (7 Tage gültig).",
+                             group.name, link, clean)
+    SystemShare.present(text) {
         ShareHintStore.dismiss()
     }
 }

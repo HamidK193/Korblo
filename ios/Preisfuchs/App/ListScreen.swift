@@ -2,9 +2,8 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Knopf „Teilen“ und dem Menü „…“
-/// und „Körbe verwalten“ in einer eigenen Zeile, bei gemeinsamen Körben „Gemeinsam mit …“,
-/// darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
+/// Im Kopf stehen der Korbwechsel, „Teilen“ und „…“, bei gemeinsamen Körben auch „Gemeinsam mit …“.
+/// Darunter stehen der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
 struct ListScreen: View {
     let model: PriceListModel
@@ -14,6 +13,7 @@ struct ListScreen: View {
     @State private var showsMap = false
     @State private var showsBaskets = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
     /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
     @State private var undo: UndoOffer?
     /// Offenes Blatt „Korb teilen“.
@@ -97,7 +97,7 @@ struct ListScreen: View {
                     SharedWithLine(names: partners)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Zeigt, mit wem du den \(Wording.basket) teilst")
+                .accessibilityHint("Zeigt, mit wem du den Korb teilst")
             }
             if !model.canEditActiveBasket {
                 Text("Dieser geteilte Korb ist nur lesbar.")
@@ -116,8 +116,9 @@ struct ListScreen: View {
     private var basketPicker: some View {
         let name = model.activeBasket.name
         let context = model.sharedGroupID(of: model.activeBasket).flatMap { id -> String? in
-            guard let group = model.groups.overview.group(id) else { return Wording.sharedBasket }
-            return group.name.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil : "Gruppe \(group.name)"
+            guard let group = model.groups.overview.group(id) else { return language.text(Wording.sharedBasket) }
+            return group.name.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil
+                : language.text("Gruppe %@", fallback: "Gruppe %@", group.name)
         }
         return Button { showsBaskets = true } label: {
             HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
@@ -163,7 +164,7 @@ struct ListScreen: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .accessibilityLabel("\(Wording.basket) teilen")
+        .accessibilityLabel(LocalizedStringKey(Wording.shareBasket))
         .accessibilityIdentifier("list.share")
     }
 
@@ -208,7 +209,7 @@ struct ListScreen: View {
                 .korbloSurface(radius: Metrics.touch / 2)
                 .contentShape(Circle())
         }
-        .accessibilityLabel("Mehr zum \(Wording.basket)")
+        .accessibilityLabel("Mehr zum Korb")
         .accessibilityIdentifier("list.menu")
     }
 

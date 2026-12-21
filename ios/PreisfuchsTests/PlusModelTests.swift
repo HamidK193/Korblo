@@ -53,23 +53,46 @@ struct PlusModelTests {
         #expect(store.restores == 0)
     }
 
+    @Test func pausedSalesPreventPurchaseButAllowAccountBoundRestore() async {
+        let account = AccountModel(auth: PlusAuthFixture())
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        let server = PlusServerFixture()
+        let store = PlusStoreFixture()
+        let model = PlusModel(account: account, server: server, store: store)
+        model.accountChanged()
+        await model.refreshAccount(loadOffers: true)
+        await server.pauseSales()
+        await model.buy(store.offer)
+        #expect(store.purchases == 0)
+        #expect(model.result == .salesPaused)
+        #expect(!model.canBuy)
+        await model.restore()
+        #expect(store.restores == 1)
+        #expect(store.boundID == account.user?.id)
+        #expect(model.confirmation == .pending)
+    }
+
     @Test func refreshUsesMatchingAccountTokenAndExistingServerContract() async throws {
         let account = UUID()
         let config = try #require(AppConfig(info: ["PFSupabaseHost": "example.org", "PFSupabaseAnonKey": "public-fixture"]))
         let service = SupabasePlusService(config: config, session: {
             PriceReportSession(accessToken: "user-fixture", email: nil, isAnonymous: false, userID: account)
         }, transport: { request in
-            #expect(request.url?.path == "/functions/v1/plus-refresh")
             #expect(request.httpMethod == "POST")
             #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer user-fixture")
             #expect(request.value(forHTTPHeaderField: "apikey") == "public-fixture")
             #expect(request.httpBody == Data("{}".utf8))
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            if request.url?.path == "/rest/v1/rpc/plus_purchase_enabled" {
+                return (Data("false".utf8), response)
+            }
+            #expect(request.url?.path == "/functions/v1/plus-refresh")
             return (Data(#"{"active":true,"source":"abo","until":"2027-01-15T12:00:00.123+00:00"}"#.utf8), response)
         })
         let status = try await service.status(for: account, refresh: true)
         #expect(status.confirmsSubscription)
         #expect(status.until != nil)
+        #expect(try await service.purchaseEnabled(for: account) == false)
         await #expect(throws: PlusPurchaseError.accountChanged) { try await service.status(for: UUID(), refresh: true) }
     }
 }
@@ -90,9 +113,12 @@ private struct PlusAuthFixture: AuthClient {
 private actor PlusServerFixture: PlusStatusServing {
     private(set) var refreshes = 0
     private var subscribed = false
+    private var salesEnabled = true
 
     func verifySession(for accountID: UUID) async throws {}
+    func purchaseEnabled(for accountID: UUID) async throws -> Bool { salesEnabled }
     func confirmSubscription() { subscribed = true }
+    func pauseSales() { salesEnabled = false }
 
     func status(for accountID: UUID, refresh: Bool) async throws -> PlusStatus {
         if refresh { refreshes += 1 }

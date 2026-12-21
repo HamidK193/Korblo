@@ -6,6 +6,7 @@ import SwiftUI
 /// Ohne Konto geht es zur Anmeldung und danach zurück auf diese Seite.
 struct GroupsScreen: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @State private var showsLogin = false
     @State private var showsNewGroup = false
     @State private var draft = ""
@@ -43,8 +44,9 @@ struct GroupsScreen: View {
     @ViewBuilder
     private var content: some View {
         if households.isEmpty && model.groups.isLoaded {
-            ProfileNote("Tippe im \(Wording.basket) auf „\(Wording.share)“. Dann entsteht „\(GroupDefaults.householdName)“, "
-                        + "und du kannst Partner, Familie oder WG einladen.",
+            ProfileNote(language.text("groups.empty.instructions",
+                                      fallback: "Tippe im Korb auf „Teilen“. Dann entsteht „%@“, und du kannst Partner, Familie oder WG einladen.",
+                                      GroupDefaults.householdName),
                         title: "Noch keine Gruppe", systemImage: "person.2")
         }
         if !households.isEmpty {
@@ -82,7 +84,7 @@ struct GroupsScreen: View {
     private func subtitle(_ household: Household) -> String {
         let people = model.groups.overview.members(of: household.id).count
         let baskets = model.baskets(in: household.id).count
-        return "\(people == 1 ? "1 Person" : "\(people) Personen") · \(baskets == 1 ? "1 \(Wording.basket)" : "\(baskets) \(Wording.baskets)")"
+        return "\(language.memberCount(people)) · \(language.sharedBasketCount(baskets))"
     }
 
     private func createGroup() async {
@@ -136,6 +138,7 @@ struct GroupFailureView: View {
 
 /// Eine Gruppe: Mitglieder, Einladen, gemeinsame Körbe, eigener Name, Verlassen.
 struct GroupDetailScreen: View {
+    @Environment(\.appLanguage) private var language
     let model: PriceListModel
     let householdID: UUID
     var onOpenBasket: (() -> Void)? = nil
@@ -165,13 +168,13 @@ struct GroupDetailScreen: View {
             }
         }
         .disabled(isWorking)
-        .navigationTitle(group.map { "\($0.emoji) \($0.name)" } ?? Wording.groups)
+        .navigationTitle(group.map { "\($0.emoji) \($0.name)" } ?? language.text(Wording.groups))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("„\(group?.name ?? "Gruppe")“ verlassen?", isPresented: $confirmsLeave,
                             titleVisibility: .visible) {
             Button("Verlassen", role: .destructive) { Task { await leave() } }
         } message: {
-            Text("Gemeinsame \(Wording.baskets) bleiben als eigene \(Wording.baskets) erhalten.")
+            Text("Gemeinsame Körbe bleiben als eigene Körbe erhalten.")
         }
         .alert("Gemeinsamen Korb umbenennen", isPresented: $editsBasket) {
             TextField("Name des Korbs", text: $basketDraft)
@@ -222,9 +225,11 @@ struct GroupDetailScreen: View {
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("group.basket.create")
         }
-        KorbloGroup("Mitglieder (\(members.count))") {
+        KorbloGroup(language.text("Mitglieder (%lld)", fallback: "Mitglieder (%lld)", members.count)) {
             ForEach(members, id: \.userID) { member in
-                KorbloRow(member.userID == model.account.user?.id ? "\(member.displayName) (du)" : member.displayName, verbatimTitle: true,
+                KorbloRow(member.userID == model.account.user?.id
+                          ? language.text("%@ (du)", fallback: "%@ (du)", member.displayName) : member.displayName,
+                          verbatimTitle: true,
                           badge: member.isAdmin ? "Admin" : nil) {
                     Text(SharedBasketText.initials(member.displayName))
                         .font(.custom("Fredoka-Bold", fixedSize: 13))
@@ -258,19 +263,21 @@ struct GroupDetailScreen: View {
 
     /// „2 von 2 Personen · bis 6 mit Plus“ bzw. „3 von 6 Personen“ (wie Android `memberLimitText`).
     private var memberLimitText: String {
-        guard let limit else { return "bis zu 6 Personen" }
-        let text = "\(members.count) von \(limit.memberLimit) Personen"
-        return limit.plus || limit.memberLimit >= 6 ? text : "\(text) · bis 6 mit Plus"
+        guard let limit else { return language.text("bis zu 6 Personen") }
+        let text = language.text("%lld von %lld Personen", fallback: "%lld von %lld Personen", members.count, limit.memberLimit)
+        return limit.plus || limit.memberLimit >= 6 ? text : "\(text) · \(language.text("bis 6 mit Plus"))"
     }
 
     private func basketSubtitle(_ basket: SavedBasket) -> String {
-        let count = Wording.articleCount(basket.products.count)
-        return basket.link?.readOnly == true ? "\(count) · Nur lesen, mit Plus wieder bearbeitbar" : count
+        let count = language.itemCount(basket.products.count)
+        return basket.link?.readOnly == true ? "\(count) · \(language.text("Nur lesen, mit Plus wieder bearbeitbar"))" : count
     }
 
     private func basketLimitText(count: Int) -> String {
-        guard let listLimit = limit?.listLimit else { return count == 1 ? "1 gemeinsamer Korb" : "\(count) gemeinsame Körbe" }
-        return "\(max(count, limit?.lists ?? 0)) von \(listLimit) gemeinsamen Körben. Weitere Körbe mit Korblo Plus."
+        guard let listLimit = limit?.listLimit else { return language.sharedBasketCount(count) }
+        return language.text("groups.basket.limit",
+                             fallback: "%lld von %lld gemeinsamen Körben. Weitere Körbe mit Korblo Plus.",
+                             max(count, limit?.lists ?? 0), listLimit)
     }
 
     private func editBasket(_ basket: SavedBasket) {
@@ -317,6 +324,7 @@ struct GroupDetailScreen: View {
 
 /// Einladungsaktion für die Gruppen- und die Korbübersicht.
 struct GroupInviteRow: View {
+    @Environment(\.appLanguage) private var language
     let model: PriceListModel
     let group: Household
     @State private var isInviting = false
@@ -352,7 +360,7 @@ struct GroupInviteRow: View {
         failure = nil
         defer { isInviting = false }
         do {
-            shareInvite(code: try await model.groups.createInvite(for: group.id), group: group)
+            shareInvite(code: try await model.groups.createInvite(for: group.id), group: group, language: language)
         } catch {
             failure = error.groupFailure
         }
@@ -365,6 +373,7 @@ struct JoinGroupScreen: View {
     /// Nach „Zum gemeinsamen Korb“ (z. B. das Teilen-Blatt schließen).
     var onOpenBasket: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var code = ""
     @State private var displayName = ""
     @State private var preview: InvitePreview?
@@ -417,8 +426,8 @@ struct JoinGroupScreen: View {
             VStack(spacing: Metrics.Space.one) {
                 Text(preview.emoji).font(.system(size: 36))
                 Text(preview.name).korbloText(.sectionTitle).foregroundStyle(AppColors.ink)
-                Text("\(Household(id: preview.householdID, name: preview.name, kind: preview.kind).kindLabel) · "
-                     + (preview.memberCount == 1 ? "1 Mitglied" : "\(preview.memberCount) Mitglieder"))
+                let kind = Household(id: preview.householdID, name: preview.name, kind: preview.kind).kindLabel
+                Text("\(language.text(kind)) · \(language.memberCount(preview.memberCount))")
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
@@ -431,12 +440,12 @@ struct JoinGroupScreen: View {
                     .profileInput()
                     .accessibilityLabel("Dein Name in der Gruppe")
             }
-            Button(isWorking ? "Wird beigetreten …" : "Beitreten") { Task { await join() } }
+            Button(LocalizedStringKey(isWorking ? "Wird beigetreten …" : "Beitreten")) { Task { await join() } }
                 .buttonStyle(.korbloPrimary)
                 .disabled(displayName.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityIdentifier("join.confirm")
         } else {
-            Button(isWorking ? "Wird geprüft …" : "Code prüfen") { Task { await check() } }
+            Button(LocalizedStringKey(isWorking ? "Wird geprüft …" : "Code prüfen")) { Task { await check() } }
                 .buttonStyle(.korbloPrimary)
                 .disabled(!GroupInvite.isComplete(code))
                 .accessibilityIdentifier("join.check")
@@ -447,9 +456,10 @@ struct JoinGroupScreen: View {
     @ViewBuilder
     private func success(_ group: InvitePreview) -> some View {
         ProfileNote("Die gemeinsamen \(Wording.baskets) findest du im \(Wording.basket) unter „Körbe verwalten“.",
-                    title: "Du bist jetzt in „\(group.name)“", systemImage: "checkmark.circle", tone: .green)
+                    title: language.text("Du bist jetzt in „%@“", fallback: "Du bist jetzt in „%@“", group.name),
+                    systemImage: "checkmark.circle", tone: .green)
         if let basket = model.baskets(in: group.householdID).first {
-            Button("Zum gemeinsamen \(Wording.basket)") {
+            Button("Zum gemeinsamen Korb") {
                 model.selectBasket(basket.id)
                 model.selectedTab = .list
                 onOpenBasket?()
@@ -461,7 +471,7 @@ struct JoinGroupScreen: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text.uppercased(with: Locale(identifier: "de_DE")))
+        Text(language.text(text).uppercased(with: language.locale))
             .tracking(0.4)
             .korbloText(13, .bold, relativeTo: .footnote)
             .foregroundStyle(AppColors.inkSecondary)

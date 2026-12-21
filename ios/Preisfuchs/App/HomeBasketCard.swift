@@ -7,6 +7,7 @@ import SwiftUI
 /// steht klein dabei (AGENTS.md).
 struct HomeBasketCard: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         VStack(spacing: Metrics.Space.two) {
@@ -29,7 +30,7 @@ struct HomeBasketCard: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             Button { model.selectedTab = .list } label: { summary(plan) }
                 .buttonStyle(.plain)
-                .accessibilityHint("Öffnet den \(Wording.basket)")
+                .accessibilityHint("Öffnet den Korb")
                 .accessibilityIdentifier("home.basket.open")
             // Gemeinsamer Korb: „Gemeinsam mit Anna“ mit Initialen (docs/UX_V3_EINFACH.md, Punkt 4).
             SharedWithLine(names: model.partners(of: model.activeBasket).map(\.displayName))
@@ -52,7 +53,7 @@ struct HomeBasketCard: View {
     /// „Dein Korb · 4 Artikel“, darunter Laden und Summe („Am günstigsten bei Lidl“, „ca. 23,40 €“).
     private func summary(_ plan: ListPlan) -> some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Text("\(model.activeBasket.name == Wording.basket ? "Dein Korb" : model.activeBasket.name) · \(Wording.articleCount(plan.items.count))")
+            Text("\(model.activeBasket.name == Wording.basket ? language.text("Dein Korb") : model.activeBasket.name) · \(language.itemCount(plan.items.count))")
                 .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
             if plan.storeIDs.isEmpty {
@@ -65,12 +66,12 @@ struct HomeBasketCard: View {
                         StoreBadge(retailer: storeID, size: 36)
                     }
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(Self.storeLine(plan))
+                        Text(localizedStoreLine(plan))
                             .korbloText(16, .heavy, relativeTo: .headline)
                             .foregroundStyle(AppColors.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         // Bei Lücken ehrlich „Teilsumme (2 von 6 Artikeln)“, sonst wirkt die Summe zu klein.
-                        if let label = plan.partialTotalLabel {
+                        if let label = language.partialTotal(plan) {
                             Text(label)
                                 .korbloText(12, .bold, relativeTo: .caption)
                                 .foregroundStyle(AppColors.inkSecondary)
@@ -108,6 +109,16 @@ struct HomeBasketCard: View {
         return "\(headline): \(stores)"
     }
 
+    private func localizedStoreLine(_ plan: ListPlan) -> String {
+        switch plan.headline {
+        case "Am günstigsten":
+            language.text("Am günstigsten bei %@", fallback: "Am günstigsten bei %@", plan.storeNames)
+        case "Die meisten Artikel bei":
+            language.text("Die meisten Artikel bei %@", fallback: "Die meisten Artikel bei %@", plan.storeNames)
+        default: "\(language.planHeadline(plan)): \(plan.storeNames)"
+        }
+    }
+
     private func savedBasketCard(_ basket: SavedBasket) -> some View {
         let plan = model.basketPlan(basket)
         return Button {
@@ -118,7 +129,7 @@ struct HomeBasketCard: View {
                 VStack(alignment: .leading, spacing: Metrics.Space.one) {
                     Text(basket.name).korbloText(.label).foregroundStyle(AppColors.ink)
                     if let plan, !plan.storeIDs.isEmpty {
-                        Text("\(Self.storeLine(plan)) · \(plan.partialTotalLabel ?? "ca.") \(PriceFormatting.euro(plan.total))")
+                        Text("\(localizedStoreLine(plan)) · \(language.partialTotal(plan) ?? language.text("ca.")) \(PriceFormatting.euro(plan.total))")
                             .korbloText(12, .semibold, relativeTo: .caption)
                             .foregroundStyle(AppColors.inkSecondary)
                     } else {
@@ -150,7 +161,7 @@ struct HomeBasketCard: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(AppColors.ink)
                 .accessibilityHidden(true)
-            Text("Lege deinen ersten \(Wording.basket) an")
+            Text("Lege deinen ersten Korb an")
                 .korbloText(.label)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)

@@ -29,7 +29,7 @@ struct ResultLayoutToggle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(layout == .tiles ? "Als Liste zeigen" : "Als Kacheln zeigen")
+        .accessibilityLabel(layout == .tiles ? Text("Als Liste zeigen") : Text("Als Kacheln zeigen"))
         .accessibilityIdentifier("results.layout")
     }
 }

@@ -7,7 +7,9 @@ extension XCTestCase {
 
     /// Startargumente für Beispieldaten ohne Start-Animation und ohne Einführung.
     static func launchArguments(_ extra: [String] = [], onboarding: Bool = false) -> [String] {
-        ["--demo-data", "--skip-intro"] + (onboarding ? ["--reset-onboarding"] : ["--skip-onboarding"]) + extra
+        let german = extra.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        return ["--demo-data", "--skip-intro"] + german
+            + (onboarding ? ["--reset-onboarding"] : ["--skip-onboarding"]) + extra
     }
 
     /// Startet die App mit Beispieldaten. `onboarding: true` zeigt die Einführung wie beim ersten Start.

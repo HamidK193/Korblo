@@ -11,7 +11,7 @@ enum PlusPurchaseConfiguration {
 }
 
 enum PlusPurchaseError: Error, Equatable {
-    case accountChanged, unavailable, awaitingStore
+    case accountChanged, unavailable, awaitingStore, belongsToAnotherAccount
 }
 
 struct PlusOffer: Identifiable, Equatable {
@@ -90,7 +90,9 @@ final class RevenueCatPlusStore: PlusPurchasing {
     /// True bedeutet eine abgeschlossene Store-Transaktion. Über Plus entscheidet der Server.
     func purchase(_ offer: PlusOffer) async throws -> Bool {
         guard let package = packages[offer.id] else { throw PlusPurchaseError.unavailable }
-        let result = try await Purchases.shared.purchase(package: package)
+        let result: PurchaseResultData
+        do { result = try await Purchases.shared.purchase(package: package) }
+        catch { throw Self.storeError(error) }
         if result.userCancelled { return false }
         guard result.transaction != nil else { throw PlusPurchaseError.awaitingStore }
         return true
@@ -98,8 +100,20 @@ final class RevenueCatPlusStore: PlusPurchasing {
 
     /// Entitlement hilft beim Restore-Feedback, schaltet aber keine Funktionen frei.
     func restore() async throws -> Bool {
-        let info = try await Purchases.shared.restorePurchases()
-        return info.entitlements["plus"]?.isActive == true
+        do {
+            let info = try await Purchases.shared.restorePurchases()
+            return info.entitlements["plus"]?.isActive == true
+        } catch { throw Self.storeError(error) }
+    }
+
+    private static func storeError(_ error: Error) -> Error {
+        let sdkError = error as NSError
+        guard sdkError.domain == RevenueCat.ErrorCode.errorDomain else { return error }
+        switch RevenueCat.ErrorCode(rawValue: sdkError.code) {
+        case .paymentPendingError: return PlusPurchaseError.awaitingStore
+        case .receiptAlreadyInUseError: return PlusPurchaseError.belongsToAnotherAccount
+        default: return error
+        }
     }
 
     private static func trial(_ discount: StoreProductDiscount) -> PlusOffer.Trial? {

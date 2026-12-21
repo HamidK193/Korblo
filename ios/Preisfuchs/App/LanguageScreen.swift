@@ -9,7 +9,8 @@ struct LanguageScreen: View {
             KorbloGroup {
                 ForEach(LanguagePreference.allCases) { option in
                     Button { selection = option } label: {
-                        KorbloRow(option.title(in: language), divider: option != LanguagePreference.allCases.last) {
+                        KorbloRow(option.title(in: language), verbatimTitle: true,
+                                  divider: option != LanguagePreference.allCases.last) {
                             if option == selection {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(AppColors.accent)
