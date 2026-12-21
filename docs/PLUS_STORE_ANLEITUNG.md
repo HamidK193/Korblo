@@ -152,15 +152,18 @@ regulären Basisplan mit `test14` weiterführen. Den Ablauf vorher mit einem Liz
 
 ## 4. RevenueCat fertig einstellen (B2, etwa 15 Minuten)
 
-1. **Offering** `standard` anlegen und als „Current“ markieren. Zwei Pakete:
+1. **Offering** mit der Kennung `standard` anlegen und als „Current“ markieren. Beide Apps fragen die Kennung
+   `standard` ausdrücklich ab. Zwei Pakete zuordnen:
    - `$rc_monthly` → `plus_monat` (Apple) und `plus:monat` (Google)
    - `$rc_annual` → `plus_jahr` (Apple) und `plus:jahr` (Google)
-2. **Webhook** (sobald die Zentrale die Supabase-Funktion gebaut hat, Fahrplan A6): RevenueCat → Integrations →
-   Webhooks → URL der Funktion `revenuecat-webhook`. Als Authorization-Header den in der Backend-Konfiguration
-   vereinbarten langen Zufallswert eintragen. Die Zugangsdaten ausschließlich über die Secret-Verwaltung
-   setzen. Die Funktion bestätigt den Abo-Status anhand der RevenueCat REST API v2. Dafür braucht das Backend
-   zusätzlich einen projektspezifischen geheimen v2-API-Schlüssel mit Leserechten und die Projekt-ID. Das
-   Backend veröffentlicht die bestätigte Berechtigung als `my_plus()` mit Quelle `abo`.
+2. **Webhook** im RevenueCat-Dashboard unter Integrations → Webhooks auf Produktion filtern und als Ziel
+   `/functions/v1/plus-revenuecat-webhook` der Supabase-Projekt-URL wählen. Der Authorization-Header besteht
+   aus `Bearer ` und dem in Supabase als `REVENUECAT_WEBHOOK_TOKEN` hinterlegten Zufallswert. Die Funktion
+   bestätigt den Abo-Status anhand der RevenueCat REST API v2. Dafür braucht das Backend die Projekt-ID
+   `REVENUECAT_PROJECT_ID` und einen projektspezifischen geheimen `REVENUECAT_V2_SECRET_KEY` mit der Berechtigung
+   `customer_information:subscriptions:read`. Zugangsdaten ausschließlich über die Secret-Verwaltung setzen.
+   Die Apps verwenden `/functions/v1/plus-refresh` für den Abgleich nach Kauf und Wiederherstellung. Das
+   Backend veröffentlicht die bestätigte Berechtigung über `my_plus()` mit Quelle `abo`.
    [RevenueCat Webhooks](https://www.revenuecat.com/docs/integrations/webhooks) · [RevenueCat REST API v2](https://www.revenuecat.com/docs/api-v2)
 3. **SDK-Schlüssel** (Projekteinstellungen → API Keys): den öffentlichen Apple-Schlüssel (`appl_…`) und den
    Google-Schlüssel (`goog_…`) an Apps & Domain geben, als GitHub-Secrets (Namen legt der Apps-Chat fest).
