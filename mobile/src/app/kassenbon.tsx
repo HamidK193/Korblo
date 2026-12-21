@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 
@@ -25,6 +25,7 @@ import { useFamily } from '@/state/family-state';
 type Phase = 'start' | 'reading' | 'read' | 'checking' | 'review' | 'done';
 
 function Header() {
+  const router = useRouter();
   const { t } = useLanguage();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
@@ -55,6 +56,7 @@ function Busy({ text }: { text: string }) {
 }
 
 export default function ReceiptScanScreen() {
+  const router = useRouter();
   const { t } = useLanguage();
   const insets = useAndroidInsets();
   const { session } = useFamily();

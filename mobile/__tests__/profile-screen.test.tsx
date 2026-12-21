@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
 import { Share } from 'react-native';
 
 const store = (id: string) => ({ id, name: id, address: 'TEST', latitude: 0, longitude: 0, distanceKm: 1, branchCount: 1 });
@@ -24,14 +23,26 @@ jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+const mockRouter = { push: jest.fn() };
+const mockGlobalPush = jest.fn(() => {
+  throw new Error('The imperative router is unavailable before the first render has finished.');
+});
+jest.mock('expo-router', () => ({
+  router: { push: mockGlobalPush },
+  useRouter: () => mockRouter,
+}));
+jest.mock('@/i18n/language', () => ({
+  ...jest.requireActual('@/i18n/language'),
+  LANGUAGE_PREVIEW_ENABLED: true,
+}));
 
 import ProfileScreen from '@/app/(tabs)/profil';
 
 beforeEach(() => {
   mockState = baseState;
   mockFamily = { ...mockFamily, session: null };
-  (router.push as jest.Mock).mockClear();
+  mockRouter.push.mockClear();
+  mockGlobalPush.mockClear();
 });
 
 test('signed out: groups Einkauf, App and Hilfe, no group Konto and nothing that moved elsewhere', async () => {
@@ -51,18 +62,27 @@ test('signed out: groups Einkauf, App and Hilfe, no group Konto and nothing that
 test('„Anmelden“ opens the account page, „Kassenbon scannen“ the receipt scanner, Mitteilungen shows the unread count', async () => {
   await render(<ProfileScreen />);
   await fireEvent.press(screen.getByRole('button', { name: 'Anmelden' }));
-  expect(router.push).toHaveBeenCalledWith('/konto');
+  expect(mockRouter.push).toHaveBeenCalledWith('/konto');
   await fireEvent.press(screen.getByText('Kassenbon scannen'));
-  expect(router.push).toHaveBeenCalledWith('/kassenbon');
+  expect(mockRouter.push).toHaveBeenCalledWith('/kassenbon');
   await fireEvent.press(screen.getByText('Mitteilungen'));
-  expect(router.push).toHaveBeenCalledWith('/benachrichtigungen');
+  expect(mockRouter.push).toHaveBeenCalledWith('/benachrichtigungen');
   expect(screen.getByText('2')).toBeOnTheScreen();
 });
 
 test('„Körbe verwalten“ is visible under Einkauf without signing in', async () => {
   await render(<ProfileScreen />);
   await fireEvent.press(screen.getByText('Körbe verwalten'));
-  expect(router.push).toHaveBeenCalledWith('/listen');
+  expect(mockRouter.push).toHaveBeenCalledWith('/listen');
+});
+
+test('Sprache and Plus open from the guest profile before the global router is available', async () => {
+  await render(<ProfileScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Sprache' }));
+  expect(mockRouter.push).toHaveBeenCalledWith('/einstellungen/sprache');
+  await fireEvent.press(screen.getByRole('button', { name: /^Korblo Plus,/ }));
+  expect(mockRouter.push).toHaveBeenCalledWith('/plus');
+  expect(mockGlobalPush).not.toHaveBeenCalled();
 });
 
 test('Standort and Meine Märkte summarise the place and the chosen markets', async () => {

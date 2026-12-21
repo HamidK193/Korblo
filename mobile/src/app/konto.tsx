@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { useLanguage } from '@/i18n/language';
@@ -12,6 +12,7 @@ import { useFamily } from '@/state/family-state';
 // „Anmelden“ als normale Seite (Titel setzt der Stack in _layout.tsx). Abmelden und Konto löschen
 // stehen im Profil unter „Konto“. Nach erfolgreicher Anmeldung geht es zurück, woher man kam.
 export default function AccountScreen() {
+  const router = useRouter();
   const { t } = useLanguage();
   const { session } = useFamily();
   const signedIn = Boolean(session);
@@ -22,7 +23,7 @@ export default function AccountScreen() {
     if (!signedIn || signedInAtStart) return;
     if (router.canGoBack()) router.back();
     else router.replace('/profil');
-  }, [signedIn, signedInAtStart]);
+  }, [router, signedIn, signedInAtStart]);
 
   if (session) {
     return (

@@ -318,20 +318,68 @@ def tour(out: Path) -> list[str]:
     return failures
 
 
+def wait_for_locale_text(text: str, *, checked: bool = False, timeout: int = 15) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        for node, texts, _center in ps.nodes(ps.dump()):
+            if text in texts and (not checked or node.get("checked") == "true"):
+                return True
+        time.sleep(1)
+    return False
+
+
+def select_language(out: Path, option: str, title: str, screenshot: str, *, selected_label: str | None = None) -> bool:
+    changed = (tap_text(option, wait=12) and wait_for_locale_text(title)
+               and wait_for_locale_text(selected_label or option, checked=True))
+    shot(out, screenshot if changed else f"{screenshot}-fehler")
+    return changed
+
+
 def check_language_preview(out: Path) -> list[str]:
     deeplink("")
-    tab("Profil")
+    if not tap_text("Profil", lowest=True, wait=12):
+        shot(out, "sprache-profil-fehler")
+        return ["Sprachvorschau: Gastprofil lässt sich nicht öffnen"]
     for _ in range(5):
-        if tap_text("Sprache", exact=True, wait=2):
+        center = ps.find("Sprache", exact=True, lowest=False)
+        if center:
+            shot(out, "sprache-profil")
+            shell(f"input tap {center[0]} {center[1]}")
             break
         shell("input swipe 540 1500 540 660 400")
         time.sleep(2)
     else:
-        return ["Sprachvorschau: Profil → Sprache fehlt"]
+        shot(out, "sprache-profil-fehler")
+        return ["Sprachvorschau: die Sprachzeile fehlt im Gastprofil"]
 
-    if not tap_text("English") or not ps.find("Language", exact=True, lowest=False):
-        return ["Sprachvorschau: Englisch wird nicht angezeigt"]
-    shot(out, "sprache-englisch")
+    if not wait_for_locale_text("English"):
+        shot(out, "sprache-oeffnen-fehler")
+        return ["Sprachvorschau: Tipp im Gastprofil öffnet die Sprachseite nicht"]
+    for option, title, screenshot in (
+        ("Deutsch", "Sprache", "sprache-deutsch"),
+        ("English", "Language", "sprache-englisch"),
+        ("Türkçe", "Dil", "sprache-tuerkisch"),
+    ):
+        if not select_language(out, option, title, screenshot):
+            return [f"Sprachvorschau: {option} lässt sich nicht auswählen"]
+
+    ps.restart_app()
+    deeplink("einstellungen/sprache")
+    if not wait_for_locale_text("Sistem") or not wait_for_locale_text("Türkçe", checked=True):
+        shot(out, "sprache-neustart-fehler")
+        return ["Sprachvorschau: Türkisch bleibt nach dem Neustart nicht ausgewählt"]
+    if not select_language(out, "Sistem", "Sprache", "sprache-system", selected_label="System"):
+        return ["Sprachvorschau: Systemwahl liefert kein Deutsch"]
+    deeplink("")
+    print("Sprachvorschau: Gastprofil, Deutsch, Englisch, Türkisch, Neustart und Systemwahl geprüft.", flush=True)
+    return []
+
+
+def check_localized_journey(out: Path) -> list[str]:
+    deeplink("einstellungen/sprache")
+    if not tap_text("English", wait=12) or not wait_for_locale_text("Language"):
+        shot(out, "sprache-englisch-rundgang-fehler")
+        return ["Sprachvorschau: Englisch für den Einkaufsrundgang fehlt"]
     failures = []
     for path, name, expected in (
         ("marktvergleich", "sprache-englisch-marktvergleich", "Where is your basket cheapest?"),
@@ -344,21 +392,17 @@ def check_language_preview(out: Path) -> list[str]:
             failures.append(f"Sprachvorschau: {path} zeigt {expected!r} nicht")
 
     deeplink("einstellungen/sprache")
-    if not tap_text("Türkçe") or not ps.find("Dil", exact=True, lowest=False):
-        return failures + ["Sprachvorschau: Türkisch wird nicht angezeigt"]
-    shot(out, "sprache-tuerkisch")
+    if not tap_text("Türkçe", wait=12) or not wait_for_locale_text("Dil"):
+        shot(out, "sprache-tuerkisch-rundgang-fehler")
+        return failures + ["Sprachvorschau: Türkisch für die Marktansicht fehlt"]
     deeplink("markt/lidl")
     shot(out, "sprache-tuerkisch-markt")
     if "Lidl marketinde gözlemlenenler" not in labels(out, "sprache-tuerkisch-markt"):
         failures.append("Sprachvorschau: der Markt zeigt keine türkische Überschrift")
 
-    ps.restart_app()
     deeplink("einstellungen/sprache")
-    if not ps.find("Sistem", exact=True, lowest=False):
-        return failures + ["Sprachvorschau: Türkisch fehlt nach dem Neustart"]
-    if not tap_text("Sistem") or not ps.find("Sprache", exact=True, lowest=False):
-        return failures + ["Sprachvorschau: Systemwahl liefert kein Deutsch"]
-    shot(out, "sprache-system")
+    if not tap_text("Sistem", wait=12) or not wait_for_locale_text("System", checked=True):
+        failures.append("Sprachvorschau: Systemwahl ist nach dem Rundgang nicht wieder aktiv")
     return failures
 
 
@@ -377,25 +421,30 @@ def main() -> int:
     ps.demo_status_bar()
     ps.wait_for_network(limit=30 if "--basket-only" in sys.argv[3:] else 180)
 
-    # Einführung überspringen, Standort per PLZ wie in play_screenshots.py.
+    # Die Sprachwahl zuerst aus dem Gastprofil prüfen, bevor der längere Einkaufsrundgang beginnt.
     ps.launch()
     tap_text("Überspringen")
     time.sleep(3)
-    deeplink("einstellungen/standort")
-    if tap_text("PLZ oder Ort", exact=False):
-        type_text(ps.PLZ)
-    hide_keyboard()
-    tap_text("Märkte suchen", lowest=True)
-    time.sleep(20)
+    failures = check_language_preview(out) if language_preview else []
+    if not failures:
+        deeplink("einstellungen/standort")
+        if tap_text("PLZ oder Ort", exact=False):
+            type_text(ps.PLZ)
+        hide_keyboard()
+        tap_text("Märkte suchen", lowest=True)
+        time.sleep(20)
 
-    failures = basket_only(out) if "--basket-only" in sys.argv[3:] else tour(out)
-    if language_preview:
-        failures += check_language_preview(out)
+        failures = basket_only(out) if "--basket-only" in sys.argv[3:] else tour(out)
+        if language_preview and not failures:
+            failures += check_localized_journey(out)
 
     shell("cmd uimode night auto")
     shell("wm size reset")
     shell("wm density reset")
     ps.save_logcat(out)
+    logcat = (out / "debug" / "logcat.txt").read_text()
+    if any("E/AndroidRuntime" in line and f"Process: {PKG}, PID:" in line for line in logcat.splitlines()):
+        failures.append("Korblo-App-Absturz in Logcat")
     (out / "ux.txt").write_text(
         f"Hinweise: {ps.problems!r}\nFehlerbildschirme: {ps.error_screens!r}\nAbnahmefehler: {failures!r}\n")
     print("Hinweise:", ps.problems or "keine", flush=True)

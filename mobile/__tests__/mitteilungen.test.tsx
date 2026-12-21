@@ -25,13 +25,17 @@ jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
-  Redirect: ({ href }: { href: string }) => {
-    const React = require('react');
-    return React.createElement(require('react-native').Text, null, `Weiter zu ${href}`);
-  },
-}));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn() };
+  return {
+    router,
+    useRouter: () => router,
+    Redirect: ({ href }: { href: string }) => {
+      const React = require('react');
+      return React.createElement(require('react-native').Text, null, `Weiter zu ${href}`);
+    },
+  };
+});
 
 import AlertsRedirect from '@/app/alarme';
 import NotificationsScreen from '@/app/benachrichtigungen';

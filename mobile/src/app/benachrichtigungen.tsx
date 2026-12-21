@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -23,7 +23,7 @@ import { usePlus } from '@/state/plus-state';
 import { useAlertsInbox, usePriceAlerts } from '@/state/price-alerts-state';
 
 
-function openItem(item: InboxItem) {
+function openItem(router: ReturnType<typeof useRouter>, item: InboxItem) {
   if (item.kind === 'alarm' && item.productId) {
     router.push({ pathname: '/produkt/[id]', params: { id: item.productId } });
   } else {
@@ -31,7 +31,7 @@ function openItem(item: InboxItem) {
   }
 }
 
-function openProduct(id: string) {
+function openProduct(router: ReturnType<typeof useRouter>, id: string) {
   router.push({ pathname: '/produkt/[id]', params: { id } });
 }
 
@@ -155,6 +155,7 @@ function DeleteButton({ name, onPress }: { name: string; onPress: () => void }) 
 }
 
 function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fresh: boolean; suffix: string; onDelete: () => void }) {
+  const router = useRouter();
   const { t } = useLanguage();
   const hit = alert.matchPrice !== undefined && !alert.paused;
   return (
@@ -169,7 +170,7 @@ function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fres
       }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two }}>
         <Pressable
-          onPress={() => openProduct(alert.itemId)}
+          onPress={() => openProduct(router, alert.itemId)}
           accessibilityRole="button"
           accessibilityHint={t('alerts.opensArticle')}
           style={{ flex: 1, minHeight: TOUCH, justifyContent: 'center', gap: 2 }}>
@@ -201,6 +202,7 @@ function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fres
 
 // Preisalarme ohne Konto: nur auf diesem Gerät (app-state), ohne Anmelde-Sperre.
 function LocalAlarms() {
+  const router = useRouter();
   const { t } = useLanguage();
   const { alarms, removeAlarm, saveAlarm, priceData } = useAppState();
   const rows = localAlarmRows(alarms, priceData);
@@ -222,7 +224,7 @@ function LocalAlarms() {
               key={alarm.productId}
               label={name}
               subtitle={t('alerts.target', { price: formatEuro(alarm.targetPrice) })}
-              onPress={() => openProduct(alarm.productId)}
+              onPress={() => openProduct(router, alarm.productId)}
               right={<DeleteButton name={name} onPress={() => remove(alarm)} />}
               last={index === rows.length - 1}
             />
@@ -304,6 +306,7 @@ function AccountAlarms() {
 // „Mitteilungen“: Eingang (erreichte Wunschpreise, Wochenangebote), die eigenen Preisalarme und der
 // Weg zu den Einstellungen – ein Ort für alles, was Korblo meldet. /alarme leitet hierher.
 export default function NotificationsScreen() {
+  const router = useRouter();
   const { t } = useLanguage();
   const { inbox, unreadCount, markRead, dismiss } = useAlertsInbox();
   const { available, signedIn } = usePriceAlerts();
@@ -336,7 +339,7 @@ export default function NotificationsScreen() {
           item={item}
           onOpen={() => {
             markRead([item.id]);
-            openItem(item);
+            openItem(router, item);
           }}
           onDismiss={() => dismiss(item.id)}
         />

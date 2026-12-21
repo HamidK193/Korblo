@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { useLanguage } from '@/i18n/language';
@@ -59,6 +59,7 @@ function ComparisonCell({ value, strong }: { value: string; strong?: boolean }) 
 }
 
 export default function PlusScreen() {
+  const router = useRouter();
   const { t } = useLanguage();
   const cellValue = (value: CellValue) => value === '✓' || value === '–' || value === '1' || value === '2' || value === '3' ? value : t(value);
   const cellText = (value: CellValue) => value === '✓' ? t('plus.included') : value === '–' ? t('plus.excluded') : cellValue(value);
