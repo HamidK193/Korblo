@@ -2,10 +2,12 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { useLanguage } from '@/i18n/language';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { useAppState } from '@/state/app-state';
 
 export default function TabLayout() {
+  const { t } = useLanguage();
   const { cartCount } = useAppState();
   const statusBarHeight = useAndroidInsets().top;
 
@@ -30,24 +32,24 @@ export default function TabLayout() {
         badgeBackgroundColor={Colors.action}
         badgeTextColor="#FFFFFF">
         <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>Start</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="suche">
-          <NativeTabs.Trigger.Label>Suche</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{t('tabs.search')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="angebote">
-          <NativeTabs.Trigger.Label>Angebote</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{t('tabs.offers')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'tag', selected: 'tag.fill' }} md="local_offer" />
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="warenkorb" accessibilityLabel={cartCount ? `Korb, ${cartCount} Artikel` : 'Korb'}>
-          <NativeTabs.Trigger.Label>Korb</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger name="warenkorb" accessibilityLabel={cartCount ? `${t('tabs.basket')}, ${t(cartCount === 1 ? 'common.item' : 'common.items', { count: cartCount })}` : t('tabs.basket')}>
+          <NativeTabs.Trigger.Label>{t('tabs.basket')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'basket', selected: 'basket.fill' }} md="shopping_basket" />
           {cartCount > 0 ? <NativeTabs.Trigger.Badge>{String(cartCount)}</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="profil">
-          <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{t('tabs.profile')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf={{ default: 'person', selected: 'person.fill' }} md="person" />
         </NativeTabs.Trigger>
       </NativeTabs>

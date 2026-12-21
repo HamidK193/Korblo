@@ -12,6 +12,7 @@ import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { useChainLogo } from '@/lib/chain-logos';
 import type { PriceObservation, Product } from '@/data/products';
+import { useLanguage } from '@/i18n/language';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
 import { observedDateLabel, observedDateText } from '@/lib/observed-date';
@@ -56,7 +57,9 @@ export function DisplayText({
   ...props
 }: TextProps & { weight?: keyof typeof DisplayFonts; size?: number; color?: string }) {
   const ready = useDisplayFontReady();
-  const font = ready
+  const { language } = useLanguage();
+  // Die gebündelten Fredoka-Dateien decken das türkische Alphabet nicht vollständig ab.
+  const font = ready && language !== 'tr'
     ? { fontFamily: DisplayFonts[weight] }
     : { fontWeight: weight === 'bold' ? FontWeights.extrabold : FontWeights.bold };
   return (

@@ -2,6 +2,7 @@ import { Linking, Pressable, ScrollView, Switch, View, type AccessibilityRole, t
 
 import { AppText, Icon, Kicker, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { useLanguage } from '@/i18n/language';
 import { RADIUS_OPTIONS } from '@/lib/search-filters';
 
 const ICON_SIZE = 36;
@@ -24,15 +25,18 @@ export function Page({ children, contentStyle, keyboardShouldPersistTaps }: {
 }
 
 // Gruppe wie in den iOS-Einstellungen: kleine Ueberschrift, Rahmen, optionaler Fusstext.
-export function Group({ title, footer, children }: { title?: string; footer?: string; children: React.ReactNode }) {
+export function Group({ title, footer, children, accessibilityRole }: {
+  title?: string; footer?: string; children: React.ReactNode; accessibilityRole?: AccessibilityRole;
+}) {
+  const { language } = useLanguage();
   return (
     <View style={{ gap: Spacing.two }}>
       {title ? (
         <Kicker style={{ paddingHorizontal: Spacing.one }}>
-          {title.toUpperCase()}
+          {title.toLocaleUpperCase(language)}
         </Kicker>
       ) : null}
-      <View style={{ borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', backgroundColor: Colors.card }}>
+      <View accessibilityRole={accessibilityRole} style={{ borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, overflow: 'hidden', backgroundColor: Colors.card }}>
         {children}
       </View>
       {footer ? (
