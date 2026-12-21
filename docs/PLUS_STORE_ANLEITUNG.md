@@ -86,7 +86,7 @@ von 12,99 €. Die Codes so befristen, dass nur Abschlüsse innerhalb der ersten
 möglich sind. Bei der Befristung die von Apple dafür angezeigte Zeitzone berücksichtigen.
 
 Im Sandbox-Test den Code im angemeldeten Korblo-Konto einlösen. Im Kaufdialog müssen Laufzeit, erste Abbuchung
-und Verlängerung korrekt stehen. Anschließend die Zuordnung zum selben Korblo-Konto nach Kauf und
+und Verlängerung korrekt stehen. Anschließend die Zuordnung zum selben Korblo-Konto im SDK nach Kauf und
 Wiederherstellung prüfen. Die Anzeige des Gründerangebots setzt einen bestandenen Test dieses Ablaufs voraus.
 [Apple zur Einrichtung von Angebotscodes](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/)
 
@@ -167,24 +167,38 @@ regulären Basisplan mit `test14` weiterführen. Den Ablauf vorher mit einem Liz
 4. Initiale Käufe über das angemeldete SDK erfassen. Die optionale Einstellung **Track New Purchases from
    Server-to-Server Notifications** erst aktivieren, wenn die Identität aus Store- und SDK-Ereignissen im
    Test übereinstimmt. Die unter 2b und 3b eingerichteten Store-Benachrichtigungen bleiben für Statusänderungen
-   aktiv. Tests mit Store-Transaktionen laufen mit getrenntem Test-Backend. Produktionsrechte entstehen nur
-   aus Produktionskäufen.
+   aktiv. Serverrechte entstehen ausschließlich aus bestätigten Produktionskäufen. Sandbox-Käufe dienen zur
+   Prüfung des Store-Dialogs und des SDK-Ablaufs, einschließlich Wiederherstellung und Konto-Zuordnung.
    [RevenueCat zu Store-Benachrichtigungen und Konto-Zuordnung](https://www.revenuecat.com/docs/projects/restore-behavior)
 
 ## 5. Prüfen (Fahrplan E1)
 
+### Store und SDK in der Sandbox
+
 | Test | iPhone (TestFlight, kostet nichts) | Android (Lizenz-Tester) |
 |---|---|---|
 | Plus-Seite zeigt Preise aus dem Store, „14 Tage kostenlos“ bei Berechtigung | ☐ | ☐ |
-| Regulärer Abo-Kauf, danach `my_plus` mit Quelle `abo` auf dem Test-Backend | ☐ | ☐ |
+| Regulärer Abo-Kauf wird vom SDK dem angemeldeten Korblo-Konto zugeordnet | ☐ | ☐ |
 | Gründerangebot zeigt Probe, erstes Jahr 9,99 € und Verlängerung zu 12,99 € im Kaufdialog | ☐ | ☐ |
 | Nach Ende der Aktion wird für neue Abschlüsse der reguläre Jahrespreis angezeigt | ☐ | ☐ |
-| Auf zweitem Gerät bzw. Website mit demselben Konto: Plus aktiv | ☐ | ☐ |
-| „Käufe wiederherstellen“ nach Neuinstallation mit demselben Konto | ☐ | ☐ |
-| Kauf oder Wiederherstellung unter anderem Korblo-Konto bleibt beim ursprünglichen Konto | ☐ | ☐ |
-| Kündigen → läuft bis Ende, danach kein Plus | ☐ | ☐ |
-| Erstattung und Entzug des Abo-Zugangs erreichen `my_plus()` | ☐ | ☐ |
-| Gruppe: andere Mitglieder bekommen Plus-Grenzen | ☐ | ☐ |
+| SDK bestätigt „Käufe wiederherstellen“ nach Neuinstallation mit demselben Konto | ☐ | ☐ |
+| Kauf oder Wiederherstellung unter anderem Korblo-Konto überträgt die Berechtigung nicht | ☐ | ☐ |
+| `my_plus()` erteilt aufgrund des Sandbox-Kaufs keine Berechtigung mit Quelle `abo` | ☐ | ☐ |
 
 Im Sandbox- bzw. Testbetrieb laufen Abos stark verkürzt: Ein Monat dauert dort nur Minuten [W]. Das ist kein
 Fehler.
+
+### Serverprüfung und kontrollierter Produktionskauf
+
+Lokal mit synthetischen Testereignissen arbeiten. Die lokale Testantwort der RevenueCat API bestätigt einen
+Produktionskauf, während die Anwendung dieselben Serverregeln wie im Betrieb ausführt. Folgende Abläufe prüfen:
+
+- Das Konto der bestätigten UUID erhält von `my_plus()` Quelle `abo`. Ein fremdes Konto erhält diese
+  Berechtigung nicht. Beide Apps und die Website erkennen den Status nach erneutem Laden im berechtigten Konto.
+- Kündigung beendet den Zugang erst nach Ablauf. Erstattung oder Entzug entfernt den Abo-Zugang nach bestätigt
+  geändertem Store-Status. Andere gültige Freigaben werden weiterhin berücksichtigt.
+- Gruppenmitglieder erhalten die korrekten Plus-Grenzen. Dasselbe synthetische Ereignis kann ohne doppelte
+  Auswirkungen wiederholt verarbeitet werden.
+
+Echte Abbuchung und eine damit erzeugte Serverberechtigung `abo` erst im ausdrücklich freigegebenen,
+kontrollierten Produktionskauf abnehmen.
