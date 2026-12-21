@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Alert, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Group, Row } from '@/components/settings';
@@ -35,6 +35,7 @@ function confirm(title: string, text: string, action: string, cancel: string, on
 
 // Eine Zeile: Kreis mit Initiale, „Konto“, Stand und rechts „Anmelden“.
 function AccountCard({ email, saving }: { email?: string; saving?: string }) {
+  const router = useRouter();
   const { t } = useLanguage();
   const initial = email?.trim().charAt(0).toUpperCase();
   return (
@@ -87,6 +88,7 @@ function AccountCard({ email, saving }: { email?: string; saving?: string }) {
 
 // Kompakte Plus-Karte: Plakette, Name, ein Satz, Chevron.
 function PlusCard({ text }: { text: string }) {
+  const router = useRouter();
   return (
     <Pressable
       onPress={() => router.push('/plus')}
@@ -121,10 +123,11 @@ function PlusCard({ text }: { text: string }) {
 }
 
 function EntryGroup({ title, rows, children }: { title: string; rows: Entry[]; children?: React.ReactNode }) {
+  const router = useRouter();
   return (
     <Group title={title}>
       {children}
-      {rows.map((row, index) => (
+      {rows.map(({ href, onPress, ...row }, index) => (
         <Row
           key={row.label}
           icon={row.icon}
@@ -133,7 +136,7 @@ function EntryGroup({ title, rows, children }: { title: string; rows: Entry[]; c
           detail={row.detail}
           badge={row.badge}
           danger={row.danger}
-          onPress={row.onPress ?? (row.href ? () => router.push(row.href as Href) : undefined)}
+          onPress={onPress ?? (href ? () => router.push(href) : undefined)}
           last={index === rows.length - 1}
         />
       ))}

@@ -12,7 +12,10 @@ import { LANGUAGE_STORAGE_KEY, LanguageProvider, useLanguage } from '@/i18n/lang
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'fr-FR' }, { languageTag: 'tr-TR' }] }));
-jest.mock('expo-router', () => ({ router: { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() };
+  return { router, useRouter: () => router };
+});
 jest.mock('@/state/family-state', () => ({ useFamily: () => ({
   session: { user: { email: 'sample@example.test', is_anonymous: false }, access_token: 'test-token' },
 }) }));

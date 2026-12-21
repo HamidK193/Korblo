@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -21,6 +21,7 @@ type Coordinates = { latitude: number; longitude: number };
 // 11.12.2026). Jede erfolgreiche Suche wird sofort gespeichert: Wer nach „14 Filialen gefunden“ die
 // Seite verlässt, behält den neuen Standort (vorher ging er ohne „Speichern“ verloren).
 export default function LocationScreen() {
+  const router = useRouter();
   const { location, setLocation, stores, branches, storesFromOsm } = useAppState();
   const [input, setInput] = useState(placeLabel(location));
   const [radiusKm, setRadiusKm] = useState(location.radiusKm);

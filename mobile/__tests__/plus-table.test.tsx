@@ -3,7 +3,10 @@ import { render, screen } from '@testing-library/react-native';
 // Durchgang 13.12.2026: Die Vergleichstabelle auf „Korblo Plus“ hatte dünne und fette Haken und einen Strich, der
 // wie eine leere Zelle wirkte. Jetzt gleiche Symbole in beiden Spalten; jede Zeile liest sich als ein Satz.
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), back: jest.fn() };
+  return { router, useRouter: () => router };
+});
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/state/family-state', () => ({ useFamily: () => ({ session: null }) }));

@@ -41,7 +41,10 @@ jest.mock('@/lib/receipts', () => ({ ...jest.requireActual('@/lib/receipts'), pr
 jest.mock('@/lib/receipt-ocr', () => ({ ...jest.requireActual('@/lib/receipt-ocr'), recognizeReceipt: jest.fn() }));
 jest.mock('@/lib/android-insets', () => ({ useAndroidInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { back: jest.fn() };
+  return { router, useRouter: () => router };
+});
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(), launchCameraAsync: jest.fn(), launchImageLibraryAsync: jest.fn(),

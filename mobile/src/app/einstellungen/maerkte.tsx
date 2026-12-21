@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { useLanguage } from '@/i18n/language';
@@ -13,6 +13,7 @@ import { useAppState } from '@/state/app-state';
 // Meine Märkte: eine schlichte Schalterliste je Kette (Logo aus der Datenbank, sonst Kürzel). Die ganze
 // Zeile schaltet. Die Karte mit den Filialen steht unter „Standort“.
 export default function StoresScreen() {
+  const router = useRouter();
   const { t } = useLanguage();
   const { activeStoreIds, toggleStore, location, stores, storesFromOsm } = useAppState();
   const missing = chains.filter((chain) => !stores.some((store) => store.id === chain.id));
