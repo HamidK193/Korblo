@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Der Release-Kandidat erprobt Deutsch, Englisch und Türkisch. Die Sprachwahl folgt der Systemvorgabe
+  oder der im Profil gespeicherten Auswahl. Die gemeinsame Katalogsuche erkennt geprüfte Begriffe wie
+  „water“, „çikolata“ und „1 l süt“ unabhängig von der Oberflächensprache.
+- Plus-Käufe und Wiederherstellungen sind für die Store-Anbindung vorbereitet. Der Server bestätigt
+  Produktionsabos über RevenueCat. Neue Verkäufe haben einen eigenen Schalter. Bestehende Plus-Freigaben
+  und die kostenlose Testphase werden weiterhin über den Kontostatus angezeigt.
+
 - Kompakter Korbkopf mit Korbname und Abwärtspfeil links sowie „Teilen“ und „…“ rechts. Der Korbname
   und „Körbe verwalten“ im Profil öffnen dieselbe Übersicht mit eigenen und gemeinsamen Körben,
   Mitgliedern und Einladungen.

@@ -58,6 +58,11 @@ und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 
 [Erststart, Store-Motive, Website und Sicherheitsabnahme](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md)
 
+Für die nächste Version werden Deutsch, Englisch und Türkisch als Oberflächensprachen erprobt. Die
+Suche versteht geprüfte Einkaufsbegriffe aus allen drei Sprachen unabhängig von der Einstellung im
+Profil. Plus-Verkäufe setzen konfigurierte Store-Angebote und einen bestätigten Abo-Abgleich voraus.
+[Sprachumfang und Abnahme](docs/MEHRSPRACHIGKEIT_PLAN.md) · [Store-Einrichtung](docs/PLUS_STORE_ANLEITUNG.md)
+
 ## Arbeitsstand: 20. Dezember 2026
 
 Für iPhone, Android und Web ist ein kompakter Korbkopf vorgesehen. Links öffnet der Korbname mit

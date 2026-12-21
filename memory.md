@@ -1,5 +1,15 @@
 # Memory
 
+## Sprache und Plus-Verkauf (21.12.2026)
+
+- Die erste Sprachvorschau umfasst Deutsch, Englisch und Türkisch. Die Oberflächensprache ist eine
+  Gerätepräferenz. `catalog_page` erkennt unabhängig davon kuratierte Suchphrasen in allen drei Sprachen.
+  Die öffentliche Freigabe der Sprachen setzt eine Abnahme der Texte und Kernabläufe voraus.
+- Plus-Verkäufe beginnen mit der geprüften Store-Konfiguration und einem getrennten Freigabeschalter.
+  Production-Abos werden serverseitig anhand der angemeldeten Korblo-Konto-ID bestätigt. Store-Sandbox
+  prüft den Kaufdialog und die Wiederherstellung. Das Gründerangebot gilt für das erste bezahlte Jahr.
+  [Store-Einrichtung](docs/PLUS_STORE_ANLEITUNG.md)
+
 ## Erster Nutzen und Vertrauen (20.12.2026)
 
 - Den ersten Korbvergleich ohne Konto ermöglichen. Optionale Rechte, Bewertung und Feedback an
