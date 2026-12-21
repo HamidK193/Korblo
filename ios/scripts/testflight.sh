@@ -17,6 +17,7 @@
 #           Betreiberentscheidung 13.12.2026, siehe scripts/marketing_version.py --build-number),
 #           PF_MARKETING_VERSION (z. B. 1.1.0 für einen größeren Sprung; sonst automatisch, siehe
 #           scripts/marketing_version.py: offene Version in App Store Connect, sonst +1 in der letzten Stelle).
+#           PF_LANGUAGE_PREVIEW=YES für den Sprachtest in der bestehenden App-Store-Version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,6 +40,7 @@ fi
 
 PF_BUNDLE_ID="${PF_BUNDLE_ID:-de.korblo.app}"
 PF_BUILD_NUMBER="${PF_BUILD_NUMBER:-}"
+PF_LANGUAGE_PREVIEW="${PF_LANGUAGE_PREVIEW:-NO}"
 
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/korblo-ios.XXXXXX")"
 trap 'rm -rf "$work"; rm -f Config/Secrets.xcconfig' EXIT
@@ -80,8 +82,12 @@ keychain add-certificates
 export_options="$work/export_options.plist"
 xcode-project use-profiles --project Preisfuchs.xcodeproj --export-options-plist "$export_options"
 
-# Versionsnummer automatisch aus App Store Connect (legt die nächste Version bei Bedarf an).
-PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
+# Die Sprachvorschau bleibt bei einer offenen App-Store-Version. Der normale Versionsabgleich bleibt automatisch.
+if [ "$PF_LANGUAGE_PREVIEW" = YES ]; then
+  PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py --existing-version)"
+else
+  PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
+fi
 # Build-Nummer fortlaufend aus App Store Connect (höchste einfache Nummer + 1). Ohne Antwort von Apple bricht
 # der Lauf hier ab; eine Ersatznummer könnte doppelt vergeben werden.
 if [ -z "$PF_BUILD_NUMBER" ]; then
@@ -95,7 +101,8 @@ echo "Version $PF_VERSION ($PF_BUILD_NUMBER)"
 xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   -configuration Release -destination "generic/platform=iOS" \
   -archivePath "$work/Preisfuchs.xcarchive" \
-  MARKETING_VERSION="$PF_VERSION" CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
+  MARKETING_VERSION="$PF_VERSION" CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER" \
+  LANGUAGE_PREVIEW_ENABLED="$PF_LANGUAGE_PREVIEW"
 
 # Prüfungen vor dem Upload (Sekunden): nichts Geheimes im Paket, Pflichtangaben für Apple vorhanden.
 app="$work/Preisfuchs.xcarchive/Products/Applications/Korblo.app"
@@ -103,6 +110,13 @@ plist="$app/Info.plist"
 fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
 test -d "$app" || fail "Korblo.app fehlt im Archiv"
 test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
+if [ "$PF_LANGUAGE_PREVIEW" = YES ]; then
+  [ "$(plutil -extract PFLanguagePreviewEnabled raw -o - "$plist")" = YES ] \
+    || fail "Sprachvorschau ist im signierten Archiv nicht aktiv"
+  [ "$(plutil -extract PFPlusPurchaseEnabled raw -o - "$plist")" = NO ] \
+    || fail "Plus-Kauf muss im signierten Sprachvorschau-Archiv ausgeschaltet sein"
+  echo "Signiertes Archiv geprüft: Sprachvorschau aktiv, Plus-Kauf ausgeschaltet."
+fi
 # Den App-Eintrag und die zugehörige Freigabe des eingebetteten Profils vor dem Export prüfen.
 codesign --display --entitlements - --xml "$app" > "$work/app-entitlements.plist" 2>/dev/null \
   || fail "Signierte Entitlements nicht lesbar"

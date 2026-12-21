@@ -33,6 +33,10 @@ on:
         type: boolean
         required: false
         default: false
+      language_preview:
+        description: "Sprachvorschau in der bestehenden externen Gruppe testen (Plus-Kauf aus)"
+        type: boolean
+        default: false
       whats_new:
         description: "Text „Was testen“ fuer die Tester (leer = Standardtext)"
         type: string
@@ -82,7 +86,14 @@ jobs:
           GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.GOOGLE_REVERSED_CLIENT_ID }}
           PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
           PF_MARKETING_VERSION: ${{ inputs.version }}
-        run: bash scripts/testflight.sh
+          PF_LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
+          PF_EXISTING_EXTERNAL_GROUP: ${{ inputs.external && inputs.existing_testers_only }}
+        run: |
+          if [ "$PF_LANGUAGE_PREVIEW" = YES ] && [ "$PF_EXISTING_EXTERNAL_GROUP" != true ]; then
+            echo "::error::Die Sprachvorschau erfordert die bestehende externe Testergruppe."
+            exit 1
+          fi
+          bash scripts/testflight.sh
 
   # Externe Tester: wartet auf die Verarbeitung bei Apple, dann Gruppe, „Was testen“ und Beta-Pruefung.
   # Das Protokoll zeigt nur Anzahlen und Zustaende (oeffentliches Repository).
