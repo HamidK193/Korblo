@@ -318,10 +318,42 @@ def tour(out: Path) -> list[str]:
     return failures
 
 
+def check_language_preview(out: Path) -> list[str]:
+    deeplink("")
+    tab("Profil")
+    for _ in range(5):
+        if tap_text("Sprache", exact=True, wait=2):
+            break
+        shell("input swipe 540 1500 540 660 400")
+        time.sleep(2)
+    else:
+        return ["Sprachvorschau: Profil → Sprache fehlt"]
+
+    if not tap_text("English") or not ps.find("Language", exact=True, lowest=False):
+        return ["Sprachvorschau: Englisch wird nicht angezeigt"]
+    shot(out, "sprache-englisch")
+    if not tap_text("Türkçe") or not ps.find("Dil", exact=True, lowest=False):
+        return ["Sprachvorschau: Türkisch wird nicht angezeigt"]
+    shot(out, "sprache-tuerkisch")
+    ps.restart_app()
+    deeplink("einstellungen/sprache")
+    if not ps.find("Sistem", exact=True, lowest=False):
+        return ["Sprachvorschau: Türkisch fehlt nach dem Neustart"]
+    if not tap_text("Sistem") or not ps.find("Sprache", exact=True, lowest=False):
+        return ["Sprachvorschau: Systemwahl fällt nicht auf Deutsch zurück"]
+    shot(out, "sprache-system")
+    return []
+
+
 def main() -> int:
     apk, out = sys.argv[1], Path(sys.argv[2])
     (out / "debug").mkdir(parents=True, exist_ok=True)
     print(adb("install", "-r", apk), flush=True)
+    language_preview = "--language-preview" in sys.argv[3:]
+    if language_preview:
+        shell(f"cmd locale set-app-locales {PKG} --user 0 --locales de-DE")
+        if "de-DE" not in shell(f"cmd locale get-app-locales {PKG} --user 0"):
+            raise RuntimeError("Die deutsche Ausgangssprache konnte im Emulator nicht gesetzt werden")
     adb("logcat", "-c")
     shell(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     shell("pm disable-user --user 0 com.google.android.apps.nexuslauncher")
@@ -340,6 +372,8 @@ def main() -> int:
     time.sleep(20)
 
     failures = basket_only(out) if "--basket-only" in sys.argv[3:] else tour(out)
+    if language_preview:
+        failures += check_language_preview(out)
 
     shell("cmd uimode night auto")
     shell("wm size reset")

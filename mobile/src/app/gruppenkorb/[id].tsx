@@ -2,6 +2,8 @@ import { randomUUID } from 'expo-crypto';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
+import { useLanguage } from '@/i18n/language';
+
 import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
@@ -12,6 +14,7 @@ import { familyErrorText, isPlusRequiredError } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 export default function NewGroupBasketScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { households, createGroupBasket } = useFamily();
@@ -50,15 +53,15 @@ export default function NewGroupBasketScreen() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six }} keyboardShouldPersistTaps="handled">
-      <SheetHeader title="Neuer gemeinsamer Korb" onClose={() => {
+      <SheetHeader title={t('basket.newShared')} onClose={() => {
         if (!saving.current) router.back();
       }} />
       {group ? (
         <>
           <AppText size={15}>{group.emoji} {group.name}</AppText>
           <AppTextInput
-            accessibilityLabel="Name des Korbs"
-            placeholder="Name des Korbs"
+            accessibilityLabel={t('basket.name')}
+            placeholder={t('basket.name')}
             placeholderTextColor={Colors.textSecondary}
             value={name}
             onChangeText={setName}
@@ -67,12 +70,12 @@ export default function NewGroupBasketScreen() {
             maxLength={40}
             style={inputStyle()}
           />
-          <PrimaryButton label={busy ? 'Wird erstellt …' : 'Erstellen'} disabled={busy || !name.trim()} onPress={save} />
+          <PrimaryButton label={busy ? t('basket.creating') : t('basket.create')} disabled={busy || !name.trim()} onPress={save} />
           {error?.plus ? <PlusRequiredNote text={error.text} /> : error ? (
             <AppText accessibilityLiveRegion="polite" color={Colors.danger}>{error.text}</AppText>
           ) : null}
         </>
-      ) : <AppText>Diese Gruppe gibt es nicht mehr oder du bist kein Mitglied.</AppText>}
+      ) : <AppText>{t('groups.noMembership')}</AppText>}
     </SheetScroll>
   );
 }

@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { SharedWith } from '@/components/shared-basket';
 import { AppText, Card, ContentTitle, DisplayText, StoreBadge, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -24,11 +26,12 @@ function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => 
 // „Dein Korb“ auf Start: der aktuelle Korb mit dem günstigsten Laden und dem Hauptknopf „Einkaufen“, darunter bis zu
 // zwei gespeicherte Körbe (ein Tipp macht ihn zum aktuellen Korb). Ohne Korb eine Zeile mit einem Knopf.
 export function HomeBasket() {
+  const { t } = useLanguage();
   const { cart, lists, activeListId } = useAppState();
   const saved = lists.filter((list) => list.id !== activeListId && list.lines.length > 0).slice(0, HOME_SAVED_BASKETS);
   return (
     <View style={{ paddingHorizontal: PAGE, gap: Spacing.three }}>
-      <ContentTitle>Dein Korb</ContentTitle>
+      <ContentTitle>{t('basket.yours')}</ContentTitle>
       {cart.length ? <CurrentBasket /> : saved.length ? null : <EmptyBasket />}
       {saved.length ? <SavedBaskets lists={saved} /> : null}
     </View>
@@ -36,22 +39,23 @@ export function HomeBasket() {
 }
 
 function CurrentBasket() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { cart, getStore, lists, activeListId } = useAppState();
   // Geteilter Korb: „Gemeinsam mit Anna“ wie im Korb-Kopf (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“).
   const shared = lists.find((list) => list.id === activeListId)?.shared;
   const { plan, loading } = useListPlan();
-  const count = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
+  const count = t(cart.length === 1 ? 'common.item' : 'common.items', { count: cart.length });
   const priced = !loading && plan && plan.storeIds.length > 0;
   const partial = priced ? partialTotalLabel(plan) : undefined;
-  const line = loading ? 'Preise werden geladen …' : priced ? planLine(plan, (id) => getStore(id).name) : 'Noch keine Preise in deinen Märkten';
+  const line = loading ? t('basket.loadingPrices') : priced ? planLine(plan, (id) => getStore(id).name) : t('basket.pricesMissing');
   return (
     <Card style={{ gap: Spacing.three }}>
       <Pressable
         onPress={() => router.navigate('/warenkorb')}
         accessibilityRole="button"
-        accessibilityLabel={`Dein Korb, ${count}. ${line}${priced ? `, ca. ${formatEuro(plan.total)}` : ''}${partial ? `, ${partial}` : ''}`}
-        accessibilityHint="Öffnet den Korb"
+        accessibilityLabel={`${t('basket.yours')}, ${count}. ${line}${priced ? `, ca. ${formatEuro(plan.total)}` : ''}${partial ? `, ${partial}` : ''}`}
+        accessibilityHint={t('basket.openHome')}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, opacity: pressed ? 0.7 : 1 })}>
         {priced && plan.storeIds.length === 1 ? (
           <StoreBadge storeId={plan.storeIds[0]} size="large" />
@@ -71,7 +75,7 @@ function CurrentBasket() {
           minHeight: 50, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center',
           backgroundColor: pressed ? Colors.actionPressed : Colors.action,
         })}>
-        <AppText weight="extrabold" size={16} color="#FFFFFF">Einkaufen</AppText>
+        <AppText weight="extrabold" size={16} color="#FFFFFF">{t('basket.shop')}</AppText>
       </Pressable>
     </Card>
   );
@@ -87,6 +91,7 @@ function SavedBaskets({ lists }: { lists: ShoppingList[] }) {
 }
 
 function SavedBasket({ list }: { list: ShoppingList }) {
+  const { t } = useLanguage();
   // Der Hook bleibt an die Navigation dieses Screens gebunden, auch bei einem Android-Deep-Link.
   const router = useRouter();
   const { activeStoreIds, getStore, planChoices, setActiveList } = useAppState();
@@ -95,7 +100,7 @@ function SavedBasket({ list }: { list: ShoppingList }) {
   const plan = planForList(list.lines, products, activeStoreIds, planChoices?.[list.id], { threeMarkets: plus });
   const priced = !loading && plan && plan.storeIds.length > 0;
   const partial = priced ? partialTotalLabel(plan) : undefined;
-  const line = loading ? 'Preise werden geladen …' : priced
+  const line = loading ? t('basket.loadingPrices') : priced
     ? `${planLine(plan, (id) => getStore(id).name)} · ${formatEuro(plan.total)}` : 'Noch keine Preise';
   return (
     <Pressable
@@ -105,7 +110,7 @@ function SavedBasket({ list }: { list: ShoppingList }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={`${list.name}, ${line}${partial ? `, ${partial}` : ''}`}
-      accessibilityHint="Macht diesen Korb zum aktuellen Korb"
+      accessibilityHint={t('basket.activate')}
       style={({ pressed }) => ({
         minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingHorizontal: Spacing.four,
         paddingVertical: 10, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border,
@@ -122,11 +127,12 @@ function SavedBasket({ list }: { list: ShoppingList }) {
 }
 
 function EmptyBasket() {
+  const { t } = useLanguage();
   const router = useRouter();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three, paddingLeft: Spacing.four,
       borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card }}>
-      <AppText weight="bold" size={15} style={{ flex: 1 }}>Lege deinen ersten Korb an</AppText>
+      <AppText weight="bold" size={15} style={{ flex: 1 }}>{t('basket.first')}</AppText>
       <Pressable
         onPress={() => router.navigate('/suche')}
         accessibilityRole="button"
@@ -134,7 +140,7 @@ function EmptyBasket() {
           minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: 18, borderRadius: Radius.pill,
           backgroundColor: pressed ? Colors.actionPressed : Colors.action,
         })}>
-        <AppText weight="extrabold" size={15} color="#FFFFFF">Artikel suchen</AppText>
+        <AppText weight="extrabold" size={15} color="#FFFFFF">{t('basket.findItems')}</AppText>
       </Pressable>
     </View>
   );

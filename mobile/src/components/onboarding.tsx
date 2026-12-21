@@ -2,11 +2,14 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Pressable, ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { LocationSetup } from '@/components/location-setup';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
 import { SkipHeader } from '@/components/skip-header';
 import { AppText, BrandMark, CheckCircle, IconBadge, StoreBadge, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
+import type { TextKey } from '@/i18n/catalog';
 import { formatKm } from '@/lib/pricing';
 import { useAppState } from '@/state/app-state';
 
@@ -14,26 +17,26 @@ type Step = 'intro' | 'location' | 'stores';
 
 const PROGRESS_STEPS: Step[] = ['location', 'stores'];
 
-const SLIDES: { icon?: IconName; title: string; text: string }[] = [
+const SLIDES: { icon?: IconName; title: TextKey; text: TextKey }[] = [
   {
-    title: 'Angebote vergleichen, bevor du losgehst',
-    text: 'Suche Lebensmittel, lege sie in deinen Korb und vergleiche die beobachteten Preise. Das geht ohne Konto.',
+    title: 'intro.compareTitle',
+    text: 'intro.compareBody',
   },
   {
     icon: { ios: 'cart.fill', android: 'shopping_cart', web: 'shopping_cart' },
-    title: 'Einkauf clever aufteilen',
-    text: 'Korblo rechnet aus, ob ein Markt reicht oder ob zwei Märkte zusammen günstiger sind.',
+    title: 'intro.splitTitle',
+    text: 'intro.splitBody',
   },
   // docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 5.
   {
     icon: { ios: 'person.2.fill', android: 'group', web: 'group' },
-    title: 'Gemeinsam einkaufen',
-    text: 'Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort.',
+    title: 'intro.togetherTitle',
+    text: 'intro.togetherBody',
   },
   {
     icon: { ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' },
-    title: 'Ehrliche Preise mit Datum',
-    text: 'Jeder Preis zeigt, wann er beobachtet wurde. Preise sind Beobachtungen, im Markt kann der Preis abweichen.',
+    title: 'intro.datesTitle',
+    text: 'intro.datesBody',
   },
 ];
 
@@ -81,12 +84,13 @@ export function Onboarding({ onSearch }: { onSearch?: () => void }) {
 
 // Fortschritt über Standort (1 von 2) und Märkte (2 von 2).
 function Progress({ step }: { step: Step }) {
+  const { t } = useLanguage();
   const index = PROGRESS_STEPS.indexOf(step);
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Schritt ${index + 1} von ${PROGRESS_STEPS.length}`}
+      accessibilityLabel={t('intro.step', { index: index + 1, total: PROGRESS_STEPS.length })}
       style={{ flexDirection: 'row', gap: Spacing.one, paddingHorizontal: Spacing.five, paddingTop: Spacing.three }}>
       {PROGRESS_STEPS.map((item, position) => (
         <View key={item} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: position <= index ? Colors.primary : Colors.border }} />
@@ -99,6 +103,7 @@ function Progress({ step }: { step: Step }) {
 // Navigationsleiste (Android randlos, 3-Tasten- oder Gestennavigation). Abstände aus den Insets statt
 // SafeAreaView, damit das erste Bild nicht nachträglich springt.
 function LocationStep({ onFound, onLater }: { onFound: () => void; onLater: () => void }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background, paddingTop: insets.top }}>
@@ -111,7 +116,7 @@ function LocationStep({ onFound, onLater }: { onFound: () => void; onLater: () =
           paddingBottom: Spacing.four + insets.bottom,
           backgroundColor: Colors.background,
         }}>
-        <SecondaryButton label="Standort später einrichten" onPress={onLater} />
+        <SecondaryButton label={t('intro.laterLocation')} onPress={onLater} />
       </View>
     </View>
   );
@@ -120,6 +125,7 @@ function LocationStep({ onFound, onLater }: { onFound: () => void; onLater: () =
 function Intro({ page, onPage, onDone, onSkip, onSearch }: {
   page: number; onPage: (page: number) => void; onDone: () => void; onSkip: () => void; onSearch?: () => void;
 }) {
+  const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -154,10 +160,10 @@ function Intro({ page, onPage, onDone, onSkip, onSearch }: {
             style={{ width, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.six, gap: Spacing.five }}>
             {item.icon ? <IconBadge name={item.icon} size={128} /> : <BrandMark size={128} />}
             <AppText weight="extrabold" size={28} accessibilityRole="header" style={{ textAlign: 'center', lineHeight: 34 }}>
-              {item.title}
+              {t(item.title)}
             </AppText>
             <AppText size={16} color={Colors.textSecondary} style={{ textAlign: 'center', lineHeight: 22 }}>
-              {item.text}
+              {t(item.text)}
             </AppText>
           </View>
         ))}
@@ -167,14 +173,14 @@ function Intro({ page, onPage, onDone, onSkip, onSearch }: {
         <View
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={`Seite ${page + 1} von ${SLIDES.length}`}
+          accessibilityLabel={t('intro.slide', { index: page + 1, total: SLIDES.length })}
           style={{ flexDirection: 'row', justifyContent: 'center', gap: Spacing.two }}>
           {SLIDES.map((item, index) => (
             <View key={item.title} style={{ width: index === page ? 22 : 8, height: 8, borderRadius: 4, backgroundColor: index === page ? Colors.primary : Colors.border }} />
           ))}
         </View>
-        <PrimaryButton label={last ? "Los geht's" : 'Weiter'} onPress={() => (last ? onDone() : onPage(page + 1))} />
-        {onSearch ? <SecondaryButton label="Produkte suchen" onPress={onSearch} /> : null}
+        <PrimaryButton label={last ? t('intro.start') : t('common.next')} onPress={() => (last ? onDone() : onPage(page + 1))} />
+        {onSearch ? <SecondaryButton label={t('intro.searchProducts')} onPress={onSearch} /> : null}
       </View>
     </View>
   );
@@ -183,6 +189,7 @@ function Intro({ page, onPage, onDone, onSkip, onSearch }: {
 // Märkte als kompakte Liste (Zeile 56 dp), damit 8 Märkte auf einen Bildschirm passen; „Weiter“ steht
 // fest unten.
 function StoresStep({ onDone }: { onDone: () => void }) {
+  const { t } = useLanguage();
   const { stores, activeStoreIds, toggleStore, location } = useAppState();
   const insets = useSafeAreaInsets();
   const selected = stores.filter((store) => activeStoreIds.includes(store.id)).length;
@@ -192,10 +199,10 @@ function StoresStep({ onDone }: { onDone: () => void }) {
       <Progress step="stores" />
       <View style={{ paddingHorizontal: Spacing.five, paddingTop: Spacing.four, paddingBottom: Spacing.two, gap: Spacing.one }}>
         <AppText weight="extrabold" size={24} accessibilityRole="header">
-          Deine Märkte
+          {t('intro.stores')}
         </AppText>
         <AppText size={14} color={Colors.textSecondary}>
-          Im Umkreis von {location.radiusKm} km. Wähle, wo du einkaufst – nur diese vergleichen wir.
+          {t('intro.storesRadius', { radius: location.radiusKm })}
         </AppText>
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.three }}>
@@ -233,10 +240,10 @@ function StoresStep({ onDone }: { onDone: () => void }) {
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.two, paddingBottom: Spacing.three + insets.bottom, gap: Spacing.one, borderTopWidth: 1, borderTopColor: Colors.border }}>
-        <PrimaryButton label={`Weiter (${selected} ausgewählt)`} onPress={onDone} />
+        <PrimaryButton label={t('intro.continueSelected', { count: selected })} onPress={onDone} />
         <Pressable onPress={onDone} accessibilityRole="button" style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <AppText weight="bold" size={15} color={Colors.textSecondary}>
-            Später
+            {t('intro.later')}
           </AppText>
         </Pressable>
       </View>

@@ -1,15 +1,19 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
+import { groupKindLabel } from '@/i18n/catalog-labels';
+import { useLanguage } from '@/i18n/language';
+
 import { Group, Page, PrimaryButton, Row, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { KIND_LABELS, memberLimitText } from '@/lib/family';
+import { memberLimitText } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 // Familie & Gruppen: eigene Gruppen, neue Gruppe, mit Code beitreten.
 export default function FamilyScreen() {
+  const { t } = useLanguage();
   const { session, households, members, sharedLists, limits, loading } = useFamily();
 
   if (!session) {
@@ -17,14 +21,14 @@ export default function FamilyScreen() {
       <Page>
         <EmptyState
           icon={{ ios: 'person.3.fill', android: 'group', web: 'group' }}
-          title="Gemeinsam einkaufen"
-          text="Teile deine Körbe mit Familie, WG oder Freunden. Alle sehen sofort, was hinzukommt und was schon im Wagen liegt.">
+          title={t('intro.togetherTitle')}
+          text={t('groups.intro')}>
           <View style={{ alignSelf: 'stretch', gap: Spacing.two }}>
-            <PrimaryButton label="Anmelden" onPress={() => router.push('/konto')} />
+            <PrimaryButton label={t('account.signIn')} onPress={() => router.push('/konto')} />
           </View>
         </EmptyState>
         <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Ohne Konto kannst du einen Korb weiterhin als Link oder Text teilen.
+          {t('groups.copyGuest')}
         </AppText>
       </Page>
     );
@@ -35,17 +39,17 @@ export default function FamilyScreen() {
       {loading && households.length === 0 ? <ActivityIndicator color={Colors.primary} /> : null}
 
       {households.length > 0 ? (
-        <Group title="Deine Gruppen">
+        <Group title={t('groups.yours')}>
           {households.map((household, index) => {
             const count = members.filter((member) => member.householdId === household.id).length;
             const listCount = sharedLists.filter((list) => list.householdId === household.id).length;
             const limit = limits[household.id];
-            const people = limit ? memberLimitText({ ...limit, members: count }) : `${count} ${count === 1 ? 'Mitglied' : 'Mitglieder'}`;
+            const people = limit ? memberLimitText({ ...limit, members: count }, t) : t(count === 1 ? 'groups.member' : 'groups.members', { count });
             return (
               <Row
                 key={household.id}
                 label={`${household.emoji} ${household.name}`}
-                subtitle={`${KIND_LABELS[household.kind]} · ${people} · ${listCount} ${listCount === 1 ? 'Korb' : 'Körbe'}`}
+                subtitle={`${groupKindLabel(household.kind, t)} · ${people} · ${t(listCount === 1 ? 'groups.groupBasket' : 'groups.groupBaskets', { count: listCount })}`}
                 last={index === households.length - 1}
                 onPress={() => router.push({ pathname: '/familie/[id]', params: { id: household.id } })}
               />
@@ -53,16 +57,16 @@ export default function FamilyScreen() {
           })}
         </Group>
       ) : loading ? null : (
-        <EmptyState icon={{ ios: 'person.3.fill', android: 'group', web: 'group' }} title="Noch keine Gruppe" text="Erstelle eine Gruppe und lade andere mit einem Code ein – oder tritt mit einem Code bei." />
+        <EmptyState icon={{ ios: 'person.3.fill', android: 'group', web: 'group' }} title={t('groups.empty')} text={t('groups.emptyHelp')} />
       )}
 
       <View style={{ gap: Spacing.two }}>
-        <PrimaryButton label="Gruppe erstellen" onPress={() => router.push('/familie/neu')} />
-        <SecondaryButton label="Einladungscode eingeben" onPress={() => router.push('/familie/beitreten')} />
+        <PrimaryButton label={t('groups.new')} onPress={() => router.push('/familie/neu')} />
+        <SecondaryButton label={t('groups.manualCode')} onPress={() => router.push('/familie/beitreten')} />
       </View>
 
       <AppText size={13} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-        Angemeldet als {session.user.email}
+        {t('account.signedIn', { email: session.user.email ?? '' })}
       </AppText>
     </Page>
   );

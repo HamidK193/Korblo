@@ -2,15 +2,19 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { groupKindLabel } from '@/i18n/catalog-labels';
+import { useLanguage } from '@/i18n/language';
+
 import { PlusRequiredNote } from '@/components/plus-required';
 import { inputStyle, Page, PrimaryButton, SecondaryButton } from '@/components/settings';
 import { AppText, AppTextInput, Card } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, previewInvite, type InvitePreview } from '@/lib/family';
+import { familyErrorText, PLUS_REQUIRED_TEXT, previewInvite, type InvitePreview } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 // Einladung annehmen: Code eingeben (oder per Link), Gruppe ansehen, beitreten.
 export default function JoinGroupScreen() {
+  const { t } = useLanguage();
   const params = useLocalSearchParams<{ code?: string }>();
   const { session, joinGroup } = useFamily();
   const [code, setCode] = useState((params.code ?? '').toUpperCase());
@@ -22,8 +26,8 @@ export default function JoinGroupScreen() {
   if (!session) {
     return (
       <Page>
-        <AppText size={15}>Zum Beitreten musst du angemeldet sein. Danach kannst du den Code hier eingeben.</AppText>
-        <PrimaryButton label="Anmelden" onPress={() => router.push('/konto')} />
+        <AppText size={15}>{t('groups.signInManual')}</AppText>
+        <PrimaryButton label={t('account.signIn')} onPress={() => router.push('/konto')} />
       </Page>
     );
   }
@@ -59,10 +63,10 @@ export default function JoinGroupScreen() {
     <Page>
       <View style={{ gap: Spacing.two }}>
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
-          EINLADUNGSCODE
+          {t('groups.codeHeading')}
         </AppText>
         <AppTextInput
-          accessibilityLabel="Einladungscode"
+          accessibilityLabel={t('groups.code')}
           value={code}
           onChangeText={(text) => {
             setCode(text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8));
@@ -84,19 +88,19 @@ export default function JoinGroupScreen() {
               {preview.name}
             </AppText>
             <AppText size={13} color={Colors.textSecondary}>
-              {KIND_LABELS[preview.kind]} · {preview.memberCount} {preview.memberCount === 1 ? 'Mitglied' : 'Mitglieder'}
+              {groupKindLabel(preview.kind, t)} · {t(preview.memberCount === 1 ? 'groups.member' : 'groups.members', { count: preview.memberCount })}
             </AppText>
           </Card>
           <View style={{ gap: Spacing.two }}>
             <AppText weight="bold" size={13} color={Colors.textSecondary}>
-              DEIN NAME IN DER GRUPPE
+              {t('groups.displayHeading')}
             </AppText>
-            <AppTextInput accessibilityLabel="Dein Name in der Gruppe" value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+            <AppTextInput accessibilityLabel={t('groups.displayName')} value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
           </View>
-          <PrimaryButton label={busy ? 'Wird beigetreten …' : 'Beitreten'} disabled={busy || displayName.trim().length === 0} onPress={join} />
+          <PrimaryButton label={busy ? t('groups.joining') : t('groups.join')} disabled={busy || displayName.trim().length === 0} onPress={join} />
         </>
       ) : (
-        <PrimaryButton label={busy ? 'Wird geprüft …' : 'Code prüfen'} disabled={busy || code.length !== 8} onPress={check} />
+        <PrimaryButton label={busy ? t('groups.checking') : t('groups.checkCode')} disabled={busy || code.length !== 8} onPress={check} />
       )}
 
       {error === PLUS_REQUIRED_TEXT ? (
@@ -106,7 +110,7 @@ export default function JoinGroupScreen() {
           {error}
         </AppText>
       ) : null}
-      <SecondaryButton label="Abbrechen" onPress={() => router.back()} />
+      <SecondaryButton label={t('common.cancel')} onPress={() => router.back()} />
     </Page>
   );
 }

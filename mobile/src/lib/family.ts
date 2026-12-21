@@ -1,4 +1,5 @@
 import { clampQuantity, serverListEmoji, serverListName } from '@/lib/cloud-lists';
+import { translate, type Translate } from '@/i18n/catalog';
 import { INVALID_INVITATION, INVITATION_URL } from '@/lib/group-invitation';
 import type { CartLine } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -56,18 +57,20 @@ export const GROUP_FULL_TEXT = `Diese Gruppe hat schon ${PLUS_MEMBER_LIMIT} Mitg
 // (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“ Punkt 2).
 export const DEFAULT_GROUP = { name: 'Mein Haushalt', kind: 'familie', emoji: '🏠' } as const satisfies Pick<Household, 'name' | 'kind' | 'emoji'>;
 
+const german: Translate = (key, values) => translate('de', key, values);
+
 // Einladung per Nachricht: Web-Link (wie auf korblo.de, öffnet sich auf jedem Gerät), in der App gilt der Code.
-export function inviteMessage(groupName: string, code: string): string {
+export function inviteMessage(groupName: string, code: string, t: Translate = german): string {
   const link = `${INVITATION_URL}?einladung=${encodeURIComponent(code)}`;
-  return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n${link}\nOder in der Korblo-App unter Profil → Familie & Gruppen den Code ${code} eingeben (7 Tage gültig).`;
+  return `${t('groups.inviteIntro', { name: groupName })}\n${link}\n${t('groups.inviteCodeText', { code })}`;
 }
 
 // „Gemeinsam mit Anna“ bzw. „Gemeinsam mit Anna und 2 weiteren“ (Punkt 4). Solange noch niemand
 // beigetreten ist, steht dort die Gruppe.
-export function sharedWithText(names: readonly string[], group?: Pick<Household, 'name' | 'emoji'>): string {
-  if (names.length === 0) return `Gemeinsam mit ${group ? `${group.emoji} ${group.name}` : 'deiner Gruppe'}`;
-  if (names.length === 1) return `Gemeinsam mit ${names[0]}`;
-  return `Gemeinsam mit ${names[0]} und ${names.length - 1} weiteren`;
+export function sharedWithText(names: readonly string[], group?: Pick<Household, 'name' | 'emoji'>, t: Translate = german): string {
+  if (names.length === 0) return t('groups.sharedWith', { name: group ? `${group.emoji} ${group.name}` : t('groups.yourGroup') });
+  if (names.length === 1) return t('groups.sharedWith', { name: names[0] });
+  return t('groups.sharedWithMore', { name: names[0], count: names.length - 1 });
 }
 
 // Initialen für die kleinen Kreise: „Anna“ → „A“, „anna.mueller“ → „AM“.
@@ -101,9 +104,9 @@ export function parseHouseholdLimits(data: unknown): Record<string, HouseholdLim
 }
 
 // „2 von 2 Personen · bis 6 mit Plus“ bzw. „3 von 6 Personen“.
-export function memberLimitText(limit: HouseholdLimit): string {
-  const text = `${limit.members} von ${limit.memberLimit} Personen`;
-  return limit.plus || limit.memberLimit >= PLUS_MEMBER_LIMIT ? text : `${text} · bis ${PLUS_MEMBER_LIMIT} mit Plus`;
+export function memberLimitText(limit: HouseholdLimit, t: Translate = german): string {
+  const values = { count: limit.members, total: limit.memberLimit, max: PLUS_MEMBER_LIMIT };
+  return t(limit.plus || limit.memberLimit >= PLUS_MEMBER_LIMIT ? 'groups.membersLimit' : 'groups.membersLimitPlus', values);
 }
 
 export function isGroupFull(limit: HouseholdLimit | undefined, memberCount: number): boolean {

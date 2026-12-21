@@ -32,6 +32,11 @@ on:
         type: boolean
         default: false
 
+      language_preview:
+        description: "Sprachvorschau (nur bei upload=false)"
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -92,6 +97,7 @@ jobs:
 
       - name: Build app bundle
         env:
+          EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW: ${{ inputs.language_preview && !inputs.upload && 'true' || 'false' }}
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
@@ -136,7 +142,8 @@ jobs:
     uses: ./.github/workflows/android-screenshots.yml
     with:
       build_run: ${{ github.run_id }}
-      mode: ${{ inputs.ux && 'ux' || 'screenshots' }}
+      mode: ${{ (inputs.ux || (inputs.language_preview && !inputs.upload)) && 'ux' || 'screenshots' }}
+      language_preview: ${{ inputs.language_preview && !inputs.upload }}
 
   upload:
     needs: smoke

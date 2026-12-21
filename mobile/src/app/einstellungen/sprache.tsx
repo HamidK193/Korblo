@@ -18,6 +18,7 @@ export default function LanguageScreen() {
 
   return (
     <Page>
+      <AppText color={Colors.textSecondary}>{t('language.preview')}</AppText>
       <Group title={t('language.title')} accessibilityRole="radiogroup" footer={t('language.systemHelp')}>
         {options.map(({ value, label }, index) => (
           <Row key={value} label={label} role="radio" state={{ checked: preference === value }}

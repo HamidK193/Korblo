@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { AppleLogo, GoogleLogo } from '@/components/brand-logos';
 import { inputStyle, PrimaryButton } from '@/components/settings';
 import { AppText, AppTextInput, Icon } from '@/components/ui';
@@ -71,6 +73,7 @@ function NativeAppleButton({ onPress }: { onPress: () => void }) {
 // weil eine Meldung eine bestätigte Adresse braucht.
 // `heading={false}`, wenn die Seite selbst schon „Anmelden“ heißt (Konto), sonst stünde der Titel doppelt da.
 export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: boolean; heading?: boolean }) {
+  const { t } = useLanguage();
   const { available, sendCode, verifyCode } = useFamily();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -108,7 +111,7 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
   if (!available) {
     return (
       <AppText size={14} color={Colors.warningText} style={{ textAlign: 'center' }}>
-        Anmelden ist in dieser Version nicht verfügbar (kein Server konfiguriert).
+        {t('account.notAvailable')}
       </AppText>
     );
   }
@@ -133,26 +136,26 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
           <View style={{ gap: 2 }}>
             {heading ? (
               <AppText weight="extrabold" size={18} accessibilityRole="header">
-                Anmelden oder registrieren
+                {t('account.welcome')}
               </AppText>
             ) : null}
             <AppText size={13} color={Colors.textSecondary}>
-              Neu bei Korblo? Wähle einfach einen Weg, dein Konto entsteht bei der ersten Anmeldung.
+              {t('account.firstLogin')}
             </AppText>
           </View>
           {showApple ? (
             appleNative ? (
-              <NativeAppleButton onPress={() => social(signInWithApple, 'Die Anmeldung mit Apple hat nicht geklappt.')} />
+              <NativeAppleButton onPress={() => social(signInWithApple, t('account.appleFailure'))} />
             ) : (
-              <ProviderButton dark label="Mit Apple fortfahren" disabled={busy} icon={<AppleLogo size={20} />}
-                onPress={() => social(signInWithApple, 'Die Anmeldung mit Apple hat nicht geklappt.')} />
+              <ProviderButton dark label={t('account.apple')} disabled={busy} icon={<AppleLogo size={20} />}
+                onPress={() => social(signInWithApple, t('account.appleFailure'))} />
             )
           ) : null}
           {providers.includes('google') ? (
-            <ProviderButton label="Mit Google fortfahren" disabled={busy} icon={<GoogleLogo size={20} />}
-              onPress={() => social(signInWithGoogle, 'Die Anmeldung mit Google hat nicht geklappt.')} />
+            <ProviderButton label={t('account.google')} disabled={busy} icon={<GoogleLogo size={20} />}
+              onPress={() => social(signInWithGoogle, t('account.googleFailure'))} />
           ) : null}
-          <ProviderButton label="Mit E-Mail fortfahren" disabled={busy}
+          <ProviderButton label={t('account.email')} disabled={busy}
             icon={<Icon name={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }} size={20} color={Colors.text} />}
             onPress={() => {
               setError(undefined);
@@ -163,14 +166,14 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
         <>
           {!emailOnly ? (
             <AppText weight="extrabold" size={18} accessibilityRole="header">
-              Mit E-Mail fortfahren
+              {t('account.email')}
             </AppText>
           ) : null}
           <AppTextInput
-            accessibilityLabel="E-Mail-Adresse"
+            accessibilityLabel={t('account.emailAddress')}
             value={email}
             onChangeText={setEmail}
-            placeholder="E-Mail-Adresse"
+            placeholder={t('account.emailAddress')}
             placeholderTextColor={Colors.textSecondary}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -180,22 +183,22 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
             style={inputStyle()}
           />
           <PrimaryButton
-            label={busy ? 'Wird gesendet …' : 'Code per E-Mail senden'}
+            label={busy ? t('account.sending') : t('account.sendCode')}
             disabled={!emailValid || busy}
             onPress={() =>
               run(async () => {
                 await sendCode(email);
                 setStep('code');
-              }, 'Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse oder versuch es später noch einmal.')
+              }, t('account.mailFailure'))
             }
           />
           <AppText size={12} color={Colors.textSecondary}>
-            Kein Passwort nötig: Du bekommst einen Code per Mail. Ist die Adresse neu, legen wir dabei ein Konto an.
+            {t('account.passwordless')}
           </AppText>
           {!emailOnly ? (
             <Pressable onPress={() => { setError(undefined); setStep('start'); }} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
-                Andere Anmeldeart wählen
+                {t('account.anotherMethod')}
               </AppText>
             </Pressable>
           ) : null}
@@ -203,10 +206,10 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
       ) : (
         <>
           <AppText size={14} color={Colors.textSecondary}>
-            Wir haben einen {CODE_LENGTH}-stelligen Code an {email.trim()} geschickt. Schau auch im Spam-Ordner nach.
+            {t('account.codeSent', { count: CODE_LENGTH, email: email.trim() })}
           </AppText>
           <AppTextInput
-            accessibilityLabel={`${CODE_LENGTH}-stelliger Code aus der E-Mail`}
+            accessibilityLabel={t('account.codeLabel', { count: CODE_LENGTH })}
             value={code}
             onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, CODE_LENGTH))}
             placeholder="123456"
@@ -218,24 +221,24 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
             style={[inputStyle(), { fontSize: 24, letterSpacing: 6, textAlign: 'center', fontWeight: '700' }]}
           />
           <PrimaryButton
-            label={busy ? 'Wird geprüft …' : 'Anmelden'}
+            label={busy ? t('groups.checking') : t('account.signIn')}
             disabled={code.length !== CODE_LENGTH || busy}
-            onPress={() => run(() => verifyCode(email, code), 'Der Code stimmt nicht oder ist abgelaufen.')}
+            onPress={() => run(() => verifyCode(email, code), t('account.otpError'))}
           />
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Pressable onPress={() => setStep('email')} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
-                Andere Adresse
+                {t('account.changeEmail')}
               </AppText>
             </Pressable>
             <Pressable
               disabled={busy}
-              onPress={() => run(() => sendCode(email), 'Der Code konnte nicht erneut gesendet werden. Warte kurz und versuch es noch einmal.')}
+              onPress={() => run(() => sendCode(email), t('account.resendError'))}
               accessibilityRole="button"
               accessibilityState={{ disabled: busy }}
               style={{ minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
-                Code erneut senden
+                {t('account.resend')}
               </AppText>
             </Pressable>
           </View>

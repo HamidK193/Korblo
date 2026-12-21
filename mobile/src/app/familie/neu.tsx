@@ -2,11 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { PlusRequiredNote } from '@/components/plus-required';
+import { groupKindLabel } from '@/i18n/catalog-labels';
 import { inputStyle, Page, PrimaryButton } from '@/components/settings';
 import { AppText, AppTextInput } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
-import { familyErrorText, KIND_LABELS, PLUS_REQUIRED_TEXT, type HouseholdKind } from '@/lib/family';
+import { familyErrorText, PLUS_REQUIRED_TEXT, type HouseholdKind } from '@/lib/family';
 import { useFamily } from '@/state/family-state';
 
 const KINDS: { kind: HouseholdKind; emoji: string }[] = [
@@ -17,6 +20,7 @@ const KINDS: { kind: HouseholdKind; emoji: string }[] = [
 
 // Gruppe erstellen: Typ, Name, eigener Anzeigename.
 export default function NewGroupScreen() {
+  const { t } = useLanguage();
   const { createGroup, session } = useFamily();
   const [kind, setKind] = useState<HouseholdKind>('familie');
   const [name, setName] = useState('');
@@ -40,13 +44,13 @@ export default function NewGroupScreen() {
 
   return (
     <Page>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Art der Gruppe" style={{ flexDirection: 'row', gap: Spacing.two }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('groups.kind')} style={{ flexDirection: 'row', gap: Spacing.two }}>
         {KINDS.map((item) => (
           <Pressable
             key={item.kind}
             onPress={() => setKind(item.kind)}
             accessibilityRole="radio"
-            accessibilityLabel={KIND_LABELS[item.kind]}
+            accessibilityLabel={groupKindLabel(item.kind, t)}
             accessibilityState={{ checked: item.kind === kind }}
             style={{
               flex: 1,
@@ -60,7 +64,7 @@ export default function NewGroupScreen() {
             }}>
             <AppText size={28}>{item.emoji}</AppText>
             <AppText weight="bold" size={14}>
-              {KIND_LABELS[item.kind]}
+              {groupKindLabel(item.kind, t)}
             </AppText>
           </Pressable>
         ))}
@@ -68,10 +72,10 @@ export default function NewGroupScreen() {
 
       <View style={{ gap: Spacing.two }}>
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
-          NAME DER GRUPPE
+          {t('groups.nameHeading')}
         </AppText>
         <AppTextInput
-          accessibilityLabel="Name der Gruppe"
+          accessibilityLabel={t('groups.name')}
           value={name}
           onChangeText={setName}
           placeholder={kind === 'familie' ? 'z. B. Familie Müller' : kind === 'wg' ? 'z. B. WG Gartenstraße' : 'z. B. Grillabend'}
@@ -83,9 +87,9 @@ export default function NewGroupScreen() {
 
       <View style={{ gap: Spacing.two }}>
         <AppText weight="bold" size={13} color={Colors.textSecondary}>
-          DEIN NAME IN DER GRUPPE
+          {t('groups.displayHeading')}
         </AppText>
-        <AppTextInput accessibilityLabel="Dein Name in der Gruppe" value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
+        <AppTextInput accessibilityLabel={t('groups.displayName')} value={displayName} onChangeText={setDisplayName} placeholder="z. B. Anna" placeholderTextColor={Colors.textSecondary} maxLength={30} style={inputStyle()} />
       </View>
 
       {error === PLUS_REQUIRED_TEXT ? (
@@ -96,7 +100,7 @@ export default function NewGroupScreen() {
         </AppText>
       ) : null}
       <PrimaryButton
-        label={busy ? 'Wird erstellt …' : 'Gruppe erstellen'}
+        label={busy ? t('basket.creating') : t('groups.new')}
         disabled={busy || name.trim().length === 0 || displayName.trim().length === 0}
         onPress={submit}
       />
