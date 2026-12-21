@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { PlusPurchase } from '@/components/plus-purchase';
 import { Page } from '@/components/settings';
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { ADS_ENABLED, PLUS_OPEN_PHASE } from '@/constants/app';
@@ -9,8 +9,6 @@ import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/them
 import { PLUS_CARD, plusCardText, plusUntilText } from '@/lib/plus';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
-
-type Plan = 'jahr' | 'monat';
 
 // „Werbefrei“ nur, solange es überhaupt Anzeigen gibt (ADS_ENABLED); sonst wäre es ein leeres Versprechen.
 const BENEFITS: { label: string; text: string; icon: IconName; tint: ColorName }[] = [
@@ -57,60 +55,12 @@ function ComparisonCell({ value, strong }: { value: string; strong?: boolean }) 
   );
 }
 
-const PRICES: Record<Plan, string> = { jahr: '12,99 € pro Jahr', monat: '1,99 € pro Monat' };
-
 export default function PlusScreen() {
-  const [plan, setPlan] = useState<Plan>('jahr');
   const plus = usePlus();
-  const signedIn = Boolean(useFamily().session);
+  const { session } = useFamily();
+  const signedIn = Boolean(session);
   const until = plusUntilText(plus.until);
-  // Testphase und abgemeldet: kein Tarif, sondern anmelden (Plus ist mit Konto frei).
   const openPhaseSignedOut = PLUS_OPEN_PHASE && !signedIn;
-
-  const planCard = (id: Plan, title: string, price: string, note?: string, offer?: string) => {
-    const selected = plan === id;
-    return (
-      <Pressable
-        onPress={() => setPlan(id)}
-        accessibilityRole="radio"
-        accessibilityState={{ checked: selected }}
-        accessibilityLabel={[title, price, note, offer].filter(Boolean).join(', ')}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: Spacing.three,
-          padding: Inset.card,
-          borderRadius: Radius.large,
-          borderWidth: selected ? 2 : 1,
-          borderColor: selected ? Colors.primary : Colors.border,
-          backgroundColor: selected ? Colors.primarySoft : Colors.card,
-        }}>
-        <Icon
-          name={selected ? { ios: 'largecircle.fill.circle', android: 'radio_button_checked', web: 'radio_button_checked' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
-          size={22}
-          color={selected ? Colors.primary : Colors.textSecondary}
-        />
-        <View style={{ flex: 1 }}>
-          <AppText weight="bold" size={16}>
-            {title}
-          </AppText>
-          {note ? (
-            <AppText size={12} color={Colors.greenText} weight="semibold">
-              {note}
-            </AppText>
-          ) : null}
-          {offer ? (
-            <AppText size={12} color={Colors.primary} weight="bold">
-              {offer}
-            </AppText>
-          ) : null}
-        </View>
-        <AppText weight="extrabold" size={17}>
-          {price}
-        </AppText>
-      </Pressable>
-    );
-  };
 
   // Normale Seite: Titel und Zurück setzt der Stack (_layout.tsx).
   return (
@@ -175,7 +125,8 @@ export default function PlusScreen() {
           </AppText>
           <AppText size={13} color={Colors.primaryDark}>
             {plus.source === 'freigabe' || plus.source === 'testphase' ? 'Ohne Abo, ' : ''}
-            {until ? `gültig bis ${until}.` : plus.source === 'testphase' ? 'bis auf Weiteres.' : 'unbefristet.'} Es fallen keine Kosten an.
+            {until ? `gültig bis ${until}.` : plus.source === 'testphase' ? 'bis auf Weiteres.' : 'unbefristet.'}
+            {plus.source === 'freigabe' || plus.source === 'testphase' ? ' Es fallen keine Kosten an.' : ''}
           </AppText>
         </View>
       ) : openPhaseSignedOut ? (
@@ -187,30 +138,8 @@ export default function PlusScreen() {
             {PLUS_CARD.signIn}
           </AppText>
         </Pressable>
-      ) : (
-        <>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Tarif" style={{ gap: Spacing.two }}>
-        {planCard('jahr', 'Jährlich', '12,99 €', '1,08 € pro Monat · 45 % sparen', 'Zum Start: erstes Jahr 9,99 €')}
-        {planCard('monat', 'Monatlich', '1,99 €')}
-      </View>
-
-      <Pressable
-        onPress={() => Alert.alert('Bald verfügbar', 'Korblo Plus startet mit einer der nächsten Versionen. Bis dahin ist alles kostenlos.')}
-        accessibilityRole="button"
-        style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
-        <AppText weight="bold" size={16} color="#FFFFFF">
-          14 Tage kostenlos testen
-        </AppText>
-      </Pressable>
-      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-        Danach {PRICES[plan]} inkl. MwSt., jederzeit kündbar. Wir erinnern dich 2 Tage vor Ende der Testphase.
-      </AppText>
-      <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center', marginTop: -Spacing.three }}>
-        Preisvergleich, Korb und Preise melden bleiben immer kostenlos. Kostenlos teilen: Korb als Kopie senden
-        oder zu zweit einen gemeinsamen Korb führen.
-      </AppText>
-        </>
-      )}
+      ) : null}
+      {!openPhaseSignedOut ? <PlusPurchase userId={session?.user.id} /> : null}
     </Page>
   );
 }

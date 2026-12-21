@@ -70,3 +70,25 @@ neu anstoßen und nach der Verifizierung mit `adb shell pm get-app-links de.korb
 Mit einem Testlink aus einer Testgruppe den Start bei geschlossener und laufender App,
 den Beitritt nach Anmeldung, ein bestehendes Mitglied und einen abgelaufenen Link prüfen.
 `https://korblo.de/app/` und ältere Einladungen unter diesem Pfad öffnen weiterhin die Website.
+
+## Android Plus vorbereiten
+
+Der Kaufpfad bleibt standardmäßig deaktiviert. Er braucht einen nativen Android-Build,
+`EXPO_PUBLIC_PLUS_PURCHASES_ENABLED=true`, einen öffentlichen Android-Schlüssel in
+`EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` und die serverseitige Freigabe `plus_purchase_enabled() = true`.
+Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Die offene Gratis-Testphase
+behält Vorrang. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
+
+RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die Play-Basispläne
+`plus:monat` und `plus:jahr`. Optional wählen `EXPO_PUBLIC_PLUS_YEAR_OFFER_ID=jahr:gruender`
+und `EXPO_PUBLIC_PLUS_MONTH_OFFER_ID=monat:test14` exakt die jeweilige für das Konto verfügbare
+Store-Option. Ohne passende Option gilt der Basisplan. Probephase, Startpreis, Dauer und Folgekosten
+stammen aus den Preisphasen der ausgewählten Play-Option.
+
+RevenueCat verwendet die kanonische Supabase-UUID. Für das Projekt muss Restore Behavior
+„Keep with original App User ID“ gelten. Die App sendet zur Bestätigung ein leeres JSON-Objekt an
+`POST /functions/v1/plus-refresh` mit dem verifizierten Benutzer-JWT. Die Funktion prüft die
+RevenueCat-Kontozuordnung serverseitig und gibt das `my_plus()`-JSON zurück. Die App erkennt ein
+Produktionsabo erst an `active: true` und `source: "abo"`. Sandbox-Käufe und ein ausstehender
+Abgleich begründen keine Produktionsberechtigung. Der Knopf für einen erneuten Abgleich ruft nur
+die Edge-Funktion auf. Store-Einrichtung, Webhook und Freigabe erfolgen separat.
