@@ -5,6 +5,7 @@ import { Group, Row } from '@/components/settings';
 import { AppText, ContentTitle, Icon, Segmented, SupportingText, type IconName } from '@/components/ui';
 import { APP_VERSION } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { LANGUAGE_PREVIEW_ENABLED, useLanguage } from '@/i18n/language';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { THEME_OPTIONS, useThemePreference } from '@/lib/color-scheme';
 import { plusCardText } from '@/lib/plus';
@@ -18,8 +19,6 @@ import { useAlertsInbox } from '@/state/price-alerts-state';
 
 type Entry = { icon: IconName; tint: string; label: string; href?: Href; onPress?: () => void; detail?: string; badge?: string; danger?: boolean };
 
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-
 // Scroll-Position über das Neu-Einhängen hinweg: Der Wechsel Hell/Dunkel baut die App neu auf, danach
 // steht man wieder bei „Darstellung“ statt oben.
 let savedScrollY = 0;
@@ -27,15 +26,16 @@ function rememberScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
   savedScrollY = event.nativeEvent.contentOffset.y;
 }
 
-function confirm(title: string, text: string, action: string, onConfirm: () => void) {
+function confirm(title: string, text: string, action: string, cancel: string, onConfirm: () => void) {
   Alert.alert(title, text, [
-    { text: 'Abbrechen', style: 'cancel' },
+    { text: cancel, style: 'cancel' },
     { text: action, style: 'destructive', onPress: onConfirm },
   ]);
 }
 
 // Eine Zeile: Kreis mit Initiale, „Konto“, Stand und rechts „Anmelden“.
 function AccountCard({ email, saving }: { email?: string; saving?: string }) {
+  const { t } = useLanguage();
   const initial = email?.trim().charAt(0).toUpperCase();
   return (
     <View style={{ backgroundColor: Colors.card, borderRadius: Radius.large, borderWidth: 1, borderColor: Colors.border, padding: Inset.card, gap: Spacing.three }}>
@@ -51,10 +51,10 @@ function AccountCard({ email, saving }: { email?: string; saving?: string }) {
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <AppText weight="extrabold" size={17}>
-            Konto
+            {t('account.title')}
           </AppText>
           <SupportingText>
-            {email ? `Angemeldet als ${email}` : 'Du nutzt Korblo ohne Konto.'}
+            {email ? t('account.signedIn', { email }) : t('account.guest')}
           </SupportingText>
         </View>
         {email ? null : (
@@ -71,7 +71,7 @@ function AccountCard({ email, saving }: { email?: string; saving?: string }) {
               backgroundColor: pressed ? Colors.tile : Colors.card,
             })}>
             <AppText weight="bold" size={14}>
-              Anmelden
+              {t('account.signIn')}
             </AppText>
           </Pressable>
         )}
@@ -144,6 +144,7 @@ function EntryGroup({ title, rows, children }: { title: string; rows: Entry[]; c
 // Profil als ruhige Einstellungsseite: Konto, Plus, dann die Gruppen Einkauf, App, Hilfe und
 // (angemeldet) Konto. Jedes Thema hat genau einen Ort (docs/APP_ABGLEICH.md, „Profil“).
 export default function ProfileScreen() {
+  const { language, t } = useLanguage();
   const { location, storesFromOsm, activeStoreIds, stores, trips, restartOnboarding, priceData } = useAppState();
   const { unreadCount } = useAlertsInbox();
   const { households, session, signOut, deleteAccount } = useFamily();
@@ -154,54 +155,59 @@ export default function ProfileScreen() {
   const now = new Date();
   const month = now.toISOString().slice(0, 7);
   const monthSaving = trips.filter((trip) => trip.finishedAt.startsWith(month)).reduce((sum, trip) => sum + trip.estimatedSaving, 0);
-  const saving = Math.round(monthSaving * 100) > 0 ? `Im ${MONTHS[now.getMonth()]} ca. ${formatEuro(monthSaving)} gespart (geschätzt)` : undefined;
+  const saving = Math.round(monthSaving * 100) > 0 ? t('profile.savings', { month: new Intl.DateTimeFormat(language, { month: 'long' }).format(now), amount: formatEuro(monthSaving) }) : undefined;
 
   const place = storesFromOsm ? location.plz || location.city : '';
   const activeCount = stores.filter((store) => activeStoreIds.includes(store.id)).length;
-  const marketsDetail = stores.length === 0 ? undefined : activeCount >= stores.length ? 'Alle' : `${activeCount} von ${stores.length}`;
+  const marketsDetail = stores.length === 0 ? undefined : activeCount >= stores.length ? t('common.all') : t('profile.selection', { count: activeCount, total: stores.length });
   const demo = usesDemoPrices(priceData);
 
   const shopping: Entry[] = [
-    { icon: { ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }, tint: Colors.tintOrange, label: 'Körbe verwalten', href: '/listen' },
-    { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: 'Standort', href: '/einstellungen/standort', detail: place ? `${place} · ${location.radiusKm} km` : 'Ganz Deutschland' },
-    { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: 'Meine Märkte', href: '/einstellungen/maerkte', detail: marketsDetail },
-    { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: 'Mitteilungen', href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
-    { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: 'Familie & Gruppen', href: '/familie', detail: households.length ? String(households.length) : undefined },
-    { icon: { ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }, tint: Colors.tintViolet, label: 'Kassenbon scannen', href: '/kassenbon' },
+    { icon: { ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }, tint: Colors.tintOrange, label: t('profile.baskets'), href: '/listen' },
+    { icon: { ios: 'location.fill', android: 'location_on', web: 'location_on' }, tint: Colors.tintOrange, label: t('profile.location'), href: '/einstellungen/standort', detail: place ? `${place} · ${location.radiusKm} km` : t('profile.germany') },
+    { icon: { ios: 'storefront.fill', android: 'storefront', web: 'storefront' }, tint: Colors.tintGreen, label: t('profile.stores'), href: '/einstellungen/maerkte', detail: marketsDetail },
+    { icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: Colors.tintRed, label: t('profile.notifications'), href: '/benachrichtigungen', badge: unreadCount > 0 ? String(unreadCount) : undefined },
+    { icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: Colors.tintBlue, label: t('groups.title'), href: '/familie', detail: households.length ? String(households.length) : undefined },
+    { icon: { ios: 'doc.text.viewfinder', android: 'receipt_long', web: 'receipt_long' }, tint: Colors.tintViolet, label: t('profile.scanReceipt'), href: '/kassenbon' },
   ];
   const app: Entry[] = [
-    { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: Colors.tintGreen, label: 'Datenquellen', href: '/einstellungen/datenquellen', detail: demo ? 'Demo' : undefined },
-    { icon: { ios: 'doc.text.fill', android: 'description', web: 'description' }, tint: Colors.tintGray, label: 'Rechtliches', href: '/einstellungen/rechtliches' },
+    ...(LANGUAGE_PREVIEW_ENABLED ? [{
+      icon: { ios: 'globe', android: 'language', web: 'language' } as const, tint: Colors.tintBlue,
+      label: t('language.title'), href: '/einstellungen/sprache' as Href,
+    }] : []),
+    { icon: { ios: 'chart.bar.doc.horizontal.fill', android: 'insights', web: 'insights' }, tint: Colors.tintGreen, label: t('profile.sources'), href: '/einstellungen/datenquellen', detail: demo ? 'Demo' : undefined },
+    { icon: { ios: 'doc.text.fill', android: 'description', web: 'description' }, tint: Colors.tintGray, label: t('profile.legal'), href: '/einstellungen/rechtliches' },
   ];
   const help: Entry[] = [
-    { icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }, tint: Colors.tintRed, label: 'Einführung ansehen', href: '/einfuehrung' },
-    { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: 'Hilfe & Feedback', href: '/einstellungen/hilfe' },
-    { icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, tint: Colors.tintGreen, label: 'Korblo weiterempfehlen', onPress: recommendKorblo },
+    { icon: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }, tint: Colors.tintRed, label: t('profile.intro'), href: '/einfuehrung' },
+    { icon: { ios: 'questionmark.circle.fill', android: 'help', web: 'help' }, tint: Colors.tintTeal, label: t('profile.helpFeedback'), href: '/einstellungen/hilfe' },
+    { icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, tint: Colors.tintGreen, label: t('profile.recommend'), onPress: recommendKorblo },
     {
       icon: { ios: 'arrow.counterclockwise', android: 'restart_alt', web: 'restart_alt' },
       tint: Colors.tintGray,
-      label: 'Einrichtung erneut starten',
-      onPress: () => confirm('Einrichtung erneut starten?', 'Standort, Märkte und Körbe bleiben erhalten.', 'Starten', restartOnboarding),
+      label: t('profile.restart'),
+      onPress: () => confirm(t('profile.restartConfirm'), t('profile.restartText'), t('profile.restartAction'), t('common.cancel'), restartOnboarding),
     },
   ];
   const account: Entry[] = [
     {
       icon: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },
       tint: Colors.tintGray,
-      label: 'Abmelden',
-      onPress: () => void signOut().catch(() => Alert.alert('Abmelden hat nicht geklappt.', 'Prüfe deine Internetverbindung.')),
+      label: t('account.signOut'),
+      onPress: () => void signOut().catch(() => Alert.alert(t('account.signOutError'), t('account.checkInternet'))),
     },
     {
       icon: { ios: 'trash.fill', android: 'delete', web: 'delete' },
       tint: Colors.danger,
-      label: 'Konto löschen',
+      label: t('account.delete'),
       danger: true,
       onPress: () =>
         confirm(
-          'Konto löschen?',
-          'Du verlässt alle Gruppen, und dein Konto wird mit seinen Körben endgültig gelöscht. Eine Kopie deiner Körbe bleibt auf diesem Gerät.',
-          'Löschen',
-          () => void deleteAccount().catch(() => Alert.alert('Das Konto konnte nicht gelöscht werden.', 'Prüfe deine Internetverbindung.')),
+          t('account.deleteConfirm'),
+          t('account.deleteText'),
+          t('account.deleteAction'),
+          t('common.cancel'),
+          () => void deleteAccount().catch(() => Alert.alert(t('account.deleteError'), t('account.checkInternet'))),
         ),
     },
   ];
@@ -216,7 +222,7 @@ export default function ProfileScreen() {
       contentContainerStyle={{ padding: Spacing.four, paddingTop: Spacing.four + top, gap: Spacing.five, paddingBottom: Spacing.six }}>
       {/* Titel wie auf den anderen Tabs (Suche, Angebote, Korb): Fredoka 28. */}
       <ContentTitle kind="screenTitle">
-        Profil
+        {t('tabs.profile')}
       </ContentTitle>
 
       <View style={{ gap: Spacing.three }}>
@@ -224,25 +230,25 @@ export default function ProfileScreen() {
         <PlusCard text={plusCardText(plus, Boolean(session))} />
       </View>
 
-      <EntryGroup title="Einkauf" rows={shopping} />
+      <EntryGroup title={t('profile.shopping')} rows={shopping} />
 
       <EntryGroup title="App" rows={app}>
-        <Row icon={{ ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' }} tint={Colors.tintViolet} label="Darstellung">
-          <Segmented label="Darstellung" options={THEME_OPTIONS} value={preference} onChange={setPreference} />
+        <Row icon={{ ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' }} tint={Colors.tintViolet} label={t('profile.appearance')}>
+          <Segmented label={t('profile.appearance')} options={THEME_OPTIONS.map((option) => ({ ...option, label: t(({ system: 'profile.auto', light: 'profile.light', dark: 'profile.dark' } as const)[option.value]) }))} value={preference} onChange={setPreference} />
         </Row>
       </EntryGroup>
 
-      <EntryGroup title="Hilfe" rows={help} />
+      <EntryGroup title={t('profile.help')} rows={help} />
 
-      {session ? <EntryGroup title="Konto" rows={account} /> : null}
+      {session ? <EntryGroup title={t('account.title')} rows={account} /> : null}
 
       <View style={{ alignItems: 'center', gap: 4 }}>
         <AppText size={12} color={Colors.textSecondary}>
           Korblo {APP_VERSION}
-          {demo ? ' · Demo-Daten' : ''}
+          {demo ? ` · ${t('profile.demo')}` : ''}
         </AppText>
         <SupportingText style={{ textAlign: 'center' }}>
-          Preise sind Beobachtungen, keine garantierten Marktpreise.
+          {t('price.observation')}
         </SupportingText>
       </View>
     </ScrollView>

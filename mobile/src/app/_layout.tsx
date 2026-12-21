@@ -10,6 +10,7 @@ import { UndoToast } from '@/components/undo-toast';
 import { ErrorState } from '@/components/system-states';
 import { Onboarding } from '@/components/onboarding';
 import { Colors, type ColorScheme } from '@/constants/theme';
+import { LanguageProvider, useLanguage } from '@/i18n/language';
 import { useAlarmNotificationTaps } from '@/lib/alarm-notifications';
 import { ColorSchemeProvider } from '@/lib/color-scheme';
 import { whenDisplayFontReady } from '@/lib/fonts';
@@ -78,6 +79,7 @@ function openAlerts() {
 // der Warenkorb-Badge direkt nach dem Start, und iOS 26 kuerzt die Tab-Beschriftungen
 // (react-native-screens #4749).
 function AppNavigator() {
+  const { ready: languageReady, t } = useLanguage();
   const { loaded, onboarded, completeOnboarding } = useAppState();
   const searchAfterOnboarding = useRef(false);
   const invitation = useInvitation();
@@ -94,12 +96,12 @@ function AppNavigator() {
   useAlarmNotificationTaps(loaded && onboarded, openProduct, openAlerts);
 
   useEffect(() => {
-    if (loaded) {
+    if (loaded && languageReady) {
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [languageReady, loaded]);
 
-  if (!loaded) {
+  if (!loaded || !languageReady) {
     return null;
   }
 
@@ -114,43 +116,44 @@ function AppNavigator() {
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={pageOptions()}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('common.back') }} />
         <Stack.Screen name="produkt/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="preisalarm/[id]" options={sheetOptions([0.9])} />
         <Stack.Screen name="preis-melden/[id]" options={sheetOptions([0.9])} />
         <Stack.Screen name="korrektur/[id]" options={sheetOptions([0.9])} />
         <Stack.Screen name="kassenbon" options={{ presentation: 'modal', headerShown: false }} />
-        <Stack.Screen name="konto" options={{ title: 'Anmelden', headerLargeTitle: false }} />
+        <Stack.Screen name="konto" options={{ title: t('account.signIn'), headerLargeTitle: false }} />
         <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
         <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
         <Stack.Screen name="gruppenkorb/[id]" options={sheetOptions([0.6, 1])} />
         <Stack.Screen name="liste-bearbeiten" options={sheetOptions([0.6])} />
         <Stack.Screen name="liste-teilen/[id]" options={sheetOptions([0.8])} />
-        <Stack.Screen name="liste" options={{ title: 'Korb übernehmen', headerLargeTitle: false }} />
+        <Stack.Screen name="liste" options={{ title: t('basket.copyReceive'), headerLargeTitle: false }} />
         <Stack.Screen name="einkauf-fertig" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="einfuehrung" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-        <Stack.Screen name="benachrichtigungen" options={{ title: 'Mitteilungen' }} />
-        <Stack.Screen name="alarme" options={{ title: 'Mitteilungen' }} />
+        <Stack.Screen name="benachrichtigungen" options={{ title: t('profile.notifications') }} />
+        <Stack.Screen name="alarme" options={{ title: t('profile.notifications') }} />
         <Stack.Screen name="auth/callback" options={{ headerShown: false, animation: 'none' }} />
-        <Stack.Screen name="einladung" options={{ title: 'Gruppeneinladung', headerLargeTitle: false }} />
-        <Stack.Screen name="familie/index" options={{ title: 'Familie & Gruppen' }} />
-        <Stack.Screen name="familie/neu" options={{ title: 'Gruppe erstellen', headerLargeTitle: false }} />
-        <Stack.Screen name="familie/beitreten" options={{ title: 'Einladungscode eingeben', headerLargeTitle: false }} />
-        <Stack.Screen name="familie/[id]" options={{ title: 'Gruppe' }} />
+        <Stack.Screen name="einladung" options={{ title: t('groups.invitation'), headerLargeTitle: false }} />
+        <Stack.Screen name="familie/index" options={{ title: t('groups.title') }} />
+        <Stack.Screen name="familie/neu" options={{ title: t('groups.new'), headerLargeTitle: false }} />
+        <Stack.Screen name="familie/beitreten" options={{ title: t('groups.manualCode'), headerLargeTitle: false }} />
+        <Stack.Screen name="familie/[id]" options={{ title: t('groups.group') }} />
         <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
         <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />
         <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
-        <Stack.Screen name="einkaufsmodus" options={{ title: 'Einkaufsmodus' }} />
+        <Stack.Screen name="einkaufsmodus" options={{ title: t('basket.shoppingMode') }} />
         <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
-        <Stack.Screen name="einstellungen/standort" options={{ title: 'Standort' }} />
-        <Stack.Screen name="einstellungen/maerkte" options={{ title: 'Meine Märkte' }} />
+        <Stack.Screen name="einstellungen/sprache" options={{ title: t('language.title') }} />
+        <Stack.Screen name="einstellungen/standort" options={{ title: t('profile.location') }} />
+        <Stack.Screen name="einstellungen/maerkte" options={{ title: t('profile.stores') }} />
         <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
         {/* Nur noch Weiterleitung zu „Rechtliches“ (Datenschutz und „Deine Daten“ stehen dort). */}
-        <Stack.Screen name="einstellungen/datenschutz" options={{ title: 'Rechtliches' }} />
-        <Stack.Screen name="einstellungen/datenquellen" options={{ title: 'Datenquellen' }} />
-        <Stack.Screen name="einstellungen/hilfe" options={{ title: 'Hilfe & Feedback' }} />
-        <Stack.Screen name="einstellungen/rechtliches" options={{ title: 'Rechtliches' }} />
+        <Stack.Screen name="einstellungen/datenschutz" options={{ title: t('profile.legal') }} />
+        <Stack.Screen name="einstellungen/datenquellen" options={{ title: t('profile.sources') }} />
+        <Stack.Screen name="einstellungen/hilfe" options={{ title: t('profile.helpFeedback') }} />
+        <Stack.Screen name="einstellungen/rechtliches" options={{ title: t('profile.legal') }} />
         <Stack.Screen name="einstellungen/dokument/[doc]" options={{ headerLargeTitle: false }} />
       </Stack>
       <UndoToast />
@@ -188,6 +191,10 @@ function IntroOverlay() {
 // die neuen Farben liest. Listen, Korb und Anmeldung bleiben erhalten (Provider darüber).
 // Der Vorhang (SchemeCurtain) deckt den Neuaufbau ab, damit nichts flackert.
 export default function RootLayout() {
+  return <LanguageProvider><ThemedApp /></LanguageProvider>;
+}
+
+function ThemedApp() {
   return (
     <ColorSchemeProvider>
       {(scheme) => (
