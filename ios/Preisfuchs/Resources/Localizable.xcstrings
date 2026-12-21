@@ -1,6 +1,74 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "%@ (du)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (you)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (sen)"
+          }
+        }
+      }
+    },
+    "%@ Freigabe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ access"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ erişimi"
+          }
+        }
+      }
+    },
+    "%@ fehlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is missing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ eksik"
+          }
+        }
+      }
+    },
+    "%@ · Demo-Daten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · demo data"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · demo verileri"
+          }
+        }
+      }
+    },
     "%lld Angebote": {
       "extractionState": "manual",
       "localizations": {
@@ -14,6 +82,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld fırsat"
+          }
+        }
+      }
+    },
+    "%lld Artikel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ürün"
+          }
+        }
+      }
+    },
+    "%lld Artikel fehlen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items are missing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ürün eksik"
+          }
+        }
+      }
+    },
+    "%lld Artikel mit Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items with a price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyatı olan %lld ürün"
+          }
+        }
+      }
+    },
+    "%lld Basics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld basics"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld temel ürün"
           }
         }
       }
@@ -35,6 +171,176 @@
         }
       }
     },
+    "%lld Gruppen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld groups"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld grup"
+          }
+        }
+      }
+    },
+    "%lld Mitglieder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld members"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld üye"
+          }
+        }
+      }
+    },
+    "%lld Märkte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld market"
+          }
+        }
+      }
+    },
+    "%lld Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld results"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sonuç"
+          }
+        }
+      }
+    },
+    "%lld gemeinsame Körbe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld shared baskets"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ortak sepet"
+          }
+        }
+      }
+    },
+    "%lld von %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld içinden %1$lld"
+          }
+        }
+      }
+    },
+    "%lld von %lld Artikeln mit Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld items have a price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld üründen %1$lld tanesinin fiyatı var"
+          }
+        }
+      }
+    },
+    "%lld von %lld Karten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card %lld of %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart %lld / %lld"
+          }
+        }
+      }
+    },
+    "%lld von %lld Personen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld people"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld kişiden %1$lld kişi"
+          }
+        }
+      }
+    },
+    "%lld+ Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld+ results"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld+ sonuç"
+          }
+        }
+      }
+    },
     "1 Angebot": {
       "extractionState": "manual",
       "localizations": {
@@ -52,6 +358,57 @@
         }
       }
     },
+    "1 Artikel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 item"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ürün"
+          }
+        }
+      }
+    },
+    "1 Artikel mit Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 item with a price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyatı olan 1 ürün"
+          }
+        }
+      }
+    },
+    "1 Basic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 basic"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 temel ürün"
+          }
+        }
+      }
+    },
     "1 Ergebnis zeigen": {
       "extractionState": "manual",
       "localizations": {
@@ -65,6 +422,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 sonucu göster"
+          }
+        }
+      }
+    },
+    "1 Gruppe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 grup"
+          }
+        }
+      }
+    },
+    "1 Markt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 store"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 market"
+          }
+        }
+      }
+    },
+    "1 Mitglied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 member"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 üye"
+          }
+        }
+      }
+    },
+    "1 Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 result"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sonuç"
+          }
+        }
+      }
+    },
+    "1 gemeinsamer Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 shared basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ortak sepet"
+          }
+        }
+      }
+    },
+    "12 Monate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 months"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 ay"
+          }
+        }
+      }
+    },
+    "12 Monate Verlauf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 months of history"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 aylık geçmiş"
+          }
+        }
+      }
+    },
+    "8 Wochen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 weeks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 hafta"
           }
         }
       }
@@ -167,6 +660,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tümü"
+          }
+        }
+      }
+    },
+    "Alle Artikel da": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All items covered"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ürünler var"
           }
         }
       }
@@ -290,6 +800,23 @@
         }
       }
     },
+    "Am günstigsten bei %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheapest at %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ucuz market: %@"
+          }
+        }
+      }
+    },
     "An jedem Preis steht das Datum der Beobachtung. Die Quellen der Preisbeobachtungen findest du unter Profil → Datenquellen.": {
       "extractionState": "manual",
       "localizations": {
@@ -405,6 +932,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fırsatlar yükleniyor…"
+          }
+        }
+      }
+    },
+    "Angemeldet als %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in as %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ olarak giriş yapıldı"
           }
         }
       }
@@ -545,6 +1089,108 @@
         }
       }
     },
+    "Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den Korb. Tippst du einen Artikel an, änderst du die Menge oder nimmst ihn wieder heraus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add items to your basket from search, the scanner or the “+” button. Tap an item to change its quantity or remove it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürünleri aramadan, tarayıcıdan veya “+” düğmesinden sepete ekle. Miktarı değiştirmek veya ürünü çıkarmak için ürüne dokun."
+          }
+        }
+      }
+    },
+    "Auf %lld Läden aufgeteilt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split across %lld stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld markete bölündü"
+          }
+        }
+      }
+    },
+    "Auf drei Märkte aufgeteilt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split across three stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üç markete bölündü"
+          }
+        }
+      }
+    },
+    "Auf zwei Märkte aufgeteilt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split across two stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki markete bölündü"
+          }
+        }
+      }
+    },
+    "Auf zwei Märkte aufteilen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split across two stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki markete böl"
+          }
+        }
+      }
+    },
+    "Aufteilen auf Märkte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split between stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketlere bölüştürme"
+          }
+        }
+      }
+    },
     "Aus deinen Favoriten": {
       "extractionState": "manual",
       "localizations": {
@@ -609,6 +1255,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bebek"
+          }
+        }
+      }
+    },
+    "Bald verfügbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming soon"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yakında"
           }
         }
       }
@@ -715,6 +1378,40 @@
         }
       }
     },
+    "Bestätigung erneut prüfen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check confirmation again"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onayı yeniden kontrol et"
+          }
+        }
+      }
+    },
+    "Bio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organic"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organik"
+          }
+        }
+      }
+    },
     "Bio-Siegel oder das Wort „Bio“ in Name oder Marke": {
       "extractionState": "manual",
       "localizations": {
@@ -779,6 +1476,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lütfen önce giriş yap."
+          }
+        }
+      }
+    },
+    "Blendet diesen Hinweis dauerhaft aus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently hides this tip"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ipucunu kalıcı olarak gizler"
           }
         }
       }
@@ -936,6 +1650,23 @@
         }
       }
     },
+    "Das Abo verlängert sich automatisch. Du kannst es jederzeit in den App-Store-Einstellungen kündigen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription renews automatically. You can cancel at any time in your App Store settings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonelik otomatik olarak yenilenir. App Store ayarlarından istediğin zaman iptal edebilirsin."
+          }
+        }
+      }
+    },
     "Das hat nicht geklappt. Versuch es gleich noch einmal.": {
       "extractionState": "manual",
       "localizations": {
@@ -966,6 +1697,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Veri kaynakları"
+          }
+        }
+      }
+    },
+    "Datenschutz": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik"
+          }
+        }
+      }
+    },
+    "Dein Konto wurde gelöscht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account was deleted."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabın silindi."
+          }
+        }
+      }
+    },
+    "Dein Konto, deine E-Mail-Adresse und die Körbe in deinem Konto werden endgültig gelöscht. Du verlässt alle Familien und Gruppen; Gruppen ohne weitere Mitglieder und ihre Körbe werden gelöscht. Gesendete Preismeldungen und Korrekturen bleiben ohne Verbindung zu deinem Konto erhalten. Korb und Favoriten auf diesem Gerät bleiben bestehen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account, email address and account baskets will be permanently deleted. You'll leave all families and groups. Groups with no members left and their baskets will be deleted. Submitted reports and corrections will no longer be linked to your account. Your basket and favourites on this device will remain."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabın, e-posta adresin ve hesabındaki sepetler kalıcı olarak silinir. Tüm aile gruplarından ve diğer gruplardan ayrılırsın. Üyesi kalmayan gruplar ve sepetleri silinir. Gönderdiğin fiyat bildirimleri ve düzeltmeler hesabınla ilişkilendirilmeden kalır. Bu cihazdaki sepet ve favoriler korunur."
           }
         }
       }
@@ -1004,6 +1786,23 @@
         }
       }
     },
+    "Dein Korblo-Konto hat ein bestätigtes Plus-Abo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Korblo account has a confirmed Plus subscription."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo hesabında onaylı bir Plus aboneliği var."
+          }
+        }
+      }
+    },
     "Dein Name in der Gruppe": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,6 +1833,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konumun belirlenemedi. Lütfen posta kodunu gir."
+          }
+        }
+      }
+    },
+    "Dein gewählter Markt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chosen store"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğin market"
           }
         }
       }
@@ -1123,6 +1939,74 @@
         }
       }
     },
+    "Der App Store hat den Kauf bestätigt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store confirmed the purchase."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store satın alımı onayladı."
+          }
+        }
+      }
+    },
+    "Der App Store hat den Kauf gefunden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store found the purchase."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store satın alımı buldu."
+          }
+        }
+      }
+    },
+    "Der App Store hat kein aktives Plus-Abo gefunden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store found no active Plus subscription."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store etkin bir Plus aboneliği bulamadı."
+          }
+        }
+      }
+    },
+    "Der App Store ist gerade nicht verfügbar. Versuche es erneut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store is unavailable right now. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store şu anda kullanılamıyor. Tekrar dene."
+          }
+        }
+      }
+    },
     "Der Code ist abgelaufen. Fordere einen neuen an.": {
       "extractionState": "manual",
       "localizations": {
@@ -1174,6 +2058,40 @@
         }
       }
     },
+    "Der Korb ist noch leer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The basket is still empty."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepet henüz boş."
+          }
+        }
+      }
+    },
+    "Der Korb zeigt oben, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. Der Vergleich aller Märkte zeigt auch, ob zwei Märkte zusammen günstiger sind und was du wo kaufst. Fehlende Preise zählen nicht mit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At the top, your basket shows the lowest estimated total. The first store covers the most items at the lowest price. The full comparison also shows if two stores are cheaper together and what to buy at each. Missing prices aren't included."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetin üstünde tahmini en düşük toplamı görürsün. En çok ürünü kapsayan ve en ucuz olan market ilk sıradadır. Karşılaştırma, iki marketin toplamda daha ucuz olup olmadığını ve hangi ürünü nereden alacağını da gösterir. Eksik fiyatlar toplama katılmaz."
+          }
+        }
+      }
+    },
     "Die Angebote können inzwischen beendet sein.": {
       "extractionState": "manual",
       "localizations": {
@@ -1208,6 +2126,91 @@
         }
       }
     },
+    "Die Bestätigung durch den App Store steht noch aus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store confirmation is pending."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store onayı bekleniyor."
+          }
+        }
+      }
+    },
+    "Die Bestätigung für dein Korblo-Konto steht noch aus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation for your Korblo account is pending."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo hesabının onayı bekleniyor."
+          }
+        }
+      }
+    },
+    "Die gemeinsamen Körbe findest du im Korb unter „Körbe verwalten“.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find shared baskets under Basket → Manage baskets."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortak sepetleri Sepet → Sepetleri yönet bölümünde bulabilirsin."
+          }
+        }
+      }
+    },
+    "Die meisten Artikel bei": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most items at"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok ürün şu markette:"
+          }
+        }
+      }
+    },
+    "Die meisten Artikel bei %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most items at %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En çok ürün %@ marketinde"
+          }
+        }
+      }
+    },
     "Diese Gruppe gibt es nicht mehr oder du bist kein Mitglied.": {
       "extractionState": "manual",
       "localizations": {
@@ -1238,6 +2241,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu grubun zaten 6 üyesi var."
+          }
+        }
+      }
+    },
+    "Dieser Kauf gehört zu einem anderen Korblo-Konto. Melde dich dort an, um ihn wiederherzustellen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This purchase belongs to a different Korblo account. Sign in to that account to restore it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu satın alım başka bir Korblo hesabına ait. Geri yüklemek için o hesaba giriş yap."
           }
         }
       }
@@ -1361,6 +2381,23 @@
         }
       }
     },
+    "Du startest ihn oben im Korb mit „Einkaufsmodus“ für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Shopping mode at the top of your basket for your cheapest store. Check off items as you add them to your trolley. The screen stays on while you shop."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ucuz market için sepetin üstündeki “Alışveriş modu”na dokun. Markette arabana eklediklerini işaretle. Alışveriş sırasında ekran açık kalır."
+          }
+        }
+      }
+    },
     "Dunkel": {
       "extractionState": "manual",
       "localizations": {
@@ -1391,6 +2428,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-posta adresi"
+          }
+        }
+      }
+    },
+    "E-Mail-Konto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta hesabı"
           }
         }
       }
@@ -1459,6 +2513,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Özellikler"
+          }
+        }
+      }
+    },
+    "Ein Laden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One store"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek market"
           }
         }
       }
@@ -1684,6 +2755,23 @@
         }
       }
     },
+    "Empfohlen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önerilen"
+          }
+        }
+      }
+    },
     "Entfernt alle Artikel aus diesem Korb. Danach ist kurz Rückgängig möglich.": {
       "extractionState": "manual",
       "localizations": {
@@ -1697,6 +2785,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu sepetteki tüm ürünleri kaldırır. İşlemi kısa süre içinde geri alabilirsin."
+          }
+        }
+      }
+    },
+    "Entfernung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesafe"
           }
         }
       }
@@ -1765,6 +2870,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oluştur"
+          }
+        }
+      }
+    },
+    "FUNKTION": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FEATURE"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÖZELLİK"
+          }
+        }
+      }
+    },
+    "Familie bis 6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family group up to 6"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 kişilik aile grubu"
           }
         }
       }
@@ -1905,6 +3044,40 @@
         }
       }
     },
+    "Filter %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ filtresi"
+          }
+        }
+      }
+    },
+    "Filter %@ entfernen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ filtresini kaldır"
+          }
+        }
+      }
+    },
     "Filter zurücksetzen": {
       "extractionState": "manual",
       "localizations": {
@@ -1918,6 +3091,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtreleri sıfırla"
+          }
+        }
+      }
+    },
+    "Filter, %lld gesetzt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filters, %lld applied"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtreler, %lld etkin"
           }
         }
       }
@@ -1973,6 +3163,23 @@
         }
       }
     },
+    "Füge Artikel hinzu, um Märkte zu vergleichen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add items to compare stores."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketleri karşılaştırmak için ürün ekle."
+          }
+        }
+      }
+    },
     "Für Einkauf kopieren": {
       "extractionState": "manual",
       "localizations": {
@@ -1990,6 +3197,23 @@
         }
       }
     },
+    "Für Korblo Plus anmelden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in for Korblo Plus"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo Plus için giriş yap"
+          }
+        }
+      }
+    },
     "Für Preisalarme brauchst du ein Konto. Deine Alarme liegen dann in deinem Konto.": {
       "extractionState": "manual",
       "localizations": {
@@ -2003,6 +3227,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fiyat alarmları için bir hesap gerekiyor. Alarmların hesabında saklanır."
+          }
+        }
+      }
+    },
+    "Für jedes angemeldete Konto, ohne Abo und ohne Kosten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For every signed-in account, at no cost and without a subscription."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yapan her hesap için ücretsiz ve aboneliksiz."
           }
         }
       }
@@ -2075,6 +3316,57 @@
         }
       }
     },
+    "Gemeinsam mit %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared with %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile ortak"
+          }
+        }
+      }
+    },
+    "Gemeinsam mit %@ und %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared with %@ and %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ve %@ ile ortak"
+          }
+        }
+      }
+    },
+    "Gemeinsam mit %@ und %lld weiteren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared with %@ and %lld others"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ve %lld kişiyle daha ortak"
+          }
+        }
+      }
+    },
     "Gemeinsame Körbe": {
       "extractionState": "manual",
       "localizations": {
@@ -2088,6 +3380,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ortak sepetler"
+          }
+        }
+      }
+    },
+    "Gemeinsame Körbe bleiben als eigene Körbe erhalten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared baskets stay available as personal baskets."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortak sepetler kişisel sepet olarak kalır."
           }
         }
       }
@@ -2122,6 +3431,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tam olarak 6 rakam"
+          }
+        }
+      }
+    },
+    "Geschätzte Summen. Fehlende Artikel sind nicht eingerechnet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated totals. Missing items are excluded."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahmini toplamlar. Eksik ürünler dahil edilmedi."
+          }
+        }
+      }
+    },
+    "Gespeicherte Daten · zuletzt geladen %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved data · last loaded %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı veriler · son yükleme %@"
           }
         }
       }
@@ -2173,6 +3516,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Posta kodunu gir veya yaklaşık konumunu kullan. Korblo yakındaki marketleri gösterir."
+          }
+        }
+      }
+    },
+    "Grundpreis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birim fiyat"
           }
         }
       }
@@ -2245,6 +3605,23 @@
         }
       }
     },
+    "Gruppen (Familie, WG)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups (family, housemates)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruplar (aile, ev arkadaşları)"
+          }
+        }
+      }
+    },
     "Größter Abstand zum Streichpreis zuerst": {
       "extractionState": "manual",
       "localizations": {
@@ -2275,6 +3652,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "En düşük paket fiyatı önce"
+          }
+        }
+      }
+    },
+    "Günstigster Preis je Artikel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowest price per item"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün başına en düşük fiyat"
           }
         }
       }
@@ -2347,6 +3741,23 @@
         }
       }
     },
+    "Hinweis schließen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss tip"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpucunu kapat"
+          }
+        }
+      }
+    },
     "Häufige Fragen": {
       "extractionState": "manual",
       "localizations": {
@@ -2360,6 +3771,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sık sorulan sorular"
+          }
+        }
+      }
+    },
+    "Höchstens %lld Tage alt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more than %lld days old"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fazla %lld günlük"
           }
         }
       }
@@ -2411,6 +3839,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Markette: alışveriş modu"
+          }
+        }
+      }
+    },
+    "In %lld Karten zeigen wir dir, was nicht von selbst klar ist: Korb, Märkte, Einkaufsmodus, Teilen und Preise.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %lld cards we'll show you how baskets, stores, shopping mode, sharing and prices work."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetlerin, marketlerin, alışveriş modunun, paylaşımın ve fiyatların nasıl çalıştığını %lld kartta anlatıyoruz."
           }
         }
       }
@@ -2517,6 +3962,23 @@
         }
       }
     },
+    "KOSTENLOS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FREE"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜCRETSİZ"
+          }
+        }
+      }
+    },
     "Karte": {
       "extractionState": "manual",
       "localizations": {
@@ -2530,6 +3992,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Harita"
+          }
+        }
+      }
+    },
+    "Karte %lld von %lld: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card %lld of %lld: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart %lld / %lld: %@"
           }
         }
       }
@@ -2585,6 +4064,23 @@
         }
       }
     },
+    "Kategorie: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategori: %@"
+          }
+        }
+      }
+    },
     "Kategorien": {
       "extractionState": "manual",
       "localizations": {
@@ -2615,6 +4111,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kedi ödül maması"
+          }
+        }
+      }
+    },
+    "Kein Laden mit Preisen für alle Artikel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No store has prices for every item"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ürünlerin fiyatı tek markette yok"
+          }
+        }
+      }
+    },
+    "Kein Markt hat Preise für alle deine Artikel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No store has prices for all your items."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ürünlerinin fiyatı tek markette yok."
           }
         }
       }
@@ -2683,6 +4213,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu marketlerde fırsat yok"
+          }
+        }
+      }
+    },
+    "Keine Anzeigen in der App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads in the app"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamada reklam yok"
           }
         }
       }
@@ -2891,6 +4438,23 @@
         }
       }
     },
+    "Korb als Kopie senden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a copy of your basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetin kopyasını gönder"
+          }
+        }
+      }
+    },
     "Korb geleert": {
       "extractionState": "manual",
       "localizations": {
@@ -2993,6 +4557,23 @@
         }
       }
     },
+    "Korb von Korblo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basket from Korblo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo sepeti"
+          }
+        }
+      }
+    },
     "Korb wird erstellt …": {
       "extractionState": "manual",
       "localizations": {
@@ -3006,6 +4587,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sepet oluşturuluyor…"
+          }
+        }
+      }
+    },
+    "Korblo Plus · Testphase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo Plus · Trial phase"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo Plus · Test dönemi"
+          }
+        }
+      }
+    },
+    "Korblo addiert je Markt die beobachteten Preise der Artikel im Tab „Korb“. Fehlende Artikel werden nicht eingerechnet, sondern angezeigt. Decken zwei Märkte zusammen alles ab, zeigt Korblo auch diese Aufteilung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For each store, Korblo adds the observed prices for the items in your Basket. Missing items are shown separately and don't count towards the total. If two stores cover everything together, Korblo also shows that split."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo, Sepet sekmesindeki ürünlerin gözlemlenen fiyatlarını her market için toplar. Eksik ürünler toplama katılmaz ve ayrı gösterilir. İki market birlikte tüm ürünleri karşılıyorsa Korblo bu dağılımı da gösterir."
           }
         }
       }
@@ -3057,6 +4672,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Korblo: market fırsatlarını karşılaştır, sepetini planla ve fiyatları birlikte derle. https://korblo.de"
+          }
+        }
+      }
+    },
+    "Kostenlos: 1 Gruppe mit 2 Personen und 1 gemeinsamer Korb. Mit Korblo Plus bis zu 3 Gruppen mit je 6 Personen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free: 1 group with 2 people and 1 shared basket. Korblo Plus allows up to 3 groups with 6 people each."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz: 2 kişilik bir grup ve bir ortak sepet. Korblo Plus ile her biri 6 kişilik en fazla 3 grup."
           }
         }
       }
@@ -3125,6 +4757,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Peynir"
+          }
+        }
+      }
+    },
+    "Käufe wiederherstellen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchases"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alımları geri yükle"
           }
         }
       }
@@ -3248,6 +4897,23 @@
         }
       }
     },
+    "Lege deinen ersten Korb an": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk sepetini oluştur"
+          }
+        }
+      }
+    },
     "Link per Nachricht teilen": {
       "extractionState": "manual",
       "localizations": {
@@ -3261,6 +4927,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlantıyı mesajla paylaş"
+          }
+        }
+      }
+    },
+    "Live geteilte Körbe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live shared baskets"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anlık paylaşılan sepetler"
           }
         }
       }
@@ -3367,6 +5050,23 @@
         }
       }
     },
+    "Mehr als %lld Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than %lld results"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld’den fazla sonuç"
+          }
+        }
+      }
+    },
     "Mehr in der Datenschutzerklärung": {
       "extractionState": "manual",
       "localizations": {
@@ -3380,6 +5080,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizlilik politikasını oku"
+          }
+        }
+      }
+    },
+    "Mehr sparen mit Plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save more with Plus"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus ile daha fazla tasarruf et"
+          }
+        }
+      }
+    },
+    "Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save more without ads, with one subscription for your household."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm ev halkı için tek abonelikle reklamsız alışveriş yap ve daha fazla tasarruf et."
+          }
+        }
+      }
+    },
+    "Mehr zeigen (%lld)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more (%lld)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha fazlasını göster (%lld)"
           }
         }
       }
@@ -3401,6 +5152,23 @@
         }
       }
     },
+    "Mehr zum Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More basket actions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer sepet işlemleri"
+          }
+        }
+      }
+    },
     "Mehr über Plus erfahren": {
       "extractionState": "manual",
       "localizations": {
@@ -3414,6 +5182,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus hakkında daha fazla bilgi"
+          }
+        }
+      }
+    },
+    "Mein Korb bei Korblo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Korblo basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo’daki sepetim"
           }
         }
       }
@@ -3690,6 +5475,23 @@
         }
       }
     },
+    "Mit „Teilen“ oben im Korb kauft die Familie mit: Neue Artikel und Haken seht ihr sofort. Mit Konto ist dein Korb auch auf korblo.de.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap “Share” at the top of your basket to shop with family. You'll see new items and check marks straight away. With an account, you can also open your basket at korblo.de."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ailenle alışveriş yapmak için sepetin üstündeki “Paylaş”a dokun. Yeni ürünleri ve işaretleri anında görürsünüz. Hesabın varsa sepetini korblo.de’de de açabilirsin."
+          }
+        }
+      }
+    },
     "Mitglied einladen": {
       "extractionState": "manual",
       "localizations": {
@@ -3737,6 +5539,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildirimler"
+          }
+        }
+      }
+    },
+    "Mitteilungen, %lld ungelesen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications, %lld unread"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler, %lld okunmamış"
           }
         }
       }
@@ -3805,6 +5624,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Market ara"
+          }
+        }
+      }
+    },
+    "Märkte vergleichen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare stores"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketleri karşılaştır"
+          }
+        }
+      }
+    },
+    "Märkte: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stores: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marketler: %@"
           }
         }
       }
@@ -3894,6 +5747,23 @@
         }
       }
     },
+    "Neue Plus-Abos sind gerade pausiert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Plus subscriptions are currently paused."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni Plus abonelikleri şu anda duraklatıldı."
+          }
+        }
+      }
+    },
     "Neuen Code senden": {
       "extractionState": "manual",
       "localizations": {
@@ -3979,6 +5849,23 @@
         }
       }
     },
+    "Neueste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newest"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yeni"
+          }
+        }
+      }
+    },
     "Neueste zuerst": {
       "extractionState": "manual",
       "localizations": {
@@ -3992,6 +5879,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "En yeni önce"
+          }
+        }
+      }
+    },
+    "Nicht alles da": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some items missing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı ürünler eksik"
           }
         }
       }
@@ -4132,6 +6036,23 @@
         }
       }
     },
+    "Nur lesen, mit Plus wieder bearbeitbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read-only. Edit again with Plus."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salt okunur. Plus ile yeniden düzenlenebilir."
+          }
+        }
+      }
+    },
     "Nur mit Kennzeichnung der Quelle": {
       "extractionState": "manual",
       "localizations": {
@@ -4145,6 +6066,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca kaynakta etiketlenmişse"
+          }
+        }
+      }
+    },
+    "Nutzungsbedingungen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanım koşulları"
           }
         }
       }
@@ -4217,6 +6155,23 @@
         }
       }
     },
+    "Offline · zuletzt geladen %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline · last loaded %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışı · son yükleme %@"
+          }
+        }
+      }
+    },
     "Oft gekauft": {
       "extractionState": "manual",
       "localizations": {
@@ -4251,6 +6206,23 @@
         }
       }
     },
+    "Ohne Mail-App: Schreib uns an %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without a mail app, write to us at %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta uygulaman yoksa %@ adresine yaz."
+          }
+        }
+      }
+    },
     "Ohne Standort zählen Preise aus ganz Deutschland.": {
       "extractionState": "manual",
       "localizations": {
@@ -4264,6 +6236,159 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konum belirtilmezse Almanya genelindeki fiyatlar dahil edilir."
+          }
+        }
+      }
+    },
+    "Ohne Werbung, ein Abo für deine ganze Familie oder WG.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad-free, with one subscription for your entire household."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamsız, tüm ev halkı için tek abonelik."
+          }
+        }
+      }
+    },
+    "PLUS": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLUS"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PLUS"
+          }
+        }
+      }
+    },
+    "PLZ, z. B. 70173": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postcode, e.g. 70173"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posta kodu, ör. 70173"
+          }
+        }
+      }
+    },
+    "Personen pro Gruppe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People per group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup başına kişi"
+          }
+        }
+      }
+    },
+    "Plus erneut laden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload Plus"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus’ı yeniden yükle"
+          }
+        }
+      }
+    },
+    "Plus ist für dein Konto aktiv.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus is active on your account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabında Plus etkin."
+          }
+        }
+      }
+    },
+    "Plus ist gerade für alle frei": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus is currently free for everyone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus şu anda herkese ücretsiz"
+          }
+        }
+      }
+    },
+    "Plus kann man in der App noch nicht kaufen. Sobald es losgeht, steht es hier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus isn't on sale in the app yet. Check here for availability."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus henüz uygulamada satışta değil. Satış başladığında burada görebilirsin."
+          }
+        }
+      }
+    },
+    "Plus wird geprüft …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking Plus …"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus kontrol ediliyor…"
           }
         }
       }
@@ -4285,6 +6410,23 @@
         }
       }
     },
+    "Postleitzahl und Umkreis werden nur auf diesem Gerät gespeichert. Für die Suche nach Märkten gehen sie an den Korblo-Server; kennt er die Postleitzahl nicht, rechnet der Ortsdienst deines iPhones sie um. „Meinen Standort verwenden“ fragt deinen ungefähren Standort einmal ab; Apple rechnet ihn in die Postleitzahl um, Korblo bekommt nur die Postleitzahl. In deinem Konto wird nichts davon gespeichert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your postcode and radius are saved only on this device. Korblo sends them to its server to find stores. If the postcode is unknown, your iPhone's location service looks it up. “Use my location” requests your approximate location once. Apple converts it to a postcode, and Korblo only receives the postcode. Nothing is saved to your account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posta kodun ve arama mesafen yalnızca bu cihazda saklanır. Market ararken bunlar Korblo sunucusuna iletilir. Posta kodu bilinmiyorsa iPhone’un konum hizmeti kodu bulur. “Konumumu kullan”, yaklaşık konumunu bir kez ister. Apple konumu posta koduna dönüştürür ve Korblo yalnızca posta kodunu alır. Bunlar hesabında saklanmaz."
+          }
+        }
+      }
+    },
     "Pralinen": {
       "extractionState": "manual",
       "localizations": {
@@ -4298,6 +6440,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pralin"
+          }
+        }
+      }
+    },
+    "Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat"
           }
         }
       }
@@ -4349,6 +6508,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fiyat alarmı"
+          }
+        }
+      }
+    },
+    "Preisalarm: Wunschpreis auf der Produktseite setzen, Korblo zeigt dir einen Hinweis, sobald ein beobachteter Preis darunter liegt. Scanner: Barcode scannen, das Produkt öffnet sich. Preis melden: Preis aus dem Markt schicken (mit Anmeldung).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price alert: set a target on the product page and get a notice when an observed price falls below it. Scanner: scan a barcode to open the product. Report a price: sign in to share a price from a store."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat alarmı: Ürün sayfasında hedef fiyat belirle. Gözlemlenen fiyat hedefin altına düştüğünde bildirim alırsın. Tarayıcı: Ürünü açmak için barkodu tara. Fiyat bildir: Marketteki bir fiyatı paylaşmak için giriş yap."
+          }
+        }
+      }
+    },
+    "Preisalarme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price alerts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat alarmları"
           }
         }
       }
@@ -4421,6 +6614,23 @@
         }
       }
     },
+    "Preise sind Beobachtungen, keine Live-Preise. Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ist es älter als %lld Tage, ist es farbig markiert. Basics zeigen je Kette das günstigste vergleichbare Produkt aller Marken, auf die gleiche Menge umgerechnet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices are observations. The date at bottom right shows when a price was observed. Observations older than %lld days are highlighted. Basics show the cheapest comparable product at each chain, across brands and adjusted to the same quantity."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyatlar gözlemlere dayanır. Sağ alttaki tarih fiyatın ne zaman gözlemlendiğini gösterir. %lld günden eski gözlemler renkli işaretlenir. Temel ürünler, markalar arasında aynı miktara uyarlanmış en ucuz karşılaştırılabilir ürünü her zincir için gösterir."
+          }
+        }
+      }
+    },
     "Preise werden geladen …": {
       "extractionState": "manual",
       "localizations": {
@@ -4434,6 +6644,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fiyatlar yükleniyor…"
+          }
+        }
+      }
+    },
+    "Preisvergleich & Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price comparison & basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat karşılaştırma ve sepet"
+          }
+        }
+      }
+    },
+    "Preisvergleich, Korb und Preise melden sind kostenlos. Unter Profil → Korblo Plus siehst du die Testphase und den Preis verfügbarer Abos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing prices, using your basket and reporting prices are free. See the trial and prices of available subscriptions in Profile → Korblo Plus."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat karşılaştırma, sepet kullanımı ve fiyat bildirme ücretsizdir. Deneme süresini ve mevcut aboneliklerin fiyatını Profil → Korblo Plus bölümünde görebilirsin."
+          }
+        }
+      }
+    },
+    "Preisverlauf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price history"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat geçmişi"
+          }
+        }
+      }
+    },
+    "Probe: %@ für %@, danach %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial: %@ for %@, then %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneme: %1$@ boyunca %2$@, ardından %3$@."
           }
         }
       }
@@ -4506,6 +6784,23 @@
         }
       }
     },
+    "Rabatt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discount"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirim"
+          }
+        }
+      }
+    },
     "Rechtliches": {
       "extractionState": "manual",
       "localizations": {
@@ -4536,6 +6831,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arama sırası"
+          }
+        }
+      }
+    },
+    "Route zu %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Directions to %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için yol tarifi"
           }
         }
       }
@@ -4676,6 +6988,23 @@
         }
       }
     },
+    "Schritt %lld von %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld of %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım %lld / %lld"
+          }
+        }
+      }
+    },
     "Seite": {
       "extractionState": "manual",
       "localizations": {
@@ -4693,6 +7022,23 @@
         }
       }
     },
+    "Seite %lld von %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %lld of %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa %lld / %lld"
+          }
+        }
+      }
+    },
     "Setze die Filter zurück oder versuche einen anderen Begriff.": {
       "extractionState": "manual",
       "localizations": {
@@ -4706,6 +7052,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filtreleri sıfırla veya başka bir arama terimi dene."
+          }
+        }
+      }
+    },
+    "Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto freigeschaltet. Du brauchst kein Abo, und es fallen keine Kosten an.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While Korblo is in testing, Plus is available to every signed-in account. There's no subscription or charge."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo test edildiği sürece Plus, giriş yapan tüm hesaplara açıktır. Abonelik gerekmez, ücret alınmaz."
           }
         }
       }
@@ -4740,6 +7103,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sıralama"
+          }
+        }
+      }
+    },
+    "Sortierung: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort order: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıralama: %@"
           }
         }
       }
@@ -4825,6 +7205,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konum"
+          }
+        }
+      }
+    },
+    "Standort %@, Umkreis %lld Kilometer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location %@, radius %lld kilometres"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konum %@, arama mesafesi %lld kilometre"
           }
         }
       }
@@ -4944,6 +7341,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ana Sayfa · Demo"
+          }
+        }
+      }
+    },
+    "Statt 2 Personen pro Gruppe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instead of 2 people per group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup başına 2 kişi yerine"
+          }
+        }
+      }
+    },
+    "Statt 3 kostenlosen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instead of 3 free alerts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 ücretsiz alarm yerine"
+          }
+        }
+      }
+    },
+    "Statt 8 Wochen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instead of 8 weeks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 hafta yerine"
           }
         }
       }
@@ -5084,6 +7532,23 @@
         }
       }
     },
+    "Summen sind Schätzungen aus Preisbeobachtungen. Im Markt kann der Preis abweichen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totals are estimates based on observed prices. The price in the store may differ."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplamlar, gözlemlenen fiyatlara dayalı tahminlerdir. Marketteki fiyat farklı olabilir."
+          }
+        }
+      }
+    },
     "Support per E-Mail": {
       "extractionState": "manual",
       "localizations": {
@@ -5169,6 +7634,23 @@
         }
       }
     },
+    "Teile deinen Korb mit Partner, Familie oder WG. Neue Artikel und Haken seht ihr sofort. Dafür brauchst du ein Konto.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share your basket with your partner, family or housemates. You'll see new items and check marks straight away. You'll need an account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetini eşinle, ailenle veya ev arkadaşlarınla paylaş. Yeni ürünleri ve işaretleri anında görün. Bunun için hesap gerekiyor."
+          }
+        }
+      }
+    },
     "Teile den Korb mit jemandem aus deinem Haushalt. Neue Artikel und Haken seht ihr beide sofort.": {
       "extractionState": "manual",
       "localizations": {
@@ -5199,6 +7681,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paylaş"
+          }
+        }
+      }
+    },
+    "Teilsumme (%lld von %lld Artikeln)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtotal (%lld of %lld items)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara toplam (%2$lld üründen %1$lld tanesi)"
+          }
+        }
+      }
+    },
+    "Testphase bis %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial phase until %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test dönemi %@ tarihine kadar."
+          }
+        }
+      }
+    },
+    "Testphase: Plus ist gerade für alle frei": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial phase: Plus is currently free for everyone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test dönemi: Plus şu anda herkese ücretsiz"
           }
         }
       }
@@ -5288,6 +7821,23 @@
         }
       }
     },
+    "Unbegrenzte Alarme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited alerts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınırsız alarm"
+          }
+        }
+      }
+    },
     "Vegetarisch & vegan": {
       "extractionState": "manual",
       "localizations": {
@@ -5318,6 +7868,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vejetaryen"
+          }
+        }
+      }
+    },
+    "Verglichen werden nur deine aktiven Märkte. Welche infrage kommen, hängt von Postleitzahl und Umkreis ab: Profil → Standort und Profil → Meine Märkte. Preise, die nur mit einer Händler-App gelten, sind markiert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo compares only your active stores. Your postcode and radius determine which stores are included. Change these in Profile → Location and Profile → My stores. Prices that require a store app are marked."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo yalnızca seçili marketlerini karşılaştırır. Hangi marketlerin dahil olacağını posta kodun ve arama mesafen belirler. Bu ayarları Profil → Konum ve Profil → Marketlerim bölümünden değiştirebilirsin. Market uygulaması gerektiren fiyatlar işaretlidir."
           }
         }
       }
@@ -5560,6 +8127,23 @@
         }
       }
     },
+    "Werbefrei": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad-free"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamsız"
+          }
+        }
+      }
+    },
     "Wie funktioniert der Marktvergleich?": {
       "extractionState": "manual",
       "localizations": {
@@ -5645,6 +8229,23 @@
         }
       }
     },
+    "Wo ist dein Korb am günstigsten?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where is your basket cheapest?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetin hangi markette en ucuz?"
+          }
+        }
+      }
+    },
     "Wo kaufst du ein?": {
       "extractionState": "manual",
       "localizations": {
@@ -5696,6 +8297,40 @@
         }
       }
     },
+    "Wählt diese Alternative für deinen Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects this option for your basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetin için bu seçeneği seçer"
+          }
+        }
+      }
+    },
+    "Wählt diesen Markt für deinen Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selects this store for your basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetin için bu marketi seçer"
+          }
+        }
+      }
+    },
     "Zeigt die Antwort": {
       "extractionState": "manual",
       "localizations": {
@@ -5743,6 +8378,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Almanya genelindeki fiyatları yeniden gösterir"
+          }
+        }
+      }
+    },
+    "Zeigt, mit wem du den Korb teilst": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows who shares this basket with you"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepeti kimlerle paylaştığını gösterir"
           }
         }
       }
@@ -5866,6 +8518,23 @@
         }
       }
     },
+    "Zum gemeinsamen Korb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open shared basket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortak sepeti aç"
+          }
+        }
+      }
+    },
     "Zurück": {
       "extractionState": "manual",
       "localizations": {
@@ -5934,6 +8603,815 @@
         }
       }
     },
+    "bis 3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to 3"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3’e kadar"
+          }
+        }
+      }
+    },
+    "bis 6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to 6"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6’ya kadar"
+          }
+        }
+      }
+    },
+    "bis 6 mit Plus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to 6 with Plus"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus ile 6 kişiye kadar"
+          }
+        }
+      }
+    },
+    "bis zu 6 Personen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "up to 6 people"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 kişiye kadar"
+          }
+        }
+      }
+    },
+    "ca.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approx."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yaklaşık"
+          }
+        }
+      }
+    },
+    "catalog.category.baby": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baby"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baby"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebek"
+          }
+        }
+      }
+    },
+    "catalog.category.brot-backwaren": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brot & Backwaren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bread & bakery"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekmek ve unlu mamuller"
+          }
+        }
+      }
+    },
+    "catalog.category.drogerie-haushalt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drogerie & Haushalt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal & household care"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişisel bakım ve ev ürünleri"
+          }
+        }
+      }
+    },
+    "catalog.category.fertiges-feinkost": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertiges & Feinkost"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready meals & deli"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazır yemek ve gurme ürünler"
+          }
+        }
+      }
+    },
+    "catalog.category.fleisch-fisch": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fleisch, Wurst & Fisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meat, deli meat & fish"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et, şarküteri ve balık"
+          }
+        }
+      }
+    },
+    "catalog.category.fruehstueck": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frühstück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breakfast"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kahvaltı"
+          }
+        }
+      }
+    },
+    "catalog.category.getraenke": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getränke"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drinks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçecekler"
+          }
+        }
+      }
+    },
+    "catalog.category.kaese": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheese"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peynir"
+          }
+        }
+      }
+    },
+    "catalog.category.molkerei-eier": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milch, Molkerei & Eier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milk, dairy & eggs"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süt, süt ürünleri ve yumurta"
+          }
+        }
+      }
+    },
+    "catalog.category.obst-gemuese": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obst & Gemüse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fruit & vegetables"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meyve ve sebze"
+          }
+        }
+      }
+    },
+    "catalog.category.sonstiges": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonstiges"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer"
+          }
+        }
+      }
+    },
+    "catalog.category.suesses-snacks": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süßes & Snacks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweets & snacks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatlı ve atıştırmalıklar"
+          }
+        }
+      }
+    },
+    "catalog.category.tiefkuehl": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefkühl"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frozen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dondurulmuş ürünler"
+          }
+        }
+      }
+    },
+    "catalog.category.tier": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tierfutter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pet food"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evcil hayvan maması"
+          }
+        }
+      }
+    },
+    "catalog.category.vegan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vegetarisch & vegan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vegetarian & vegan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vejetaryen ve vegan"
+          }
+        }
+      }
+    },
+    "catalog.category.vorrat": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kochen & Backen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cooking & baking"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yemek ve hamur işi"
+          }
+        }
+      }
+    },
+    "catalog.kind.cat_dry": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trockenfutter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dry food"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuru mama"
+          }
+        }
+      }
+    },
+    "catalog.kind.cat_snack": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katzensnack"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cat treat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedi ödül maması"
+          }
+        }
+      }
+    },
+    "catalog.kind.cat_supplement": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergänzungsfutter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supplementary feed"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlayıcı mama"
+          }
+        }
+      }
+    },
+    "catalog.kind.cat_wet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nassfutter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wet food"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaş mama"
+          }
+        }
+      }
+    },
+    "catalog.kind.chocolate_bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schokoriegel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chocolate bar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çikolata barı"
+          }
+        }
+      }
+    },
+    "catalog.kind.chocolate_praline": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pralinen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chocolate pralines"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pralin"
+          }
+        }
+      }
+    },
+    "catalog.kind.chocolate_tablet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tafelschokolade"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chocolate slab"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tablet çikolata"
+          }
+        }
+      }
+    },
+    "catalog.kind.water_flavoured": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Geschmack"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flavoured"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aromalı"
+          }
+        }
+      }
+    },
+    "catalog.kind.water_medium": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lightly sparkling"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafif gazlı"
+          }
+        }
+      }
+    },
+    "catalog.kind.water_sparkling": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprudel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkling"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gazlı"
+          }
+        }
+      }
+    },
+    "catalog.kind.water_still": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gazsız"
+          }
+        }
+      }
+    },
+    "gewählt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "selected"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seçildi"
+          }
+        }
+      }
+    },
+    "groups.basket.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld von %lld gemeinsamen Körben. Weitere Körbe mit Korblo Plus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld shared baskets. More baskets with Korblo Plus."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld ortak sepetten %1$lld tanesi kullanılıyor. Korblo Plus ile daha fazla sepet."
+          }
+        }
+      }
+    },
+    "groups.empty.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe im Korb auf „Teilen“. Dann entsteht „%@“, und du kannst Partner, Familie oder WG einladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap “Share” in your basket to create “%@” and invite your partner, family or housemates."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” grubunu oluşturup eşini, aileni veya ev arkadaşlarını davet etmek için sepetinde “Paylaş”a dokun."
+          }
+        }
+      }
+    },
+    "groups.invite.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komm in unsere Korblo-Gruppe „%@“! Dann haben wir dieselben Körbe.\n%@\nOder in der Korblo-App im Profil unter „Gemeinsam einkaufen“ den Code %@ eingeben (7 Tage gültig)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join our Korblo group “%@” so we can share baskets.\n%@\nOr enter code %@ in the Korblo app under Profile → Shop together (valid for 7 days)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepetlerimizi paylaşmak için Korblo’daki “%@” grubumuza katıl.\n%@\nYa da Korblo uygulamasında Profil → Birlikte alışveriş bölümüne %@ kodunu gir (7 gün geçerli)."
+          }
+        }
+      }
+    },
+    "ja": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "evet"
+          }
+        }
+      }
+    },
     "language.system": {
       "extractionState": "manual",
       "localizations": {
@@ -5953,6 +9431,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sistem"
+          }
+        }
+      }
+    },
+    "nein": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hayır"
+          }
+        }
+      }
+    },
+    "nur ungefähr, nie genau": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approximate location only"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yalnızca yaklaşık konum"
           }
         }
       }
@@ -6026,6 +9538,57 @@
         }
       }
     },
+    "unbegrenzt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unlimited"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sınırsız"
+          }
+        }
+      }
+    },
+    "unvollständig": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "incomplete"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eksik"
+          }
+        }
+      }
+    },
+    "z. B. Anna": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Anna"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ör. Anna"
+          }
+        }
+      }
+    },
     "zugeklappt": {
       "extractionState": "manual",
       "localizations": {
@@ -6077,6 +9640,23 @@
         }
       }
     },
+    "Öffnet den Einkaufsmodus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens shopping mode"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alışveriş modunu açar"
+          }
+        }
+      }
+    },
     "Öffnet den Korb": {
       "extractionState": "manual",
       "localizations": {
@@ -6124,6 +9704,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” ifadesini son aramalardan kaldır"
+          }
+        }
+      }
+    },
+    "„%@“ löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” sepetini sil"
+          }
+        }
+      }
+    },
+    "„%@“ verlassen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave “%@”?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” grubundan ayrılsın mı?"
           }
         }
       }

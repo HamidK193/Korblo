@@ -115,7 +115,7 @@ private struct OnboardingSlides: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             VStack(spacing: Metrics.Space.five) {
                 OnboardingDots(count: Self.slides.count, page: page, noun: "Seite")
-                Button(isLast ? "Los geht’s" : "Weiter") { next() }
+                Button(LocalizedStringKey(isLast ? "Los geht’s" : "Weiter")) { next() }
                     .buttonStyle(.korbloPrimary)
                     .accessibilityIdentifier("onboarding.next")
                 Button(LocalizedStringKey(Wording.findProducts), action: onSearch)
@@ -231,7 +231,7 @@ private struct OnboardingLocationStep: View {
                 LocationPostalCodeField(postalCode: $postalCode)
                 Kicker("Umkreis")
                 LocationRadiusChips(radiusKM: $radiusKM)
-                Button(postalCode.isEmpty ? "Weiter ohne Standort" : "Märkte suchen") { saveAndContinue() }
+                Button(LocalizedStringKey(postalCode.isEmpty ? "Weiter ohne Standort" : "Märkte suchen")) { saveAndContinue() }
                     .buttonStyle(.korbloPrimary)
                     .disabled(!canContinue)
                     .accessibilityIdentifier("onboarding.next")
@@ -282,10 +282,11 @@ private struct OnboardingLocationStep: View {
 private struct OnboardingStoresStep: View {
     let model: PriceListModel
     let onNext: () -> Void
+    @Environment(\.appLanguage) private var language
 
     private var nextLabel: String {
-        guard let chosen = model.preferredChains else { return "Weiter (alle Märkte)" }
-        return "Weiter (\(chosen.count) ausgewählt)"
+        guard let chosen = model.preferredChains else { return language.text("Weiter (alle Märkte)") }
+        return language.text("Weiter (%lld ausgewählt)", fallback: "Weiter (%lld ausgewählt)", chosen.count)
     }
 
     var body: some View {
@@ -387,7 +388,7 @@ private struct OnboardingTutorialOffer: View {
                             .korbloDisplay(28, relativeTo: .title)
                             .foregroundStyle(AppColors.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text("In \(OnboardingTutorialTopic.allCases.count) Karten zeigen wir dir, was nicht von selbst klar ist: \(Wording.basket), Märkte, \(Wording.shoppingMode), Teilen und Preise.")
+                        Text("In \(OnboardingTutorialTopic.allCases.count) Karten zeigen wir dir, was nicht von selbst klar ist: Korb, Märkte, Einkaufsmodus, Teilen und Preise.")
                             .korbloText(16)
                             .lineSpacing(4)
                             .foregroundStyle(AppColors.ink)
@@ -429,6 +430,7 @@ struct OnboardingTutorial: View {
 
     @State private var page = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appLanguage) private var language
 
     private var topics: [OnboardingTutorialTopic] { OnboardingTutorialTopic.allCases }
     private var isLast: Bool { page >= topics.count - 1 }
@@ -478,7 +480,7 @@ struct OnboardingTutorial: View {
                         .buttonStyle(.korbloSecondary)
                         .accessibilityIdentifier("onboarding.back")
                 }
-                Button(isLast ? "Los geht’s" : "Weiter") { advance() }
+                Button(LocalizedStringKey(isLast ? "Los geht’s" : "Weiter")) { advance() }
                     .buttonStyle(.korbloPrimary)
                     .accessibilityIdentifier("onboarding.next")
             }
@@ -502,8 +504,9 @@ struct OnboardingTutorial: View {
 
     private func announcePage() {
         guard topics.indices.contains(page) else { return }
-        UIAccessibility.post(notification: .announcement,
-                             argument: "Karte \(page + 1) von \(topics.count): \(topics[page].title)")
+        let phrase = language.text("Karte %lld von %lld: %@", fallback: "Karte %lld von %lld: %@",
+                                   page + 1, topics.count, language.text(topics[page].title))
+        UIAccessibility.post(notification: .announcement, argument: phrase)
     }
 }
 
@@ -536,18 +539,18 @@ private enum OnboardingTutorialTopic: Int, CaseIterable, Identifiable {
         }
     }
 
-    var text: String {
+    var text: LocalizedStringKey {
         switch self {
         case .basket:
-            "Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den \(Wording.basket). Tippst du einen Artikel an, änderst du die Menge oder nimmst ihn wieder heraus."
+            "Artikel kommen über die Suche, den Scanner oder das „+“ an Produkten in den Korb. Tippst du einen Artikel an, änderst du die Menge oder nimmst ihn wieder heraus."
         case .comparison:
-            "Der \(Wording.basket) zeigt oben, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. Der Vergleich aller Märkte zeigt auch, ob zwei Märkte zusammen günstiger sind und was du wo kaufst. Fehlende Preise zählen nicht mit."
+            "Der Korb zeigt oben, wo dein Einkauf insgesamt am wenigsten kostet. Vorn steht der Markt, der die meisten Artikel abdeckt und dabei am günstigsten ist. Der Vergleich aller Märkte zeigt auch, ob zwei Märkte zusammen günstiger sind und was du wo kaufst. Fehlende Preise zählen nicht mit."
         case .stores:
             "Verglichen werden nur deine aktiven Märkte. Welche infrage kommen, hängt von Postleitzahl und Umkreis ab: Profil → Standort und Profil → Meine Märkte. Preise, die nur mit einer Händler-App gelten, sind markiert."
         case .shoppingMode:
-            "Du startest ihn oben im \(Wording.basket) mit „\(Wording.shoppingMode)“ für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an."
+            "Du startest ihn oben im Korb mit „Einkaufsmodus“ für deinen günstigsten Markt. Im Laden hakst du ab, was im Wagen liegt. Der Bildschirm bleibt dabei an."
         case .sharing:
-            "Mit „\(Wording.share)“ oben im \(Wording.basket) kauft die Familie mit: Neue Artikel und Haken seht ihr sofort. Mit Konto ist dein \(Wording.basket) auch auf korblo.de."
+            "Mit „Teilen“ oben im Korb kauft die Familie mit: Neue Artikel und Haken seht ihr sofort. Mit Konto ist dein Korb auch auf korblo.de."
         case .prices:
             "Preise sind Beobachtungen, keine Live-Preise. Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ist es älter als \(PricingRules.staleAfterDays) Tage, ist es farbig markiert. Basics zeigen je Kette das günstigste vergleichbare Produkt aller Marken, auf die gleiche Menge umgerechnet."
         case .helpers:
@@ -574,7 +577,7 @@ private struct OnboardingTutorialPage: View {
                         .korbloDisplay(27, relativeTo: .title)
                         .foregroundStyle(AppColors.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(LocalizedStringKey(topic.text))
+                    Text(topic.text)
                         .korbloText(16)
                         .lineSpacing(4)
                         .foregroundStyle(AppColors.ink)
@@ -848,7 +851,7 @@ private struct OnboardingDots: View {
         }
         .animation(.easeInOut(duration: 0.2), value: page)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(noun) \(page + 1) von \(count)")
+        .accessibilityLabel(noun == "Seite" ? Text("Seite \(page + 1) von \(count)") : Text("\(page + 1) von \(count) Karten"))
     }
 }
 

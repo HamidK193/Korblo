@@ -101,6 +101,14 @@ enum CategoryStyle {
     /// Voller Name der Kategorie (wie im Katalog) zu einer Kennung.
     static func name(forID id: String) -> String { names[id] ?? "Sonstiges" }
 
+    static func title(for category: String, language: AppLanguage) -> String {
+        guard language != .de else { return category }
+        let code = id(for: category)
+        guard code != "sonstiges" || category == code || category == "Sonstiges",
+              let standard = names[code] else { return category }
+        return language.text("catalog.category.\(code)", fallback: standard)
+    }
+
     /// Kurzname unter dem Kreis auf der Startseite („Obst“, „Molkerei“).
     static func shortLabel(for category: String) -> String { shortLabels[id(for: category)] ?? category }
 

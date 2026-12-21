@@ -1,4 +1,5 @@
 import Foundation
+import PreisfuchsDomain
 import SwiftUI
 
 enum LanguagePreference: String, CaseIterable, Identifiable {
@@ -28,7 +29,7 @@ enum LanguagePreference: String, CaseIterable, Identifiable {
     }
 }
 
-enum AppLanguage: String, Sendable {
+enum AppLanguage: String, CaseIterable, Sendable {
     case de, en, tr
 
     var locale: Locale { Locale(identifier: rawValue) }
@@ -41,7 +42,40 @@ enum AppLanguage: String, Sendable {
         return arguments.isEmpty ? format : String(format: format, locale: locale, arguments: arguments)
     }
 
-    private static let bundles: [AppLanguage: Bundle] = [.de, .en, .tr].reduce(into: [:]) { bundles, language in
+    func itemCount(_ count: Int) -> String {
+        count == 1 ? text("1 Artikel") : text("%lld Artikel", fallback: "%lld Artikel", count)
+    }
+
+    func memberCount(_ count: Int) -> String {
+        count == 1 ? text("1 Mitglied") : text("%lld Mitglieder", fallback: "%lld Mitglieder", count)
+    }
+
+    func sharedBasketCount(_ count: Int) -> String {
+        count == 1 ? text("1 gemeinsamer Korb") : text("%lld gemeinsame Körbe", fallback: "%lld gemeinsame Körbe", count)
+    }
+
+    func sharedWith(_ names: [String]) -> String? {
+        let names = names.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard let first = names.first else { return nil }
+        switch names.count {
+        case 1: return text("Gemeinsam mit %@", fallback: "Gemeinsam mit %@", first)
+        case 2: return text("Gemeinsam mit %@ und %@", fallback: "Gemeinsam mit %@ und %@", first, names[1])
+        default: return text("Gemeinsam mit %@ und %lld weiteren", fallback: "Gemeinsam mit %@ und %lld weiteren", first, names.count - 1)
+        }
+    }
+
+    func planHeadline(_ plan: ListPlan) -> String {
+        guard plan.usesLowestPrices, plan.storeIDs.count > 1 else { return text(plan.headline) }
+        return text("Auf %lld Läden aufgeteilt", fallback: "Auf %lld Läden aufgeteilt", plan.storeIDs.count)
+    }
+
+    func partialTotal(_ plan: ListPlan) -> String? {
+        guard !plan.isComplete else { return nil }
+        return text("Teilsumme (%lld von %lld Artikeln)", fallback: "Teilsumme (%lld von %lld Artikeln)",
+                    plan.pricedCount, plan.items.count)
+    }
+
+    private static let bundles: [AppLanguage: Bundle] = allCases.reduce(into: [:]) { bundles, language in
         if let url = Bundle.main.url(forResource: language.rawValue, withExtension: "lproj") {
             bundles[language] = Bundle(url: url)
         }

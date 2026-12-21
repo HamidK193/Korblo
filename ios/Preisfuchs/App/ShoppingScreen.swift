@@ -9,6 +9,7 @@ import UIKit
 /// und Einkaufsmodus lesen denselben Einkaufsplan (`model.listPlan`). Der Inhalt ist eine `List` ohne System-Optik
 /// (`listScreenRow`), damit Wischen zum Entfernen nativ bleibt.
 struct ShoppingScreen: View {
+    @Environment(\.appLanguage) private var language
     let model: PriceListModel
     /// „Jemanden einladen“ der Hinweis-Karte: öffnet „Korb teilen“ und startet „Gemeinsam bearbeiten“.
     var invite: () -> Void = {}
@@ -143,7 +144,7 @@ struct ShoppingScreen: View {
     /// Direkt über dem ersten Artikel „4 Artikel“ (verschiedene Artikel, nicht Packungen). „Korb leeren“ steht wie
     /// in der Android-App im Menü „…“ (`ListScreen`).
     private func articleHeader(count: Int) -> some View {
-        SectionHeader(title: Wording.articleCount(count))
+        SectionHeader(title: language.itemCount(count))
     }
 
     /// Zeile mit Wischen zum Entfernen; Tippen öffnet Menge, Preise und Entfernen (`ListItemSheet`).

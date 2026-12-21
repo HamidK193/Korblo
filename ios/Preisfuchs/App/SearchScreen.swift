@@ -103,6 +103,7 @@ struct SearchScreen: View {
 /// Kategorien“ klappt die übrigen auf. Sonst bleibt die Fläche frei (UX v3).
 struct SearchStart: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @State private var showsAllCategories = false
 
     static let recentLimit = 5
@@ -189,12 +190,13 @@ struct SearchStart: View {
             SectionHeader(title: "Kategorien")
             LazyVGrid(columns: columns, spacing: Metrics.Space.two) {
                 ForEach(shown, id: \.self) { category in
+                    let title = CategoryStyle.title(for: category, language: language)
                     NavigationLink {
                         CategoryScreen(model: model, category: category)
                     } label: {
                         VStack(spacing: 6) {
                             CategoryCircle(category: category, size: 44)
-                            Text(category)
+                            Text(title)
                                 .korbloText(12, .semibold, relativeTo: .caption)
                                 .foregroundStyle(AppColors.ink)
                                 .multilineTextAlignment(.center)
@@ -208,7 +210,7 @@ struct SearchStart: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Kategorie \(category)")
+                    .accessibilityLabel("Kategorie \(title)")
                     .accessibilityIdentifier("search.category.\(CategoryStyle.id(for: category))")
                 }
             }
@@ -216,7 +218,7 @@ struct SearchStart: View {
                 Button {
                     withAnimation(.snappy(duration: 0.25)) { showsAllCategories.toggle() }
                 } label: {
-                    Label(showsAllCategories ? "Weniger Kategorien" : "Alle Kategorien",
+                    Label(LocalizedStringKey(showsAllCategories ? "Weniger Kategorien" : "Alle Kategorien"),
                           systemImage: showsAllCategories ? "chevron.up" : "chevron.down")
                         .korbloText(14, .heavy, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.accent)
@@ -261,13 +263,15 @@ private struct SearchListing {
     var count: Int { basicsOnly ? basics.count : products.count + articles.count }
 
     /// „33 Treffer“, mit weiteren Seiten im Katalog „40+ Treffer“, bei „Nur Basics“ „5 Basics“.
-    var countText: String {
-        if basicsOnly { return count == 1 ? "1 Basic" : "\(count) Basics" }
-        return hasMore ? "\(count)+ Treffer" : "\(count) Treffer"
-    }
-
-    var countAccessibilityText: String {
-        hasMore && !basicsOnly ? "Mehr als \(count) Treffer" : countText
+    func countText(in language: AppLanguage, accessibility: Bool = false) -> String {
+        if basicsOnly {
+            return count == 1 ? language.text("1 Basic") : language.text("%lld Basics", fallback: "%lld Basics", count)
+        }
+        if hasMore {
+            let key = accessibility ? "Mehr als %lld Treffer" : "%lld+ Treffer"
+            return language.text(key, fallback: key, count)
+        }
+        return count == 1 ? language.text("1 Treffer") : language.text("%lld Treffer", fallback: "%lld Treffer", count)
     }
 }
 
@@ -275,6 +279,7 @@ struct SearchKindSuggestions: View {
     let afterArticle: UUID
     let kinds: [CatalogSearchKind]
     let refine: (CatalogSearchKind) -> Void
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
@@ -286,8 +291,9 @@ struct SearchKindSuggestions: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Metrics.Space.two) {
                     ForEach(kinds, id: \.rawValue) { kind in
-                        KorbloChip(label: kind.label) { refine(kind) }
-                            .accessibilityHint("Sucht nach \(kind.searchTerm)")
+                        let label = language.text("catalog.kind.\(kind.rawValue)", fallback: kind.label)
+                        KorbloChip(label: label) { refine(kind) }
+                            .accessibilityHint("Sucht nach \(label)")
                             .accessibilityIdentifier("search.kind.\(kind.rawValue)")
                     }
                 }
@@ -304,6 +310,7 @@ private struct SearchResults: View {
     let query: CatalogQuery
     @Binding var showsFilters: Bool
     let refine: (CatalogSearchKind) -> Void
+    @Environment(\.appLanguage) private var language
     /// Gruppen, deren Treffer über die ersten sechs hinaus offen sind; ein neues Suchwort klappt sie wieder zu.
     @State private var expanded: Set<String> = []
 
@@ -316,10 +323,10 @@ private struct SearchResults: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             chipRow(chips)
             if found.count > 0 || (!found.isBusy && !found.catalogFailed && !model.awaitsFirstPrices && model.errorMessage == nil) {
-                Text(found.countText)
+                Text(found.countText(in: language))
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
-                    .accessibilityLabel(found.countAccessibilityText)
+                    .accessibilityLabel(found.countText(in: language, accessibility: true))
                     .accessibilityIdentifier("search.count")
             }
             if found.basicsOnly {
@@ -373,7 +380,8 @@ private struct SearchResults: View {
         let filters = model.filters
         var chips: [SearchFilterChip] = []
         if let category = model.catalogCategory {
-            chips.append(SearchFilterChip(id: "category", label: category, selected: true) { model.clearCatalogCategory() })
+            let title = CategoryStyle.title(for: category, language: language)
+            chips.append(SearchFilterChip(id: "category", label: title, selected: true) { model.clearCatalogCategory() })
         }
         chips.append(SearchFilterChip(id: "offersOnly", label: "Angebote", selected: filters.offersOnly) {
             model.filters.offersOnly.toggle()
@@ -423,12 +431,13 @@ private struct SearchResults: View {
                     ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: active)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(active == 0 ? "Filter" : "Filter, \(active) gesetzt")
+                .accessibilityLabel(active == 0 ? Text("Filter") : Text("Filter, \(active) gesetzt"))
                 .accessibilityIdentifier("search.filter")
                 ForEach(chips) { chip in
-                    KorbloChip(label: chip.label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
+                    let label = language.text(chip.label)
+                    KorbloChip(label: label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
                                action: chip.toggle)
-                        .accessibilityLabel(chip.selected ? "Filter \(chip.label) entfernen" : "Filter \(chip.label)")
+                        .accessibilityLabel(chip.selected ? Text("Filter \(label) entfernen") : Text("Filter \(label)"))
                         .accessibilityIdentifier("search.filter.\(chip.id)")
                 }
             }

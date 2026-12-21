@@ -96,6 +96,7 @@ struct CatalogFeedback: View {
 /// Nie „live“: gespeicherte Beobachtungen nennen den Tag, an dem sie geladen wurden.
 struct DataNotice: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
     /// Ohne die reine Umkreis-Zeile (Start und Korb, UX v3: Hinweise nur mit Anlass); Probleme bleiben stehen.
     var hidesScope = false
 
@@ -113,23 +114,22 @@ struct DataNotice: View {
 
     /// Zeilen des Hinweises; leer bei frischen Live-Daten.
     static func lines(origin: DataOrigin, loadedAt: Date?, hasError: Bool, isTruncated: Bool,
-                      locationNotice: String?) -> [Line] {
+                      locationNotice: String?, language: AppLanguage = .de) -> [Line] {
         var lines: [Line] = []
         if origin == .demo {
             lines.append(Line(symbol: "info.circle",
-                              text: "Demo-Daten mit Beispielpreisen."))
+                              text: language.text("Demo-Daten mit Beispielpreisen.")))
         } else if origin == .cached, let loadedAt {
             let day = PriceFormatting.shortDate(loadedAt)
-            lines.append(hasError
-                ? Line(symbol: "wifi.slash", text: "Offline · zuletzt geladen \(day)")
-                : Line(symbol: "clock", text: "Gespeicherte Daten · zuletzt geladen \(day)"))
+            let key = hasError ? "Offline · zuletzt geladen %@" : "Gespeicherte Daten · zuletzt geladen %@"
+            lines.append(Line(symbol: hasError ? "wifi.slash" : "clock", text: language.text(key, fallback: key, day)))
         }
         if isTruncated {
             lines.append(Line(symbol: "exclamationmark.circle",
-                              text: "Einige Preisbeobachtungen fehlen."))
+                              text: language.text("Einige Preisbeobachtungen fehlen.")))
         }
         if let locationNotice {
-            lines.append(Line(symbol: "mappin.and.ellipse", text: locationNotice))
+            lines.append(Line(symbol: "mappin.and.ellipse", text: language.text(locationNotice)))
         }
         return lines
     }
@@ -137,7 +137,7 @@ struct DataNotice: View {
     var body: some View {
         let lines = Self.lines(origin: model.origin, loadedAt: model.loadedAt, hasError: model.errorMessage != nil,
                                isTruncated: model.isTruncated,
-                               locationNotice: Self.locationNotice(model, hidesScope: hidesScope))
+                               locationNotice: Self.locationNotice(model, hidesScope: hidesScope), language: language)
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.Space.one) {
                 ForEach(lines) { line in
@@ -145,7 +145,7 @@ struct DataNotice: View {
                         Image(systemName: line.symbol)
                             .font(.system(size: 14))
                             .accessibilityHidden(true)
-                        Text(LocalizedStringKey(line.text)).korbloText(.body)
+                        Text(line.text).korbloText(.body)
                     }
                 }
             }
