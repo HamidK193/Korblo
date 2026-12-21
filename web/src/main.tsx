@@ -91,6 +91,7 @@ import {
   saveViewMode,
   type ViewMode
 } from "./recent";
+import { LanguageProvider, useLanguage } from "./locales/LanguageProvider";
 import "./shop.css";
 
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
@@ -209,6 +210,7 @@ function readLocation() {
 }
 
 function App() {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
@@ -1049,11 +1051,11 @@ function App() {
   }
 
   const navItems: Array<{ id: Section; label: string; icon: LucideIcon }> = [
-    { id: "start", label: "Start", icon: Home },
-    { id: "products", label: "Suche", icon: Search },
-    { id: "offers", label: "Angebote", icon: Tag },
-    { id: "basket", label: "Korb", icon: ShoppingBasket },
-    { id: "profile", label: "Profil", icon: UserRound }
+    { id: "start", label: t("nav.start"), icon: Home },
+    { id: "products", label: t("nav.search"), icon: Search },
+    { id: "offers", label: t("nav.offers"), icon: Tag },
+    { id: "basket", label: t("nav.basket"), icon: ShoppingBasket },
+    { id: "profile", label: t("nav.profile"), icon: UserRound }
   ];
   const navActive = (id: Section) => section === id
     || (section === "plus" && id === "profile")
@@ -1559,10 +1561,10 @@ function App() {
 
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">Zum Hauptinhalt</a>
-      <aside className="rail" aria-label="Navigation">
+      <a className="skip-link" href="#main-content">{t("nav.main")}</a>
+      <aside className="rail" aria-label={t("nav.navigation")}>
         <div className="rail-brand"><Wordmark width={128} /></div>
-        <nav className="rail-nav" aria-label="Bereiche">
+        <nav className="rail-nav" aria-label={t("nav.sections")}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = navActive(item.id);
@@ -1654,7 +1656,7 @@ function App() {
           <button className="cart-pill" type="button" onClick={() => go("basket")}
             aria-label={`Korb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
-            <span>Korb</span>
+            <span>{t("nav.basket")}</span>
             {/* Nur eine vollständige Summe; eine Teilsumme stünde hier ohne Erklärung. */}
             {plan?.storeIds.length && productsLoaded && plan.complete ? <strong>{formatEuro(plan.total)}</strong> : null}
             {cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
@@ -1662,10 +1664,10 @@ function App() {
         </header>
 
         <main id="main-content" className="content" tabIndex={-1}>
-          <Suspense fallback={<p className="page-loading" role="status">Wird geladen …</p>}>
+          <Suspense fallback={<p className="page-loading" role="status">{t("common.loading")}</p>}>
           {section === "start" ? (
             <>
-              <h1 className="sr-only">Korblo – Preise vergleichen</h1>
+              <h1 className="sr-only">{t("entry.app.title")}</h1>
               <HomeBasket
                 count={basketLineCount}
                 plan={plan}
@@ -2074,7 +2076,7 @@ function App() {
       {removal ? (
         <div className="undo-toast" role="status" aria-live="polite">
           <span>{removal.label}</span>
-          <button onClick={undoRemoval} type="button">Rückgängig</button>
+          <button onClick={undoRemoval} type="button">{t("common.undo")}</button>
         </div>
       ) : null}
     </div>
@@ -2130,8 +2132,10 @@ function productTypeLabel(product: GroceryProduct) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
+    <LanguageProvider>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </LanguageProvider>
   </StrictMode>
 );

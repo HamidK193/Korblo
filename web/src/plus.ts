@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 
 // Korblo Plus auf der Website: Preise und Vergleich wie in der App (mobile/src/app/plus.tsx)
 // und in docs/MONETARISIERUNG.md. Abschließen geht erst mit den Store-Apps (RevenueCat);
@@ -64,12 +66,14 @@ export function plusUntilText(until: string | null): string | null {
 }
 
 // Kurzer Satz zum Status, z. B. „Ohne Abo freigeschaltet, gültig bis 31.12.26.“
-export function plusStatusText(status: PlusStatus): string {
-  if (!status.active) return "Du nutzt Korblo kostenlos.";
+export function plusStatusText(status: PlusStatus, language: Language = "de"): string {
+  const t = translator(language);
+  if (!status.active) return t("plus.status.free");
   const until = plusUntilText(status.until);
-  const prefix = status.source === "abo" ? "Abo aktiv" : status.source === "testphase" ? "Testphase: Plus für alle" : "Ohne Abo freigeschaltet";
-  const open = status.source === "testphase" ? "bis auf Weiteres" : "unbefristet";
-  return `${prefix}, ${until ? `gültig bis ${until}` : open}.`;
+  const prefix = t(status.source === "abo" ? "plus.status.subscription" : status.source === "testphase" ? "plus.status.trial" : "plus.status.grant");
+  return until
+    ? t("plus.status.until", { status: prefix, date: until })
+    : t(status.source === "testphase" ? "plus.status.trial.open" : "plus.status.open", { status: prefix });
 }
 
 // Lädt den Status nach jeder Anmeldung; abgemeldet oder bei Fehlern gilt: kein Plus.
