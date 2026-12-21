@@ -15,6 +15,10 @@ on:
         type: string
         required: false
         default: ""
+      warm_simulator:
+        description: "Nur eine UI-Testmethode ausführen. App vorher auf dem Simulator installieren und starten."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ jobs:
   # Schnelle Testschleife ohne Mac: PreisfuchsKit hat keine Abhaengigkeit
   # zu supabase-swift oder Apple-Frameworks und laeuft deshalb auf Linux.
   kit-linux:
+    if: ${{ !inputs.warm_simulator }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -53,6 +58,7 @@ jobs:
         run: bash ios/scripts/ci-annotate.sh "$RUNNER_TEMP/kit-test.log"
 
   app-macos:
+    if: ${{ !inputs.warm_simulator }}
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -204,6 +210,7 @@ jobs:
   app-ui-tests:
     name: iOS UI-Tests (nicht blockierend)
     needs: app-macos
+    if: ${{ !cancelled() && (inputs.warm_simulator || needs.app-macos.result == 'success') }}
     runs-on: xcode-27
     # Der Lauf mit echten Daten allein braucht bis zu 20 Minuten (13.12.2026). Die Tests selbst haben eine eigene
     # Grenze (Schritt unten), damit Bilder und Ergebnisse auch nach einem hängenden Test noch hochgeladen werden.
@@ -302,6 +309,7 @@ jobs:
       # Nur für die Bilder mit echten Daten (LiveScreenshotTests): dieselben öffentlichen Werte wie in der
       # Website und im Store-Build. Alle anderen UI-Tests starten mit `--demo-data` und bleiben davon unberührt.
       - name: Live data for screenshots
+        if: ${{ !inputs.warm_simulator }}
         env:
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -324,6 +332,7 @@ jobs:
         timeout-minutes: 68
         env:
           UI_TESTS: ${{ inputs.ui_tests }}
+          WARM_SIMULATOR: ${{ inputs.warm_simulator }}
         run: |
           set -o pipefail
           selection=(-only-testing:PreisfuchsUITests)
@@ -341,18 +350,47 @@ jobs:
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")
           fi
-          xcodebuild test \
-            -project Preisfuchs.xcodeproj -scheme Preisfuchs \
-            -destination "$SIM_DEST" \
+          build_args=(
+            -project Preisfuchs.xcodeproj -scheme Preisfuchs
+            -destination "$SIM_DEST" -clonedSourcePackagesDirPath .spm
+            LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW"
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          )
+          action=test
+          if [ "$WARM_SIMULATOR" = true ]; then
+            if [[ ! "$UI_TESTS" =~ ^[A-Za-z0-9_]+/[A-Za-z0-9_]+$ ]]; then
+              echo "::error::Für den vorgewärmten Simulator eine einzelne UI-Testmethode angeben"
+              exit 1
+            fi
+            derived_data="$RUNNER_TEMP/ios-ui-tests"
+            build_args+=(-derivedDataPath "$derived_data")
+            xcodebuild build-for-testing "${build_args[@]}" 2>&1 | tee xcodebuild-ui.log
+
+            simulator_id="${SIM_DEST##*,id=}"
+            app="$derived_data/Build/Products/Debug-iphonesimulator/Korblo.app"
+            bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+            xcrun simctl bootstatus "$simulator_id" -b
+            xcrun simctl install "$simulator_id" "$app"
+            launched=$(xcrun simctl launch "$simulator_id" "$bundle_id" \
+              --demo-data --skip-intro --skip-onboarding -AppleLanguages '(de)' -AppleLocale de_DE)
+            app_pid="${launched##*: }"
+            sleep 3
+            if [[ ! "$app_pid" =~ ^[0-9]+$ ]] || ! kill -0 "$app_pid"; then
+              echo "::error::Die installierte App läuft nach dem Simulatorstart nicht"
+              exit 1
+            fi
+            echo "App-Start auf Simulator $simulator_id bestätigt ($launched)"
+            xcrun simctl terminate "$simulator_id" "$bundle_id"
+            action=test-without-building
+            selection+=(-parallel-testing-enabled NO)
+          fi
+          xcodebuild "$action" "${build_args[@]}" \
             "${selection[@]}" \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 600 \
             -maximum-test-execution-time-allowance 1800 \
-            -clonedSourcePackagesDirPath .spm \
             -resultBundlePath UITestResults.xcresult \
-            LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            2>&1 | tee xcodebuild-ui.log
+            2>&1 | tee -a xcodebuild-ui.log
 
       - name: Annotate UI test failures
         if: failure()
