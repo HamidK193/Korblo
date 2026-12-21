@@ -7,6 +7,11 @@
   Sprachwechsel, Neustart und Einkaufsmodus geprüft. Der Plus-Kauf ist in dieser Vorschau deaktiviert.
   [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/50912965821)
   [Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/50902281778)
+- iPhone 1.0.1 (16) ist mit derselben Sprachvorschau in der bestehenden TestFlight-Gruppe
+  „Freunde & Familie“ verfügbar. Apple bestätigt `APPROVED` und `IN_BETA_TESTING`. Die Archivprüfung
+  bestätigt die App-Einladungslinks und den deaktivierten Plus-Kauf.
+  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/50919636735)
+  [Signaturprüfung](https://github.com/HamidK193/Korblo/actions/runs/50912814839)
 
 - Kompakter Korbkopf mit Korbname und Abwärtspfeil links sowie „Teilen“ und „…“ rechts. Der Korbname
   und „Körbe verwalten“ im Profil öffnen dieselbe Übersicht mit eigenen und gemeinsamen Körben,
