@@ -1479,3 +1479,6 @@ button.home-basket-summary { min-height: 44px; }
 .share-choices { display: grid; gap: 16px; margin: 16px 0 12px; }
 .share-choice { display: grid; gap: 6px; }
 .confirm-dialog .share-choice-text { margin: 0; padding-inline: 6px; text-align: center; line-height: 1.45; }
+
+/* Die mitgelieferten Fredoka-Dateien decken Türkisch nicht vollständig ab. */
+:root:lang(tr) { --font-display: system-ui, sans-serif; }

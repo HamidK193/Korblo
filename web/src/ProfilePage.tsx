@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
-import { ArrowLeft, BellRing, BookOpenText, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, Share2, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
+import { ArrowLeft, BellRing, BookOpenText, ChevronRight, Globe2, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, Share2, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
 import { LoginPanel } from "./LoginPanel";
 import { DeleteAccountCard } from "./ProfileLists";
@@ -11,7 +11,6 @@ import { personalDisplayName } from "./cloudLists";
 import type { LinkInviteState } from "./useLinkInvite";
 import { readShareIntent } from "./together";
 import { THEME_OPTIONS, useTheme } from "./theme";
-import { plural } from "./ui";
 import type { CloudBasket } from "./useCloudBasket";
 import { plusStatusText, type PlusStatus } from "./plus";
 import { authPreviewMode, type AuthController } from "./useAccount";
@@ -24,6 +23,9 @@ import { isAllMarkets, type MarketSelection } from "./myMarkets";
 import { MyMarkets } from "./MyMarkets";
 import { ReceiptScanDialog } from "./ReceiptScanDialog";
 import { ActionError } from "./PlusHint";
+import { useLanguage } from "./locales/LanguageProvider";
+import { LANGUAGES, LANGUAGE_NAMES } from "./locales/preferences";
+import { localizeMessage, numberMessage } from "./locales/messages";
 import "./korb-profil.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -40,12 +42,13 @@ function tabFromHash(hash: string): ProfileTab | undefined {
 // PLZ-Feld mit eigenem Entwurf: Erst eine mögliche PLZ (oder ein leeres Feld) gilt, halbe Eingaben
 // laden keine Märkte. Ändert sich die PLZ woanders (Standort-Panel), zieht das Feld nach.
 function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode: (value: string) => void }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState(postcode);
   useEffect(() => setDraft(postcode), [postcode]);
   const hint = postcodeHint(draft);
   return (
     <label className="field">
-      <span className="field-label">Postleitzahl</span>
+      <span className="field-label">{t("location.postcode")}</span>
       <input
         className="text-input"
         value={draft}
@@ -56,7 +59,7 @@ function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode:
         }}
         inputMode="numeric"
         autoComplete="postal-code"
-        placeholder="5 Ziffern"
+        placeholder={t("location.digits")}
         maxLength={5}
         aria-invalid={hint ? true : undefined}
         aria-describedby={hint ? "profile-postcode-hint" : undefined}
@@ -69,16 +72,17 @@ function PostcodeField({ postcode, onPostcode }: { postcode: string; onPostcode:
 }
 
 // Kopf der Unterseiten im Profil: Zurück, Titel, kurze Unterzeile (wie in den Apps).
-export function SubpageHead({ title, subtitle, onBack, backLabel = "Zurück zum Profil", titleId = "profile-title" }: {
+export function SubpageHead({ title, subtitle, onBack, backLabel, titleId = "profile-title" }: {
   title: string;
   subtitle?: ReactNode;
   onBack: () => void;
   backLabel?: string;
   titleId?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="profile-subhead">
-      <button className="round-button" type="button" onClick={onBack} aria-label={backLabel}>
+      <button className="round-button" type="button" onClick={onBack} aria-label={backLabel ?? t("profile.back")}>
         <ArrowLeft size={20} aria-hidden="true" />
       </button>
       <div className="profile-subhead-copy">
@@ -101,6 +105,7 @@ function ProfileRow({ icon, tint, ink, title, detail, badge, onClick, href, chev
   href?: string;
   chevron?: boolean;
 }) {
+  const { t } = useLanguage();
   const inner = (
     <>
       <span className="settings-icon" style={{ background: tint, color: ink }}>{icon}</span>
@@ -108,7 +113,7 @@ function ProfileRow({ icon, tint, ink, title, detail, badge, onClick, href, chev
         <strong>{title}</strong>
         {detail ? <span>{detail}</span> : null}
       </span>
-      {badge ? <span className="tab-badge" aria-label={`${badge} neu`}>{badge}</span> : null}
+      {badge ? <span className="tab-badge" aria-label={t("profile.alerts.badge", { count: badge })}>{badge}</span> : null}
       {chevron ? <ChevronRight size={18} aria-hidden="true" /> : null}
     </>
   );
@@ -126,12 +131,13 @@ function ProfileRow({ icon, tint, ink, title, detail, badge, onClick, href, chev
 // „Korblo weiterempfehlen“ wie in den Apps (Gruppe „Hilfe“, grünes Teilen-Zeichen). Ohne Teilen-Funktion des
 // Browsers wird der Text kopiert; die Zeile meldet das kurz.
 export function RecommendRow() {
+  const { t } = useLanguage();
   const [note, setNote] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   async function recommend() {
     const result = await recommendKorblo();
-    const text = result === "copied" ? "Text kopiert" : result === "failed" ? "Teilen hat nicht geklappt" : null;
+    const text = result === "copied" ? t("profile.link.copied") : result === "failed" ? t("profile.share.failed") : null;
     if (!text) return;
     setNote(text);
     window.clearTimeout(timer.current);
@@ -139,7 +145,7 @@ export function RecommendRow() {
   }
   return (
     <ProfileRow icon={<Share2 size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)"
-      title="Korblo weiterempfehlen" detail={<span role="status" aria-live="polite">{note ?? "Link an Freunde und Familie"}</span>}
+      title={t("profile.recommend")} detail={<span role="status" aria-live="polite">{note ?? t("profile.recommend.detail")}</span>}
       chevron={false} onClick={() => void recommend()} />
   );
 }
@@ -176,6 +182,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     map?: StoreMapData;
   };
 }) {
+  const { t } = useLanguage();
   const { state } = auth;
   const signedIn = state.phase === "signed-in" && state.user;
   // Kurzer Hinweis nach dem Löschen des Kontos (danach ist man abgemeldet).
@@ -238,9 +245,9 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     else window.scrollTo({ top: 0 });
   }
   const listFeedback = listStatus === "opening" ? (
-    <p className="note" role="status">Korb wird geöffnet …</p>
+    <p className="note" role="status">{t("basket.loading")}</p>
   ) : (
-    <ActionError text={listStatus === "failed" ? "Der Korb konnte nicht geöffnet werden. Versuch es erneut." : ""} />
+    <ActionError text={listStatus === "failed" ? t("basket.open.failed") : ""} />
   );
   useEffect(() => {
     if (!linkInvite.groupId) return;
@@ -266,42 +273,42 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           <div className="account-card-head">
             <span className="account-avatar large" aria-hidden="true">{accountInitial(state.user)}</span>
             <div>
-              <h2 className="display-title">{displayName || "Konto"} {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
+              <h2 className="display-title">{displayName || t("auth.account")} {plus.active ? <span className="plus-chip">Plus</span> : null}</h2>
               <p className="muted account-email">{state.user?.email}</p>
             </div>
           </div>
-          <p className="note">Dasselbe Konto wie in der Korblo-App. Deine Körbe sind auf allen Geräten dieselben.</p>
-          {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
+          <p className="note">{t("auth.account.synced")}</p>
+          {state.error ? <p className="form-error" role="alert">{localizeMessage(t, state.error)}</p> : null}
         </>
       ) : (
         <>
           <div className="account-card-head">
             <span className="account-avatar large outline" aria-hidden="true"><UserRound size={26} /></span>
             <div>
-              <h2 className="display-title">{state.phase === "code-sent" ? "Code eingeben" : "Anmelden oder registrieren"}</h2>
-              <p className="muted">Ein Konto für Website und App. Neu hier? Es entsteht bei der ersten Anmeldung.</p>
+              <h2 className="display-title">{state.phase === "code-sent" ? t("auth.code.enter") : t("auth.choose")}</h2>
+              <p className="muted">{t("auth.account.new")}</p>
             </div>
           </div>
           {tab === "groups" && linkInvite.waiting ? (
-            <p className="login-sent invite-pending" role="status">Du wurdest in eine Korblo-Gruppe eingeladen. Nach der Anmeldung trittst du automatisch bei.</p>
+            <p className="login-sent invite-pending" role="status">{t("invite.signin")}</p>
           ) : tab === "groups" ? (
-            <p className="login-sent" role="status">Melde dich an, um Gruppen zu öffnen und Einladungen zu nutzen.</p>
+            <p className="login-sent" role="status">{t("invite.groups.signin")}</p>
           ) : shareIntent ? (
-            <p className="login-sent invite-pending" role="status">Melde dich an, dann kannst du deinen Korb gemeinsam bearbeiten.</p>
+            <p className="login-sent invite-pending" role="status">{t("invite.share.signin")}</p>
           ) : null}
-          {deleted ? <p className="login-sent" role="status">Dein Konto wurde gelöscht. Dein Korb bleibt in diesem Browser.</p> : null}
+          {deleted ? <p className="login-sent" role="status">{t("auth.account.deleted")}</p> : null}
           {state.phase !== "code-sent" ? (
             <p className="account-benefit">
-              Mit Konto hast du deine Körbe auf allen Geräten und teilst sie mit Familie oder Freunden. Preise vergleichen geht auch ohne.
+              {t("auth.account.benefit")}
             </p>
           ) : null}
           {authPreviewMode ? (
-            <p className="preview-note">Vorschau: Es wird keine E-Mail verschickt. Der Code ist 123456.</p>
+            <p className="preview-note">{t("auth.preview")}</p>
           ) : null}
           <LoginPanel auth={auth} />
           <p className="note">
-            Gespeichert werden deine E-Mail-Adresse ({APPLE_BROWSER_LOGIN_READY ? "bei Google oder Apple" : "bei Google"} die dort hinterlegte), ein internes Kennzeichen
-            und deine Körbe. Mehr in der <a href={`${BASE}datenschutz/`}>Datenschutzerklärung</a>.
+            {t("profile.privacy.storage", { provider: APPLE_BROWSER_LOGIN_READY ? "Google / Apple" : "Google" })}{" "}
+            {t("profile.privacy.more.before")}<a href={`${BASE}datenschutz/`} hrefLang="de">{t("profile.privacy.policy")}</a>{t("profile.privacy.more.after")}
           </p>
         </>
       )}
@@ -312,7 +319,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   if (signedIn && alerts && tab === "alerts") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Mitteilungen" subtitle="Preisalarme: Korblo meldet sich, wenn ein Produkt günstiger wird." onBack={back} />
+        <SubpageHead title={t("profile.alerts")} subtitle={t("profile.alerts.tooltip")} onBack={back} />
         <AlertsTab alerts={alerts.controller} plus={plus.active} basicReference={alerts.basicReference} />
       </section>
     );
@@ -320,7 +327,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   if (lists && tab === "lists") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Meine Körbe" onBack={lists.onBackToBasket ?? back} backLabel={lists.onBackToBasket ? "Zurück zum Korb" : undefined} />
+        <SubpageHead title={t("basket.mine")} onBack={lists.onBackToBasket ?? back} backLabel={lists.onBackToBasket ? t("basket.back") : undefined} />
         {listFeedback}
         <ListsTab basket={lists.basket} displayName={displayName} inviteCount={myInvites.invites.length} onOpenList={openList} onOpenGroup={(id) => chooseTab("groups", id)} />
       </section>
@@ -330,22 +337,22 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
         <SubpageHead
-          title="Gruppen & Einladungen"
+          title={t("groups.title")}
           onBack={groupsFromLists ? () => chooseTab("lists") : back}
-          backLabel={groupsFromLists ? "Zurück zur Korbverwaltung" : undefined}
+          backLabel={groupsFromLists ? t("basket.manage.back") : undefined}
         />
         {listFeedback}
         {linkInvite.error ? (
           <div className="surface-card">
-            <ActionError text={linkInvite.error} />
+            <ActionError text={localizeMessage(t, linkInvite.error)} />
             <div className="group-actions">
-              {linkInvite.retry ? <button className="button button-outline" type="button" onClick={linkInvite.retry}>Erneut versuchen</button> : null}
-              <button className="button button-text" type="button" onClick={linkInvite.dismiss}>Schließen</button>
+              {linkInvite.retry ? <button className="button button-outline" type="button" onClick={linkInvite.retry}>{t("common.retry")}</button> : null}
+              <button className="button button-text" type="button" onClick={linkInvite.dismiss}>{t("common.close")}</button>
             </div>
           </div>
         ) : null}
         {signedIn && linkInvite.waiting ? (
-          <p className="surface-card note" role="status">{lists.basket.account ? "Deine Einladung wird geprüft …" : lists.basket.note || "Dein Konto wird geladen …"}</p>
+          <p className="surface-card note" role="status">{lists.basket.account ? t("invite.checking") : lists.basket.note || t("auth.account.loading")}</p>
         ) : signedIn ? <GroupsTab
           basket={lists.basket}
           userId={signedIn.id}
@@ -354,19 +361,22 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           onOpenList={openList}
           initialGroup={openGroup}
           key={openGroup ?? "all"}
-        /> : accountCard}
+        /> : <>
+          {accountCard}
+          <ul className="surface-card settings-list"><LanguageRow /></ul>
+        </>}
       </section>
     );
   }
   if (tab === "location") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Standort" subtitle="Postleitzahl, Umkreis und Märkte in deiner Nähe." onBack={back} />
+        <SubpageHead title={t("profile.location")} subtitle={t("profile.location.detail")} onBack={back} />
         <div className="surface-card">
           <div className="location-fields">
             <PostcodeField postcode={location.postcode} onPostcode={location.onPostcode} />
             <label className="field">
-              <span className="field-label">Umkreis</span>
+              <span className="field-label">{t("location.radius")}</span>
               <select className="text-input" value={location.radiusKm} onChange={(event) => location.onRadius(Number(event.target.value))}>
                 {location.radiusOptions.map((value) => <option key={value} value={value}>{value} km</option>)}
               </select>
@@ -376,7 +386,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
             <div className="profile-store-map"><StoreMapSection {...location.map} /></div>
           ) : null}
           <p className="note">{location.placeLabel ? `${location.placeLabel} · ` : ""}{location.status}</p>
-          <p className="note">Postleitzahl und Umkreis bleiben nur in diesem Browser.</p>
+          <p className="note">{t("profile.location.local")}</p>
         </div>
       </section>
     );
@@ -384,19 +394,19 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   if (tab === "legal") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Rechtliches" onBack={back} />
-        <RowGroup id="profile-legal" title="Rechtliches">
-          <ProfileRow href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Impressum" />
-          <ProfileRow href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" title="Datenschutz" />
+        <SubpageHead title={t("profile.legal")} onBack={back} />
+        <RowGroup id="profile-legal" title={t("profile.legal")}>
+          <ProfileRow href={`${BASE}impressum/`} icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title={t("profile.imprint")} />
+          <ProfileRow href={`${BASE}datenschutz/`} icon={<Scale size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)" title={t("profile.privacy")} />
         </RowGroup>
-        <p className="note center">Die Preis-Rangliste ist nicht käuflich. Werbung ist immer als „Anzeige“ gekennzeichnet.</p>
+        <p className="note center">{t("profile.legal.note")}</p>
       </section>
     );
   }
   if (markets && tab === "markets") {
     return (
       <section className="profile profile-sub" aria-labelledby="profile-title">
-        <SubpageHead title="Meine Märkte" subtitle="Nur diese Märkte zählen bei Preisen und im Korb." onBack={back} />
+        <SubpageHead title={t("profile.markets")} subtitle={t("profile.markets.detail")} onBack={back} />
         <div className="surface-card profile-markets">
           <MyMarkets selection={markets.selection} onChange={markets.onChange} />
         </div>
@@ -405,75 +415,76 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   }
 
   const marketsDetail = markets
-    ? isAllMarkets(markets.selection) ? "Alle Märkte" : `${markets.selection.size} von ${chains.length} Märkten`
+    ? isAllMarkets(markets.selection) ? t("profile.markets.all") : t("profile.markets.selected", { selected: markets.selection.size, total: chains.length })
     : "";
   const alertsDetail = !signedIn
-    ? "Preisalarme nach der Anmeldung"
-    : `${unreadAlerts ? `${plural(unreadAlerts, "neuer Treffer", "neue Treffer")} · ` : ""}${alerts?.controller.alerts?.length
-      ? plural(alerts.controller.alerts.length, "Preisalarm", "Preisalarme")
+    ? t("profile.alerts.signin")
+    : `${unreadAlerts ? `${numberMessage(t, "profile.alerts.new.one", "profile.alerts.new.other", unreadAlerts)} · ` : ""}${alerts?.controller.alerts?.length
+      ? numberMessage(t, "profile.alerts.label.one", "profile.alerts.label.other", alerts.controller.alerts.length)
       : "Preisalarme"}`;
 
   return (
     <section className="profile" aria-labelledby="profile-title">
       <div className="profile-head">
-        <h1 id="profile-title" className="display-title">Profil</h1>
+        <h1 id="profile-title" className="display-title">{t("nav.profile")}</h1>
       </div>
 
       <div className="profile-stack">
         {accountCard}
 
         {/* Gruppen wie im Profil der Android-App: Einkauf, App, Hilfe und (angemeldet) Konto. */}
-        <RowGroup id="profile-shopping" title="Einkauf">
+        <RowGroup id="profile-shopping" title={t("profile.shopping")}>
           {lists ? (
             <ProfileRow icon={<ShoppingBasket size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
-              title="Körbe verwalten" detail={listCount ? plural(listCount, "Korb", "Körbe") : "Eigene und gemeinsame Körbe"} onClick={() => chooseTab("lists")} />
+              title={t("basket.manage")} detail={listCount ? numberMessage(t, "basket.count.one", "basket.count.other", listCount) : t("basket.own.shared")} onClick={() => chooseTab("lists")} />
           ) : null}
           {signedIn && lists ? (
             <ProfileRow icon={<Users size={18} aria-hidden="true" />} tint="var(--tint-lavender)" ink="var(--ink-lavender)"
-              title="Gruppen & Einladungen"
-              detail={myInvites.invites.length ? plural(myInvites.invites.length, "neue Einladung", "neue Einladungen") : plural(groupCount, "Gruppe", "Gruppen")}
+              title={t("groups.title")}
+              detail={myInvites.invites.length ? numberMessage(t, "groups.invites.new.one", "groups.invites.new.other", myInvites.invites.length) : numberMessage(t, "groups.count.one", "groups.count.other", groupCount)}
               badge={myInvites.invites.length} onClick={() => chooseTab("groups")} />
           ) : null}
           <ProfileRow icon={<MapPin size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)"
-            title="Standort" detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : "Ganz Deutschland · PLZ wählen"} onClick={() => chooseTab("location")} />
+            title={t("profile.location")} detail={location.placeLabel ? `${location.placeLabel} · ${location.radiusKm} km` : t("profile.location.anywhere")} onClick={() => chooseTab("location")} />
           {markets ? (
             <ProfileRow icon={<Store size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)"
-              title="Meine Märkte" detail={marketsDetail} onClick={() => chooseTab("markets")} />
+              title={t("profile.markets")} detail={marketsDetail} onClick={() => chooseTab("markets")} />
           ) : null}
           {alerts ? (
             <ProfileRow icon={<BellRing size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)"
-              title="Mitteilungen" detail={alertsDetail} badge={signedIn ? unreadAlerts : 0}
+              title={t("profile.alerts")} detail={alertsDetail} badge={signedIn ? unreadAlerts : 0}
               onClick={signedIn ? () => chooseTab("alerts") : showAccount} />
           ) : null}
           <ProfileRow icon={<ReceiptText size={18} aria-hidden="true" />} tint="var(--tint-butter)" ink="var(--accent-text)"
-            title="Preis melden" detail="Kassenbon scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
+            title={t("profile.report")} detail={t("profile.report.detail")} onClick={() => setScanning(true)} />
         </RowGroup>
 
         <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
 
         <RowGroup id="profile-app" title="App">
+          <LanguageRow />
           <ThemeRow />
-          <ProfileRow href={`${import.meta.env.BASE_URL}datenquellen/`} icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title="Datenquellen" detail="Herkunft der Preise und Lizenzen" />
-          <ProfileRow icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title="Rechtliches" detail="Impressum und Datenschutz" onClick={() => chooseTab("legal")} />
+          <ProfileRow href={`${import.meta.env.BASE_URL}datenquellen/`} icon={<Database size={18} aria-hidden="true" />} tint="var(--tint-mint)" ink="var(--green)" title={t("profile.sources")} detail={t("profile.sources.detail")} />
+          <ProfileRow icon={<FileText size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)" title={t("profile.legal")} detail={t("profile.legal.detail")} onClick={() => chooseTab("legal")} />
         </RowGroup>
 
-        <RowGroup id="profile-help" title="Hilfe">
-          <ProfileRow href={BASE} icon={<BookOpenText size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)" title="Einführung ansehen" detail="So funktioniert Korblo" />
-          <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title="Hilfe & Feedback" detail="Fragen, Fehler, Wünsche: support@korblo.de" />
+        <RowGroup id="profile-help" title={t("profile.help")}>
+          <ProfileRow href={BASE} icon={<BookOpenText size={18} aria-hidden="true" />} tint="var(--tint-peach)" ink="var(--accent-text)" title={t("profile.intro")} detail={t("profile.about")} />
+          <ProfileRow href={`${BASE}support/`} icon={<CircleHelp size={18} aria-hidden="true" />} tint="var(--tint-sky)" ink="var(--ink-sky)" title={t("profile.feedback")} detail={t("profile.feedback.detail")} />
           <RecommendRow />
         </RowGroup>
 
         {signedIn ? (
           <>
-            <RowGroup id="profile-account" title="Konto">
+            <RowGroup id="profile-account" title={t("auth.account")}>
               <ProfileRow icon={<LogOut size={18} aria-hidden="true" />} tint="var(--tint-tile)" ink="var(--muted)"
-                title={state.pending === "sign-out" ? "Wird abgemeldet …" : "Abmelden"} chevron={false}
+                title={state.pending === "sign-out" ? t("auth.signingout") : t("auth.signout")} chevron={false}
                 onClick={state.pending === "sign-out" ? undefined : () => void auth.signOut()} />
             </RowGroup>
             <DeleteAccountCard auth={{ ...auth, deleteAccount }} />
           </>
         ) : null}
-        <p className="note center">Preise sind Beobachtungen, keine garantierten Marktpreise. Die Preis-Rangliste ist nicht käuflich.</p>
+        <p className="note center">{t("profile.price.note")}</p>
       </div>
       {scanning ? <ReceiptScanDialog auth={auth} onClose={() => setScanning(false)} /> : null}
     </section>
@@ -482,18 +493,19 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
 
 // Plus im Profil: Status (aktiv, bis wann) oder der Weg zum Upgrade mit Preis.
 function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: boolean; onOpen: () => void }) {
+  const { t, language } = useLanguage();
   return (
     <button className={plus.active ? "surface-card plus-card active" : "surface-card plus-card"} type="button" onClick={onOpen}>
       <span className="settings-icon plus-icon"><Sparkles size={18} aria-hidden="true" /></span>
       <span className="settings-copy">
-        <strong>Korblo Plus {plus.active ? <span className="plus-chip">Aktiv</span> : null}</strong>
+        <strong>Korblo Plus {plus.active ? <span className="plus-chip">{t("common.active")}</span> : null}</strong>
         <span>
           {plus.active
-            ? plusStatusText(plus)
-            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.`}
+            ? plusStatusText(plus, language)
+            : `${signedIn ? `${t("plus.profile.free")} ` : ""}${t("plus.profile.benefits")}`}
         </span>
       </span>
-      <span className="plus-card-action">{plus.active ? "Details" : "Upgrade ansehen"}</span>
+      <span className="plus-card-action">{plus.active ? t("common.details") : t("plus.open")}</span>
       <ChevronRight size={18} aria-hidden="true" />
     </button>
   );
@@ -501,14 +513,15 @@ function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: bool
 
 // Darstellung als Zeile mit Umschalter: Automatisch, Hell, Dunkel (nur in diesem Browser gespeichert).
 function ThemeRow() {
+  const { t } = useLanguage();
   const theme = useTheme();
   return (
     <li className="profile-theme">
       <div className="settings-row static">
         <span className="settings-icon" style={{ background: "var(--tint-lavender)", color: "var(--ink-lavender)" }}><Moon size={18} aria-hidden="true" /></span>
         <span className="settings-copy">
-          <strong id="theme-title">Darstellung</strong>
-          <span>„Automatisch“ folgt deinem Gerät.</span>
+          <strong id="theme-title">{t("theme.title")}</strong>
+          <span>{t("theme.description")}</span>
         </span>
       </div>
       <div className="segmented" role="radiogroup" aria-labelledby="theme-title">
@@ -521,10 +534,43 @@ function ThemeRow() {
             className={theme.choice === option.value ? "active" : undefined}
             onClick={() => theme.setChoice(option.value)}
           >
-            {option.label}
+            {t(`theme.${option.value}`)}
           </button>
         ))}
       </div>
+    </li>
+  );
+}
+
+function LanguageRow() {
+  const { choice, language, setChoice, t } = useLanguage();
+  return (
+    <li>
+      <details className="profile-language">
+        <summary className="settings-row profile-row">
+          <span className="settings-icon" style={{ background: "var(--tint-lavender)", color: "var(--ink-lavender)" }}>
+            <Globe2 size={18} aria-hidden="true" />
+          </span>
+          <span className="settings-copy">
+            <strong>{t("language.title")}</strong>
+            <span>{choice === "system" ? t("language.system.detail", { language: LANGUAGE_NAMES[language] }) : LANGUAGE_NAMES[choice]}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </summary>
+        <fieldset className="language-options">
+          <legend className="sr-only">{t("profile.language.open")}</legend>
+          <label>
+            <input type="radio" name="korblo-language" checked={choice === "system"} onChange={() => setChoice("system")} />
+            {t("language.system")}
+          </label>
+          {LANGUAGES.map((option) => (
+            <label key={option}>
+              <input type="radio" name="korblo-language" checked={choice === option} onChange={() => setChoice(option)} />
+              <span lang={option}>{LANGUAGE_NAMES[option]}</span>
+            </label>
+          ))}
+        </fieldset>
+      </details>
     </li>
   );
 }
