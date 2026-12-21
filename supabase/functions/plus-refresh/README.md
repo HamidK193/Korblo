@@ -49,11 +49,28 @@ Ablaufdatum. Ein erfolgreicher Abgleich ohne aktives Store-Abo entfernt die
 gespeicherte Berechtigung. Der Webhook liefert bei einer Störung eine
 Fehlerantwort für RevenueCats Wiederholungsversuch.
 
+### Kaufanzeige einschalten
+
+Die App liest nach Anmeldung die Funktion `plus_purchase_enabled()`. Bei
+`false` oder einem Fehler blendet sie die Kaufoptionen aus. Bei `true` zeigt
+sie den Kauf erst mit funktionierender SDK-Konfiguration und geladenem
+Store-Angebot an. Die Einstellung steuert die Anzeige der Kaufoptionen.
+Bereits bestätigte Abos werden weiter ausgewertet und abgeglichen.
+
+Die Einstellung startet mit `false`. Erst nach Konfiguration der Apps, der
+RevenueCat-Produkte, des Store-Reviews und des Webhooks sowie nach Abnahme
+des Kaufdialogs kann der Betreiber die Spalte `purchases_enabled` der Zeile
+`id = true` in `public.plus_open_phase` mit Admin-Zugriff einschalten. Der
+Schalter `enabled` steuert weiterhin die kostenlose Testphase. Soll die
+Plattform selbst keine Bestellungen mehr annehmen, muss zusätzlich die
+Verfügbarkeit des Produkts im Store geändert werden.
+
 ## Abnahme
 
 - `deno test supabase/functions/_shared/plus-store.test.ts` prüft die HTTP-
   Verarbeitung mit simulierten Store-Antworten. Die SQL-Abnahme erfolgt mit
-  `supabase/tests/plus_store_entitlements.test.sql` gegen eine Testdatenbank
+  `supabase/tests/plus_store_entitlements.test.sql` und
+  `supabase/tests/plus_purchase_enabled.test.sql` gegen eine Testdatenbank
   mit eingespielten Migrationen.
 - Auf einem signierten Sandbox-Testgerät Anmeldung, korrekte Konto-ID, den
   Kaufdialog, Abbruch, Abschluss und Wiederherstellung im Store sowie im
