@@ -103,12 +103,13 @@ Sprachwechsel im bestehenden Navigator. Türkische Überschriften nutzen die Sys
 
 Die Vorschau umfasst Tab-Namen, Einführung und Standortabfrage, zentrale Such- und Angebotszustände,
 den Korbkopf und die Korbübersicht, Gruppen und Einladungen, Anmeldung, Konto, Profil und Hilfe.
-Dazu kommen Produktdetails, Preisalarme im Konto und auf dem Gerät, die Mitteilungseinstellungen,
-die Plus-Übersicht und der Belegscan einschließlich Prüfung und bekannter Serverfehler.
+Dazu kommen Korbplanung und Einkaufsmodus bis zum Abschluss, Kategorie- und Marktansichten,
+Produktdetails, Preisalarme im Konto und auf dem Gerät, die Mitteilungseinstellungen, die
+Plus-Übersicht und der Belegscan einschließlich Prüfung und bekannter Serverfehler.
 
-Deutsch ist noch auf der Startseite im Detail, in Kategorie- und Marktansichten, in Korbplanung
-und Einkaufsmodus sowie in Scanner, Preismeldung und Korrektur sichtbar. Gespeicherte Meldungen im
-Eingang und die Texte von Push-Mitteilungen können weiterhin Deutsch enthalten. Unterkategorien,
+Deutsch ist noch in Startdetails, einzelnen Kartenhinweisen, in Teilen der Korbfreigabe sowie
+in Scanner, Preismeldung und Korrektur sichtbar. Gespeicherte Meldungen im Eingang und die Texte
+von Push-Mitteilungen können weiterhin Deutsch enthalten. Unterkategorien,
 Produkttypen, Einheiten und Suchaliase brauchen den gemeinsamen Katalogabgleich. Artikelbezeichnungen,
 Zutaten, OCR-Text und offizielle Rechtstexte erscheinen in ihrer jeweiligen Originalsprache.
 Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge und selbst vergebene Namen behalten ihre Formate.

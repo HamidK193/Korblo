@@ -1,8 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import StoreDetailScreen from '@/app/markt/[id]';
 import type { Product } from '@/data/products';
+import { LANGUAGE_STORAGE_KEY, LanguageProvider } from '@/i18n/language';
 
 // Synthetische Testdaten: ein Artikel mit Rewe-Preis im Korb.
 const mockProduct: Product = {
@@ -56,4 +58,13 @@ test('opening hours with two periods may wrap next to the weekday', async () => 
   } finally {
     delete mockStore.openingHours;
   }
+});
+
+test('Turkish market detail keeps the chain, nearby address and original price', async () => {
+  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'tr');
+  await render(<LanguageProvider enabled><StoreDetailScreen /></LanguageProvider>);
+  expect(await screen.findByText('Rewe marketinde gözlemlenenler')).toBeOnTheScreen();
+  expect(screen.getByText('En yakın şube: TEST 1')).toBeOnTheScreen();
+  expect(screen.getAllByText('2,29 €').length).toBeGreaterThan(0);
+  expect(screen.getByRole('button', { name: /^Bu markette sepetin: .*Marketleri karşılaştır$/ })).toBeOnTheScreen();
 });

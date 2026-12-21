@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import type { Translate } from '@/i18n/catalog';
 import { useLanguage } from '@/i18n/language';
 
 import { SharedWith } from '@/components/shared-basket';
@@ -16,11 +17,11 @@ import { usePlus } from '@/state/plus-state';
 export const HOME_SAVED_BASKETS = 2;
 
 // „Am günstigsten bei Lidl“, „Die meisten Artikel bei Rewe“, „Auf zwei Märkte aufgeteilt: Lidl + Aldi“.
-function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => string): string {
+function planLine(plan: ListPlan, nameOf: (id: ListPlan['storeIds'][number]) => string, t: Translate): string {
   const names = plan.storeIds.map(nameOf).join(' + ');
-  const headline = planHeadline(plan);
+  const headline = planHeadline(plan, t);
   if (plan.mode === 'split' || plan.pricePerItem || plan.choice.kind === 'store') return `${headline}: ${names}`;
-  return plan.complete ? `${headline} bei ${names}` : `${headline} ${names}`;
+  return plan.complete ? t('basket.bestAt', { lead: headline, stores: names }) : `${headline} ${names}`;
 }
 
 // „Dein Korb“ auf Start: der aktuelle Korb mit dem günstigsten Laden und dem Hauptknopf „Einkaufen“, darunter bis zu
@@ -47,14 +48,14 @@ function CurrentBasket() {
   const { plan, loading } = useListPlan();
   const count = t(cart.length === 1 ? 'common.item' : 'common.items', { count: cart.length });
   const priced = !loading && plan && plan.storeIds.length > 0;
-  const partial = priced ? partialTotalLabel(plan) : undefined;
-  const line = loading ? t('basket.loadingPrices') : priced ? planLine(plan, (id) => getStore(id).name) : t('basket.pricesMissing');
+  const partial = priced ? partialTotalLabel(plan, t) : undefined;
+  const line = loading ? t('basket.loadingPrices') : priced ? planLine(plan, (id) => getStore(id).name, t) : t('basket.pricesMissing');
   return (
     <Card style={{ gap: Spacing.three }}>
       <Pressable
         onPress={() => router.navigate('/warenkorb')}
         accessibilityRole="button"
-        accessibilityLabel={`${t('basket.yours')}, ${count}. ${line}${priced ? `, ca. ${formatEuro(plan.total)}` : ''}${partial ? `, ${partial}` : ''}`}
+        accessibilityLabel={`${t('basket.yours')}, ${count}. ${line}${priced ? `, ${t('basket.approx', { price: formatEuro(plan.total) })}` : ''}${partial ? `, ${partial}` : ''}`}
         accessibilityHint={t('basket.openHome')}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: Spacing.three, opacity: pressed ? 0.7 : 1 })}>
         {priced && plan.storeIds.length === 1 ? (
@@ -99,9 +100,9 @@ function SavedBasket({ list }: { list: ShoppingList }) {
   const { products, loading } = usePricedProducts(list.lines.map((line) => line.productId));
   const plan = planForList(list.lines, products, activeStoreIds, planChoices?.[list.id], { threeMarkets: plus });
   const priced = !loading && plan && plan.storeIds.length > 0;
-  const partial = priced ? partialTotalLabel(plan) : undefined;
+  const partial = priced ? partialTotalLabel(plan, t) : undefined;
   const line = loading ? t('basket.loadingPrices') : priced
-    ? `${planLine(plan, (id) => getStore(id).name)} · ${formatEuro(plan.total)}` : 'Noch keine Preise';
+    ? `${planLine(plan, (id) => getStore(id).name, t)} · ${formatEuro(plan.total)}` : t('basket.noPrices');
   return (
     <Pressable
       onPress={() => {

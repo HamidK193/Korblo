@@ -332,17 +332,34 @@ def check_language_preview(out: Path) -> list[str]:
     if not tap_text("English") or not ps.find("Language", exact=True, lowest=False):
         return ["Sprachvorschau: Englisch wird nicht angezeigt"]
     shot(out, "sprache-englisch")
+    failures = []
+    for path, name, expected in (
+        ("marktvergleich", "sprache-englisch-marktvergleich", "Where is your basket cheapest?"),
+        ("einkaufsmodus", "sprache-englisch-einkaufen", "of 4 done"),
+        ("kategorie/obst-gemuese", "sprache-englisch-kategorie", "Fruit & vegetables"),
+    ):
+        deeplink(path)
+        shot(out, name)
+        if not any(expected in label for label in labels(out, name)):
+            failures.append(f"Sprachvorschau: {path} zeigt {expected!r} nicht")
+
+    deeplink("einstellungen/sprache")
     if not tap_text("Türkçe") or not ps.find("Dil", exact=True, lowest=False):
-        return ["Sprachvorschau: Türkisch wird nicht angezeigt"]
+        return failures + ["Sprachvorschau: Türkisch wird nicht angezeigt"]
     shot(out, "sprache-tuerkisch")
+    deeplink("markt/lidl")
+    shot(out, "sprache-tuerkisch-markt")
+    if "Lidl marketinde gözlemlenenler" not in labels(out, "sprache-tuerkisch-markt"):
+        failures.append("Sprachvorschau: der Markt zeigt keine türkische Überschrift")
+
     ps.restart_app()
     deeplink("einstellungen/sprache")
     if not ps.find("Sistem", exact=True, lowest=False):
-        return ["Sprachvorschau: Türkisch fehlt nach dem Neustart"]
+        return failures + ["Sprachvorschau: Türkisch fehlt nach dem Neustart"]
     if not tap_text("Sistem") or not ps.find("Sprache", exact=True, lowest=False):
-        return ["Sprachvorschau: Systemwahl fällt nicht auf Deutsch zurück"]
+        return failures + ["Sprachvorschau: Systemwahl liefert kein Deutsch"]
     shot(out, "sprache-system")
-    return []
+    return failures
 
 
 def main() -> int:
