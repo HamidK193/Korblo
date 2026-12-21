@@ -32,7 +32,9 @@ struct LanguagePreferenceTests {
         #expect(AppLanguage.en.receiptError(.invalidField("items.2")) == "Please check item 2.")
     }
 
-    @Test func localizedAlarmAndOfferKeepAmountsNamesAndDates() throws {
+    @Test
+    @MainActor
+    func localizedAlarmAndOfferKeepAmountsNamesAndDates() throws {
         let day = try #require(LocalDate(string: "2026-12-03"))
         let target = try #require(Decimal(string: "1.49"))
         let alert = PriceAlert(id: UUID(), itemID: "milk", itemName: "Milch", maxPrice: target)
