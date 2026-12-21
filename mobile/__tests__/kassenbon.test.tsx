@@ -107,7 +107,7 @@ test('photo → lines on the device → preview → review → submit → thanks
       retailerId: 'lidl', storeId: mockStoreUuid, purchasedOn: iso,
       items: [expect.objectContaining({ articleId: ARTICLE })],
     }),
-    mockSession, { supabase: null },
+    mockSession, { supabase: null, t: expect.any(Function) },
   );
   expect(await screen.findByText('Danke! Wir prüfen deinen Bon. Die Preise erscheinen nach der Prüfung.')).toBeVisible();
 });
@@ -144,7 +144,7 @@ test('Netto Marken-Discount on the receipt: the company is preselected and sent 
   expect(screen.queryByText('Netto (Stavenhagen)')).not.toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Bon senden'));
   expect(submitReceipt).toHaveBeenCalledWith(
-    expect.objectContaining({ retailerId: 'netto_md', storeId: NETTO_MD_STORE }), mockSession, { supabase: null },
+    expect.objectContaining({ retailerId: 'netto_md', storeId: NETTO_MD_STORE }), mockSession, { supabase: null, t: expect.any(Function) },
   );
 });
 
@@ -158,7 +158,7 @@ test('a bare Netto asks which one and blocks sending until answered', async () =
   expect(screen.queryByText('Bitte wähle aus, welcher Netto es war.')).not.toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Bon senden'));
   expect(submitReceipt).toHaveBeenCalledWith(
-    expect.objectContaining({ retailerId: 'netto_dansk', storeId: NETTO_DANSK_STORE }), mockSession, { supabase: null },
+    expect.objectContaining({ retailerId: 'netto_dansk', storeId: NETTO_DANSK_STORE }), mockSession, { supabase: null, t: expect.any(Function) },
   );
 });
 
@@ -168,7 +168,7 @@ test('a bare Netto: choosing a store decides the company', async () => {
   expect(screen.getByRole('radio', { name: 'Netto Marken-Discount', selected: true })).toBeVisible();
   await fireEvent.press(screen.getByText('Bon senden'));
   expect(submitReceipt).toHaveBeenCalledWith(
-    expect.objectContaining({ retailerId: 'netto_md', storeId: NETTO_MD_STORE }), mockSession, { supabase: null },
+    expect.objectContaining({ retailerId: 'netto_md', storeId: NETTO_MD_STORE }), mockSession, { supabase: null, t: expect.any(Function) },
   );
 });
 

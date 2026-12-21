@@ -12,7 +12,6 @@ import {
   type HouseholdLimit,
 } from '@/lib/family';
 import {
-  ALERT_ERROR_TEXT,
   alertErrorKind,
   alertErrorText,
   alertGoalText,
@@ -93,7 +92,7 @@ describe('price alerts: texts', () => {
     expect(alertErrorText({ message: 'not authenticated' })).toBe('Bitte melde dich an, um Preisalarme zu nutzen.');
     expect(alertErrorKind(new TypeError('Network request failed'))).toBe('network');
     expect(alertErrorKind({ message: 'TypeError: Failed to fetch' })).toBe('network');
-    expect(alertErrorText(new Error('irgendwas'))).toBe(ALERT_ERROR_TEXT.unknown);
+    expect(alertErrorText(new Error('irgendwas'))).toBe('Das hat nicht geklappt. Versuch es gleich noch einmal.');
   });
 });
 
