@@ -1,3 +1,5 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage } from "./locales/messages";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, LoaderCircle, LocateFixed, MapPin, MapPinX, X } from "lucide-react";
 import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
@@ -25,6 +27,7 @@ type LocateState = { phase: "idle" } | { phase: "locating" } | { phase: "error";
 
 // Standort oben in der Kopfzeile: ein Knopf mit PLZ, Ort und Umkreis; Änderungen in einem kleinen Panel.
 export function LocationPicker(props: LocationPickerProps) {
+  const { t } = useLanguage();
   const { postcode, onPostcode, radiusKm, onRadius, radiusOptions, placeLabel, loading, status, error = "", open, onOpenChange, map } = props;
   const [draft, setDraft] = useState(postcode);
   const [locate, setLocate] = useState<LocateState>({ phase: "idle" });
@@ -82,8 +85,8 @@ export function LocationPicker(props: LocationPickerProps) {
       (error) => setLocate({
         phase: "error",
         message: error.code === error.PERMISSION_DENIED
-          ? "Standortfreigabe abgelehnt – gib einfach deine PLZ ein."
-          : "Standort nicht verfügbar – gib einfach deine PLZ ein."
+          ? t("location.device.denied")
+          : t("location.device.unavailable")
       }),
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 10 * 60_000 }
     );
@@ -117,8 +120,8 @@ export function LocationPicker(props: LocationPickerProps) {
         aria-expanded={open}
         aria-controls="location-panel"
         aria-label={hasPostcode
-          ? `Standort: ${postcode}${placeLabel ? ` ${placeLabel}` : ""}, Umkreis ${radiusKm} km${failed ? `. ${error}` : ""}. Ändern`
-          : "Standort wählen"}
+          ? `${t("location.change", { place: [postcode, placeLabel].filter(Boolean).join(" "), radius: radiusKm })}${failed ? `. ${error}` : ""}`
+          : t("location.choose")}
         onClick={() => onOpenChange(!open)}
       >
         {failed ? <MapPinX size={18} aria-hidden="true" /> : <MapPin size={18} aria-hidden="true" />}
@@ -128,7 +131,7 @@ export function LocationPicker(props: LocationPickerProps) {
             {placeLabel ? <span className="location-city">{placeLabel}</span> : null}
             <span className="location-radius">{radiusKm} km</span>
           </>
-        ) : <span>PLZ wählen</span>}
+        ) : <span>{t("location.choose.postcode")}</span>}
         <ChevronDown size={16} aria-hidden="true" className="location-chevron" />
       </button>
 
@@ -137,13 +140,13 @@ export function LocationPicker(props: LocationPickerProps) {
           <div className="location-backdrop" aria-hidden="true" onClick={close} />
           <div className="location-panel" id="location-panel" role="dialog" aria-labelledby="location-panel-title">
             <div className="location-panel-head">
-              <h2 id="location-panel-title">Wo kaufst du ein?</h2>
-              <button type="button" className="icon-button" aria-label="Schließen" onClick={close}>
+              <h2 id="location-panel-title">{t("location.title")}</h2>
+              <button type="button" className="icon-button" aria-label={t("common.close")} onClick={close}>
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            <label className="location-field-label" htmlFor="location-postcode">Postleitzahl</label>
+            <label className="location-field-label" htmlFor="location-postcode">{t("location.postcode")}</label>
             <div className="location-field">
               <input
                 id="location-postcode"
@@ -152,7 +155,7 @@ export function LocationPicker(props: LocationPickerProps) {
                 name="korblo-plz"
                 inputMode="numeric"
                 pattern="\d{5}"
-                placeholder="z. B. 10115"
+                placeholder={t("location.placeholder")}
                 value={draft}
                 aria-invalid={hint ? true : undefined}
                 aria-describedby={hint ? "location-postcode-hint" : undefined}
@@ -163,13 +166,13 @@ export function LocationPicker(props: LocationPickerProps) {
                 }}
               />
               <span className="location-field-place" aria-live="polite">
-                {draftApplied && loading ? <LoaderCircle size={16} className="spin" aria-label="Ort wird gesucht" /> : null}
+                {draftApplied && loading ? <LoaderCircle size={16} className="spin" aria-label={t("location.loading")} /> : null}
                 {draftApplied && !loading && placeLabel ? <><Check size={16} aria-hidden="true" /> {placeLabel}</> : null}
               </span>
             </div>
 
             {hint ? (
-              <p id="location-postcode-hint" className={draft.length === 5 ? "location-error" : "location-hint"} role={draft.length === 5 ? "alert" : undefined}>{hint}</p>
+              <p id="location-postcode-hint" className={draft.length === 5 ? "location-error" : "location-hint"} role={draft.length === 5 ? "alert" : undefined}>{draft.length === 5 ? t("location.postcode.invalid", { postcode: draft }) : t("location.postcode.length")}</p>
             ) : null}
 
             {canLocate ? (
@@ -177,13 +180,13 @@ export function LocationPicker(props: LocationPickerProps) {
                 {locate.phase === "locating"
                   ? <LoaderCircle size={18} className="spin" aria-hidden="true" />
                   : <LocateFixed size={18} aria-hidden="true" />}
-                {locate.phase === "locating" ? "Standort wird ermittelt …" : "Meinen Standort verwenden"}
+                {locate.phase === "locating" ? t("location.device.loading") : t("location.device")}
               </button>
             ) : null}
-            {locate.phase === "error" ? <p className="location-error" role="alert">{locate.message}</p> : null}
+            {locate.phase === "error" ? <p className="location-error" role="alert">{localizeMessage(t, locate.message)}</p> : null}
 
             <fieldset className="location-radius-group">
-              <legend className="location-field-label">Umkreis</legend>
+              <legend className="location-field-label">{t("location.radius")}</legend>
               <div className="segmented">
                 {radiusOptions.map((value) => (
                   <button
@@ -203,11 +206,11 @@ export function LocationPicker(props: LocationPickerProps) {
 
             {!shownMap || loading ? (
               <p className={failed ? "location-panel-status location-error" : "location-panel-status"} role="status">
-                {hasPostcode ? status : "Ohne PLZ zählen die Preise aller Märkte."}
+                {hasPostcode ? status : t("location.postcode.all")}
               </p>
             ) : null}
 
-            <button type="button" className="location-done" onClick={close}>Fertig</button>
+            <button type="button" className="location-done" onClick={close}>{t("location.done")}</button>
           </div>
         </>
       ) : null}

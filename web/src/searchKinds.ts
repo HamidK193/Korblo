@@ -1,43 +1,53 @@
 import type { GroceryProduct } from "./data";
+import { translator, type Translate } from "./locales/messages";
 
-type SearchKind = { label: string; term: string };
+const terms = {
+  cat_wet: "Katzen-Nassfutter",
+  cat_dry: "Katzen-Trockenfutter",
+  cat_snack: "Katzensnacks",
+  cat_supplement: "Katzen-Ergänzungsfutter",
+  water_still: "Stilles Wasser",
+  water_medium: "Wasser Medium",
+  water_sparkling: "Spritziges Wasser",
+  water_flavoured: "Wasser mit Geschmack",
+  chocolate_tablet: "Tafelschokolade",
+  chocolate_praline: "Pralinen",
+  chocolate_bar: "Schokoriegel"
+} as const;
 
-const kinds = new Map<string, SearchKind>([
-  ["cat_wet", { label: "Nassfutter", term: "Katzen-Nassfutter" }],
-  ["cat_dry", { label: "Trockenfutter", term: "Katzen-Trockenfutter" }],
-  ["cat_snack", { label: "Katzensnack", term: "Katzensnacks" }],
-  ["cat_supplement", { label: "Ergänzungsfutter", term: "Katzen-Ergänzungsfutter" }],
-  ["water_still", { label: "Still", term: "Stilles Wasser" }],
-  ["water_medium", { label: "Medium", term: "Wasser Medium" }],
-  ["water_sparkling", { label: "Sprudel", term: "Spritziges Wasser" }],
-  ["water_flavoured", { label: "Mit Geschmack", term: "Wasser mit Geschmack" }],
-  ["chocolate_tablet", { label: "Tafelschokolade", term: "Tafelschokolade" }],
-  ["chocolate_praline", { label: "Pralinen", term: "Pralinen" }],
-  ["chocolate_bar", { label: "Schokoriegel", term: "Schokoriegel" }]
-]);
+type SearchKind = keyof typeof terms;
 
 const broadSearchKinds = new Map([
   ["katzenfutter", "cat_"],
+  ["cat food", "cat_"],
+  ["kedi mamasi", "cat_"],
   ["wasser", "water_"],
+  ["water", "water_"],
+  ["su", "water_"],
   ["schokolade", "chocolate_"],
-  ["schokolade & riegel", "chocolate_"]
+  ["schokolade & riegel", "chocolate_"],
+  ["chocolate", "chocolate_"],
+  ["çikolata", "chocolate_"],
+  ["cikolata", "chocolate_"]
 ]);
 
-export function searchKindLabel(kind: string | null | undefined) {
-  return kind ? kinds.get(kind)?.label : undefined;
+function isSearchKind(kind: string): kind is SearchKind {
+  return Object.hasOwn(terms, kind);
 }
 
-export function searchKindSuggestions(query: string, shown: readonly Pick<GroceryProduct, "searchKind">[]) {
-  const normal = query.trim().toLocaleLowerCase("de-DE").replace(/\s*&\s*/g, " & ").replace(/\s+/g, " ");
+export function searchKindLabel(kind: string | null | undefined, t: Translate = translator("de")) {
+  return kind && isSearchKind(kind) ? t(`search.kind.${kind}`) : undefined;
+}
+
+export function searchKindSuggestions(query: string, shown: readonly Pick<GroceryProduct, "searchKind">[], t: Translate = translator("de")) {
+  const normal = query.normalize("NFKC").trim().toLowerCase().replace(/i\u0307|ı/g, "i").replace(/\s*&\s*/g, " & ").replace(/\s+/g, " ");
   const prefix = broadSearchKinds.get(normal);
   if (!prefix) return [];
 
   const suggestions = new Set<SearchKind>();
   for (const { searchKind } of shown) {
-    if (!searchKind?.startsWith(prefix)) continue;
-    const known = kinds.get(searchKind);
-    if (known) suggestions.add(known);
+    if (searchKind?.startsWith(prefix) && isSearchKind(searchKind)) suggestions.add(searchKind);
     if (suggestions.size === 3) break;
   }
-  return [...suggestions];
+  return [...suggestions].map((kind) => ({ label: t(`search.kind.${kind}`), term: terms[kind] }));
 }

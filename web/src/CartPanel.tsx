@@ -1,10 +1,11 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { translator, type Translate } from "./locales/messages";
 import type { ReactNode } from "react";
 import "./korb-profil.css";
 import type { CartLine } from "./comparison";
 import { chainName } from "./chains";
 import type { ListPlan, PlanChoice } from "./listPlan";
 import { AnswerCard, ListNote, PlanLines, SplitTip } from "./ListPlanView";
-import { plural } from "./ui";
 
 export { distanceLabel } from "./ListPlanView";
 
@@ -28,8 +29,8 @@ import { basketCountText } from "./basketText";
 export { basketCountText };
 
 // „Einkaufen bei Lidl“ bzw. „Einkaufen in 2 Märkten“ (mit Plus auch „in 3 Märkten“).
-export function startLabel(plan: ListPlan) {
-  return plan.mode === "split" ? `Einkaufen in ${plan.storeIds.length} Märkten` : `Einkaufen bei ${plan.storeIds.map(chainName).join(" + ")}`;
+export function startLabel(plan: ListPlan, t: Translate = translator("de")) {
+  return plan.mode === "split" ? t("basket.shop.stores", { count: plan.storeIds.length }) : t("basket.shop.at", { names: plan.storeIds.map(chainName).join(" + ") });
 }
 
 // Angemeldet: Auswahl des Korbs, Artikel aus der App und Kennzeichen für Artikel nur in diesem Browser.
@@ -50,13 +51,14 @@ export function CartPanel({ model, onQuantity, onRemove, onCheckout, list }: {
   onCheckout: () => void;
   list?: BasketListParts;
 }) {
+  const { language, t } = useLanguage();
   const { plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
   return (
-    <aside className="basket-panel" aria-label="Korb">
+    <aside className="basket-panel" aria-label={t("nav.basket")}>
       <div className="basket-panel-head">
         <div>
-          <h2 className="display-title">Korb</h2>
-          {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
+          <h2 className="display-title">{t("nav.basket")}</h2>
+          {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount, language)}</span> : null}
         </div>
       </div>
       {list?.bar}
@@ -68,7 +70,7 @@ export function CartPanel({ model, onQuantity, onRemove, onCheckout, list }: {
             loading={loading}
             onChoose={onChoose}
             onOpenPlus={onOpenPlus}
-            action={plan.storeIds.length ? { label: startLabel(plan), onClick: onCheckout } : undefined}
+            action={plan.storeIds.length ? { label: startLabel(plan, t), onClick: onCheckout } : undefined}
           />
           {loading ? null : <SplitTip plan={plan} onChoose={onChoose} />}
           <PlanLines plan={plan} onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} byOthers={list?.byOthers} />
@@ -76,8 +78,8 @@ export function CartPanel({ model, onQuantity, onRemove, onCheckout, list }: {
         </>
       ) : (
         <div className="basket-empty">
-          <strong>Dein Korb ist leer</strong>
-          <span>Leg Milch, Brot & Co. in den Korb. Korblo zeigt dir, wo dein Einkauf am günstigsten ist.</span>
+          <strong>{t("basket.empty")}</strong>
+          <span>{t("basket.empty.desktop")}</span>
         </div>
       )}
       {plan ? <ListNote plan={plan} /> : null}

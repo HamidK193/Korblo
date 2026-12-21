@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { useState, type ReactNode } from "react";
 import { BadgePercent } from "lucide-react";
 import type { GroceryProduct, PriceObservation } from "./data";
@@ -26,18 +27,21 @@ export function plural(count: number, one: string, many: string) {
 // Nur das Datum („03.12.26“), klein und gedämpft; alte Beobachtungen in warmer Warnfarbe.
 // Vorlesen: „Beobachtet am 03.12.2026“ (+ „, möglicherweise veraltet“).
 export function ObservedDate({ value, className = "" }: { value: string; className?: string }) {
+  const { t } = useLanguage();
   const date = observationDate(value);
   if (!date) return null;
+  const label = t(date.stale ? "price.observed.stale" : "price.observed.date", { date: date.full });
   return (
-    <span className={`obs-date${date.stale ? " stale" : ""}${className ? ` ${className}` : ""}`} title={date.label}>
+    <span className={`obs-date${date.stale ? " stale" : ""}${className ? ` ${className}` : ""}`} title={label}>
       <span aria-hidden="true">{date.short}</span>
-      <span className="sr-only">{date.label}</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
 
 // Zeitraum mehrerer Beobachtungen (Summen im Korb).
 export function ObservedRange({ values }: { values: string[] }) {
+  const { t } = useLanguage();
   const dates = values
     .map((value) => ({ value, date: observationDate(value) }))
     .filter((entry): entry is { value: string; date: NonNullable<ReturnType<typeof observationDate>> } => Boolean(entry.date))
@@ -48,12 +52,12 @@ export function ObservedRange({ values }: { values: string[] }) {
   const stale = dates.some((entry) => entry.date.stale);
   const same = first.short === last.short;
   const label = same
-    ? `Beobachtet am ${first.full}`
-    : `Beobachtet zwischen ${first.full} und ${last.full}`;
+    ? t("price.observed.date", { date: first.full })
+    : t("price.observed.range", { first: first.full, last: last.full });
   return (
-    <span className={stale ? "obs-date stale" : "obs-date"} title={stale ? `${label}, teils möglicherweise veraltet` : label}>
+    <span className={stale ? "obs-date stale" : "obs-date"} title={stale ? t("price.observed.range.stale", { label }) : label}>
       <span aria-hidden="true">{same ? first.short : `${first.short}–${last.short}`}</span>
-      <span className="sr-only">{stale ? `${label}, teils möglicherweise veraltet` : label}</span>
+      <span className="sr-only">{stale ? t("price.observed.range.stale", { label }) : label}</span>
     </span>
   );
 }
@@ -69,11 +73,12 @@ export function PriceText({ price, regularPrice, size = "md", tone = "deal" }: P
   price: number;
   regularPrice?: number;
 }) {
+  const { t } = useLanguage();
   return (
     <span className={`price price-${size} price-${tone}`}>
       <strong>{formatEuro(price)}</strong>
       {regularPrice && Number.isFinite(regularPrice) && regularPrice > price ? (
-        <del><span className="sr-only">statt </span>{formatEuro(regularPrice)}</del>
+        <del><span className="sr-only">{t("price.regular.prefix")}{" "}</span>{formatEuro(regularPrice)}</del>
       ) : null}
     </span>
   );
@@ -91,10 +96,11 @@ export function isOfferPrice(price: PriceObservation) {
 
 // Angebotsfeld: „−41 %“ oder, ohne Normalpreis, „Angebot“.
 export function OfferBadge({ price, className = "offer-badge" }: { price: PriceObservation; className?: string }) {
+  const { t } = useLanguage();
   const discount = discountPercent(price);
   return (
     <span className={className}>
-      {discount > 0 ? <><span className="sr-only">Rabatt </span>−{discount} %</> : "Angebot"}
+      {discount > 0 ? <><span className="sr-only">{t("sort.discount")}{" "}</span>−{discount} %</> : t("item.offer")}
     </span>
   );
 }
@@ -168,15 +174,16 @@ export function ChainName({ chainId, name, size = "sm" }: { chainId?: ChainId; n
 }
 
 export function AppPriceBadge({ price }: { price: PriceObservation }) {
+  const { t } = useLanguage();
   if (!price.requiresApp) return null;
   const appName = price.appName ?? `${retailerLabel(price.retailer)}-App`;
   const details = [
-    price.couponActivationRequired ? "Coupon aktivieren" : null,
-    price.personalized ? "kann personalisiert sein" : null
+    price.couponActivationRequired ? t("item.coupon") : null,
+    price.personalized ? t("item.personalCoupon") : null
   ].filter(Boolean).join(" · ");
   return (
-    <span className="app-price-badge" title={details || `Nur mit ${appName}`}>
-      <BadgePercent size={12} aria-hidden="true" /> Nur mit {appName}
+    <span className="app-price-badge" title={details || t("item.app.required", { app: appName })}>
+      <BadgePercent size={12} aria-hidden="true" /> {t("item.app.required", { app: appName })}
     </span>
   );
 }
@@ -188,6 +195,7 @@ export function ProductVisual({ product, fallbackImage, iconSize = 40 }: {
   fallbackImage?: Pick<GroceryProduct, "imageUrl" | "imageKind">;
   iconSize?: number;
 }) {
+  const { t } = useLanguage();
   const [failed, setFailed] = useState<string[]>([]);
   const slug = categorySlug(product.category);
   const image = [product, fallbackImage].find((candidate) => candidate?.imageUrl && !failed.includes(candidate.imageUrl));
@@ -206,7 +214,7 @@ export function ProductVisual({ product, fallbackImage, iconSize = 40 }: {
   return (
     <span className={image.imageKind === "produce" ? "visual visual-photo cover" : "visual visual-photo"}>
       {/* KI-Bilder ohne sichtbares Kennzeichen (Betreiberentscheidung 08.12.2026); Hinweis auf „Datenquellen“. */}
-      <img src={url} alt={image.imageKind === "ai_packshot" ? "KI-Bild" : ""} loading="lazy" decoding="async" onError={() => setFailed((current) => [...current, url])} />
+      <img src={url} alt={image.imageKind === "ai_packshot" ? t("item.aiImage") : ""} loading="lazy" decoding="async" onError={() => setFailed((current) => [...current, url])} />
     </span>
   );
 }

@@ -29,7 +29,7 @@ import { loadProducts, supabase, type ProductLoadResult } from "./supabase";
 import { loadNearbyStores, locationErrorText, type GeoPoint, type StoreInfo } from "./stores";
 import { chainForRetailer, chainName, chains, type ChainId } from "./chains";
 import { CategoryIcon, categoryTint } from "./categoryIcons";
-import { NBSP, formatEuro } from "./format";
+import { formatEuro } from "./format";
 import { effectiveSortMode, isFresh, isSortMode, sortOptions, sortProducts, unitGroups, type SortMode } from "./productSort";
 import {
   DEFAULT_RADIUS_KM,
@@ -91,6 +91,8 @@ import {
   saveViewMode,
   type ViewMode
 } from "./recent";
+import { categoryLabel, localizedUnit, productTypeLabel as localizedProductType } from "./locales/catalogLabels";
+import { localizeMessage, numberMessage } from "./locales/messages";
 import { LanguageProvider, useLanguage } from "./locales/LanguageProvider";
 import "./shop.css";
 
@@ -210,7 +212,7 @@ function readLocation() {
 }
 
 function App() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [query, setQuery] = useState("");
   const [postcode, setPostcode] = useState(() => readLocation().postcode);
   const [radiusKm, setRadiusKm] = useState(() => readLocation().radiusKm);
@@ -828,7 +830,7 @@ function App() {
 
   function go(next: Section) {
     setListManagerFromBasket(false);
-    if (next === "products") setActiveChain(null);
+    if (next === "products" && section !== "profile") setActiveChain(null);
     if (next !== "basket") {
       setShopping(false);
       setTrip(null);
@@ -945,7 +947,7 @@ function App() {
   function emptyCart() {
     const { next, removed } = clearCart(cart);
     if (!Object.keys(removed).length) return;
-    setRemoval({ label: "Korb geleert.", items: removed });
+    setRemoval({ label: t("basket.cleared"), items: removed });
     setCart(() => next);
   }
 
@@ -1015,7 +1017,7 @@ function App() {
 
   async function shareCart() {
     if (!cartLines.length) {
-      setShareFeedback("Leg zuerst mindestens einen Artikel in den Korb.");
+      setShareFeedback(t("share.copy.empty"));
       return;
     }
 
@@ -1026,18 +1028,18 @@ function App() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Mein Korb bei Korblo",
-          text: "Vergleiche diesen Korb mit Korblo.",
+          title: t("share.copy.heading"),
+          text: t("share.copy.message"),
           url
         });
-        setShareFeedback("Korb wurde zum Teilen geöffnet.");
+        setShareFeedback(t("share.confirmed"));
         return;
       }
       await navigator.clipboard.writeText(url);
-      setShareFeedback("Link zum Korb wurde kopiert.");
+      setShareFeedback(t("share.copied"));
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      setShareFeedback(`Kopiere diesen Link: ${url}`);
+      setShareFeedback(t("share.copy.manual", { url }));
     }
   }
 
@@ -1045,7 +1047,7 @@ function App() {
     return (
       <main className="empty-state">
         <h1><Wordmark /></h1>
-        <p>Im Katalog wurden keine Produkte gefunden.</p>
+        <p>{t("search.catalog.empty")}</p>
       </main>
     );
   }
@@ -1061,52 +1063,52 @@ function App() {
     || (section === "plus" && id === "profile")
     || (section === "catalog" && id === "products");
   const storeStatusText = storeState === "loading"
-    ? "Märkte in der Nähe werden gesucht …"
+    ? t("stores.loading")
     : storeState === "failed"
-      ? `${storeError} Gezeigt werden Preise aller Märkte.`
+      ? `${storeError.startsWith("Die PLZ ") ? t("location.postcode.unknown", { postcode }) : localizeMessage(t, storeError)} ${t("stores.allPrices")}`
       : storeState === "loaded"
         ? nearbyChains.length
-          ? `${plural(nearbyChains.length, "Kette", "Ketten")} im Umkreis von ${radiusKm} km`
-          : `Im Umkreis von ${radiusKm} km kein Markt der großen Ketten`
-        : "Gib deine PLZ ein, dann zählen nur Märkte in deiner Nähe.";
+          ? t("stores.nearby", { chains: numberMessage(t, "stores.chain.one", "stores.chain.other", nearbyChains.length), radius: radiusKm })
+          : t("stores.radius.empty", { radius: radiusKm })
+        : t("stores.postcode.hint");
 
   // Hinweis als kleine Karte im Inhalt (Demo, Standort), nicht als Streifen über der ganzen Seite.
   // Mit Live-Daten und geladenem Standort steht dort nichts (wie auf dem iPhone).
   const hintCard = (() => {
     if (loadResult.source === "demo" && productsLoaded) {
-      return <p className="hint-card">Demo-Daten zum Ausprobieren. Die Preise sind Beispiele, keine aktuellen Angebote.</p>;
+      return <p className="hint-card">{t("home.demo")}</p>;
     }
     if (storeState === "idle") {
       return (
         <p className="hint-card">
-          <button className="link-button" type="button" onClick={() => setLocationOpen(true)}>PLZ eingeben</button>
-          {" "}– dann zählen nur Märkte in deiner Nähe.
+          <button className="link-button" type="button" onClick={() => setLocationOpen(true)}>{t("stores.postcode.action")}</button>
+          {" "}{t("stores.postcode.shortHint")}
         </p>
       );
     }
     if (storeState === "failed") return <p className="hint-card warn">{storeStatusText}</p>;
     if (storeState === "loaded" && !nearbyChains.length) {
-      return <p className="hint-card warn">Im Umkreis von {radiusKm}{NBSP}km wurde kein Markt der großen Ketten gefunden. Vergrößere den Umkreis.</p>;
+      return <p className="hint-card warn">{t("stores.radius.hint", { radius: radiusKm })}</p>;
     }
     if (storeState === "loaded" && !nearbyMyChains.length) {
-      return <p className="hint-card warn">Im Umkreis von {radiusKm}{NBSP}km hat keiner deiner Märkte eine Filiale. Ändere „Meine Märkte“ oder vergrößere den Umkreis.</p>;
+      return <p className="hint-card warn">{t("stores.radius.myStores", { radius: radiusKm })}</p>;
     }
     return null;
   })();
 
   // Filter der Suche (Konzept „Suche“, docs/APP_ABGLEICH.md): Sortierung, Märkte, Kategorie, „Nur Angebote“, dann der Rest.
   // Gesetzte Filter stehen danach als kleine Chips zum Entfernen unter der Zeile.
-  const activeCategoryLabel = activeCategoryId !== "all" ? activeCategory?.label : undefined;
+  const activeCategoryLabel = activeCategoryId !== "all" && activeCategory ? categoryLabel(t, activeCategory) : undefined;
   const filterChips: Array<{ id: string; label: string; clear: () => void }> = [
     ...(activeCategoryLabel ? [{ id: "category", label: activeCategoryLabel, clear: () => { setActiveCategoryId("all"); setActiveProductType(null); } }] : []),
-    ...(onlyOffers ? [{ id: "offers", label: "Nur Angebote", clear: () => setOnlyOffers(false) }] : []),
-    ...(!isAllMarkets(myMarkets) ? [{ id: "markets", label: plural(myMarkets.size, "Markt", "Märkte"), clear: () => chooseMyMarkets(allMarkets()) }] : []),
-    ...(onlyBasics ? [{ id: "basics", label: "Nur Basics", clear: () => setOnlyBasics(false) }] : []),
-    ...(onlyBio ? [{ id: "bio", label: "Bio", clear: () => setOnlyBio(false) }] : []),
-    ...(onlyPrivateLabel ? [{ id: "private", label: "Eigenmarke", clear: () => setOnlyPrivateLabel(false) }] : []),
-    ...(onlyRecent ? [{ id: "recent", label: `Höchstens ${MAX_AGE_DAYS} Tage alt`, clear: () => setOnlyRecent(false) }] : []),
-    ...(!onlyNearby && storeScope ? [{ id: "nearby", label: "Auch außerhalb des Umkreises", clear: () => setOnlyNearby(true) }] : []),
-    ...(includeAppDiscounts ? [{ id: "app", label: "App-Rabatte", clear: toggleAppDiscounts }] : [])
+    ...(onlyOffers ? [{ id: "offers", label: t("search.filter.offers"), clear: () => setOnlyOffers(false) }] : []),
+    ...(!isAllMarkets(myMarkets) ? [{ id: "markets", label: numberMessage(t, "stores.count.one", "stores.count.other", myMarkets.size), clear: () => chooseMyMarkets(allMarkets()) }] : []),
+    ...(onlyBasics ? [{ id: "basics", label: t("search.filter.basics"), clear: () => setOnlyBasics(false) }] : []),
+    ...(onlyBio ? [{ id: "bio", label: t("search.filter.organic"), clear: () => setOnlyBio(false) }] : []),
+    ...(onlyPrivateLabel ? [{ id: "private", label: t("search.filter.private"), clear: () => setOnlyPrivateLabel(false) }] : []),
+    ...(onlyRecent ? [{ id: "recent", label: t("search.filter.recent", { days: MAX_AGE_DAYS }), clear: () => setOnlyRecent(false) }] : []),
+    ...(!onlyNearby && storeScope ? [{ id: "nearby", label: t("search.filter.radius.outside"), clear: () => setOnlyNearby(true) }] : []),
+    ...(includeAppDiscounts ? [{ id: "app", label: t("search.filter.app"), clear: toggleAppDiscounts }] : [])
   ];
   const activeFilterCount = filterChips.length;
   const filterToggle = (
@@ -1118,15 +1120,15 @@ function App() {
       onClick={() => setFiltersOpen((open) => !open)}
     >
       <SlidersHorizontal size={17} aria-hidden="true" />
-      {activeFilterCount ? `Filter (${activeFilterCount})` : "Filter"}
+      {activeFilterCount ? t("search.filters.count", { count: activeFilterCount }) : t("search.filters")}
       <ChevronDown className="filter-toggle-chevron" size={16} aria-hidden="true" />
     </button>
   );
   const filterChipRow = filterChips.length ? (
-    <ul className="filter-chips" aria-label="Gesetzte Filter">
+    <ul className="filter-chips" aria-label={t("search.filters.active")}>
       {filterChips.map((chip) => (
         <li key={chip.id}>
-          <button type="button" className="filter-chip" onClick={chip.clear} aria-label={`Filter „${chip.label}“ entfernen`}>
+          <button type="button" className="filter-chip" onClick={chip.clear} aria-label={t("search.filters.remove", { name: chip.label })}>
             {chip.label}<X size={14} aria-hidden="true" />
           </button>
         </li>
@@ -1134,75 +1136,75 @@ function App() {
     </ul>
   ) : null;
   const filterPanel = filtersOpen ? (
-    <div className="filter-panel" id="vergleich-filter" role="group" aria-label="Filter">
+    <div className="filter-panel" id="vergleich-filter" role="group" aria-label={t("search.filters")}>
       <div className="filter-panel-row">
         <label className="filter-field">
-          <span>Sortierung</span>
+          <span>{t("search.sort")}</span>
           <select value={effectiveSortMode(sortMode, Boolean(storeScope?.length))} onChange={(event) => { if (isSortMode(event.target.value)) setSortMode(event.target.value); }}>
-            {sortOptions(Boolean(storeScope?.length)).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+            {sortOptions(Boolean(storeScope?.length)).map((option) => <option key={option.id} value={option.id}>{t(`sort.${option.id}`)}</option>)}
           </select>
         </label>
         <label className="filter-field">
-          <span>Kategorie</span>
+          <span>{t("search.category")}</span>
           <select value={activeCategoryId} onChange={(event) => { setActiveCategoryId(event.target.value); setActiveProductType(null); }}>
-            <option value="all">Alle Kategorien</option>
-            {searchCategories.map((category) => <option key={category.id} value={category.id}>{category.label}</option>)}
+            <option value="all">{t("search.categories.all")}</option>
+            {searchCategories.map((category) => <option key={category.id} value={category.id}>{categoryLabel(t, category)}</option>)}
           </select>
         </label>
       </div>
       <div className="filter-bar">
-        <Switch checked={onlyOffers} onChange={setOnlyOffers} label="Nur Angebote" hint="Aktionspreis oder Streichpreis" />
+        <Switch checked={onlyOffers} onChange={setOnlyOffers} label={t("search.filter.offers")} hint={t("search.filter.offers.hint")} />
       </div>
       <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} />
-      <p className="filter-panel-head">Weitere Filter</p>
+      <p className="filter-panel-head">{t("search.filters.more")}</p>
       <div className="filter-bar">
-        <Switch checked={onlyBasics} onChange={setOnlyBasics} label="Nur Basics" hint="alle Marken, Preis je Menge" />
-        <Switch checked={onlyBio} onChange={setOnlyBio} label="Bio" hint="Siegel oder „Bio“ in Name oder Marke" />
-        <Switch checked={onlyPrivateLabel} onChange={setOnlyPrivateLabel} label="Eigenmarke" hint="Marken der Händler" />
+        <Switch checked={onlyBasics} onChange={setOnlyBasics} label={t("search.filter.basics")} hint={t("search.filter.basics.hint")} />
+        <Switch checked={onlyBio} onChange={setOnlyBio} label={t("search.filter.organic")} hint={t("search.filter.organic.hint")} />
+        <Switch checked={onlyPrivateLabel} onChange={setOnlyPrivateLabel} label={t("search.filter.private")} hint={t("search.filter.private.hint")} />
         <Switch
           checked={onlyNearby && Boolean(storeScope)}
           onChange={setOnlyNearby}
           disabled={!storeScope}
-          label="Nur in meinem Umkreis"
-          hint={storeScope ? `${radiusKm} km um ${postcode}` : postcode ? "Märkte nicht geladen" : "erst PLZ wählen"}
+          label={t("search.filter.radius")}
+          hint={storeScope ? t("search.filter.radius.hint", { radius: radiusKm, postcode }) : postcode ? t("search.filter.radius.missing") : t("search.filter.radius.set")}
         />
-        <Switch checked={onlyRecent} onChange={setOnlyRecent} label={`Höchstens ${MAX_AGE_DAYS} Tage alt`} />
+        <Switch checked={onlyRecent} onChange={setOnlyRecent} label={t("search.filter.recent", { days: MAX_AGE_DAYS })} />
         {/* Ohne gemeldete App-Preise hätte der Schalter keine Wirkung; eingeschaltet bleibt er zum Ausschalten sichtbar. */}
         {appDiscountCount || includeAppDiscounts ? (
           <Switch
             checked={includeAppDiscounts}
             onChange={toggleAppDiscounts}
-            label="App-Rabatte"
-            hint={appDiscountCount ? `${appDiscountCount} gefunden` : "derzeit keine gemeldet"}
+            label={t("search.filter.app")}
+            hint={appDiscountCount ? t("search.filter.app.found", { count: appDiscountCount }) : t("search.filter.app.missing")}
           />
         ) : null}
         {includeAppDiscounts ? (
           <Switch
             checked={includePersonalizedDiscounts}
             onChange={() => setIncludePersonalizedDiscounts((current) => !current)}
-            label="Persönliche Coupons"
-            hint={personalizedDiscountCount ? `${personalizedDiscountCount} gemeldet` : "nur nach eigener Prüfung"}
+            label={t("search.filter.personal")}
+            hint={personalizedDiscountCount ? t("search.filter.reported", { count: personalizedDiscountCount }) : t("search.filter.personal.hint")}
           />
         ) : null}
       </div>
       <div className="filter-panel-foot">
-        <button className="button button-primary" type="button" onClick={() => setFiltersOpen(false)}>Fertig</button>
+        <button className="button button-primary" type="button" onClick={() => setFiltersOpen(false)}>{t("common.done")}</button>
       </div>
     </div>
   ) : null;
   // Im Korb: nur „Meine Märkte“ (bestimmt den Einkaufsplan).
   const filterBar = (
-    <div className="filter-bar" role="group" aria-label="Märkte für den Einkaufsplan">
+    <div className="filter-bar" role="group" aria-label={t("stores.plan")}>
       <MyMarkets selection={myMarkets} onChange={chooseMyMarkets} compact />
     </div>
   );
   const viewToggle = (
-    <div className="view-toggle" role="group" aria-label="Ansicht">
-      <button type="button" aria-pressed={viewMode === "grid"} title="Kacheln" onClick={() => chooseViewMode("grid")}>
-        <LayoutGrid size={18} aria-hidden="true" /><span className="sr-only">Kacheln</span>
+    <div className="view-toggle" role="group" aria-label={t("search.view")}>
+      <button type="button" aria-pressed={viewMode === "grid"} title={t("search.view.grid")} onClick={() => chooseViewMode("grid")}>
+        <LayoutGrid size={18} aria-hidden="true" /><span className="sr-only">{t("search.view.grid")}</span>
       </button>
-      <button type="button" aria-pressed={viewMode === "list"} title="Liste" onClick={() => chooseViewMode("list")}>
-        <List size={18} aria-hidden="true" /><span className="sr-only">Liste</span>
+      <button type="button" aria-pressed={viewMode === "list"} title={t("search.view.list")} onClick={() => chooseViewMode("list")}>
+        <List size={18} aria-hidden="true" /><span className="sr-only">{t("search.view.list")}</span>
       </button>
     </div>
   );
@@ -1269,7 +1271,7 @@ function App() {
     else priceNotice = hasDemo ? "demo" : undefined;
   }
   const firstSearchGroup = shownProducts.slice(0, SEARCH_GROUP_SIZE);
-  const suggestions = remoteHits && !remoteSearch.result?.pageFailed ? searchKindSuggestions(searchTerm, firstSearchGroup) : [];
+  const suggestions = remoteHits && !remoteSearch.result?.pageFailed ? searchKindSuggestions(searchTerm, firstSearchGroup, t) : [];
 
   // Angebote: je Artikel das günstigste Angebot (Aktions- oder Streichpreis) in den gewählten Märkten,
   // mit denselben Regeln wie die Suche (Meine Märkte, Umkreis, Alter).
@@ -1430,71 +1432,71 @@ function App() {
     <>
       {remoteSearch.failed ? (
         <div className="empty-card">
-          <strong role="status">Die Suche konnte keine Ergebnisse aus dem Artikelkatalog laden.</strong>
+          <strong role="status">{t("search.failed")}</strong>
           <div className="empty-actions">
-            <button className="button button-outline" type="button" onClick={remoteSearch.retry}>Erneut versuchen</button>
+            <button className="button button-outline" type="button" onClick={remoteSearch.retry}>{t("common.retry")}</button>
           </div>
         </div>
       ) : null}
-      {remoteSearch.loading ? <p role="status" className="note">Artikel werden gesucht …</p> : null}
+      {remoteSearch.loading ? <p role="status" className="note">{t("search.loading")}</p> : null}
       {queryCategory && !remoteHits ? (
         <button className="link-button search-category" type="button" onClick={() => chooseCategory(queryCategory.id)}>
-          Alle Artikel in „{queryCategory.label}“ zeigen
+          {t("search.category.all", { category: categoryLabel(t, queryCategory) })}
         </button>
       ) : null}
-      {search?.fuzzy && !remoteHits && !exactBarcode && !remoteSearch.failed ? <p className="note">Keine genauen Treffer für „{searchTerm}“ – Artikel mit ähnlicher Schreibweise:</p> : null}
+      {search?.fuzzy && !remoteHits && !exactBarcode && !remoteSearch.failed ? <p className="note">{t("search.fuzzy", { term: searchTerm })}</p> : null}
       <div className={gridClass}>
         {!searchHits.length && !remoteSearch.loading && !remoteSearch.failed ? (
           <div className="empty-card">
             {searchTerm ? (
               <>
-                <strong>Keine Treffer mit Preis für „{searchTerm}“.</strong>
-                <p>Versuche es mit einem allgemeinen Begriff wie „Milch“ oder „Nudeln“{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>
+                <strong>{t("search.empty", { term: searchTerm })}</strong>
+                <p>{t(catalogAvailable ? "search.empty.catalog" : "search.empty.hint")}</p>
               </>
             ) : (
               <>
-                <strong>Hier fehlen noch passende Preise.</strong>
-                <p>Wähle eine andere Kategorie oder ändere die Filter.</p>
+                <strong>{t("search.empty.prices")}</strong>
+                <p>{t("search.empty.filters")}</p>
               </>
             )}
             <div className="empty-actions">
               {searchTerm && catalogAvailable ? (
                 <button className="button button-primary" type="button" onClick={() => setSection("catalog")}>
-                  Im Artikelkatalog suchen
+                  {t("search.catalog.search")}
                 </button>
               ) : null}
               {onlyRecent ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyRecent(false)}>
-                  Auch ältere Preise zeigen
+                  {t("search.show.older")}
                 </button>
               ) : null}
               {onlyBasics ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyBasics(false)}>
-                  Alle Produkte statt nur Basics
+                  {t("search.show.all")}
                 </button>
               ) : null}
               {onlyOffers ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyOffers(false)}>
-                  Auch Preise ohne Angebot zeigen
+                  {t("search.show.regular")}
                 </button>
               ) : null}
               {onlyBio ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyBio(false)}>
-                  Auch Produkte ohne Bio zeigen
+                  {t("search.show.nonOrganic")}
                 </button>
               ) : null}
               {onlyPrivateLabel ? (
                 <button className="button button-outline" type="button" onClick={() => setOnlyPrivateLabel(false)}>
-                  Auch andere Marken zeigen
+                  {t("search.show.brands")}
                 </button>
               ) : null}
               {activeChain && !myMarkets.has(activeChain) ? (
                 <button className="button button-outline" type="button" onClick={() => chooseMyMarkets(new Set([...myMarkets, activeChain]))}>
-                  {chainName(activeChain)} in „Meine Märkte“ einschalten
+                  {t("search.enable.market", { store: chainName(activeChain) })}
                 </button>
               ) : !activeChain && !isAllMarkets(myMarkets) ? (
                 <button className="button button-outline" type="button" onClick={() => chooseMyMarkets(allMarkets())}>
-                  Alle Märkte einbeziehen
+                  {t("search.show.markets")}
                 </button>
               ) : null}
             </div>
@@ -1522,7 +1524,7 @@ function App() {
             />
             {suggestions.length && index === firstSearchGroup.length - 1 ? (
               <section className="search-suggestions" aria-labelledby="search-suggestions-title">
-                <h2 id="search-suggestions-title">Suchvorschläge</h2>
+                <h2 id="search-suggestions-title">{t("search.suggestions")}</h2>
                 <ul className="filter-chips">
                   {suggestions.map(({ label, term }) => (
                     <li key={term}>
@@ -1542,7 +1544,7 @@ function App() {
           </Fragment>
         ))}
       </div>
-      {remoteSearch.result?.pageFailed ? <p role="status" className="note">Weitere Artikel konnten nicht geladen werden.</p> : null}
+      {remoteSearch.result?.pageFailed ? <p role="status" className="note">{t("search.more.failed")}</p> : null}
       {searchHits.length > shownCount || remoteSearch.result?.next ? (
         <div className="list-more">
           <button className="button button-outline" type="button" disabled={remoteSearch.result?.loadingMore} onClick={() => {
@@ -1552,7 +1554,7 @@ function App() {
               if (searchHits.length <= shownCount) remoteSearch.loadMore();
             }
           }}>
-            {remoteSearch.result?.loadingMore ? "Artikel werden geladen …" : "Mehr zeigen"}
+            {remoteSearch.result?.loadingMore ? t("search.more.loading") : t("common.more")}
           </button>
         </div>
       ) : null}
@@ -1581,7 +1583,7 @@ function App() {
                   {item.id === "basket" && cartCount ? <span className="badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
                 </span>
                 <span className="rail-label">{item.label}</span>
-                {item.id === "basket" && cartCount ? <span className="sr-only">, {basketCountText(basketLineCount, cartCount)}</span> : null}
+                {item.id === "basket" && cartCount ? <span className="sr-only">, {basketCountText(basketLineCount, cartCount, language)}</span> : null}
               </button>
             );
           })}
@@ -1590,15 +1592,15 @@ function App() {
           {priceNotice ? (
             <>
               <ShieldCheck size={18} aria-hidden="true" />
-              <strong>{section === "products" && priceNotice !== "observed" ? "Preishinweise" : "Preise sind Beobachtungen"}</strong>
+              <strong>{section === "products" && priceNotice !== "observed" ? t("price.note") : t("price.observations")}</strong>
               <span>{priceNotice === "demo"
-                ? "Beispielpreise zum Ausprobieren, keine aktuellen Angebote."
+                ? t("price.demo")
                 : priceNotice === "mixed"
-                  ? "Einige Preise sind Beispiele. Beobachtete Preise tragen ein Datum."
-                  : "Das Datum steht an jedem Preis. Im Markt kann der Preis abweichen."}</span>
+                  ? t("price.mixed")
+                  : t("price.dated")}</span>
             </>
           ) : null}
-          <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
+          <a href={`${import.meta.env.BASE_URL}datenquellen/`}>{t("profile.sources.licences")}</a>
         </div>
       </aside>
 
@@ -1608,7 +1610,7 @@ function App() {
           <div className="search-field">
             <Search size={20} aria-hidden="true" />
             <input
-              aria-label={section === "catalog" ? "Artikel im gesamten Katalog suchen" : "Produkte suchen"}
+              aria-label={section === "catalog" ? t("search.input.catalog") : t("search.input")}
               autoComplete="off"
               name="product-search"
               maxLength={MAX_CATALOG_SEARCH_LENGTH}
@@ -1622,7 +1624,7 @@ function App() {
               onKeyDown={(event) => {
                 if (event.key === "Enter" && section === "products") rememberSearch(query);
               }}
-              placeholder={section === "catalog" ? "Artikel, Marke oder Barcode …" : "Milch, Nudeln, Kaffee …"}
+              placeholder={section === "catalog" ? t("search.placeholder.catalog") : t("search.placeholder")}
               type="search"
             />
             {catalogAvailable ? <BarcodeSearch onFind={findBarcode} /> : null}
@@ -1636,7 +1638,7 @@ function App() {
             placeLabel={locationLabel}
             loading={storeState === "loading"}
             status={storeStatusText}
-            error={storeState === "failed" ? storeError : ""}
+            error={storeState === "failed" ? localizeMessage(t, storeError) : ""}
             open={locationOpen}
             onOpenChange={setLocationOpen}
             map={{ center: storeCenter, stores, radiusKm }}
@@ -1654,7 +1656,7 @@ function App() {
             } : undefined}
           />
           <button className="cart-pill" type="button" onClick={() => go("basket")}
-            aria-label={`Korb: ${basketCountText(basketLineCount, cartCount)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, Summe ca. ${formatEuro(plan.total)}` : ""}`}>
+            aria-label={`${t("nav.basket")}: ${basketCountText(basketLineCount, cartCount, language)}${plan?.storeIds.length && productsLoaded && plan.complete ? `, ${t("price.estimate", { price: formatEuro(plan.total) })}` : ""}`}>
             <ShoppingBasket size={20} aria-hidden="true" />
             <span>{t("nav.basket")}</span>
             {/* Nur eine vollständige Summe; eine Teilsumme stünde hier ohne Erklärung. */}
@@ -1682,24 +1684,24 @@ function App() {
                 onOpen={() => { setShopping(false); setTrip(null); setBasketView("einkauf"); go("basket"); }}
                 onShop={() => { go("basket"); setBasketView("einkauf"); startShopping(); }}
               />
-              {startRow("often", oftenCandidates, oftenVisible.length, () => productRail("often-title", "Oft gekauft", oftenVisible))}
+              {startRow("often", oftenCandidates, oftenVisible.length, () => productRail("often-title", t("home.often"), oftenVisible))}
 
               {!startData && !productsLoaded ? (
                 <RowPlaceholder row="first" onNear={markRowNear} />
               ) : offerCandidates.length ? (
-                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", offerCandidates.some((item) => offerScore(item) > 0) ? "Angebote für dich" : storeScope || startData ? "Angebote in deiner Nähe" : "Angebote der Woche", homeOffers, { action: () => go("offers") }))
+                startRow("first", offerCandidates, homeOffers.length, () => productRail("offers-title", offerCandidates.some((item) => offerScore(item) > 0) ? t("home.offers.forYou") : storeScope || startData ? t("home.offers.nearby") : t("home.offers.week"), homeOffers, { action: () => go("offers") }))
               ) : observedCandidates.length ? (
                 // Ersatz, wenn es keine Angebote gibt: die neuesten Preisbeobachtungen.
-                startRow("first", observedCandidates, featuredVisible.length, () => productRail("observed-title", "Gerade beobachtet", featuredVisible))
+                startRow("first", observedCandidates, featuredVisible.length, () => productRail("observed-title", t("home.observed"), featuredVisible))
               ) : (
                 <section className="home-section" aria-labelledby="observed-title">
-                  <SectionHead id="observed-title" title="Gerade beobachtet" />
-                  <p className="empty-card">In deiner Nähe liegen noch keine Preisbeobachtungen vor. Vergrößere den Umkreis oder schau später wieder vorbei.</p>
+                  <SectionHead id="observed-title" title={t("home.observed")} />
+                  <p className="empty-card">{t("home.empty")}</p>
                 </section>
               )}
 
               <section className="home-section" aria-labelledby="home-categories-title">
-                <SectionHead id="home-categories-title" title="Kategorien" />
+                <SectionHead id="home-categories-title" title={t("search.categories")} />
                 <CategoryCircles onChoose={chooseCategory} />
               </section>
               {hintCard}
@@ -1707,7 +1709,7 @@ function App() {
               {startData ? (
                 startData.basics.length ? (
                   <BasicsSection
-                    title="Günstig in deiner Nähe"
+                    title={t("home.cheapest.nearby")}
                     basics={[]}
                     offers={{}}
                     cards={startData.basics}
@@ -1720,7 +1722,7 @@ function App() {
                 <RowPlaceholder row="basics" onNear={markRowNear} />
               ) : loadResult.source === "supabase" && basics.length ? (
                 <BasicsSection
-                  title={storeScope ? "Günstig in deiner Nähe" : "Günstige Basics"}
+                  title={storeScope ? t("home.cheapest.nearby") : t("home.cheapest.staples")}
                   basics={basics}
                   offers={marketBasicOffers}
                   includeAppOffers={includeAppDiscounts}
@@ -1749,7 +1751,7 @@ function App() {
                   <SectionHead
                     id="products-title"
                     level={1}
-                    title={searchTerm ? `Suche: „${searchTerm}“` : activeCategory ? activeCategory.label : "Suche"}
+                    title={searchTerm ? t("search.results.title", { term: searchTerm }) : activeCategory ? categoryLabel(t, activeCategory) : t("nav.search")}
                   />
                 )}
                 {browsing ? (
@@ -1758,7 +1760,7 @@ function App() {
                     {recentSearches.length ? (
                       <section className="recent-searches" aria-labelledby="recent-searches-title">
                         <div className="section-head">
-                          <h2 id="recent-searches-title" className="display-title">Zuletzt gesucht</h2>
+                          <h2 id="recent-searches-title" className="display-title">{t("search.recent")}</h2>
                         </div>
                         <ul className="recent-search-list">
                           {recentSearches.slice(0, 5).map((term) => (
@@ -1766,18 +1768,18 @@ function App() {
                               <button type="button" onClick={() => { setActiveCategoryId("all"); setQuery(term); rememberSearch(term); }}>
                                 <Clock size={17} aria-hidden="true" /><span>{term}</span>
                               </button>
-                              <button type="button" className="recent-search-remove" aria-label={`„${term}“ löschen`} onClick={() => forgetSearch(term)}><X size={16} aria-hidden="true" /></button>
+                              <button type="button" className="recent-search-remove" aria-label={t("search.recent.remove", { term })} onClick={() => forgetSearch(term)}><X size={16} aria-hidden="true" /></button>
                             </li>
                           ))}
                         </ul>
                       </section>
                     ) : null}
                     <section className="search-categories" aria-labelledby="search-categories-title">
-                      <SectionHead id="search-categories-title" title="Kategorien" />
+                      <SectionHead id="search-categories-title" title={t("search.categories")} />
                       <CategoryCircles onChoose={chooseCategory} wrap limit={allCategories ? undefined : SEARCH_GROUP_SIZE} />
                       <button className="categories-more" type="button" aria-expanded={allCategories} aria-controls="search-category-tiles"
                         onClick={() => setAllCategories((open) => !open)}>
-                        {allCategories ? "Weniger Kategorien" : "Alle Kategorien"}
+                        {allCategories ? t("search.categories.less") : t("search.categories.all")}
                         <ChevronDown size={16} aria-hidden="true" />
                       </button>
                     </section>
@@ -1785,8 +1787,8 @@ function App() {
                       <button className="catalog-entry" type="button" onClick={() => setSection("catalog")}>
                         <span className="catalog-entry-icon" aria-hidden="true"><BookOpen size={22} /></span>
                         <span className="catalog-entry-copy">
-                          <strong>Artikelkatalog</strong>
-                          <small>Artikel mit Preis, Marke und Packungsgröße</small>
+                          <strong>{t("search.catalog.title")}</strong>
+                          <small>{t("search.catalog.detail")}</small>
                         </span>
                         <ChevronRight className="catalog-entry-arrow" size={20} aria-hidden="true" />
                       </button>
@@ -1795,15 +1797,15 @@ function App() {
                 ) : (
                   <>
                     {!searchTerm && activeCategoryId !== "all" && productTypeOptions.length > 1 ? (
-                      <ScrollRail label="Produktarten">
-                        <div className="chip-row type-row" role="group" aria-label="Produktart wählen">
+                      <ScrollRail label={t("search.types")}>
+                        <div className="chip-row type-row" role="group" aria-label={t("search.type.choose")}>
                           <button
                             className={!activeProductType ? "chip chip-small active" : "chip chip-small"}
                             aria-pressed={!activeProductType}
                             onClick={() => setActiveProductType(null)}
                             type="button"
                           >
-                            Alle <small>{categoryProducts.length}</small>
+                            {t("common.all")} <small>{categoryProducts.length}</small>
                           </button>
                           {productTypeOptions.map((option) => (
                             <button
@@ -1813,7 +1815,7 @@ function App() {
                               onClick={() => setActiveProductType(option.label)}
                               type="button"
                             >
-                              {option.label} <small>{option.count}</small>
+                              {localizedProductType(t, option.label)} <small>{option.count}</small>
                             </button>
                           ))}
                         </div>
@@ -1823,19 +1825,19 @@ function App() {
                       {filterToggle}
                       {filterChipRow}
                       {!searchTerm ? viewToggle : null}
-                      <span className="muted grid-count" role="status">{plural(searchHits.length, "Treffer", "Treffer")}</span>
+                      <span className="muted grid-count" role="status">{numberMessage(t, "search.count.one", "search.count.other", searchHits.length)}</span>
                     </div>
                     {filterPanel}
                     {unitOrder.length > 1 ? (
                       <p className="note sort-note">
-                        Grundpreise werden nur je Einheit verglichen: {unitOrder.map((unit) => `€/${unit}`).join(", dann ")}; Artikel ohne Grundpreis am Ende.
+                        {t("price.unit.sort", { units: unitOrder.map((unit) => `€/${localizedUnit(t, unit)}`).join(", ") })}
                       </p>
                     ) : null}
                     {manyStale && !remoteHits && !searchTerm ? (
                       <p className="hint-card">
-                        {stalePriceCount.toLocaleString("de-DE")} von {plural(cardPrices.length, "Preis", "Preisen")} sind älter als 30 Tage.{" "}
+                        {t("price.older.count", { old: stalePriceCount.toLocaleString("de-DE"), total: cardPrices.length.toLocaleString("de-DE") })}{" "}
                         <button className="link-button inline" type="button" onClick={() => setOnlyRecent(true)}>
-                          Nur Preise der letzten {MAX_AGE_DAYS} Tage zeigen
+                          {t("price.recent.only", { days: MAX_AGE_DAYS })}
                         </button>
                       </p>
                     ) : null}
@@ -1855,7 +1857,7 @@ function App() {
 
           {section === "offers" ? (
             <section className="offers" aria-labelledby="offers-page-title">
-              <SectionHead id="offers-page-title" title="Angebote" meta={plural(sortedOffers.length, "Angebot", "Angebote")} />
+              <SectionHead id="offers-page-title" title={t("nav.offers")} meta={numberMessage(t, "offers.count.one", "offers.count.other", sortedOffers.length)} />
               {hintCard}
               <div className="grid-toolbar offers-toolbar">
                 <button
@@ -1865,22 +1867,22 @@ function App() {
                   aria-controls="angebote-maerkte"
                   onClick={() => setOfferMarketsOpen((open) => !open)}
                 >
-                  {offerChains.size ? plural(offerChains.size, "Markt", "Märkte") : "Alle Märkte"}
+                  {offerChains.size ? numberMessage(t, "stores.count.one", "stores.count.other", offerChains.size) : t("profile.markets.all")}
                   <ChevronDown className="filter-toggle-chevron" size={16} aria-hidden="true" />
                 </button>
                 <label className="sort-control">
-                  <span className="sr-only">Sortierung</span>
+                  <span className="sr-only">{t("search.sort")}</span>
                   <select value={offerSortShown} onChange={(event) => { if (isSortMode(event.target.value)) setOfferSort(event.target.value); }}>
-                    {sortOptions(distanceAvailable).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                    {sortOptions(distanceAvailable).map((option) => <option key={option.id} value={option.id}>{t(`sort.${option.id}`)}</option>)}
                   </select>
                 </label>
                 {viewToggle}
               </div>
               {offerMarketsOpen ? (
-                <div className="filter-panel" id="angebote-maerkte" role="group" aria-label="Märkte für Angebote">
+                <div className="filter-panel" id="angebote-maerkte" role="group" aria-label={t("offers.markets")}>
                   <div className="market-chips">
                     <button type="button" className={offerChains.size ? "chip chip-small" : "chip chip-small active"} aria-pressed={!offerChains.size} onClick={() => setOfferChains(new Set())}>
-                      Alle Märkte
+                      {t("profile.markets.all")}
                     </button>
                     {offerChainOptions.map(({ chain, count, store }) => (
                       <button
@@ -1895,14 +1897,14 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  <p className="note">Es zählen nur Ketten aus „Meine Märkte“{storeScope && onlyNearby ? ` im Umkreis von ${radiusKm}${NBSP}km` : ""}.</p>
+                  <p className="note">{storeScope && onlyNearby ? t("offers.markets.radius", { radius: radiusKm }) : t("offers.markets.hint")}</p>
                 </div>
               ) : null}
               <div className={gridClass}>
                 {!sortedOffers.length ? (
                   <div className="empty-card">
-                    <strong>{productsLoaded ? "Gerade keine Angebote" : "Angebote werden geladen …"}</strong>
-                    {productsLoaded ? <p>{offerChains.size ? "Wähle weitere Märkte oder „Alle Märkte“." : "Vergrößere den Umkreis oder schau später wieder vorbei."}</p> : null}
+                    <strong>{productsLoaded ? t("offers.empty") : t("offers.loading")}</strong>
+                    {productsLoaded ? <p>{offerChains.size ? t("offers.empty.stores") : t("offers.empty.radius")}</p> : null}
                   </div>
                 ) : null}
                 {sortedOffers.slice(0, offersShownCount).map((product) => (
@@ -1921,9 +1923,9 @@ function App() {
               </div>
               {sortedOffers.length > offersShownCount ? (
                 <div className="list-more">
-                  <span className="muted">{offersShownCount.toLocaleString("de-DE")} von {plural(sortedOffers.length, "Angebot", "Angeboten")}</span>
+                  <span className="muted">{t("offers.page.count", { shown: offersShownCount.toLocaleString("de-DE"), total: numberMessage(t, "offers.count.one", "offers.count.other", sortedOffers.length) })}</span>
                   <button className="button button-outline" type="button" onClick={() => setPaging({ key: offersKey, count: offersShownCount + LIST_PAGE_SIZE })}>
-                    Mehr laden
+                    {t("offers.more")}
                   </button>
                 </div>
               ) : null}
@@ -1962,7 +1964,7 @@ function App() {
               onShare={() => setShareDialog("choose")}
               shareFeedback={shareFeedback}
               together={togetherNames}
-              shareHint={shareHintVisible ? <ShareHint onInvite={() => setShareDialog("together")} onClose={finishShareHint} /> : null}
+              shareHint={shareHintVisible ? <ShareHint onInvite={() => setShareDialog("together")} onClose={finishShareHint} language={language} /> : null}
               routeNear={postcode.length === 5 && storeState !== "failed" ? `${postcode} ${locationLabel}`.trim() : ""}
               onSetLocation={() => setLocationOpen(true)}
               onManage={openListManager}
@@ -2085,9 +2087,10 @@ function App() {
 
 // Schnellschalter oben: wechselt zwischen Hell und Dunkel (Automatisch gibt es im Profil).
 function ThemeToggle() {
+  const { t } = useLanguage();
   const theme = useTheme();
   const dark = theme.resolved === "dark";
-  const label = dark ? "Helle Darstellung" : "Dunkle Darstellung";
+  const label = t(dark ? "theme.light.action" : "theme.dark.action");
   return (
     <button className="round-button theme-toggle" type="button" aria-label={label} title={label} onClick={() => theme.setChoice(dark ? "light" : "dark")}>
       {dark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
@@ -2106,21 +2109,22 @@ function Switch({ checked, onChange, label, hint, disabled = false }: { checked:
 
 // Kompakter Fußbereich mit direktem Zugang zu den gesammelten Datenquellen und Lizenzen.
 function DataSourcesFooter({ notice }: { notice?: PriceNotice }) {
+  const { t } = useLanguage();
   return (
-    <footer className="data-sources" aria-label="Datenquellen">
+    <footer className="data-sources" aria-label={t("profile.sources")}>
       <p>
         {notice === "demo"
-          ? <span>Im Demo-Modus sind alle Preise Beispiele, keine aktuellen Angebote. </span>
+          ? <span>{t("price.foot.demo")} </span>
           : notice ? (
-            <span className="data-sources-note">{notice === "mixed" ? "Einige Preise sind Beispiele. Beobachtete Preise tragen ein Datum. " : "Preise sind Beobachtungen mit Datum. "}</span>
+            <span className="data-sources-note">{notice === "mixed" ? t("price.mixed") : t("price.observed.dated")}</span>
           ) : null}
-        <a href={`${import.meta.env.BASE_URL}datenquellen/`}>Datenquellen und Lizenzen</a>
+        <a href={`${import.meta.env.BASE_URL}datenquellen/`}>{t("profile.sources.licences")}</a>
       </p>
       <p className="footer-links">
-        <a href={import.meta.env.BASE_URL}>So funktioniert Korblo</a>
-        <a href={`${import.meta.env.BASE_URL}support/`}>Hilfe &amp; Kontakt</a>
-        <a href={`${import.meta.env.BASE_URL}impressum/`}>Impressum</a>
-        <a href={`${import.meta.env.BASE_URL}datenschutz/`}>Datenschutz</a>
+        <a href={import.meta.env.BASE_URL}>{t("profile.about")}</a>
+        <a href={`${import.meta.env.BASE_URL}support/`} hrefLang="de">{t("support.contact")}</a>
+        <a href={`${import.meta.env.BASE_URL}impressum/`} hrefLang="de">{t("profile.imprint")}</a>
+        <a href={`${import.meta.env.BASE_URL}datenschutz/`} hrefLang="de">{t("profile.privacy")}</a>
       </p>
     </footer>
   );

@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { useRef, useState, type ReactNode } from "react";
 import { BadgePercent, ChevronDown, Ellipsis, Search } from "lucide-react";
 import { basketCountText, type BasketListParts, type BasketModel } from "./CartPanel";
@@ -37,6 +38,7 @@ export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFee
   favorites: ReactNode;
   onStartShopping: () => void;
 }) {
+  const { t, language } = useLanguage();
   const { cartLines, plan, loading, onChoose, onOpenPlus, lineCount, pieceCount } = model;
   const firstStore = plan?.storeIds[0];
   const store = plan && [...plan.completeMarkets, ...plan.partialMarkets].find((market) => market.storeId === firstStore)?.store;
@@ -47,10 +49,10 @@ export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFee
   const [copyStatus, setCopyStatus] = useState<{ pending: boolean; message: string }>({ pending: false, message: "" });
   async function copy() {
     if (!onCopy || copyStatus.pending) return;
-    setCopyStatus({ pending: true, message: "Korb wird kopiert …" });
+    setCopyStatus({ pending: true, message: t("basket.copy.loading") });
     try {
       await onCopy();
-      setCopyStatus({ pending: false, message: "Die Kopie ist jetzt dein aktiver Korb." });
+      setCopyStatus({ pending: false, message: t("basket.copied") });
     } catch (error) {
       setCopyStatus({ pending: false, message: familyErrorText(error) });
     }
@@ -68,38 +70,38 @@ export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFee
       <div className="checkout-head">
         <div className="checkout-title">
           <h1 id="checkout-title" className="display-title">
-            <button className="korb-name-button" type="button" onClick={onManage} aria-label={`Korb wechseln, ${basketName || "Korb in diesem Browser"}`}>
-              <span>{basketName || "Korb"}</span><ChevronDown size={20} aria-hidden="true" />
+            <button className="korb-name-button" type="button" onClick={onManage} aria-label={t("basket.switch", { name: basketName || t("basket.browser") })}>
+              <span>{basketName || t("nav.basket")}</span><ChevronDown size={20} aria-hidden="true" />
             </button>
           </h1>
-          {basketName ? <span className="muted">{basketGroup || "Eigener Korb"}</span> : null}
-          {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount)}</span> : null}
+          {basketName ? <span className="muted">{basketGroup || t("basket.personal")}</span> : null}
+          {lineCount ? <span className="muted">{basketCountText(lineCount, pieceCount, language)}</span> : null}
         </div>
         <div className="checkout-head-actions">
-          <ShareButton onClick={onShare} />
+          <ShareButton onClick={onShare} language={language} />
           <details ref={menu} className="basket-menu" onKeyDown={(event) => {
             if (event.key === "Escape" && menu.current?.open) {
               menu.current.open = false;
               menu.current.querySelector("summary")?.focus();
             }
           }}>
-            <summary className="round-button" aria-label="Korb-Aktionen"><Ellipsis size={22} aria-hidden="true" /></summary>
+            <summary className="round-button" aria-label={t("basket.actions")}><Ellipsis size={22} aria-hidden="true" /></summary>
             <div className="surface-card basket-menu-actions">
-              {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>Für Einkauf kopieren</button> : null}
-              <button type="button" onClick={() => run(onScan)}>Bon scannen</button>
-              <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>Läden wählen</button>
-              <button type="button" onClick={() => run(onSetLocation)}>Karte</button>
-              {route && firstStore ? <a href={route} target="_blank" rel="noreferrer" onClick={() => { if (menu.current) menu.current.open = false; }}>Route zu {chainName(firstStore)}</a> : null}
-              {plan?.storeIds.length && !loading ? <button type="button" onClick={() => run(() => setComparing(true))}>Märkte vergleichen</button> : null}
-              {cartLines.length ? <button className="danger-text" type="button" onClick={() => run(onClear)}>Korb leeren</button> : null}
+              {onCopy ? <button type="button" disabled={copyStatus.pending} onClick={() => run(() => void copy())}>{t("basket.copy.shopping")}</button> : null}
+              <button type="button" onClick={() => run(onScan)}>{t("basket.scan")}</button>
+              <button type="button" onClick={() => run(() => setChoosingMarkets((open) => !open))}>{t("basket.stores")}</button>
+              <button type="button" onClick={() => run(onSetLocation)}>{t("basket.map")}</button>
+              {route && firstStore ? <a href={route} target="_blank" rel="noreferrer" onClick={() => { if (menu.current) menu.current.open = false; }}>{t("basket.route", { store: chainName(firstStore) })}</a> : null}
+              {plan?.storeIds.length && !loading ? <button type="button" onClick={() => run(() => setComparing(true))}>{t("basket.compare")}</button> : null}
+              {cartLines.length ? <button className="danger-text" type="button" onClick={() => run(onClear)}>{t("basket.clear")}</button> : null}
             </div>
           </details>
         </div>
       </div>
       <TogetherLine names={together} className="korb-together" />
-      <div className="korb-switch" role="group" aria-label="Ansicht im Korb">
-        <button type="button" aria-pressed={view === "einkauf"} onClick={() => onView("einkauf")}>Einkauf</button>
-        <button type="button" aria-pressed={view === "favoriten"} onClick={() => onView("favoriten")}>Favoriten</button>
+      <div className="korb-switch" role="group" aria-label={t("basket.view")}>
+        <button type="button" aria-pressed={view === "einkauf"} onClick={() => onView("einkauf")}>{t("profile.shopping")}</button>
+        <button type="button" aria-pressed={view === "favoriten"} onClick={() => onView("favoriten")}>{t("basket.favorites")}</button>
       </div>
       {choosingMarkets ? filters : null}
       {shareFeedback ? <p className="share-feedback korb-hint" role="status">{shareFeedback}</p> : null}
@@ -109,25 +111,25 @@ export function CheckoutPage({ model, basketName, basketGroup, onShare, shareFee
           {list?.bar}
           {plan ? (
             <>
-              <AnswerCard plan={plan} loading={loading} compact onChoose={onChoose} action={{ label: "Einkaufen", onClick: onStartShopping }} />
+              <AnswerCard plan={plan} loading={loading} compact onChoose={onChoose} action={{ label: t("basket.shop"), onClick: onStartShopping }} />
               {/* Nur eine Hinweis-Karte je Seite: nicht neben Coupon-Hinweis oder Rückmeldung. */}
               {shareHint && !requiredApps.length && !shareFeedback && !copyStatus.message ? shareHint : null}
               {requiredApps.length ? (
                 <p className="app-warning korb-hint">
                   <BadgePercent size={18} aria-hidden="true" />
-                  <span>Braucht {requiredApps.join(" und ")}. Coupons vor dem Bezahlen aktivieren.</span>
+                  <span>{t("basket.coupons", { apps: new Intl.ListFormat(language).format(requiredApps) })}</span>
                 </p>
               ) : null}
-              <div className="surface-card korb-items" aria-label="Artikel im Korb">
+              <div className="surface-card korb-items" aria-label={t("basket.items")}>
                 <PlanLines plan={plan} compact onQuantity={onQuantity} onRemove={onRemove} localOnlyIds={list?.localOnlyIds} byOthers={list?.byOthers} />
               </div>
             </>
           ) : !list?.hasExtras ? (
             <div className="empty-card korb-empty">
-              <h2 className="display-title">Dein Korb ist leer</h2>
-              <p>Suche nach einem Artikel und wähle „In den Korb“.</p>
+              <h2 className="display-title">{t("basket.empty")}</h2>
+              <p>{t("basket.empty.hint")}</p>
               <button className="button button-primary" type="button" onClick={onBrowse}>
-                <Search size={17} aria-hidden="true" /> Zur Suche
+                <Search size={17} aria-hidden="true" /> {t("basket.search")}
               </button>
             </div>
           ) : null}

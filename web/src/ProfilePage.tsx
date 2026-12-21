@@ -344,7 +344,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
         {listFeedback}
         {linkInvite.error ? (
           <div className="surface-card">
-            <ActionError text={localizeMessage(t, linkInvite.error)} />
+            <ActionError text={linkInvite.error} />
             <div className="group-actions">
               {linkInvite.retry ? <button className="button button-outline" type="button" onClick={linkInvite.retry}>{t("common.retry")}</button> : null}
               <button className="button button-text" type="button" onClick={linkInvite.dismiss}>{t("common.close")}</button>
@@ -352,7 +352,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
           </div>
         ) : null}
         {signedIn && linkInvite.waiting ? (
-          <p className="surface-card note" role="status">{lists.basket.account ? t("invite.checking") : lists.basket.note || t("auth.account.loading")}</p>
+          <p className="surface-card note" role="status">{lists.basket.account ? t("invite.checking") : localizeMessage(t, lists.basket.note) || t("auth.account.loading")}</p>
         ) : signedIn ? <GroupsTab
           basket={lists.basket}
           userId={signedIn.id}

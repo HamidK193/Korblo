@@ -1,7 +1,11 @@
 import { coreMessages } from "./core";
+import { shopMessages } from "./shop";
+import { basketMessages } from "./basket";
+import { groupsMessages } from "./groups";
+import { plusMessages } from "./plus";
 import { LANGUAGES, type Language } from "./preferences";
 
-export const messages = { ...coreMessages };
+export const messages = { ...coreMessages, ...shopMessages, ...basketMessages, ...groupsMessages, ...plusMessages };
 export type MessageKey = keyof typeof messages;
 type Values = Readonly<Record<string, string | number>>;
 

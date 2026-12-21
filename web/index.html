@@ -34,22 +34,22 @@
     <script src="/theme-init.js"></script>
     <script type="module" src="/src/landing.ts"></script>
   </head>
-  <body>
-    <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <body>  <body>
+    <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt</a>
     <header class="top" id="top">
       <div class="wrap top-row">
-        <a class="brand" href="./" aria-label="Korblo – Startseite">
+        <a class="brand" href="./" aria-label="Korblo – Startseite" data-i18n-aria-label="home">
           <img class="on-light" src="/korblo-wordmark.svg" width="124" height="33" alt="Korblo" />
           <img class="on-dark" src="/korblo-wordmark-dark.svg" width="124" height="33" alt="Korblo" />
         </a>
-        <nav class="nav" aria-label="Seitennavigation">
-          <a href="#so-gehts">So geht’s</a>
-          <a href="#ehrlich">Ehrliche Preise</a>
-          <a href="#daten">Datenquellen</a>
-          <a href="#preise">Preise</a>
-          <a href="#fragen">Fragen</a>
+        <nav class="nav" aria-label="Seitennavigation" data-i18n-aria-label="navigation">
+          <a href="#so-gehts" data-i18n="how">So geht’s</a>
+          <a href="#ehrlich" data-i18n="honest">Ehrliche Preise</a>
+          <a href="#daten" data-i18n="sources">Datenquellen</a>
+          <a href="#preise" data-i18n="prices">Preise</a>
+          <a href="#fragen" data-i18n="questions">Fragen</a>
         </nav>
-        <a class="button primary small" href="app/#angebote">Im Browser vergleichen</a>
+        <a class="button primary small" href="app/#angebote" data-i18n="compare">Im Browser vergleichen</a>
       </div>
     </header>
 
@@ -57,21 +57,21 @@
       <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Kostenlos · ohne Konto · ganz Deutschland</p>
-            <h1>Voller Korb,<br /><span class="accent">kleiner Preis.</span></h1>
-            <p class="lead">
+            <p class="eyebrow" data-i18n="hero.eyebrow">Kostenlos · ohne Konto · ganz Deutschland</p>
+            <h1><span data-i18n="hero.title">Voller Korb,</span><br /><span class="accent" data-i18n="hero.accent">kleiner Preis.</span></h1>
+            <p class="lead" data-i18n="hero.lead">
               Korblo zeigt die Angebote großer Supermarktketten aus ihren Prospekten, rechnet aus, wo dein Korb nach
               den bekannten Preisen am günstigsten ist, und wird besser, je mehr Menschen Preise melden. Mit dem Datum
               an jedem Preis.
             </p>
             <div class="actions">
-              <a class="button primary" href="app/#angebote">Im Browser vergleichen</a>
-              <a class="button ghost" href="#fragen">Apps für iPhone und Android: bald in den Stores</a>
+              <a class="button primary" href="app/#angebote" data-i18n="compare">Im Browser vergleichen</a>
+              <a class="button ghost" href="#fragen" data-i18n="apps.soon">Apps für iPhone und Android: bald in den Stores</a>
             </div>
-            <ul class="facts" aria-label="Auf einen Blick">
-              <li><strong>PLZ + Umkreis</strong><span>Märkte in deiner Nähe</span></li>
-              <li><strong>Ganzer Korb</strong><span>nicht nur Einzelpreise</span></li>
-              <li><strong>Datum am Preis</strong><span>du siehst, wie alt er ist</span></li>
+            <ul class="facts" aria-label="Auf einen Blick" data-i18n-aria-label="facts.label">
+              <li><strong data-i18n="facts.postcode">PLZ + Umkreis</strong><span data-i18n="facts.nearby">Märkte in deiner Nähe</span></li>
+              <li><strong data-i18n="facts.basket">Ganzer Korb</strong><span data-i18n="facts.basket.detail">nicht nur Einzelpreise</span></li>
+              <li><strong data-i18n="facts.date">Datum am Preis</strong><span data-i18n="facts.date.detail">du siehst, wie alt er ist</span></li>
             </ul>
           </div>
 
@@ -79,8 +79,8 @@
             <div class="phone">
               <div class="phone-screen">
                 <div class="phone-head">
-                  <span class="phone-title">Dein Korb</span>
-                  <span class="chip">8 Artikel</span>
+                  <span class="phone-title" data-i18n="demo.basket">Dein Korb</span>
+                  <span class="chip" data-i18n="demo.count">8 Artikel</span>
                 </div>
                 <div class="thumbs">
                   <img data-basic="milk_35" alt="" width="52" height="52" />
@@ -89,22 +89,22 @@
                   <img data-basic="wholegrain_bread_500" alt="" width="52" height="52" />
                   <span class="more">+4</span>
                 </div>
-                <p class="phone-label">Beispiel · Märkte im Umkreis von 5 km</p>
+                <p class="phone-label" data-i18n="demo.nearby">Beispiel · Märkte im Umkreis von 5 km</p>
                 <ol class="markets">
-                  <li class="best"><span><strong>Markt A</strong><small>8 von 8 Preisen</small></span><b>18,42 €</b></li>
-                  <li><span><strong>Markt B</strong><small>7 von 8 Preisen</small></span><b>19,07 €</b></li>
-                  <li><span><strong>Markt C</strong><small>8 von 8 Preisen</small></span><b>21,35 €</b></li>
+                  <li class="best"><span><strong data-i18n="demo.a">Markt A</strong><small data-i18n="demo.full">8 von 8 Preisen</small></span><b>18,42 €</b></li>
+                  <li><span><strong data-i18n="demo.b">Markt B</strong><small data-i18n="demo.partial">7 von 8 Preisen</small></span><b>19,07 €</b></li>
+                  <li><span><strong data-i18n="demo.c">Markt C</strong><small data-i18n="demo.full">8 von 8 Preisen</small></span><b>21,35 €</b></li>
                 </ol>
                 <div class="split">
-                  <strong>Zwei Märkte: 17,60 €</strong>
-                  <span>Markt A + Markt B sparen 0,82 €</span>
+                  <strong data-i18n="demo.split">Zwei Märkte: 17,60 €</strong>
+                  <span data-i18n="demo.savings">Markt A + Markt B sparen 0,82 €</span>
                 </div>
               </div>
             </div>
             <div class="float-card">
               <img data-basic="eggs_10" alt="" width="64" height="64" />
               <div>
-                <strong>Eier · 10 Stück</strong>
+                <strong data-i18n="demo.eggs">Eier · 10 Stück</strong>
                 <span class="price">2,49 €</span>
               </div>
               <span class="date">05.12.26</span>
@@ -113,24 +113,24 @@
         </div>
       </section>
 
-      <section class="promises" aria-label="Unser Versprechen">
+      <section class="promises" aria-label="Unser Versprechen" data-i18n-aria-label="promises.label">
         <ul class="wrap promise-row">
-          <li>Kostenlos vergleichen</li>
-          <li>Ohne Konto nutzbar</li>
-          <li>Datum an jedem Preis</li>
-          <li>Rangliste nie käuflich</li>
+          <li data-i18n="promises.free">Kostenlos vergleichen</li>
+          <li data-i18n="promises.guest">Ohne Konto nutzbar</li>
+          <li data-i18n="promises.date">Datum an jedem Preis</li>
+          <li data-i18n="promises.ranking">Rangliste nie käuflich</li>
         </ul>
       </section>
 
       <section id="so-gehts" class="section">
         <div class="wrap">
-          <p class="kicker">So geht’s</p>
-          <h2>Drei Schritte zum günstigen Einkauf</h2>
+          <p class="kicker" data-i18n="how">So geht’s</p>
+          <h2 data-i18n="steps.title">Drei Schritte zum günstigen Einkauf</h2>
           <ol class="steps">
             <li class="step">
               <span class="step-no">1</span>
-              <h3>Korb füllen</h3>
-              <p>Suche Produkte oder tippe Grundprodukte wie Milch, Brot und Butter an und leg sie mit „In den Korb“ ab. Mengen merkt sich Korblo für dich.</p>
+              <h3 data-i18n="steps.fill">Korb füllen</h3>
+              <p data-i18n="steps.fill.detail">Suche Produkte oder tippe Grundprodukte wie Milch, Brot und Butter an und leg sie mit „In den Korb“ ab. Mengen merkt sich Korblo für dich.</p>
               <div class="step-visual thumbs small">
                 <img data-basic="milk_35" alt="" width="40" height="40" />
                 <img data-basic="pasta_500" alt="" width="40" height="40" />
@@ -140,39 +140,39 @@
             </li>
             <li class="step">
               <span class="step-no">2</span>
-              <h3>Märkte vergleichen</h3>
-              <p>Korblo rechnet deinen Korb für jeden Markt im Umkreis aus und zeigt, wie viele Preise wirklich belegt sind.</p>
+              <h3 data-i18n="steps.compare">Märkte vergleichen</h3>
+              <p data-i18n="steps.compare.detail">Korblo rechnet deinen Korb für jeden Markt im Umkreis aus und zeigt, wie viele Preise wirklich belegt sind.</p>
               <div class="step-visual rows" aria-hidden="true">
-                <div class="row best"><span>Markt A</span><b>18,42 €</b></div>
-                <div class="row"><span>Markt B</span><b>19,07 €</b></div>
+                <div class="row best"><span data-i18n="demo.a">Markt A</span><b>18,42 €</b></div>
+                <div class="row"><span data-i18n="demo.b">Markt B</span><b>19,07 €</b></div>
               </div>
             </li>
             <li class="step">
               <span class="step-no">3</span>
-              <h3>Einkaufen und mithelfen</h3>
-              <p>Hake im Laden ab, was du eingepackt hast. Stimmt ein Preis nicht, meldest du den neuen – nach unserer Prüfung hilft er allen.</p>
+              <h3 data-i18n="steps.shop">Einkaufen und mithelfen</h3>
+              <p data-i18n="steps.shop.detail">Hake im Laden ab, was du eingepackt hast. Stimmt ein Preis nicht, meldest du den neuen – nach unserer Prüfung hilft er allen.</p>
               <div class="step-visual progress" aria-hidden="true">
-                <div class="progress-text"><span>5 von 8 eingepackt</span><b>11,96 €</b></div>
+                <div class="progress-text"><span data-i18n="steps.progress">5 von 8 eingepackt</span><b>11,96 €</b></div>
                 <div class="bar"><span></span></div>
               </div>
             </li>
           </ol>
           <div class="together-card">
             <div>
-              <h3>Gemeinsam einkaufen</h3>
-              <p>Lege Artikel in deinen Korb und wähle dort „Teilen“.</p>
+              <h3 data-i18n="together.title">Gemeinsam einkaufen</h3>
+              <p data-i18n="together.intro">Lege Artikel in deinen Korb und wähle dort „Teilen“.</p>
               <dl class="together-options">
                 <div>
-                  <dt>Gemeinsam bearbeiten</dt>
-                  <dd>Lade jemanden ein. Ihr könnt mit kostenlosen Konten Artikel im selben Korb ergänzen und abhaken.</dd>
+                  <dt data-i18n="together.edit">Gemeinsam bearbeiten</dt>
+                  <dd data-i18n="together.edit.detail">Lade jemanden ein. Ihr könnt mit kostenlosen Konten Artikel im selben Korb ergänzen und abhaken.</dd>
                 </div>
                 <div>
-                  <dt>Als Kopie senden</dt>
-                  <dd>Teile den aktuellen Stand per Link. Die andere Person kann den Korb als eigene Kopie übernehmen.</dd>
+                  <dt data-i18n="together.copy">Als Kopie senden</dt>
+                  <dd data-i18n="together.copy.detail">Teile den aktuellen Stand per Link. Die andere Person kann den Korb als eigene Kopie übernehmen.</dd>
                 </div>
               </dl>
             </div>
-            <a class="button primary small" href="app/#korb">Korb im Browser öffnen</a>
+            <a class="button primary small" href="app/#korb" data-i18n="together.open">Korb im Browser öffnen</a>
           </div>
         </div>
       </section>
@@ -180,74 +180,74 @@
       <section id="ehrlich" class="section tinted">
         <div class="wrap two-col">
           <div>
-            <p class="kicker">Ehrliche Preise</p>
-            <h2>Ehrlich statt Lockangebot</h2>
+            <p class="kicker" data-i18n="honest">Ehrliche Preise</p>
+            <h2 data-i18n="honest.title">Ehrlich statt Lockangebot</h2>
             <ul class="checks">
-              <li>Preise sind <strong>Beobachtungen</strong> aus offenen Daten und Meldungen der Community. Wir garantieren keine Filialpreise.</li>
-              <li>Das <strong>Datum</strong> steht an jedem Preis. Ältere Werte markieren wir deutlich.</li>
-              <li>Die <strong>Rangliste ist nie käuflich</strong>. Händler können sich keinen besseren Platz kaufen. Werbung gibt es derzeit nicht; käme welche dazu, stünde immer „Anzeige“ daran.</li>
-              <li>Ohne Konto bleiben <strong>Korb und Standort auf deinem Gerät</strong>.</li>
+              <li data-i18n="honest.observed">Preise sind Beobachtungen aus offenen Daten und Meldungen der Community. Wir garantieren keine Filialpreise.</li>
+              <li data-i18n="honest.date">Das Datum steht an jedem Preis. Ältere Werte markieren wir deutlich.</li>
+              <li data-i18n="honest.ranking">Die Rangliste ist nie käuflich. Händler können sich keinen besseren Platz kaufen. Werbung gibt es derzeit nicht; käme welche dazu, stünde immer „Anzeige“ daran.</li>
+              <li data-i18n="honest.guest">Ohne Konto bleiben Korb und Standort auf deinem Gerät.</li>
             </ul>
           </div>
-          <div class="price-demo" aria-label="Beispiel einer Preiskarte">
+          <div class="price-demo" aria-label="Beispiel einer Preiskarte" data-i18n-aria-label="demo.price">
             <div class="price-card">
-              <img data-basic="butter_250" alt="Butter, 250 g" width="96" height="96" />
+              <img data-basic="butter_250" alt="Butter, 250 g" width="96" height="96" data-i18n-alt="demo.butter.alt" />
               <div class="price-body">
-                <strong>Butter · 250 g</strong>
+                <strong data-i18n="demo.butter">Butter · 250 g</strong>
                 <span class="price">1,79 €</span>
                 <span class="unit">7,16 €/kg</span>
               </div>
               <span class="date">05.12.26</span>
             </div>
             <div class="price-card old">
-              <img data-basic="pasta_500" alt="Nudeln, 500 g" width="96" height="96" />
+              <img data-basic="pasta_500" alt="Nudeln, 500 g" width="96" height="96" data-i18n-alt="demo.pasta.alt" />
               <div class="price-body">
-                <strong>Nudeln · 500 g</strong>
+                <strong data-i18n="demo.pasta">Nudeln · 500 g</strong>
                 <span class="price">1,29 €</span>
                 <span class="unit">2,58 €/kg</span>
               </div>
               <span class="date">12.10.26</span>
             </div>
-            <p class="caption">Beispiel: Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ältere Preise erscheinen in Warnfarbe.</p>
+            <p class="caption" data-i18n="demo.caption">Beispiel: Das Datum unten rechts zeigt, wann der Preis beobachtet wurde. Ältere Preise erscheinen in Warnfarbe.</p>
           </div>
         </div>
       </section>
 
       <section id="daten" class="section">
         <div class="wrap">
-          <h2>Datenquellen</h2>
-          <p class="note">Preise, Produktdaten, Fotos und Karten stammen aus mehreren Quellen. <a href="datenquellen/">Datenquellen und Lizenzen ansehen</a></p>
+          <h2 data-i18n="sources">Datenquellen</h2>
+          <p class="note"><span data-i18n="sources.intro">Preise, Produktdaten, Fotos und Karten stammen aus mehreren Quellen.</span> <a href="datenquellen/" hreflang="de" data-i18n="sources.open">Datenquellen und Lizenzen ansehen</a></p>
         </div>
       </section>
 
       <section id="preise" class="section tinted">
         <div class="wrap">
-          <p class="kicker">Preise</p>
-          <h2>Kostenlos vergleichen. Plus für Familie und Komfort.</h2>
+          <p class="kicker" data-i18n="prices">Preise</p>
+          <h2 data-i18n="plans.title">Kostenlos vergleichen. Plus für Familie und Komfort.</h2>
           <div class="plans">
             <article class="plan">
-              <h3>Kostenlos</h3>
-              <p class="plan-price"><b>0 €</b><span>für immer</span></p>
+              <h3 data-i18n="plans.free">Kostenlos</h3>
+              <p class="plan-price"><b>0 €</b><span data-i18n="plans.forever">für immer</span></p>
               <ul class="checks">
-                <li>Preisvergleich und Korb für alle Märkte im Umkreis</li>
-                <li>Korb als Kopie teilen</li>
-                <li>Ein gemeinsamer Korb zu zweit und Preise melden (mit kostenlosem Konto)</li>
-                <li>3 Preisalarme und Preisverlauf für 8 Wochen (App und Website)</li>
+                <li data-i18n="plans.free.compare">Preisvergleich und Korb für alle Märkte im Umkreis</li>
+                <li data-i18n="plans.free.copy">Korb als Kopie teilen</li>
+                <li data-i18n="plans.free.pair">Ein gemeinsamer Korb zu zweit und Preise melden (mit kostenlosem Konto)</li>
+                <li data-i18n="plans.free.alerts">3 Preisalarme und Preisverlauf für 8 Wochen (App und Website)</li>
               </ul>
-              <a class="button ghost" href="app/#angebote">Im Browser vergleichen</a>
+              <a class="button ghost" href="app/#angebote" data-i18n="compare">Im Browser vergleichen</a>
             </article>
             <article class="plan plan-plus">
-              <span class="plan-badge">Bald verfügbar</span>
+              <span class="plan-badge" data-i18n="plans.soon">Bald verfügbar</span>
               <h3>Korblo Plus</h3>
-              <p class="plan-price"><b>12,99 €</b><span>pro Jahr (≈ 1,08 € im Monat) oder 1,99 € pro Monat</span></p>
+              <p class="plan-price"><b>12,99 €</b><span data-i18n="plans.rates">pro Jahr (≈ 1,08 € im Monat) oder 1,99 € pro Monat</span></p>
               <ul class="checks">
-                <li><strong>Werbefrei</strong>, falls später Anzeigen kommen</li>
-                <li><strong>Familie bis 6</strong>, bis zu 3 Gruppen, alle Körbe gemeinsam</li>
-                <li><strong>Unbegrenzte Preisalarme</strong> (App und Website), Preisverlauf 12 Monate (in der App)</li>
-                <li>Ein Abo gilt für die ganze Gruppe</li>
+                <li data-i18n="plans.plus.ads">Werbefrei, falls später Anzeigen kommen</li>
+                <li data-i18n="plans.plus.family">Familie bis 6, bis zu 3 Gruppen, alle Körbe gemeinsam</li>
+                <li data-i18n="plans.plus.alerts">Unbegrenzte Preisalarme (App und Website), Preisverlauf 12 Monate (in der App)</li>
+                <li data-i18n="plans.plus.group">Ein Abo gilt für die ganze Gruppe</li>
               </ul>
-              <a class="button primary" href="app/#plus">Plus ansehen</a>
-              <p class="plan-note">Plus startet mit den Korblo-Apps im App Store und bei Google Play: 14 Tage kostenlos testen, danach Preise inkl. MwSt., jederzeit kündbar. Zum Start: erstes Jahr 9,99 €. Abgeschlossen wird in der App; Plus gilt dann auch auf der Website. Bis dahin ist alles kostenlos.</p>
+              <a class="button primary" href="app/#plus" data-i18n="plans.plus.open">Plus ansehen</a>
+              <p class="plan-note" data-i18n="plans.plus.note">Plus startet mit den Korblo-Apps im App Store und bei Google Play: 14 Tage kostenlos testen, danach Preise inkl. MwSt., jederzeit kündbar. Zum Start: erstes Jahr 9,99 €. Abgeschlossen wird in der App; Plus gilt dann auch auf der Website. Bis dahin ist alles kostenlos.</p>
             </article>
           </div>
         </div>
@@ -255,45 +255,47 @@
 
       <section id="fragen" class="section">
         <div class="wrap narrow">
-          <h2>Häufige Fragen</h2>
+          <h2 data-i18n="faq.title">Häufige Fragen</h2>
           <details open>
-            <summary>Ist Korblo kostenlos?</summary>
-            <p>Ja. Suche, Preisvergleich und Korb sind kostenlos und ohne Konto nutzbar; Preise melden geht kostenlos mit Konto. Optional gibt es bald Korblo Plus für 1,99 € im Monat oder 12,99 € im Jahr (werbefrei, Familie bis 6, unbegrenzte Preisalarme) – das Vergleichen bleibt immer kostenlos. Details unter <a href="#preise">Preise</a>.</p>
+            <summary data-i18n="faq.free">Ist Korblo kostenlos?</summary>
+            <p data-i18n="faq.free.detail">Ja. Suche, Preisvergleich und Korb sind kostenlos und ohne Konto nutzbar; Preise melden geht kostenlos mit Konto. Optional gibt es bald Korblo Plus für 1,99 € im Monat oder 12,99 € im Jahr (werbefrei, Familie bis 6, unbegrenzte Preisalarme) – das Vergleichen bleibt immer kostenlos.</p>
+            <p><a href="#preise" data-i18n="faq.free.link">Preise ansehen</a></p>
           </details>
           <details>
-            <summary>Wie aktuell sind die Preise?</summary>
-            <p>Jeder Preis zeigt das Datum, an dem er beobachtet wurde. Preise, die älter als 30 Tage sind, sind markiert; Preise ohne Gültigkeitsdatum blenden wir nach 90 Tagen aus. Korblo zeigt keine Live-Preise der Händler.</p>
+            <summary data-i18n="faq.current">Wie aktuell sind die Preise?</summary>
+            <p data-i18n="faq.current.detail">Jeder Preis zeigt das Datum, an dem er beobachtet wurde. Preise, die älter als 30 Tage sind, sind markiert; Preise ohne Gültigkeitsdatum blenden wir nach 90 Tagen aus. Korblo zeigt keine Live-Preise der Händler.</p>
           </details>
           <details>
-            <summary>Funktioniert Korblo überall in Deutschland?</summary>
-            <p>Ja. Du gibst deine Postleitzahl und einen Umkreis an, Korblo sucht die Märkte in deiner Nähe. Wie viele Preise es schon gibt, ist von Gegend zu Gegend verschieden. Deshalb steht bei jedem Markt, wie viele Preise deines Korbs belegt sind.</p>
+            <summary data-i18n="faq.anywhere">Funktioniert Korblo überall in Deutschland?</summary>
+            <p data-i18n="faq.anywhere.detail">Ja. Du gibst deine Postleitzahl und einen Umkreis an, Korblo sucht die Märkte in deiner Nähe. Wie viele Preise es schon gibt, ist von Gegend zu Gegend verschieden. Deshalb steht bei jedem Markt, wie viele Preise deines Korbs belegt sind.</p>
           </details>
           <details>
-            <summary>Brauche ich ein Konto?</summary>
-            <p>Nein. Suche, Preisvergleich und Korb gehen ohne Konto. Ein kostenloses Konto brauchst du nur, um Preise zu melden, Preisalarme zu stellen, deine Körbe auf mehreren Geräten zu sehen oder gemeinsam mit Familie und Freunden zu nutzen.</p>
+            <summary data-i18n="faq.account">Brauche ich ein Konto?</summary>
+            <p data-i18n="faq.account.detail">Nein. Suche, Preisvergleich und Korb gehen ohne Konto. Ein kostenloses Konto brauchst du nur, um Preise zu melden, Preisalarme zu stellen, deine Körbe auf mehreren Geräten zu sehen oder gemeinsam mit Familie und Freunden zu nutzen.</p>
           </details>
           <details>
-            <summary>Woher kommen die Preise?</summary>
-            <p>Aus offenen Daten, Händlerprospekten und geprüften Meldungen. Bei jedem Preis steht das Datum der Beobachtung. Händler können sich keinen Platz in der Rangliste kaufen. <a href="datenquellen/">Datenquellen und Lizenzen ansehen</a></p>
+            <summary data-i18n="faq.sources">Woher kommen die Preise?</summary>
+            <p><span data-i18n="faq.sources.detail">Aus offenen Daten, Händlerprospekten und geprüften Meldungen. Bei jedem Preis steht das Datum der Beobachtung. Händler können sich keinen Platz in der Rangliste kaufen.</span> <a href="datenquellen/" hreflang="de" data-i18n="sources.open">Datenquellen und Lizenzen ansehen</a></p>
           </details>
           <details>
-            <summary>Gibt es Korblo als App?</summary>
-            <p>Bald. Es gibt eine App für das iPhone (App Store) und eine für Android (Google Play). Beide sind gerade im Test und in den Stores noch nicht erhältlich. Bis dahin funktioniert Korblo als <a href="app/">Web-App im Browser</a> – auch auf dem Handy. Ein Konto gilt überall: in beiden Apps und auf der Website.</p>
+            <summary data-i18n="faq.app">Gibt es Korblo als App?</summary>
+            <p data-i18n="faq.app.detail">Bald. Es gibt eine App für das iPhone (App Store) und eine für Android (Google Play). Beide sind gerade im Test und in den Stores noch nicht erhältlich. Die Web-App funktioniert auch auf dem Handy. Ein Konto gilt überall: in beiden Apps und auf der Website.</p>
+            <p><a href="app/" data-i18n="faq.app.link">Web-App im Browser öffnen</a></p>
           </details>
         </div>
       </section>
 
-      <section class="cta" aria-label="Jetzt vergleichen">
+      <section class="cta" aria-label="Jetzt vergleichen" data-i18n-aria-label="cta.label">
         <div class="wrap">
           <div class="cta-box">
           <div>
-            <h2>Was kostet dein Einkauf?</h2>
-            <p>Postleitzahl eingeben und Märkte in der Nähe vergleichen.</p>
+            <h2 data-i18n="cta.title">Was kostet dein Einkauf?</h2>
+            <p data-i18n="cta.detail">Postleitzahl eingeben und Märkte in der Nähe vergleichen.</p>
           </div>
           <form class="plz-form" action="app/" method="get">
-            <label class="visually-hidden" for="plz">Postleitzahl</label>
-            <input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="Postleitzahl" required />
-            <button class="button primary" type="submit">Vergleichen</button>
+            <label class="visually-hidden" for="plz" data-i18n="cta.postcode">Postleitzahl</label>
+            <input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="Postleitzahl" required data-i18n-placeholder="cta.postcode" />
+            <button class="button primary" type="submit" data-i18n="cta.compare">Vergleichen</button>
           </form>
           </div>
         </div>
@@ -302,30 +304,39 @@
 
     <footer class="foot">
       <div class="wrap">
-        <nav class="foot-links" aria-label="Fußnavigation">
+        <nav class="foot-links" aria-label="Fußnavigation" data-i18n-aria-label="footer.label">
           <section aria-labelledby="foot-korblo">
             <h2 id="foot-korblo">Korblo</h2>
             <ul>
-              <li><a href="app/#angebote">Preisvergleich</a></li>
-              <li><a href="#so-gehts">So geht’s</a></li>
+              <li><a href="app/#angebote" data-i18n="footer.compare">Preisvergleich</a></li>
+              <li><a href="#so-gehts" data-i18n="how">So geht’s</a></li>
             </ul>
           </section>
           <section aria-labelledby="foot-help">
-            <h2 id="foot-help">Hilfe</h2>
+            <h2 id="foot-help" data-i18n="footer.help">Hilfe</h2>
             <ul>
-              <li><a href="support/">Kontakt</a></li>
-              <li><a href="datenquellen/">Datenquellen</a></li>
+              <li><a href="support/" hreflang="de" data-i18n="footer.contact">Kontakt</a></li>
+              <li><a href="datenquellen/" hreflang="de" data-i18n="sources">Datenquellen</a></li>
             </ul>
           </section>
           <section aria-labelledby="foot-legal">
-            <h2 id="foot-legal">Rechtliches</h2>
+            <h2 id="foot-legal" data-i18n="footer.legal">Rechtliches</h2>
             <ul>
-              <li><a href="impressum/">Impressum</a></li>
-              <li><a href="datenschutz/">Datenschutz</a></li>
+              <li><a href="impressum/" hreflang="de" data-i18n="footer.imprint">Impressum</a></li>
+              <li><a href="datenschutz/" hreflang="de" data-i18n="footer.privacy">Datenschutz</a></li>
             </ul>
           </section>
         </nav>
-        <p class="foot-note">© 2026 Korblo · Preise sind Beobachtungen, keine Garantie.</p>
+        <label class="foot-language" hidden>
+          <span data-i18n="language.label">Sprache</span>
+          <select id="landing-language">
+            <option value="system" data-i18n="language.system">System</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="en" lang="en">English</option>
+            <option value="tr" lang="tr">Türkçe</option>
+          </select>
+        </label>
+        <p class="foot-note" data-i18n="footer.note">© 2026 Korblo · Preise sind Beobachtungen, keine Garantie.</p>
       </div>
     </footer>
   </body>

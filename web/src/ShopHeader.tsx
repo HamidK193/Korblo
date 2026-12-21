@@ -1,8 +1,10 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage, numberMessage } from "./locales/messages";
 import { Clock, MapPin, X } from "lucide-react";
 import { chainName, chains, type ChainId } from "./chains";
 import { distanceLabel } from "./basketText";
 import type { StoreInfo } from "./stores";
-import { ChainLogo, plural } from "./ui";
+import { ChainLogo } from "./ui";
 import { ScrollRail } from "./ScrollRail";
 
 export type ShopChain = { id: ChainId; count: number };
@@ -18,6 +20,7 @@ export function ShopHeader({ chainId, store, count, options, onChoose, onClear }
   onChoose: (chainId: ChainId) => void;
   onClear: () => void;
 }) {
+  const { t } = useLanguage();
   const name = chainName(chainId);
   return (
     <div className="shop-head">
@@ -27,25 +30,25 @@ export function ShopHeader({ chainId, store, count, options, onChoose, onClear }
           <h1 id="products-title" className="display-title">{name}</h1>
           <p className="muted">
             {count
-              ? `${plural(count, "Artikel", "Artikel")} mit beobachtetem Preis bei ${name}`
-              : `Für ${name} gibt es hier noch keine beobachteten Preise.`}
+              ? t("store.prices", { items: numberMessage(t, "basket.items.one", "basket.items.other", count), name })
+              : t("store.prices.none", { name })}
           </p>
           {store ? (
             <p className="shop-head-store">
               <span className="shop-head-fact">
                 <MapPin size={15} aria-hidden="true" />
-                <span>Nächste Filiale {distanceLabel(store.distanceKm)}{store.address ? ` · ${store.address}` : ""}</span>
+                <span>{t("store.nearest", { distance: distanceLabel(store.distanceKm) })}{store.address ? ` · ${localizeMessage(t, store.address)}` : ""}</span>
               </span>
               {store.openingHours ? (
                 <span className="shop-head-fact">
                   <Clock size={15} aria-hidden="true" />
-                  <span className="shop-head-hours" title={store.openingHours}>{store.openingHours}</span>
+                  <span className="shop-head-hours" title={localizeMessage(t, store.openingHours)}>{localizeMessage(t, store.openingHours)}</span>
                 </span>
               ) : null}
             </p>
           ) : null}
         </div>
-        <button className="icon-button shop-head-close" type="button" onClick={onClear} aria-label="Alle Märkte zeigen">
+        <button className="icon-button shop-head-close" type="button" onClick={onClear} aria-label={t("store.all.show")}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
@@ -61,10 +64,11 @@ export function ShopSwitch({ chainId, options, onChoose, onClear }: {
   onChoose: (chainId: ChainId) => void;
   onClear: () => void;
 }) {
+  const { t } = useLanguage();
   return (
-    <ScrollRail label="Märkte">
-      <nav className="chip-row shop-switch" aria-label="Markt wählen">
-        <button type="button" className={chainId ? "chip" : "chip active"} aria-pressed={!chainId} onClick={onClear}>Alle Märkte</button>
+    <ScrollRail label={t("profile.markets.all")}>
+      <nav className="chip-row shop-switch" aria-label={t("store.select")}>
+        <button type="button" className={chainId ? "chip" : "chip active"} aria-pressed={!chainId} onClick={onClear}>{t("profile.markets.all")}</button>
         {options.map((option) => {
           const active = option.id === chainId;
           return (

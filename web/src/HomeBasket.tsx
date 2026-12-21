@@ -1,3 +1,6 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { numberMessage } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { buildCartLines, type StoreScope } from "./comparison";
@@ -11,10 +14,10 @@ import { chainName } from "./chains";
 import { formatEuro } from "./format";
 import { TogetherLine } from "./ShareBasket";
 
-export function basketMarket(plan: ListPlan) {
+export function basketMarket(plan: ListPlan, language: Language = "de") {
   const names = plan.storeIds.map(chainName).join(" + ");
-  const headline = planHeadline(plan);
-  if (plan.mode === "split") return `${headline} · ${names}`;
+  const headline = planHeadline(plan, language);
+  if (plan.mode === "split" || language !== "de") return `${headline} · ${names}`;
   if (plan.strategy === "store" || plan.strategy === "cheapest" || plan.complete) return `${headline} bei ${names}`;
   return `${headline} ${names}`;
 }
@@ -33,6 +36,7 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
   onOpen: () => void;
   onShop: () => void;
 }) {
+  const { t, language } = useLanguage();
   const account = basket.account;
   const lists = account ? usableLists(account.overview, account.personalId).filter((list) => list.id !== basket.activeList?.id).slice(0, 2) : [];
   const listKey = lists.map((list) => list.id).join(",");
@@ -56,24 +60,24 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
   const priced = Boolean(plan?.storeIds.length);
   // Geteilter Korb: „Gemeinsam mit Anna“ auf der Karte.
   const together = <TogetherLine names={basket.others.map((member) => member.displayName)} className="home-together" />;
-  const title = loading && count ? "Preise werden geladen …" : priced && plan ? basketMarket(plan) : "Noch keine Preise in deinen Märkten";
+  const title = loading && count ? t("basket.prices.loading") : priced && plan ? basketMarket(plan, language) : t("basket.prices.empty");
 
   return (
     <section className="home-section home-baskets" aria-labelledby="home-baskets-title">
-      <h2 className="display-title" id="home-baskets-title">Dein Korb</h2>
+      <h2 className="display-title" id="home-baskets-title">{t("basket.current")}</h2>
       {count ? (
         <div className="surface-card home-basket-current">
           {together}
           <button type="button" className="home-basket-summary" onClick={onOpen}>
-            <span><small>{count} Artikel</small><strong>{title}</strong></span>
-            {plan && priced && !loading ? <span className="home-basket-sum"><strong>{formatEuro(plan.total)}</strong>{!plan.complete ? <small>Teilsumme</small> : null}</span> : <ChevronRight size={18} aria-hidden="true" />}
+            <span><small>{numberMessage(t, "basket.items.one", "basket.items.other", count)}</small><strong>{title}</strong></span>
+            {plan && priced && !loading ? <span className="home-basket-sum"><strong>{formatEuro(plan.total)}</strong>{!plan.complete ? <small>{t("basket.prices.subtotal")}</small> : null}</span> : <ChevronRight size={18} aria-hidden="true" />}
           </button>
-          {plan && !loading ? <button className="button button-primary" type="button" onClick={onShop}>Einkaufen</button> : null}
+          {plan && !loading ? <button className="button button-primary" type="button" onClick={onShop}>{t("basket.shop")}</button> : null}
         </div>
       ) : (
         <div className="surface-card home-basket-empty-row">
-          <strong>Lege deinen ersten Korb an</strong>
-          <button className="button button-primary" type="button" onClick={onBrowse}>Artikel suchen</button>
+          <strong>{t("basket.create.first")}</strong>
+          <button className="button button-primary" type="button" onClick={onBrowse}>{t("search.input")}</button>
         </div>
       )}
       {lists.map((list) => {
@@ -86,14 +90,14 @@ export function HomeBasket({ count, plan, loading, basket, service, products, sc
         const preview = planForList(buildCartLines(cart, products, scope), scope, choices[list.id], { threeMarkets });
         const complete = preview?.complete && Object.keys(cart).length === items?.length;
         const summary = preview?.storeIds.length
-          ? `${!complete && preview.complete ? preview.storeIds.map(chainName).join(" + ") : basketMarket(preview)} · ${complete ? "" : "Teilsumme "}${formatEuro(preview.total)}`
+          ? `${!complete && preview.complete ? preview.storeIds.map(chainName).join(" + ") : basketMarket(preview, language)} · ${complete ? "" : `${t("basket.prices.subtotal")} `}${formatEuro(preview.total)}`
           : undefined;
         return (
           <button key={list.id} type="button" className="surface-card home-basket-summary home-basket-saved" onClick={() => {
             void basket.selectList(list.id);
             onOpen();
           }}>
-            <span><strong>{list.emoji} {list.name.trim() || "Korb"}</strong>{summary ? <small>{summary}</small> : null}</span>
+            <span><strong>{list.emoji} {list.name.trim() || t("nav.basket")}</strong>{summary ? <small>{summary}</small> : null}</span>
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         );

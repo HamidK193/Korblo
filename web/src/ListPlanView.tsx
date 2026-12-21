@@ -1,8 +1,11 @@
+import { localizedPackage } from "./locales/catalogLabels";
+import { useLanguage } from "./locales/LanguageProvider";
+import { numberMessage, translator, type Translate } from "./locales/messages";
 import { basicPriceNote } from "./basicProducts";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { chainName } from "./chains";
-import { NBSP, formatEuro, formatPackageSize } from "./format";
+import { NBSP, formatEuro } from "./format";
 import { coverageText, itemsByStore, planHeadline, type ListPlan, type MarketOption, type PlanChoice, type PlanItem, type StoreId } from "./listPlan";
 import { cleanDisplayName, displayTitle } from "./productTitle";
 import type { StoreInfo } from "./stores";
@@ -44,22 +47,23 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
   // Plus-Seite (Hinweis „Mit Plus: auf drei Märkte aufteilen“ im Vergleich).
   onOpenPlus?: () => void;
 }) {
+  const { t, language } = useLanguage();
   const [comparing, setComparing] = useState(false);
   const singleStore = plan.strategy === "single" || plan.strategy === "store";
   const purchaseModes = (
-    <div className="answer-modes" role="group" aria-label="Einkauf planen">
+    <div className="answer-modes" role="group" aria-label={t("basket.plan")}>
       <button type="button" aria-pressed={singleStore} onClick={() => onChoose({ kind: "single" })}>
-        Ein Laden
+        {t("basket.plan.single")}
       </button>
       <button type="button" aria-pressed={plan.strategy === "cheapest"} onClick={() => onChoose({ kind: "cheapest" })}>
-        Günstigster Preis je Artikel
+        {t("basket.plan.cheapest")}
       </button>
     </div>
   );
   if (loading) {
     return (
       <div className="plan-card plan-best answer-card" role="status">
-        <strong className="answer-loading"><Loader2 size={18} aria-hidden="true" /> Preise werden geladen …</strong>
+        <strong className="answer-loading"><Loader2 size={18} aria-hidden="true" /> {t("basket.prices.loading")}</strong>
       </div>
     );
   }
@@ -67,7 +71,7 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
     return (
       <div className="plan-card plan-best answer-card">
         {purchaseModes}
-        <p className="note">Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.</p>
+        <p className="note">{t("basket.prices.noObserved")}</p>
         {action?.onClick ? <button className="button button-primary button-block" type="button" onClick={action.onClick}>{action.label}</button> : null}
       </div>
     );
@@ -75,25 +79,25 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
 
   const split = plan.mode === "split";
   // Fehlen Artikel, ist der Markt nicht „am günstigsten“, sondern der mit den meisten Artikeln (X4).
-  const lead = planHeadline(plan);
+  const lead = planHeadline(plan, language);
   const names = plan.storeIds.map(chainName).join(" + ");
   const store = split ? undefined : marketOf(plan, plan.storeIds[0])?.store;
-  const coverage = coverageText(plan, nameOfIn(plan));
+  const coverage = coverageText(plan, nameOfIn(plan), language);
   const runner = plan.runnerUp;
   const runnerText = runner
     ? runner.difference > 0.004
-      ? `${chainName(runner.storeId)} wäre ${formatEuro(runner.difference)} teurer`
+      ? t("basket.plan.worse", { store: chainName(runner.storeId), price: formatEuro(runner.difference) })
       : runner.difference < -0.004
-        ? `${chainName(runner.storeId)} wäre ${formatEuro(-runner.difference)} günstiger`
-        : `${chainName(runner.storeId)} kostet gleich viel`
+        ? t("basket.plan.better", { store: chainName(runner.storeId), price: formatEuro(-runner.difference) })
+        : t("basket.plan.same", { store: chainName(runner.storeId) })
     : plan.strategy === "split3" && plan.three
       ? plan.three.saving > 0.004
-        ? `${formatEuro(plan.three.saving)} günstiger als ein Markt, dafür drei Wege`
+        ? t("basket.plan.three.save", { price: formatEuro(plan.three.saving) })
         : plan.three.extraSaving > 0.004
-          ? `${formatEuro(plan.three.extraSaving)} günstiger als zwei Märkte, dafür drei Wege`
-          : "Erst drei Märkte haben alles, dafür drei Wege"
+          ? t("basket.plan.three.extra", { price: formatEuro(plan.three.extraSaving) })
+          : t("basket.plan.three.coverage")
       : plan.strategy === "split" && plan.split
-        ? plan.split.saving > 0.004 ? `${formatEuro(plan.split.saving)} günstiger als ein Markt, dafür zwei Wege` : "Kein Markt hat alles, dafür zwei Wege"
+        ? plan.split.saving > 0.004 ? t("basket.plan.two.save", { price: formatEuro(plan.split.saving) }) : t("basket.plan.two.coverage")
         : undefined;
   const dates = plan.items.flatMap((item) => (item.observation ? [item.observation.observedAt] : []));
 
@@ -112,13 +116,13 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
           </span>
         </span>
         <span className="answer-total">
-          <span className="plan-total"><small>{plan.complete ? "ca." : "Teilsumme ca."}</small> {formatEuro(plan.total)}</span>
+          <span className="plan-total"><small>{plan.complete ? t("basket.prices.approx") : t("basket.prices.subtotalApprox")}</small> {formatEuro(plan.total)}</span>
           <ObservedRange values={dates} />
         </span>
       </div>
       <div className="answer-facts">
         {singleStore && !plan.completeMarkets.length ? (
-          <strong>Kein Laden mit Preisen für alle Artikel</strong>
+          <strong>{t("basket.prices.noAll")}</strong>
         ) : null}
         <span className={plan.complete ? undefined : "warn-text"}>{coverage}</span>
         {!compact && runnerText ? <span>{runnerText}</span> : null}
@@ -134,10 +138,10 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
       ) : null}
       {!compact ? <div className="answer-links">
         <button className="answer-link" type="button" onClick={() => setComparing(true)}>
-          Märkte vergleichen <ChevronRight size={16} aria-hidden="true" />
+          {t("basket.compare")} <ChevronRight size={16} aria-hidden="true" />
         </button>
         {plan.chosen ? (
-          <button className="answer-link quiet" type="button" onClick={() => onChoose({ kind: "auto" })}>Automatisch wählen</button>
+          <button className="answer-link quiet" type="button" onClick={() => onChoose({ kind: "auto" })}>{t("basket.plan.auto")}</button>
         ) : null}
       </div> : null}
       {comparing ? <MarketComparison plan={plan} onChoose={onChoose} onOpenPlus={onOpenPlus} onClose={() => setComparing(false)} /> : null}
@@ -148,15 +152,16 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
 // Leiser Vorschlag, wenn zwei Märkte spürbar sparen (ab SPLIT_TIP_MIN); mit Plus nennt er drei Märkte,
 // wenn sie sich lohnen.
 export function SplitTip({ plan, onChoose }: { plan: ListPlan; onChoose: (choice: PlanChoice) => void }) {
+  const { t } = useLanguage();
   const tip = plan.threeTip ?? plan.splitTip;
   if (!tip) return null;
   const three = plan.threeTip !== undefined;
   const names = tip.storeIds.map(chainName).join(" + ");
   return (
     <button className="split-tip" type="button" onClick={() => onChoose({ kind: three ? "split3" : "split" })}
-      title={`Teilt deinen Einkauf auf diese ${three ? "drei" : "zwei"} Märkte auf`}>
+      title={t("basket.plan.tip.title", { countLabel: t(three ? "number.word.three" : "number.word.two") })}>
       <ArrowLeftRight size={17} aria-hidden="true" />
-      <span>Tipp: {names} sparen {formatEuro(tip.saving)} mehr</span>
+      <span>{t("basket.plan.tip", { names, price: formatEuro(tip.saving) })}</span>
       <ChevronRight size={16} aria-hidden="true" />
     </button>
   );
@@ -173,22 +178,23 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
   // Geteilter Korb: Name, wenn jemand anderes den Artikel hinzugefügt hat („von Anna“).
   by?: string;
 }) {
+  const { t } = useLanguage();
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
   const { product, observation, quantity } = item;
   const title = displayTitle(product);
-  const size = formatPackageSize(product.packageSize);
+  const size = localizedPackage(t, product.packageSize);
   // Basics: Preis umgerechnet auf die Vergleichsmenge, nicht der Packungspreis.
-  const sizeText = size ? (product.basicType ? basicPriceNote(size, observation) : size) : "";
+  const sizeText = size ? (product.basicType ? basicPriceNote(size, observation, t) : size) : "";
   const offer = observation?.productName ? cleanDisplayName(observation.productName, product.packageSize) : undefined;
   const offerName = offer && offer !== title && offer !== product.name ? offer : undefined;
   const planStore = plan.storeIds[0];
   const detail = observation
     ? plan.mode === "split"
       ? [item.storeId ? chainName(item.storeId) : undefined, offerName].filter(Boolean).join(": ")
-      : offerName ?? (quantity > 1 ? `je ${formatEuro(observation.price)}` : undefined)
+      : offerName ?? (quantity > 1 ? t("basket.plan.each", { price: formatEuro(observation.price) }) : undefined)
     : item.elsewhere?.chainId
-      ? `${planStore && plan.mode === "store" ? `Bei ${chainName(planStore)} kein Preis` : "Kein Preis"} · ${chainName(item.elsewhere.chainId)} ${formatEuro(item.elsewhere.price)}`
-      : "Kein Preis bekannt";
+      ? `${planStore && plan.mode === "store" ? t("basket.prices.atStoreMissing", { store: chainName(planStore) }) : t("basket.prices.noPrice")} · ${chainName(item.elsewhere.chainId)} ${formatEuro(item.elsewhere.price)}`
+      : t("basket.prices.missing");
   const dated = observation ?? item.elsewhere;
   return (
     <li className={compact ? "basket-line basket-line-compact" : "basket-line"}
@@ -219,16 +225,16 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
         </div>
         {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
         <div className="basket-line-actions">
-          <div className="stepper" role="group" aria-label={`Menge ${title}`}>
-            <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
+          <div className="stepper" role="group" aria-label={t("basket.item.quantity", { name: title })}>
+            <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? t("basket.item.remove.aria", { name: title }) : t("basket.item.decrease", { name: title })}>
               <Minus size={14} aria-hidden="true" />
             </button>
             <span>{quantity}</span>
-            <button type="button" onClick={() => onQuantity(product.id, 1)} aria-label={`Eins mehr ${title}`}>
+            <button type="button" onClick={() => onQuantity(product.id, 1)} aria-label={t("basket.item.increase", { name: title })}>
               <Plus size={14} aria-hidden="true" />
             </button>
           </div>
-          {!compact ? <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={`${title} aus dem Korb nehmen`} title="Aus dem Korb nehmen">
+          {!compact ? <button className="icon-button" type="button" onClick={() => onRemove(product.id)} aria-label={t("basket.item.remove.aria", { name: title })} title={t("basket.item.remove")}>
             <Trash2 size={16} aria-hidden="true" />
           </button> : null}
         </div>
@@ -239,11 +245,12 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
 
 // Ein Hinweis unter den Artikeln statt Schildern an jeder Zeile.
 export function ListNote({ plan }: { plan?: ListPlan }) {
+  const { t } = useLanguage();
   const demo = plan?.items.some((item) => (item.observation ?? item.elsewhere)?.source.startsWith("Demo"));
   return (
     <p className="trust-note korb-hint">
       <ShieldCheck size={16} aria-hidden="true" />
-      <span>{demo ? "Einige Preise sind Beispielpreise. " : ""}Preise sind Beobachtungen mit Datum, im Markt kann es abweichen.</span>
+      <span>{demo ? `${t("price.mixed")} ` : ""}{t("price.dated")}</span>
     </p>
   );
 }
@@ -256,6 +263,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
   onOpenPlus?: () => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -276,8 +284,8 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
   const marketRow = (option: MarketOption) => {
     const missing = option.missingProductIds;
     const meta = option.complete
-      ? [option.store ? distanceLabel(option.store.distanceKm) : undefined, selected(option.storeId) ? "gewählt" : undefined].filter(Boolean).join(" · ")
-      : `${option.availableCount} von ${count} · ${missing.length === 1 ? `${nameOf(missing[0])} fehlt` : `${missing.length} Artikel fehlen`}`;
+      ? [option.store ? distanceLabel(option.store.distanceKm) : undefined, selected(option.storeId) ? t("basket.plan.store.selected") : undefined].filter(Boolean).join(" · ")
+      : [t("basket.plan.compare.count", { available: option.availableCount, total: count }), missing.length === 1 ? t("basket.plan.missing.one", { name: nameOf(missing[0]) }) : t("basket.plan.missing.other", { count: missing.length })].join(" · ");
     return (
       <li key={option.storeId}>
         <button className={selected(option.storeId) ? "market-choice selected" : "market-choice"} type="button" aria-pressed={selected(option.storeId)}
@@ -290,7 +298,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
           </span>
           <span className="market-amount">
             <span className={option.complete ? "plan-total" : "plan-total muted"}>{formatEuro(option.total)}</span>
-            {option.complete ? null : <small>unvollständig</small>}
+            {option.complete ? null : <small>{t("basket.plan.incomplete.short")}</small>}
           </span>
         </button>
       </li>
@@ -303,7 +311,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
   const selectedThree = plan.strategy === "split3";
   const teaser = plan.threeTeaser;
   const teaserText = teaser
-    ? `Mit Plus: auf drei Märkte aufteilen, ${teaser.extraSaving > 0.004 ? `${formatEuro(teaser.extraSaving)} günstiger` : "dann hat jeder Artikel einen Preis"}`
+    ? teaser.extraSaving > 0.004 ? t("basket.plan.compare.plus.save", { price: formatEuro(teaser.extraSaving) }) : t("basket.plan.compare.plus.coverage")
     : undefined;
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="compare-title" onClose={onClose}
@@ -312,28 +320,28 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
       }}>
       <div className="sheet-body">
         <div className="sheet-top">
-          <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label="Schließen">
+          <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label={t("common.close")}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <h2 id="compare-title" className="display-title sheet-title">Wo ist dein Korb am günstigsten?</h2>
+        <h2 id="compare-title" className="display-title sheet-title">{t("basket.plan.compare.title")}</h2>
         {plan.completeMarkets.length ? (
           <>
-            <p className="kicker">Alle Artikel da</p>
+            <p className="kicker">{t("basket.plan.complete")}</p>
             <ul className="market-choices">{plan.completeMarkets.map(marketRow)}</ul>
           </>
         ) : (
-          <p className="note">Kein Markt hat Preise für alle deine Artikel.</p>
+          <p className="note">{t("basket.plan.compare.noComplete")}</p>
         )}
         {plan.partialMarkets.length ? (
           <>
-            <p className="kicker">Nicht alles da</p>
+            <p className="kicker">{t("basket.plan.incomplete")}</p>
             <ul className="market-choices">{plan.partialMarkets.map(marketRow)}</ul>
           </>
         ) : null}
         {split ? (
           <>
-            <p className="kicker">Auf zwei Märkte aufteilen</p>
+            <p className="kicker">{t("basket.plan.compare.split.two")}</p>
             <ul className="market-choices">
               <li>
                 <button className={selectedSplit ? "market-choice selected" : "market-choice"} type="button" aria-pressed={selectedSplit}
@@ -342,7 +350,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
                   <span className="answer-logos">{split.storeIds.map((id) => <ChainLogo key={id} chainId={id} size="md" />)}</span>
                   <span className="plan-copy">
                     <strong>{split.storeIds.map(chainName).join(" + ")}</strong>
-                    <span className="saving-text">{split.saving > 0.004 ? `${formatEuro(split.saving)} günstiger, dafür zwei Wege` : "Alle Artikel in zwei Märkten"}</span>
+                    <span className="saving-text">{split.saving > 0.004 ? t("basket.plan.compare.two.save", { price: formatEuro(split.saving) }) : t("basket.plan.compare.two.coverage")}</span>
                   </span>
                   <span className="plan-total">{formatEuro(split.total)}</span>
                 </button>
@@ -352,7 +360,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
         ) : null}
         {three ? (
           <>
-            <p className="kicker">Auf drei Märkte aufteilen</p>
+            <p className="kicker">{t("basket.plan.compare.split.three")}</p>
             <ul className="market-choices">
               <li>
                 <button className={selectedThree ? "market-choice selected" : "market-choice"} type="button" aria-pressed={selectedThree}
@@ -362,7 +370,7 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
                   <span className="plan-copy">
                     <strong>{three.storeIds.map(chainName).join(" + ")}</strong>
                     <span className="saving-text">
-                      {three.extraSaving > 0.004 ? `${formatEuro(three.extraSaving)} günstiger als zwei Märkte, dafür drei Wege` : "Alle Artikel in drei Märkten"}
+                      {three.extraSaving > 0.004 ? t("basket.plan.three.extra", { price: formatEuro(three.extraSaving) }) : t("basket.plan.compare.three.coverage")}
                     </span>
                   </span>
                   <span className="plan-total">{formatEuro(three.total)}</span>
@@ -383,15 +391,15 @@ export function MarketComparison({ plan, onChoose, onOpenPlus, onClose }: {
             <p className="note">{teaserText}</p>
           )
         ) : null}
-        <p className="note">Summen sind Schätzungen aus Preisbeobachtungen, ohne fehlende Artikel und ohne Fahrtkosten.</p>
+        <p className="note">{t("basket.plan.compare.note")}</p>
       </div>
     </dialog>
   );
 }
 
 // „Zuerst“, „Dann“ und ab drei Märkten „Zuletzt“ für den letzten Laden.
-export function storeStep(index: number, count: number) {
-  return index === 0 ? "Zuerst" : count > 2 && index === count - 1 ? "Zuletzt" : "Dann";
+export function storeStep(index: number, count: number, t: Translate = translator("de")) {
+  return t(index === 0 ? "basket.plan.first" : count > 2 && index === count - 1 ? "basket.plan.last" : "basket.plan.next");
 }
 
 // Artikel des Plans nach Laden gruppieren, wenn die Ansicht es anfordert.
@@ -407,6 +415,7 @@ export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemo
   // Geteilter Korb: Korb-ID → Name des Mitglieds, das den Artikel hinzugefügt hat.
   byOthers?: ReadonlyMap<string, string>;
 }) {
+  const { t } = useLanguage();
   const line = (item: PlanItem) => (
     <PlanLine key={item.productId} item={item} plan={plan} compact={compact} onQuantity={onQuantity} onRemove={onRemove} localOnly={localOnlyIds?.has(item.productId)} by={byOthers?.get(item.productId)} />
   );
@@ -423,11 +432,11 @@ export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemo
             <div className="store-group-head">
               <ChainLogo chainId={storeId} size="md" />
               <span className="plan-copy">
-                <strong>{storeStep(index, groups.length)} {chainName(storeId)}</strong>
-                <span>{plural(items.length, "Artikel", "Artikel")} · ca. {formatEuro(total)}{store ? ` · ${distanceLabel(store.distanceKm)}` : ""}</span>
+                <strong>{storeStep(index, groups.length, t)} {chainName(storeId)}</strong>
+                <span>{numberMessage(t, "basket.items.one", "basket.items.other", items.length)} · {t("basket.prices.approx")} {formatEuro(total)}{store ? ` · ${distanceLabel(store.distanceKm)}` : ""}</span>
               </span>
               {route ? (
-                <a className="answer-link" href={route} target="_blank" rel="noreferrer">Route</a>
+                <a className="answer-link" href={route} target="_blank" rel="noreferrer">{t("basket.route.short")}</a>
               ) : null}
             </div>
             <ul className="basket-lines">{items.map(line)}</ul>
@@ -435,8 +444,8 @@ export function PlanLines({ plan, grouped = false, near = "", onQuantity, onRemo
         );
       })}
       {withoutPrice.length ? (
-        <section className="store-group" aria-label="Ohne Preis">
-          <strong>Ohne Preis</strong>
+        <section className="store-group" aria-label={t("basket.without.price")}>
+          <strong>{t("basket.without.price")}</strong>
           <ul className="basket-lines">{withoutPrice.map(line)}</ul>
         </section>
       ) : null}

@@ -7,40 +7,6 @@ import type { Language } from "./locales/preferences";
 // und in docs/MONETARISIERUNG.md. Abschließen geht erst mit den Store-Apps (RevenueCat);
 // die Website zeigt Angebot und Status, verkauft aber selbst nichts.
 
-// Kauf freigeschaltet? Erst wenn App Store / Google Play Plus anbieten.
-export const PLUS_PURCHASE_AVAILABLE = false;
-
-export type PlusPlan = "jahr" | "monat";
-
-export const PLUS_PLANS: Record<PlusPlan, { title: string; price: string; period: string; note?: string; offer?: string }> = {
-  jahr: { title: "Jährlich", price: "12,99 €", period: "pro Jahr", note: "1,08 € pro Monat · 45 % sparen", offer: "Zum Start: erstes Jahr 9,99 €" },
-  monat: { title: "Monatlich", price: "1,99 €", period: "pro Monat" }
-};
-
-// Preisalarme und der grundlegende Preisverlauf stehen in Apps und Web zur Verfügung.
-export const PLUS_BENEFITS: { label: string; text: string }[] = [
-  { label: "Werbefrei", text: "Keine Anzeigen in App und Website" },
-  { label: "Unbegrenzte Preisalarme", text: "Statt 3 kostenlosen · in App und Website" },
-  { label: "Familie bis 6", text: "Alle Körbe live geteilt" },
-  { label: "12 Monate Preisverlauf", text: "Statt 8 Wochen · in der App" }
-];
-
-// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026): [Funktion, kostenlos, Plus].
-export const PLUS_COMPARISON: [string, string, string][] = [
-  ["Preisvergleich & Korb", "✓", "✓"],
-  ["Preise melden", "✓", "✓"],
-  ["Korb als Kopie senden", "✓", "✓"],
-  ["Personen pro Gruppe", "2", "bis 6"],
-  ["Gruppen (Familie, WG)", "1", "bis 3"],
-  ["Live geteilte Körbe", "1", "unbegrenzt"],
-  ["Wer kauft gerade was", "–", "✓"],
-  ["Preisalarme", "3", "unbegrenzt"],
-  ["Preisverlauf", "8 Wochen", "12 Monate in der App"],
-  ["Aufteilen auf Märkte", "2", "3"],
-  ["Ersparnis-Statistik", "Monat", "ausführlich"],
-  ["Werbefrei", "–", "✓"]
-];
-
 // Plus-Status des angemeldeten Kontos (Server: public.my_plus(), Migration …_plus_grants.sql).
 // „freigabe“ = ohne Abo freigeschaltet (Betreiber, Testkonten); „testphase“ = Plus für alle bis zur
 // Bezahlschranke (Migration …_plus_open_phase.sql); „abo“ folgt mit den Stores.
