@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { ProductImage } from '@/components/product-image';
 import { AppText, DisplayText, Icon, observationText, ObservedDate } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -17,6 +19,7 @@ const STEP = 36;
 // Wischen nach links entfernt (UX v3, docs/UX_V3_EINFACH.md „Korb“). Dahinter erscheint „Entfernen“ in Rot.
 // Ohne native Gesten-Bibliothek (PanResponder); waagrechte Bewegungen gehören der Zeile, senkrechte der Liste.
 function SwipeToRemove({ children, onRemove, disabled }: { children: ReactNode; onRemove: () => void; disabled: boolean }) {
+  const { t } = useLanguage();
   const [offset] = useState(() => new Animated.Value(0));
   const [width, setWidth] = useState(0);
   const back = () => Animated.spring(offset, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
@@ -38,7 +41,7 @@ function SwipeToRemove({ children, onRemove, disabled }: { children: ReactNode; 
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={[StyleSheet.absoluteFill, { borderRadius: Radius.row, backgroundColor: Colors.action, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, paddingRight: Spacing.four }]}>
         <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={18} color="#FFFFFF" />
-        <AppText weight="extrabold" size={14} color="#FFFFFF">Entfernen</AppText>
+        <AppText weight="extrabold" size={14} color="#FFFFFF">{t('basket.removeAction')}</AppText>
       </View>
       <Animated.View style={{ transform: [{ translateX: offset }] }} {...responder.panHandlers}>
         {children}
@@ -71,6 +74,7 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus' | 'trash'
 export function BasketRow({ item, plan, person, readOnly, onRemove }: {
   item: PlanItem; plan: ListPlan; person: string; readOnly: boolean; onRemove: (item: PlanItem) => void;
 }) {
+  const { t } = useLanguage();
   const { checked, setQuantity, getStore } = useAppState();
   const product = item.product;
   if (!product) return null;
@@ -82,8 +86,8 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
   const note = observation
     ? plan.mode === 'split' && item.storeId ? getStore(item.storeId).name : undefined
     : item.elsewhere
-      ? `${planStore && plan.mode === 'store' ? `Bei ${getStore(planStore).name} kein Preis` : 'Kein Preis'} · ${getStore(item.elsewhere.storeId).name} ${formatEuro(item.elsewhere.price)}`
-      : 'Noch keine Preisbeobachtung';
+      ? `${planStore && plan.mode === 'store' ? t('basket.noPriceAt', { store: getStore(planStore).name }) : t('basket.noPrice')} · ${getStore(item.elsewhere.storeId).name} ${formatEuro(item.elsewhere.price)}`
+      : t('basket.noObservation');
   const dated = observation ?? item.elsewhere;
   const remove = () => onRemove(item);
   const open = () => router.push({ pathname: '/listen-artikel/[id]', params: { id: product.id } });
@@ -99,14 +103,14 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
             onPress={open}
             accessibilityRole="button"
             accessibilityLabel={[
-              `${item.quantity} × ${title}, ${product.packageSize}${isChecked ? ', erledigt' : ''}`,
-              product.imageAi ? 'KI-Bild der Packung' : undefined,
+              `${item.quantity} × ${title}, ${product.packageSize}${isChecked ? `, ${t('shop.checked')}` : ''}`,
+              product.imageAi ? t('product.imageAi') : undefined,
               note,
               person,
-              item.lineTotal !== undefined ? `${formatEuro(item.lineTotal)}${dated ? `, ${observationText(dated)}` : ''}` : undefined,
+              item.lineTotal !== undefined ? `${formatEuro(item.lineTotal)}${dated ? `, ${observationText(dated, t)}` : ''}` : undefined,
             ].filter(Boolean).join('. ')}
-            accessibilityHint={readOnly ? 'Preise ansehen' : 'Preise ansehen oder entfernen'}
-            accessibilityActions={readOnly ? undefined : [{ name: 'remove', label: 'Entfernen' }]}
+            accessibilityHint={readOnly ? t('basket.viewPrices') : t('basket.viewOrRemove')}
+            accessibilityActions={readOnly ? undefined : [{ name: 'remove', label: t('basket.removeAction') }]}
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'remove') remove();
             }}
@@ -128,12 +132,12 @@ export function BasketRow({ item, plan, person, readOnly, onRemove }: {
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
                 {item.quantity > 1
-                  ? <StepButton icon="minus" label={`${title}: eine weniger`} onPress={() => setQuantity(product.id, item.quantity - 1)} />
-                  : <StepButton icon="trash" label={`${title} entfernen`} onPress={remove} />}
-                <AppText weight="extrabold" size={15} accessibilityLabel={`Menge ${item.quantity}`} style={{ minWidth: 20, textAlign: 'center' }}>
+                  ? <StepButton icon="minus" label={t('basket.less', { name: title })} onPress={() => setQuantity(product.id, item.quantity - 1)} />
+                  : <StepButton icon="trash" label={t('basket.remove', { name: title })} onPress={remove} />}
+                <AppText weight="extrabold" size={15} accessibilityLabel={t('basket.quantity', { count: item.quantity })} style={{ minWidth: 20, textAlign: 'center' }}>
                   {item.quantity}
                 </AppText>
-                <StepButton icon="plus" label={`${title}: eine mehr`} onPress={() => setQuantity(product.id, item.quantity + 1)} />
+                <StepButton icon="plus" label={t('basket.more', { name: title })} onPress={() => setQuantity(product.id, item.quantity + 1)} />
               </View>
             )}
             <View style={{ marginLeft: 'auto', alignItems: 'flex-end' }}>

@@ -140,11 +140,11 @@ function AppNavigator() {
         <Stack.Screen name="familie/neu" options={{ title: t('groups.new'), headerLargeTitle: false }} />
         <Stack.Screen name="familie/beitreten" options={{ title: t('groups.manualCode'), headerLargeTitle: false }} />
         <Stack.Screen name="familie/[id]" options={{ title: t('groups.group') }} />
-        <Stack.Screen name="kategorie/[id]" options={{ title: 'Kategorie' }} />
+        <Stack.Screen name="kategorie/[id]" options={{ title: t('filter.category') }} />
         <Stack.Screen name="marktvergleich" options={sheetOptions([0.75, 1])} />
         <Stack.Screen name="listen-artikel/[id]" options={sheetOptions([0.5])} />
         <Stack.Screen name="einkaufsmodus" options={{ title: t('basket.shoppingMode') }} />
-        <Stack.Screen name="markt/[id]" options={{ title: 'Markt' }} />
+        <Stack.Screen name="markt/[id]" options={{ title: t('market.title') }} />
         <Stack.Screen name="einstellungen/sprache" options={{ title: t('language.title') }} />
         <Stack.Screen name="einstellungen/standort" options={{ title: t('profile.location') }} />
         <Stack.Screen name="einstellungen/maerkte" options={{ title: t('profile.stores') }} />

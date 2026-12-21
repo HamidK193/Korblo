@@ -1,3 +1,4 @@
+import { translate, type Translate } from '@/i18n/catalog';
 import type { PriceObservation, Product } from '@/data/products';
 import { chainRank, type StoreId } from '@/data/stores';
 import { productLookup, type CartLine, type SplitPlan, type StoreTotal } from '@/lib/pricing';
@@ -268,13 +269,15 @@ export function planForList(
   };
 }
 
+const german: Translate = (key, values) => translate('de', key, values);
+
 // Überschrift der Antwortkarte: „Am günstigsten“ nur, wenn der Plan alle Artikel abdeckt; sonst
 // „Die meisten Artikel bei“. Gleich in web/src/listPlan.ts und ListPlan.headline (iPhone).
-export function planHeadline(plan: ListPlan): string {
-  if (plan.pricePerItem) return plan.storeIds.length > 1 ? `Auf ${plan.storeIds.length} Läden aufgeteilt` : 'Günstigster Preis je Artikel';
-  if (plan.mode === 'split') return plan.storeIds.length === 3 ? 'Auf drei Märkte aufgeteilt' : 'Auf zwei Märkte aufgeteilt';
-  if (plan.choice.kind === 'store') return 'Dein gewählter Markt';
-  return plan.complete ? 'Am günstigsten' : 'Die meisten Artikel bei';
+export function planHeadline(plan: ListPlan, t: Translate = german): string {
+  if (plan.pricePerItem) return plan.storeIds.length > 1 ? t('basket.splitCount', { count: plan.storeIds.length }) : t('basket.bestItem');
+  if (plan.mode === 'split') return plan.storeIds.length === 3 ? t('basket.splitThree') : t('basket.splitTwo');
+  if (plan.choice.kind === 'store') return t('basket.chosenStore');
+  return plan.complete ? t('basket.bestPlan') : t('basket.mostItems');
 }
 
 // Eine Alternative unter dem Ergebnis im Korb (UX v3, docs/UX_V3_EINFACH.md „Korb“): ein anderer Markt oder die
@@ -312,8 +315,8 @@ export function planAlternatives(plan: ListPlan, limit = 2): PlanAlternative[] {
 }
 
 // Beschriftung der Summe bei Lücken: „Teilsumme (2 von 3 Artikeln)“; undefined, wenn alles einen Preis hat.
-export function partialTotalLabel(plan: ListPlan): string | undefined {
-  return plan.complete ? undefined : `Teilsumme (${plan.pricedCount} von ${plan.items.length} Artikeln)`;
+export function partialTotalLabel(plan: ListPlan, t: Translate = german): string | undefined {
+  return plan.complete ? undefined : t('basket.partialTotal', { count: plan.pricedCount, total: plan.items.length });
 }
 
 // Artikel eines Plans nach Markt, in Einkaufsreihenfolge. Artikel ohne Preis gehören zu keinem Markt.
@@ -325,17 +328,17 @@ export function itemsByStore(plan: ListPlan): { storeId: StoreId; items: PlanIte
 }
 
 // „Zuerst“, „Dann“ und ab drei Märkten „Zuletzt“ für den letzten Laden (Einkaufsmodus).
-export function storeStep(index: number, count: number): string {
-  return index === 0 ? 'Zuerst' : count > 2 && index === count - 1 ? 'Zuletzt' : 'Dann';
+export function storeStep(index: number, count: number, t: Translate = german): string {
+  return index === 0 ? t('shop.first') : count > 2 && index === count - 1 ? t('shop.last') : t('shop.next');
 }
 
 // Wie vollständig der Plan ist, in einfachen Worten: „Alle 4 Artikel“ oder
 // „Für Bananen fehlt ein Preis“ (bei mehreren: „Für 2 Artikel fehlt ein Preis“).
-export function coverageText(plan: ListPlan, nameOf: (productId: string) => string): string {
+export function coverageText(plan: ListPlan, nameOf: (productId: string) => string, t: Translate = german): string {
   const count = plan.items.length;
-  if (plan.complete) return count === 1 ? 'Für deinen Artikel' : `Alle ${count} Artikel`;
+  if (plan.complete) return count === 1 ? t('basket.allOne') : t('basket.allMany', { count });
   const missing = plan.missingProductIds;
-  const what = missing.length === 1 ? nameOf(missing[0]) : `${missing.length} Artikel`;
+  const what = missing.length === 1 ? nameOf(missing[0]) : t('common.items', { count: missing.length });
   // Die Anzahl („2 von 3 Artikeln“) steht schon unter der Summe (partialTotalLabel), hier nur, was fehlt.
-  return `Für ${what} fehlt ein Preis`;
+  return t('basket.noPriceFor', { name: what });
 }

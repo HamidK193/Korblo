@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { PrimaryButton } from '@/components/settings';
 import { AppText, Card, IconBadge, StoreBadge } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
@@ -12,6 +14,7 @@ import { useAppState } from '@/state/app-state';
 
 // Einkauf abgeschlossen: Zusammenfassung mit geschaetzter Summe und Ersparnis.
 export default function TripDoneScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trips, getStore, activeList } = useAppState();
@@ -31,7 +34,7 @@ export default function TripDoneScreen() {
       <View style={{ alignItems: 'center', gap: Spacing.three }}>
         <IconBadge name={{ ios: 'checkmark.seal', android: 'task_alt', web: 'task_alt' }} size={80} />
         <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
-          Einkauf erledigt!
+          {t('shop.complete')}
         </AppText>
         {trip ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
@@ -47,30 +50,30 @@ export default function TripDoneScreen() {
       {trip ? (
         <Card style={{ gap: Spacing.three }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText size={15}>Artikel</AppText>
+            <AppText size={15}>{t('shop.items')}</AppText>
             <AppText weight="bold" size={15}>
               {trip.itemCount}
             </AppText>
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText size={15}>Summe (geschätzt)</AppText>
+            <AppText size={15}>{t('shop.estimatedTotal')}</AppText>
             <AppText weight="bold" size={15}>
-              ca. {formatEuro(trip.total)}
+              {t('basket.approx', { price: formatEuro(trip.total) })}
             </AppText>
           </View>
           {trip.estimatedSaving >= 0.01 ? (
             <View style={{ backgroundColor: Colors.greenSoft, borderRadius: 5, padding: Spacing.three, gap: 2 }}>
               <AppText weight="extrabold" size={20} color={Colors.green}>
-                ca. {formatEuro(trip.estimatedSaving)} gespart
+                {t('shop.saved', { price: formatEuro(trip.estimatedSaving) })}
               </AppText>
               <AppText size={12} color={Colors.green}>
-                Schätzung im Vergleich zum Durchschnitt deiner aktiven Märkte
+                {t('shop.savingEstimate')}
               </AppText>
             </View>
           ) : null}
           <AppText size={11} color={Colors.textSecondary}>
-            Berechnet aus beobachteten Preisen, nicht aus deinem Kassenbon. Der tatsächliche Betrag kann abweichen.
-            {trip.unpricedCount > 0 ? ` ${trip.unpricedCount} Artikel ohne bekannten Preis sind nicht eingerechnet.` : ''}
+            {t('shop.estimateSource')}
+            {trip.unpricedCount > 0 ? ` ${t('shop.unpricedExcluded', { count: trip.unpricedCount })}` : ''}
           </AppText>
         </Card>
       ) : null}
@@ -79,10 +82,10 @@ export default function TripDoneScreen() {
       <View style={{ gap: Spacing.two }}>
         {remaining > 0 ? (
           <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-            Noch {remaining} Artikel im Korb
+            {t('shop.remaining', { count: remaining })}
           </AppText>
         ) : null}
-        <PrimaryButton label="Zum Korb" onPress={() => router.dismissTo('/warenkorb')} />
+        <PrimaryButton label={t('shop.backToBasket')} onPress={() => router.dismissTo('/warenkorb')} />
       </View>
     </SafeAreaView>
   );
