@@ -76,7 +76,8 @@ den Beitritt nach Anmeldung, ein bestehendes Mitglied und einen abgelaufenen Lin
 Der Kaufpfad bleibt standardmäßig deaktiviert. Er braucht einen nativen Android-Build,
 `EXPO_PUBLIC_PLUS_PURCHASES_ENABLED=true`, einen öffentlichen Android-Schlüssel in
 `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` und die serverseitige Freigabe `plus_purchase_enabled() = true`.
-Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Die offene Gratis-Testphase
+Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Mit SDK-Schlüssel bleiben
+Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Die offene Gratis-Testphase
 behält Vorrang. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
 
 RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die Play-Basispläne
@@ -92,3 +93,18 @@ RevenueCat-Kontozuordnung serverseitig und gibt das `my_plus()`-JSON zurück. Di
 Produktionsabo erst an `active: true` und `source: "abo"`. Sandbox-Käufe und ein ausstehender
 Abgleich begründen keine Produktionsberechtigung. Der Knopf für einen erneuten Abgleich ruft nur
 die Edge-Funktion auf. Store-Einrichtung, Webhook und Freigabe erfolgen separat.
+
+## Sprachvorschau DE/EN/TR
+
+`EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW=true` zeigt **Profil → Sprache**. Der Android-Workflow setzt
+den Schalter nur im uploadfreien Kandidatenlauf mit `language_preview=true`. System, Deutsch,
+English und Türkçe sind pro Installation gespeichert. Korb, Suche und Eingabefelder bleiben beim
+Sprachwechsel im bestehenden Navigator. Türkische Überschriften nutzen die Systemschrift.
+
+Die Vorschau übersetzt die Tab-Namen, Einführung und Standortabfrage, zentrale Such- und Angebots-
+zustände, den Korbkopf und die Korbübersicht, den Einstieg in Gruppen und Einladungen, die Anmeldung
+sowie Profil und Hilfe. Deutsch bleibt bei Detailtexten der Startseite, Artikel- und Marktseiten,
+Korbplanung und Einkaufsmodus, Systemfehlern in Nebenpfaden und Plus-Details sichtbar. Unterkategorien,
+Produkttypen, Einheiten und serverseitige Suchaliase brauchen den gemeinsamen Katalogabgleich.
+Offizielle Rechtstexte bleiben im deutschen Original. Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge
+und von Nutzern vergebene Namen bleiben in ihren vorhandenen Formaten bzw. unverändert.

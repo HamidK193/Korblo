@@ -2,6 +2,9 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { categoryLabel, sortLabel } from '@/i18n/catalog-labels';
+import { useLanguage } from '@/i18n/language';
+
 import { CategoryIcon, categoryTint, isPlainCategory } from '@/components/category-icon';
 import { FilterChip } from '@/components/filter-chip';
 import { FilterSheet, type FilterProperty } from '@/components/filter-sheet';
@@ -45,6 +48,7 @@ export function searchPlaceholder(fontScale: number) {
 // Tab „Suche“: Kopf fest (Titel und Suchfeld mit Scanner). Ohne Suchwort und Filter „Zuletzt gesucht“ und die
 // Kategorien, ohne Katalog-Abruf; mit Suchwort oder Filter die Treffer (docs/APP_ABGLEICH.md, „Suche“).
 export default function SearchScreen() {
+  const { t } = useLanguage();
   const params = useLocalSearchParams<{ q?: string; focus?: string; nurBasics?: string }>();
   const { recentSearches, addRecentSearch, removeRecentSearch } = useAppState();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -79,23 +83,23 @@ export default function SearchScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <View style={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.two, gap: Spacing.three }}>
-        <ContentTitle kind="screenTitle">Suche</ContentTitle>
+        <ContentTitle kind="screenTitle">{t('tabs.search')}</ContentTitle>
         <View style={{
           minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: Spacing.one, paddingLeft: Spacing.four, paddingRight: Spacing.one,
           borderRadius: Radius.pill, backgroundColor: Colors.card, boxShadow: `0 2px 0 ${Colors.fieldShadow}`,
         }}>
           <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={20} color={Colors.textSecondary} />
           <AppTextInput ref={input} value={query} onChangeText={setQuery} onSubmitEditing={remember}
-            accessibilityLabel="Produkt oder Marke suchen" placeholder={searchPlaceholder(fontScale)} placeholderTextColor={Colors.textSecondary}
+            accessibilityLabel={t('search.input')} placeholder={t(isLargeFont(fontScale) ? 'search.inputShort' : 'search.input')} placeholderTextColor={Colors.textSecondary}
             returnKeyType="search" autoCorrect={false}
             style={{ flex: 1, minHeight: TOUCH, paddingVertical: 0, paddingHorizontal: Spacing.two, color: Colors.text, fontSize: 16 }} />
           {query ? (
-            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Suchwort löschen"
+            <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={t('search.clear')}
               style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} size={20} color={Colors.textSecondary} />
             </Pressable>
           ) : null}
-          <Pressable onPress={() => router.push('/scanner')} accessibilityRole="button" accessibilityLabel="Barcode scannen"
+          <Pressable onPress={() => router.push('/scanner')} accessibilityRole="button" accessibilityLabel={t('search.scan')}
             style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={{ ios: 'barcode.viewfinder', android: 'barcode_scanner', web: 'barcode_scanner' }} size={22} />
           </Pressable>
@@ -115,6 +119,7 @@ export default function SearchScreen() {
 // Ohne Suchwort: „Zuletzt gesucht“ als Liste und sechs Kategorie-Kacheln, „Alle Kategorien“ klappt die übrigen auf.
 // Sonst bleibt die Fläche frei; nichts wird geladen.
 function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (term: string) => void; onRemove: (term: string) => void }) {
+  const { language, t } = useLanguage();
   const { width } = useWindowDimensions();
   const [allCategories, setAllCategories] = useState(false);
   const tile = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.two) / 2);
@@ -124,11 +129,11 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.two, paddingBottom: Spacing.six, gap: Spacing.five }}>
       {recent.length ? (
         <View style={{ gap: Spacing.two }}>
-          <Kicker>Zuletzt gesucht</Kicker>
+          <Kicker>{t('search.recent')}</Kicker>
           <View style={{ borderRadius: Radius.large, backgroundColor: Colors.card, overflow: 'hidden' }}>
             {recent.map((term, index) => (
               <View key={term} style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: index ? 1 : 0, borderTopColor: Colors.border }}>
-                <Pressable onPress={() => onPick(term)} accessibilityRole="button" accessibilityLabel={`${term} suchen`}
+                <Pressable onPress={() => onPick(term)} accessibilityRole="button" accessibilityLabel={t('search.term', { term })}
                   style={({ pressed }) => ({
                     flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingLeft: Spacing.four,
                     backgroundColor: pressed ? Colors.tile : 'transparent',
@@ -136,7 +141,7 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
                   <Icon name={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }} size={18} color={Colors.textSecondary} />
                   <AppText size={15} numberOfLines={1} style={{ flex: 1 }}>{term}</AppText>
                 </Pressable>
-                <Pressable onPress={() => onRemove(term)} accessibilityRole="button" accessibilityLabel={`${term} aus „Zuletzt gesucht“ entfernen`}
+                <Pressable onPress={() => onRemove(term)} accessibilityRole="button" accessibilityLabel={t('search.remove', { term })}
                   style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={16} color={Colors.textSecondary} />
                 </Pressable>
@@ -146,11 +151,11 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
         </View>
       ) : null}
       <View style={{ gap: Spacing.two }}>
-        <Kicker>Kategorien</Kicker>
+        <Kicker>{t('search.categories')}</Kicker>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {shown.map((category) => (
             <Pressable key={category.id} onPress={() => router.push({ pathname: '/kategorie/[id]', params: { id: category.id } })}
-              accessibilityRole="button" accessibilityLabel={category.label}
+              accessibilityRole="button" accessibilityLabel={categoryLabel(category.id, category.label, language)}
               style={({ pressed }) => ({
                 width: tile, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.two,
                 borderRadius: Radius.row, backgroundColor: pressed ? Colors.tile : Colors.card,
@@ -162,14 +167,14 @@ function SearchStart({ recent, onPick, onRemove }: { recent: string[]; onPick: (
                 <CategoryIcon id={category.id} size={22} />
               </View>
               {/* Bis zu drei Zeilen: „Milch, Molkerei & Eier“ braucht bei großer Schrift mehr als zwei. */}
-              <AppText weight="semibold" size={13} numberOfLines={3} style={{ flex: 1 }}>{category.label}</AppText>
+              <AppText weight="semibold" size={13} numberOfLines={3} style={{ flex: 1 }}>{categoryLabel(category.id, category.label, language)}</AppText>
             </Pressable>
           ))}
         </View>
         {categories.length > CATEGORY_TILES ? (
           <Pressable onPress={() => setAllCategories((open) => !open)} accessibilityRole="button" accessibilityState={{ expanded: allCategories }}
             style={({ pressed }) => ({ alignSelf: 'flex-start', minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
-            <AppText weight="extrabold" size={14} color={Colors.primary}>{allCategories ? 'Weniger Kategorien' : 'Alle Kategorien'}</AppText>
+            <AppText weight="extrabold" size={14} color={Colors.primary}>{allCategories ? t('search.fewer') : t('search.all')}</AppText>
             <Icon name={allCategories ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
               size={18} color={Colors.primary} />
           </Pressable>
@@ -198,11 +203,11 @@ type CatalogResultsProps = {
 };
 
 // Schalter, die in der Chip-Zeile der Suche immer stehen (gleiche Reihenfolge wie auf dem iPhone).
-const TOGGLES: { key: FilterKey & ('onlyDeals' | 'onlyBio' | 'onlyPrivateLabel' | 'onlyBasics'); label: string }[] = [
-  { key: 'onlyDeals', label: 'Angebote' },
-  { key: 'onlyBio', label: 'Bio' },
-  { key: 'onlyPrivateLabel', label: 'Eigenmarke' },
-  { key: 'onlyBasics', label: 'Basics' },
+const TOGGLES: { key: FilterKey & ('onlyDeals' | 'onlyBio' | 'onlyPrivateLabel' | 'onlyBasics'); label: 'tabs.offers' | 'search.basics' | 'filter.organic' | 'filter.ownBrand' }[] = [
+  { key: 'onlyDeals', label: 'tabs.offers' },
+  { key: 'onlyBio', label: 'filter.organic' },
+  { key: 'onlyPrivateLabel', label: 'filter.ownBrand' },
+  { key: 'onlyBasics', label: 'search.basics' },
 ];
 const FILTER_ICON = { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' } as const;
 
@@ -212,15 +217,16 @@ function SearchFilterRow({ filters, chips, onToggle, onRemove, onOpenFilter }: {
   filters: SearchFilters; chips: readonly ActiveFilter[]; onToggle: (key: FilterKey, value: boolean) => void;
   onRemove: (key: FilterKey) => void; onOpenFilter: () => void;
 }) {
+  const { t } = useLanguage();
   const others = chips.filter((chip) => !TOGGLES.some((toggle) => toggle.key === chip.key));
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
       style={{ marginHorizontal: -PAGE }} contentContainerStyle={{ gap: Spacing.two, alignItems: 'center', paddingHorizontal: PAGE }}>
-      <FilterChip label="Filter" icon={FILTER_ICON} count={chips.length} selected={chips.length > 0} onPress={onOpenFilter}
-        accessibilityLabel={chips.length ? `Filter, ${chips.length} gesetzt` : 'Filter'} />
+      <FilterChip label={t('filter.title')} icon={FILTER_ICON} count={chips.length} selected={chips.length > 0} onPress={onOpenFilter}
+        accessibilityLabel={chips.length ? t('filter.active', { count: chips.length }) : t('filter.title')} />
       {TOGGLES.map((toggle) => (filters[toggle.key]
-        ? <FilterChip key={toggle.key} label={toggle.label} removable onPress={() => onToggle(toggle.key, false)} />
-        : <FilterChip key={toggle.key} label={toggle.label} onPress={() => onToggle(toggle.key, true)} />))}
+        ? <FilterChip key={toggle.key} label={t(toggle.label)} removable onPress={() => onToggle(toggle.key, false)} />
+        : <FilterChip key={toggle.key} label={t(toggle.label)} onPress={() => onToggle(toggle.key, true)} />))}
       {others.map((chip) => <FilterChip key={chip.key} label={chip.label} removable onPress={() => onRemove(chip.key)} />)}
     </ScrollView>
   );
@@ -230,6 +236,7 @@ function SearchFilterRow({ filters, chips, onToggle, onRemove, onOpenFilter }: {
 // gesetzten Filter als Chips und die virtualisierte Liste. Filter und Sortierung: lib/search-results.ts,
 // gleiche Regeln wie Web und iPhone.
 export function CatalogResults({ query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, grouped = false, onOpen, onPickSuggestion }: CatalogResultsProps) {
+  const { t, language } = useLanguage();
   const state = useAppState();
   const [savedLayout, setLayout] = useResultLayout();
   const layout = grouped ? 'list' : savedLayout;
@@ -278,10 +285,10 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
     : [];
   const afterPreview = onPickSuggestion && suggestions.length ? (
     <View style={{ gap: Spacing.one }}>
-      <SupportingText weight="semibold">Suchvorschläge</SupportingText>
+      <SupportingText weight="semibold">{t('search.suggestions')}</SupportingText>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         {suggestions.map((suggestion) => (
-          <FilterChip key={suggestion.query} label={suggestion.label} accessibilityLabel={`${suggestion.label} suchen`}
+          <FilterChip key={suggestion.query} label={suggestion.label} accessibilityLabel={t('search.term', { term: suggestion.label })}
             onPress={() => {
               onPickSuggestion(suggestion.query);
               setListRevision((revision) => revision + 1);
@@ -296,7 +303,10 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   const more = catalog.hasMore && !filters.onlyBasics;
   const waitingForPrices = state.priceData.kind === 'demo' && state.priceData.reloading && !state.priceData.loadedAt;
   const emptyPending = !results.length && (loading || waitingForPrices || catalog.error);
-  const countText = emptyPending ? undefined : resultCountText(results.length, more);
+  const countText = emptyPending ? undefined
+    : language === 'de' ? resultCountText(results.length, more)
+      : t(more ? 'search.resultsMore' : results.length === 1 ? 'search.resultOne' : 'search.results',
+          { count: results.length.toLocaleString(language) });
   const set = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
   const openGroup = (group: ListGroup) => {
     setExpanded({ query, groups: [...openGroups, group] });
@@ -304,36 +314,36 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
   };
   const clearAll = () => onFiltersChange(withoutFilters(filters, defaults, labels));
   const properties: FilterProperty[] = [
-    { key: 'onlyDeals', label: 'Nur Angebote', hint: 'Aktions- oder Streichpreis', value: filters.onlyDeals, onChange: (value) => set({ onlyDeals: value }) },
-    { key: 'onlyBasics', label: 'Nur Basics', hint: 'Alle Marken zusammen', value: filters.onlyBasics, onChange: (value) => set({ onlyBasics: value }) },
-    { key: 'onlyBio', label: 'Bio', hint: 'Bio-Siegel oder „Bio“ im Namen', value: filters.onlyBio, onChange: (value) => set({ onlyBio: value }) },
-    { key: 'onlyPrivateLabel', label: 'Eigenmarke', hint: 'Handelsmarken der Märkte', value: filters.onlyPrivateLabel, onChange: (value) => set({ onlyPrivateLabel: value }) },
-    { key: 'onlyRecent', label: `Höchstens ${MAX_AGE_DAYS} Tage alt`, hint: 'Nur frische Beobachtungen', value: filters.onlyRecent, onChange: (value) => set({ onlyRecent: value }) },
+    { key: 'onlyDeals', label: t('filter.deals'), hint: t('filter.dealHelp'), value: filters.onlyDeals, onChange: (value) => set({ onlyDeals: value }) },
+    { key: 'onlyBasics', label: t('filter.basics'), hint: t('filter.basicHelp'), value: filters.onlyBasics, onChange: (value) => set({ onlyBasics: value }) },
+    { key: 'onlyBio', label: t('filter.organic'), hint: t('filter.organicHelp'), value: filters.onlyBio, onChange: (value) => set({ onlyBio: value }) },
+    { key: 'onlyPrivateLabel', label: t('filter.ownBrand'), hint: t('filter.brandHelp'), value: filters.onlyPrivateLabel, onChange: (value) => set({ onlyPrivateLabel: value }) },
+    { key: 'onlyRecent', label: t('filter.recent', { count: MAX_AGE_DAYS }), hint: t('filter.freshHelp'), value: filters.onlyRecent, onChange: (value) => set({ onlyRecent: value }) },
   ];
 
   // Ohne Treffer der große Zustand; mit Treffern scheitert höchstens „Weitere laden“ (kleine Zeile am Ende).
   const empty = loading ? <ListState status="loading" />
     : waitingForPrices ? null
     : catalog.error && !filters.onlyBasics ? (
-      <ListState status="offline" title="Suche gerade nicht verfügbar" text="Der Katalog ist nicht erreichbar."
-        loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel="Erneut versuchen" />
+      <ListState status="offline" title={t('search.unavailable')} text={t('search.catalogUnavailable')}
+        loadedAt={state.priceData.loadedAt} onRetry={catalog.retry} actionLabel={t('common.retry')} />
     ) : more ? (
-      <SecondaryButton label="Weitere Artikel durchsuchen" onPress={catalog.loadMore} />
+      <SecondaryButton label={t('search.more')} onPress={catalog.loadMore} />
     ) : (
-      <ListState status="empty" title="Keine Treffer"
-        text={chips.length ? 'Passe die Filter an oder versuche einen anderen Begriff.' : NO_HITS_TEXT}
-        onRetry={chips.length ? clearAll : undefined} actionLabel="Filter zurücksetzen" />
+      <ListState status="empty" title={t('search.noHits')}
+        text={chips.length ? t('search.changeFilters') : t('search.noHitsHelp')}
+        onRetry={chips.length ? clearAll : undefined} actionLabel={t('search.resetFilters')} />
     );
   const footer = !results.length || filters.onlyBasics ? null
     : catalog.error ? (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
-        <SupportingText style={{ flexShrink: 1 }}>Weitere Artikel konnten nicht geladen werden.</SupportingText>
+        <SupportingText style={{ flexShrink: 1 }}>{t('search.moreError')}</SupportingText>
         <Pressable onPress={catalog.retry} accessibilityRole="button"
           style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-          <SupportingText weight="bold" color={Colors.primary}>Erneut versuchen</SupportingText>
+          <SupportingText weight="bold" color={Colors.primary}>{t('common.retry')}</SupportingText>
         </Pressable>
       </View>
-    ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Weitere Artikel werden geladen" /> : null;
+    ) : catalog.loading ? <ActivityIndicator color={Colors.primary} accessibilityLabel={t('search.moreLoading')} /> : null;
 
   const remove = (key: FilterKey) => onFiltersChange(withoutFilter(filters, key, defaults));
   // Gruppiert lädt der Server erst nach, wenn eine Gruppe aufgeklappt ist.
@@ -360,9 +370,13 @@ export function CatalogResults({ query, categoryId, remote, filters, onFiltersCh
         groups={grouped ? { limit: GROUP_LIMIT, open: openGroups, more, onMore: openGroup, afterPreview } : undefined} />
       <FilterSheet visible={sheetOpen} onClose={() => setSheetOpen(false)} resultLabel={countText} canReset={chips.length > 0} onReset={clearAll}
         markets={{ value: effective.storeIds, onChange: (ids) => set({ storeIds: ids }) }}
-        sort={{ options: sortOptions, value: sort, onChange: (key) => set({ sort: key }) }}
+        sort={{ options: sortOptions.map((option) => ({
+          ...option,
+          label: sortLabel(option.key, option.label, t) ?? option.label,
+          hint: option.key === 'grundpreis' ? t('filter.searchUnitHint') : option.hint,
+        })), value: sort, onChange: (key) => set({ sort: key }) }}
         category={withCategory ? {
-          options: categories.map((item) => ({ id: item.id, label: item.label })),
+          options: categories.map((item) => ({ id: item.id, label: categoryLabel(item.id, item.label, language) })),
           value: filters.categoryId,
           onChange: (id) => set({ categoryId: id }),
         } : undefined}

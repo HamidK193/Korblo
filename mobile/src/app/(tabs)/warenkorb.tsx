@@ -2,6 +2,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { BasketMenu, type BasketMenuItem } from '@/components/basket-menu';
 import { BasketRow } from '@/components/basket-row';
 import FavoritesScreen from '@/components/list-favorites';
@@ -43,6 +45,7 @@ function useSyncError(): boolean {
 }
 
 function SyncLine() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { activeList } = useAppState();
   const { households, personalHouseholdId } = useFamily();
@@ -65,7 +68,7 @@ function SyncLine() {
         color={Colors.warning}
       />
       <AppText size={12} weight="semibold" color={Colors.warningText} style={{ flex: 1 }}>
-        Abgleich gerade nicht möglich – Änderungen werden nachgeholt
+        {t('basket.syncError')}
       </AppText>
     </Pressable>
   );
@@ -79,12 +82,13 @@ function ReadOnlyNote() {
 }
 
 type BasketView = 'liste' | 'favoriten';
-const VIEW_OPTIONS: { value: BasketView; label: string }[] = [{ value: 'liste', label: 'Einkauf' }, { value: 'favoriten', label: 'Favoriten' }];
+const VIEW_OPTIONS: { value: BasketView; label: 'profile.shopping' | 'basket.favorites' }[] = [{ value: 'liste', label: 'profile.shopping' }, { value: 'favoriten', label: 'basket.favorites' }];
 
 // Der Korbname ist gleichzeitig die Überschrift und der Einstieg in die Korbübersicht.
 function ListHeader({ subtitle, view, onView, onMenu }: {
   subtitle: string; view: BasketView; onView: (view: BasketView) => void; onMenu: () => void;
 }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { activeList } = useAppState();
   const { households } = useFamily();
@@ -98,7 +102,7 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
           <Pressable
             onPress={() => router.push('/listen')}
             accessibilityRole="button"
-            accessibilityLabel={`Korb wechseln: ${activeList.name}${group ? `, ${group.name}` : ''}`}
+            accessibilityLabel={t('basket.switch', { name: group ? `${activeList.name}, ${group.name}` : activeList.name })}
             style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TOUCH, alignSelf: 'flex-start', maxWidth: '100%' }}>
             <ContentTitle kind="sheetTitle" numberOfLines={stacked ? undefined : 2} style={{ color: Colors.primary, flexShrink: 1 }}>
               {activeList.emoji} {activeList.name}
@@ -109,11 +113,11 @@ function ListHeader({ subtitle, view, onView, onMenu }: {
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.two }}>
           <ShareButton onPress={() => openShareSheet(activeList.id)} />
-          <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label="Mehr zum Korb" onPress={onMenu} />
+          <RoundButton icon={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} label={t('basket.menu')} onPress={onMenu} />
         </View>
       </View>
       {view === 'liste' ? <SharedWith list={activeList} /> : null}
-      <Segmented label="Ansicht im Korb" options={VIEW_OPTIONS} value={view} onChange={onView} compact />
+      <Segmented label={t('basket.view')} options={VIEW_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))} value={view} onChange={onView} compact />
       {view === 'liste' ? (
         <>
           <SyncLine />
@@ -160,6 +164,7 @@ function UndoBar({ cleared, onUndo }: { cleared: ClearedList; onUndo: () => void
 }
 
 function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => void; cleared?: ClearedList; onUndo: () => void }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { favorites, addToCart, activeStoreIds, nearby, activeList } = useAppState();
   const { isReadOnly } = useFamily();
@@ -177,20 +182,20 @@ function EmptyCart({ onView, cleared, onUndo }: { onView: (view: BasketView) => 
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: Colors.background }}
       contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three + top, gap: 12, paddingBottom: Spacing.six }}>
-      <ListHeader subtitle="Noch keine Artikel" view="liste" onView={onView} onMenu={openMenu} />
+      <ListHeader subtitle={t('basket.emptyCount')} view="liste" onView={onView} onMenu={openMenu} />
       {menu}
       {cleared ? <UndoBar cleared={cleared} onUndo={onUndo} /> : null}
       <View style={{ gap: 10, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter }}>
-        <ContentTitle>Dein Korb ist leer</ContentTitle>
+        <ContentTitle>{t('basket.empty')}</ContentTitle>
         <SupportingText color={Colors.text}>
-          Suche ein Produkt und tippe auf „In den Korb“.
+          {t('basket.emptyHelp')}
         </SupportingText>
         <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.navigate('/suche')}
             style={({ pressed }) => ({ minHeight: TOUCH, paddingHorizontal: 18, borderRadius: Radius.pill, justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action })}>
-            <AppText weight="extrabold" size={15} color="#FFFFFF">Produkte suchen</AppText>
+            <AppText weight="extrabold" size={15} color="#FFFFFF">{t('intro.searchProducts')}</AppText>
           </Pressable>
         </View>
       </View>
@@ -274,11 +279,12 @@ export default function ListScreen() {
 }
 
 function FavoritesHeader({ onView }: { onView: (view: BasketView) => void }) {
+  const { t } = useLanguage();
   const { favorites } = useAppState();
   const { openMenu, menu } = useBasketMenu();
   return (
     <>
-      <ListHeader subtitle={favorites.length === 1 ? '1 Favorit' : `${favorites.length} Favoriten`} view="favoriten" onView={onView} onMenu={openMenu} />
+      <ListHeader subtitle={favorites.length === 1 ? t('basket.favoriteOne') : t('basket.favoriteCount', { count: favorites.length })} view="favoriten" onView={onView} onMenu={openMenu} />
       {menu}
     </>
   );
@@ -347,11 +353,12 @@ function AlternativeRow({ alternative, onPress }: { alternative: PlanAlternative
 
 // Ein Laden oder der beste Preis je Artikel. Der Hauptknopf startet den gerade sichtbaren Plan.
 const SHOPPING_STRATEGIES = [
-  { value: 'single', label: 'Ein Laden' },
-  { value: 'cheapest', label: 'Günstigster Preis je Artikel' },
+  { value: 'single', label: 'basket.singleStore' },
+  { value: 'cheapest', label: 'basket.bestItem' },
 ] as const;
 
 function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolean; nameOf: (id: string) => string }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { getStore, setPlanChoice } = useAppState();
   const card = { gap: Spacing.three, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
@@ -360,14 +367,14 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
     return (
       <View style={[card, { flexDirection: 'row', alignItems: 'center' }]} accessibilityLiveRegion="polite">
         <ActivityIndicator color={Colors.text} />
-        <AppText weight="bold" size={15}>Preise werden geladen …</AppText>
+        <AppText weight="bold" size={15}>{t('basket.loadPrices')}</AppText>
       </View>
     );
   }
 
   const split = plan.mode === 'split';
   const names = plan.storeIds.map((id) => getStore(id).name).join(' + ');
-  const startLabel = !plan.storeIds.length ? 'Einkaufen' : split ? `Einkaufen in ${plan.storeIds.length} Märkten` : `Einkaufen bei ${names}`;
+  const startLabel = !plan.storeIds.length ? t('basket.shop') : split ? t('basket.shopSplit', { count: plan.storeIds.length }) : t('basket.shopAt', { names });
   const start = (
     <Pressable
       onPress={() => router.push('/einkaufsmodus')}
@@ -377,7 +384,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
         minHeight: 50, borderRadius: Radius.pill, paddingHorizontal: Spacing.four,
         alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.actionPressed : Colors.action,
       })}>
-      <AppText weight="extrabold" size={16} color="#FFFFFF">Einkaufen</AppText>
+      <AppText weight="extrabold" size={16} color="#FFFFFF">{t('basket.shop')}</AppText>
     </Pressable>
   );
 
@@ -385,8 +392,8 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
     return (
       <View style={card}>
         <View style={{ gap: 4 }}>
-          <AppText weight="extrabold" size={16}>Noch keine Preise</AppText>
-          <SupportingText color={Colors.text}>Du kannst deinen Korb trotzdem als Einkaufsliste nutzen.</SupportingText>
+          <AppText weight="extrabold" size={16}>{t('basket.noPrices')}</AppText>
+          <SupportingText color={Colors.text}>{t('basket.noPricesHelp')}</SupportingText>
         </View>
         {start}
       </View>
@@ -406,7 +413,9 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
 
   return (
     <View style={card}>
-      <Segmented label="Einkaufsstrategie" options={[...SHOPPING_STRATEGIES]} value={strategy}
+      <Segmented label={t('basket.strategy')} options={SHOPPING_STRATEGIES.map((option) => ({
+          ...option, label: t(option.label),
+        }))} value={strategy}
         onChange={(kind) => { if (kind !== 'limited') setPlanChoice({ kind }); }} />
       <View accessible accessibilityLabel={`${lead}: ${names}, ca. ${formatEuro(plan.total)}, ${coverage}${missing ? `. ${missing}` : ''}${oldest ? `. ${observationText(oldest)}` : ''}.`} style={{ gap: 6 }}>
         {plan.pricePerItem && plan.storeIds.length === 1 ? null : <Kicker>{lead}</Kicker>}
@@ -430,7 +439,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
           {reset ? (
             <Pressable onPress={() => setPlanChoice({ kind: 'auto' })} accessibilityRole="button" accessibilityHint="Verwendet wieder die automatische Auswahl"
               style={{ minHeight: TOUCH, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.checkRing }}>
-              <AppText weight="bold" size={13} color={Colors.primary}>Automatisch wählen</AppText>
+              <AppText weight="bold" size={13} color={Colors.primary}>{t('basket.automatic')}</AppText>
             </Pressable>
           ) : null}
         </View>
@@ -446,6 +455,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
   onCleared: (snapshot: ClearedList) => void;
   onUndo: () => void;
 }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { cart, checked, clearChecked, clearList, activeList, setQuantity, replaceListContent, priceData } = useAppState();
   const { itemMeta, memberName, session, isReadOnly, personalHouseholdId } = useFamily();
@@ -462,8 +472,8 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
     clearList(activeList.id);
   };
   const extra: BasketMenuItem[] = readOnly ? [] : [
-    ...(checked.length ? [{ label: `Erledigte entfernen (${checked.length})`, icon: { ios: 'checkmark.circle', android: 'done_all', web: 'done_all' }, onPress: clearChecked } as const] : []),
-    { label: 'Korb leeren', icon: { ios: 'trash', android: 'delete', web: 'delete' }, onPress: clearNow, danger: true },
+    ...(checked.length ? [{ label: t('basket.clearChecked', { count: checked.length }), icon: { ios: 'checkmark.circle', android: 'done_all', web: 'done_all' }, onPress: clearChecked } as const] : []),
+    { label: t('basket.clear'), icon: { ios: 'trash', android: 'delete', web: 'delete' }, onPress: clearNow, danger: true },
   ];
   const { openMenu, menu } = useBasketMenu(extra);
 
@@ -493,7 +503,7 @@ function CartScreen({ onView, cleared, onCleared, onUndo }: {
     return product ? productTitle(product) : 'einen Artikel';
   };
   // „4 Artikel“ zählt Zeilen, nicht Packungen.
-  const subtitle = cart.length === 1 ? '1 Artikel' : `${cart.length} Artikel`;
+  const subtitle = t(cart.length === 1 ? 'common.item' : 'common.items', { count: cart.length });
   const waitingForPrices = priceData.kind === 'demo' && priceData.reloading && !priceData.loadedAt;
   const loadingPlan = (waitingForPrices || loading) && !plan.storeIds.length;
   const demo = !loadingPlan && plan.items.some((item) => (item.observation ?? item.elsewhere)?.demo);
