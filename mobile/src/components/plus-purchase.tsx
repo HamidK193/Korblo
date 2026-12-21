@@ -47,24 +47,30 @@ function PlayPurchase({ userId }: { userId?: string }) {
 
   useEffect(() => {
     live.current = true;
-    void purchaseGateOpen().then(async (open) => {
-      if (!live.current || !open) return;
-      setGate(true);
-      if (!userId || active) return;
+    if (!userId) return () => { live.current = false; };
+    let current = true;
+    void purchaseGateOpen(userId).then(async (open) => {
+      if (!current) return;
+      const selling = open && !active;
+      setGate(selling);
       setOperation('catalog');
-      await readPlusStore(userId)
+      await readPlusStore(userId, selling)
         .then(({ plans: offers, existing }) => {
-          if (!live.current) return;
+          if (!current) return;
           setPlans(offers);
           setSelected(undefined);
-          if (existing === 'production') setResult('pending');
+          if (existing === 'production' && source !== 'abo') setResult('pending');
           if (existing === 'sandbox') setResult('sandbox');
         })
-        .catch(() => { if (live.current) setResult('error'); })
-        .finally(() => { if (live.current) setOperation(undefined); });
+        .catch(() => { if (current) setResult('error'); })
+        .finally(() => { if (current) setOperation(undefined); });
     });
-    return () => { live.current = false; };
-  }, [active, reload, userId]);
+    return () => {
+      current = false;
+      live.current = false;
+    };
+  }, [active, reload, source, userId]);
+
 
   const sync = async (stored: PlusStoreResult) => {
     if (!userId) return;
@@ -108,17 +114,17 @@ function PlayPurchase({ userId }: { userId?: string }) {
     });
   };
 
-  if (!gate || (active && source === 'testphase')) return null;
-  if (!userId) return <PrimaryButton label="Zum Kaufen anmelden" onPress={() => router.push('/konto')} />;
+  if (!userId) return <PrimaryButton label="Für Abo-Verwaltung anmelden" onPress={() => router.push('/konto')} />;
 
-  const canPurchase = !active && result !== 'pending' && result !== 'sandbox' && result !== 'synced';
-  const notice = result && {
+  const shownResult = active && source === 'abo' && result === 'pending' ? 'synced' : result;
+  const canPurchase = gate && !active && shownResult !== 'pending' && result !== 'sandbox' && result !== 'synced';
+  const notice = shownResult && {
     synced: 'Dein Abo wurde für dieses Konto bestätigt.',
     sandbox: 'Testkauf im Store erkannt. Er schaltet kein Produktionsabo frei.',
     pending: 'Der Store-Vorgang ist abgeschlossen. Die Bestätigung für dein Konto steht noch aus.',
     nothing: 'Für dieses Konto wurde kein wiederherstellbares Abo gefunden.',
     error: 'Der Vorgang ist gerade nicht möglich. Versuch es noch einmal.',
-  }[result];
+  }[shownResult];
 
   return (
     <View style={{ gap: Spacing.two }}>
@@ -137,10 +143,10 @@ function PlayPurchase({ userId }: { userId?: string }) {
       ) : null}
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
       {operation ? <AppText accessibilityLiveRegion="polite">Wird geprüft …</AppText> : null}
-      {result === 'pending' ? (
+      {shownResult === 'pending' ? (
         <PrimaryButton label="Bestätigung erneut prüfen" disabled={Boolean(operation)} onPress={() => run('sync')} />
       ) : null}
-      {result !== 'pending' ? (
+      {shownResult !== 'pending' ? (
         <SecondaryButton label="Käufe wiederherstellen" onPress={() => { if (!operation) run('restore'); }} />
       ) : null}
       {canPurchase && !plans.length && !operation ? (
