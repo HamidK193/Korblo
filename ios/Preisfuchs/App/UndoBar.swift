@@ -33,7 +33,7 @@ struct UndoBar: View {
                 .foregroundStyle(AppColors.onInverse)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: undo) {
-                Text(Wording.undo)
+                Text(LocalizedStringKey(Wording.undo))
                     .korbloText(14, .heavy, relativeTo: .subheadline)
                     .foregroundStyle(AppColors.butter)
                     .frame(minHeight: Metrics.touch)
@@ -61,6 +61,7 @@ struct InlineUndoRow: View {
     let undoLabel: String
     let identifier: String
     let undo: () -> Void
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         HStack(spacing: Metrics.Space.two) {
@@ -69,7 +70,7 @@ struct InlineUndoRow: View {
                 .foregroundStyle(AppColors.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: undo) {
-                Text(Wording.undo)
+                Text(LocalizedStringKey(Wording.undo))
                     .korbloText(14, .heavy, relativeTo: .subheadline)
                     .foregroundStyle(AppColors.accent)
                     .frame(minHeight: Metrics.touch)
@@ -83,7 +84,7 @@ struct InlineUndoRow: View {
         .background(AppColors.soft, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
         .accessibilityElement(children: .contain)
         .onAppear {
-            UIAccessibility.post(notification: .announcement, argument: "\(message). \(Wording.undoHint)")
+            UIAccessibility.post(notification: .announcement, argument: "\(message). \(language.text(Wording.undoHint))")
         }
     }
 }

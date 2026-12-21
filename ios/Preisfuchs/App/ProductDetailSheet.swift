@@ -10,6 +10,7 @@ struct ProductDetailSheet: View {
     let model: PriceListModel
     let product: GroceryProduct
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var selectedPrice: PriceObservation?
     @State private var feedbackRequest: ProductFeedbackRequest?
     @State private var similar: [GroceryProduct] = []
@@ -42,11 +43,14 @@ struct ProductDetailSheet: View {
     }
 
     /// Text zum Teilen: Name, Preis und Markt mit Datum; keine Datenquelle.
-    static func shareText(for product: GroceryProduct, best: PriceObservation?) -> String {
+    static func shareText(for product: GroceryProduct, best: PriceObservation?, language: AppLanguage = .de) -> String {
         let title = ProductTile.title(for: product)
-        guard let best else { return "\(title) – gefunden mit Korblo" }
-        return "\(title) ab \(PriceFormatting.euro(best.price)) bei \(best.marketName) "
-            + "(Stand \(PriceFormatting.shortDate(best.observedAt))) – gefunden mit Korblo"
+        guard let best else {
+            return language.text("%@ – gefunden mit Korblo", fallback: "%@ – gefunden mit Korblo", title)
+        }
+        let format = "%@ ab %@ bei %@ (Stand %@) – gefunden mit Korblo"
+        return language.text(format, fallback: format, title, PriceFormatting.euro(best.price), best.marketName,
+                             PriceFormatting.shortDate(best.observedAt))
     }
 
     var body: some View {
@@ -115,17 +119,17 @@ struct ProductDetailSheet: View {
     /// Runde Knöpfe: links Schließen, rechts Merken und Teilen.
     private func header(best: PriceObservation?) -> some View {
         HStack(spacing: Metrics.Space.two) {
-            RoundIconButton(systemImage: "xmark", label: "Schließen") { dismiss() }
+            RoundIconButton(systemImage: "xmark", label: language.text("Schließen")) { dismiss() }
                 .accessibilityIdentifier("product.close")
             Spacer(minLength: Metrics.Space.two)
             RoundIconButton(systemImage: isFavorite ? "heart.fill" : "heart",
-                            label: isFavorite ? "Aus Favoriten entfernen" : "Merken",
+                            label: language.text(isFavorite ? "Aus Favoriten entfernen" : "Merken"),
                             tint: isFavorite ? AppColors.accent : AppColors.ink,
                             selected: isFavorite) {
                 model.toggleFavorite(product)
             }
             .accessibilityIdentifier("product.favorite")
-            ShareLink(item: Self.shareText(for: product, best: best)) {
+            ShareLink(item: Self.shareText(for: product, best: best, language: language)) {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(AppColors.ink)
@@ -163,7 +167,7 @@ struct ProductDetailSheet: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             if let categoryLine {
-                Text(categoryLine)
+                Text(LocalizedStringKey(categoryLine))
                     .korbloText(.label)
                     .foregroundStyle(AppColors.inkSecondary)
             }
@@ -178,8 +182,8 @@ struct ProductDetailSheet: View {
                     .foregroundStyle(AppColors.inkSecondary)
             }
             if let priceLevel {
-                KorbloPill(priceLevel.label, tone: priceLevel.tone)
-                    .accessibilityLabel(priceLevel.accessibilityText)
+                KorbloPill(priceLevel.label(in: language), tone: priceLevel.tone)
+                    .accessibilityLabel(priceLevel.accessibilityText(in: language))
                     .padding(.top, Metrics.Space.one)
             }
         }
@@ -248,8 +252,8 @@ struct ProductDetailSheet: View {
     }
 
     private var rankingNote: String {
-        let note = "Beobachtete Preise können je Filiale abweichen."
-        return isBasic ? "Auf \(product.packageSize) umgerechnet. " + note : note
+        let note = language.text("Beobachtete Preise können je Filiale abweichen.")
+        return isBasic ? language.text("Auf %@ umgerechnet.", fallback: "Auf %@ umgerechnet.", product.packageSize) + " " + note : note
     }
 
     // MARK: - Weitere Abschnitte

@@ -36,6 +36,7 @@ struct ReceiptScanScreen: View {
     /// Was nach „Verwerfen“ geschieht; eigener Wert, damit er das Schließen des Dialogs überlebt.
     @State private var discardRequest = Discard.close
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
 
     private enum Discard { case close, retake }
 
@@ -73,7 +74,7 @@ struct ReceiptScanScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(model.step == .done ? "Fertig" : "Schließen") {
+                    Button(LocalizedStringKey(model.step == .done ? "Fertig" : "Schließen")) {
                         if model.step == .review { askToDiscard(.close) } else { dismiss() }
                     }
                     .disabled(model.isSending)
@@ -130,7 +131,7 @@ struct ReceiptScanScreen: View {
         accountSection
         if !model.isAvailable {
             Section {
-                Text(ReceiptFailure.unavailable.userMessage).foregroundStyle(AppColors.inkSecondary)
+                Text(LocalizedStringKey(ReceiptFailure.unavailable.userMessage)).foregroundStyle(AppColors.inkSecondary)
                     .accessibilityIdentifier("receipt.unavailable")
             }
         }
@@ -148,10 +149,10 @@ struct ReceiptScanScreen: View {
             photoButtons
         }
         if let message = model.photoMessage {
-            Section { Text(message).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.photoError") }
+            Section { Text(LocalizedStringKey(message)).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.photoError") }
         }
         if let failure = model.failure {
-            Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error") }
+            receiptError(failure)
         }
     }
 
@@ -161,6 +162,7 @@ struct ReceiptScanScreen: View {
             KorbloSection("Anmeldung") {
                 Text("Kassenbons kannst du nur angemeldet senden. Melde dich mit Apple, Google oder per E-Mail an.")
                     .foregroundStyle(AppColors.ink)
+                    .accessibilityIdentifier("receipt.accountRequired")
                 NavigationLink { LoginScreen(account: account) } label: {
                     Text("Anmelden")
                         .korbloText(15, .semibold, relativeTo: .subheadline)
@@ -200,7 +202,9 @@ struct ReceiptScanScreen: View {
                     .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
                     .accessibilityLabel("Foto vom Kassenbon")
             }
-            Label(Wording.recognizedLines(model.lines.count), systemImage: "text.viewfinder")
+            let count = model.lines.count
+            Label(count == 1 ? language.text("1 Zeile erkannt")
+                  : language.text("%lld Zeilen erkannt", fallback: "%lld Zeilen erkannt", count), systemImage: "text.viewfinder")
                 .korbloText(15, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityIdentifier("receipt.lineCount")
@@ -209,7 +213,7 @@ struct ReceiptScanScreen: View {
             } label: {
                 HStack(spacing: Metrics.Space.two) {
                     if model.step == .loadingPreview { ProgressView().tint(AppColors.inkSecondary) }
-                    Text(model.step == .loadingPreview ? "Bon wird gelesen …" : "Bon prüfen")
+                    Text(LocalizedStringKey(model.step == .loadingPreview ? "Bon wird gelesen …" : "Bon prüfen"))
                 }
             }
             .buttonStyle(.korbloPrimary)
@@ -239,12 +243,12 @@ struct ReceiptScanScreen: View {
             .pickerStyle(.navigationLink)
             .accessibilityIdentifier("receipt.chain")
             if let hint = model.unsupportedChainHint {
-                Text(hint).font(.footnote).foregroundStyle(AppColors.warning)
+                Text(LocalizedStringKey(hint)).font(.footnote).foregroundStyle(AppColors.warning)
             }
             if model.chainChoice != nil {
                 NavigationLink { ReceiptStorePicker(model: model) } label: {
                     LabeledContent("Filiale (optional)") {
-                        Text(model.selectedStore?.label ?? "Weiß ich nicht")
+                        Text(model.selectedStore?.label ?? language.text("Weiß ich nicht"))
                             .lineLimit(2)
                             .foregroundStyle(AppColors.inkSecondary)
                     }
@@ -255,7 +259,7 @@ struct ReceiptScanScreen: View {
         if model.isNetto {
             // Netto hat zwei Firmen mit eigenen Preisen: nie raten (docs/KASSENBON.md, „Netto: welche Firma?“).
             Section {
-                Picker(ReceiptNetto.question, selection: Binding(get: { model.nettoMember }, set: { id in
+                Picker(LocalizedStringKey(ReceiptNetto.question), selection: Binding(get: { model.nettoMember }, set: { id in
                     if let id { model.selectNettoMember(id) }
                 })) {
                     ForEach(ReceiptNetto.memberIDs, id: \.self) { id in
@@ -266,20 +270,24 @@ struct ReceiptScanScreen: View {
                 .labelsHidden()
                 .accessibilityIdentifier("receipt.nettoMember")
             } header: {
-                Text(ReceiptNetto.question).foregroundStyle(AppColors.inkSecondary)
+                Text(LocalizedStringKey(ReceiptNetto.question)).foregroundStyle(AppColors.inkSecondary)
             } footer: {
-                Text(model.nettoMember == nil
-                     ? "\(ReceiptNetto.questionHint) Du kannst auch oben deine Filiale wählen."
-                     : ReceiptNetto.questionHint)
-                    .foregroundStyle(AppColors.inkSecondary)
+                VStack(alignment: .leading, spacing: Metrics.Space.one) {
+                    Text(LocalizedStringKey(ReceiptNetto.questionHint))
+                    if model.nettoMember == nil { Text("Du kannst auch oben deine Filiale wählen.") }
+                }
+                .foregroundStyle(AppColors.inkSecondary)
             }
         }
         KorbloSection("Kaufdatum") {
-            DatePicker("Gekauft am", selection: $model.purchaseDate,
-                       in: ReceiptValidation.purchaseDateRange(), displayedComponents: .date)
-                .accessibilityIdentifier("receipt.date")
+            DatePicker(selection: $model.purchaseDate,
+                       in: ReceiptValidation.purchaseDateRange(), displayedComponents: .date) {
+                Text(language.text("Gekauft am"))
+            }
+            .environment(\.locale, Locale(identifier: "de_DE"))
+            .accessibilityIdentifier("receipt.date")
             if let hint = model.dateHint {
-                Text(hint).font(.footnote).foregroundStyle(AppColors.warning)
+                dateHint(hint).font(.footnote).foregroundStyle(AppColors.warning)
             }
         }
         Section {
@@ -292,7 +300,7 @@ struct ReceiptScanScreen: View {
                     ReceiptRowLabel(row: row)
                 }
                 .swipeActions {
-                    Button(row.isIncluded ? "Weglassen" : "Übernehmen") {
+                    Button(LocalizedStringKey(row.isIncluded ? "Weglassen" : "Übernehmen")) {
                         model.setIncluded(rowID: row.id, !row.isIncluded)
                     }
                     .tint(row.isIncluded ? AppColors.accent : AppColors.savings)
@@ -312,7 +320,7 @@ struct ReceiptScanScreen: View {
                     ForEach(Array(model.skipped.enumerated()), id: \.offset) { _, line in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(line.lineText).font(.footnote.monospaced()).foregroundStyle(AppColors.ink)
-                            Text(line.reasonText).font(.caption).foregroundStyle(AppColors.inkSecondary)
+                            Text(LocalizedStringKey(line.reasonText)).font(.caption).foregroundStyle(AppColors.inkSecondary)
                         }
                     }
                 }
@@ -332,7 +340,7 @@ struct ReceiptScanScreen: View {
             .listRowBackground(AppColors.savingsSoft)
         }
         if let failure = model.failure {
-            Section { Text(failure.userMessage).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error") }
+            receiptError(failure)
         }
         Section {
             Button("Anderes Foto") { askToDiscard(.retake) }
@@ -344,12 +352,12 @@ struct ReceiptScanScreen: View {
     private var submitBar: some View {
         VStack(spacing: Metrics.Space.two) {
             if account.user == nil {
-                Text(ReceiptFailure.loginRequired.userMessage)
+                Text(LocalizedStringKey(ReceiptFailure.loginRequired.userMessage))
                     .korbloText(13, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                     .multilineTextAlignment(.center)
             } else if let problem = model.submitProblem {
-                Text(problem)
+                Text(LocalizedStringKey(problem))
                     .korbloText(13, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                     .multilineTextAlignment(.center)
@@ -357,7 +365,7 @@ struct ReceiptScanScreen: View {
             Button { Task { await model.submit(account: account) } } label: {
                 HStack(spacing: Metrics.Space.two) {
                     if model.isSending { ProgressView().tint(AppColors.inkSecondary) }
-                    Text(model.isSending ? "Wird gesendet …" : "Bon senden")
+                    Text(LocalizedStringKey(model.isSending ? "Wird gesendet …" : "Bon senden"))
                 }
             }
             .buttonStyle(.korbloPrimary)
@@ -377,7 +385,7 @@ struct ReceiptScanScreen: View {
         KorbloSection("Bon gesendet") {
             VStack(spacing: Metrics.Space.three) {
                 IconBadge(systemImage: "checkmark", size: 56)
-                Text(ReceiptFailure.successMessage)
+                Text(LocalizedStringKey(ReceiptFailure.successMessage))
                     .korbloDisplay(19, relativeTo: .title3)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityIdentifier("receipt.sent")
@@ -402,6 +410,31 @@ struct ReceiptScanScreen: View {
         // Erneutes Auswählen desselben Fotos soll wieder auslösen.
         pickerItem = nil
         await model.recognize(pages: [data])
+    }
+
+    private func dateHint(_ hint: ReceiptScanModel.DateHint) -> Text {
+        switch hint {
+        case .outsideAllowedRange(let date):
+            Text("Auf dem Bon steht der \(PriceFormatting.date(date.startOfDay())). Bons können wir nur bis 30 Tage nach dem Kauf annehmen.")
+        case .missing:
+            Text("Kaufdatum nicht erkannt. Bitte prüfe das Datum.")
+        }
+    }
+
+    private func receiptError(_ failure: ReceiptFailure) -> some View {
+        Section {
+            Text(language.receiptError(failure)).foregroundStyle(AppColors.accent).accessibilityIdentifier("receipt.error")
+        }
+    }
+}
+
+extension AppLanguage {
+    func receiptError(_ failure: ReceiptFailure) -> String {
+        guard let (position, label) = failure.invalidItemPosition else { return text(failure.userMessage) }
+        if let label {
+            return text("Bitte prüfe Position %lld (%@).", fallback: "Bitte prüfe Position %lld (%@).", position, text(label))
+        }
+        return text("Bitte prüfe Position %lld.", fallback: "Bitte prüfe Position %lld.", position)
     }
 }
 
@@ -431,7 +464,7 @@ enum ReceiptFormatting {
 
 /// Zeile für „Bon fotografieren“ und „Foto auswählen“: Symbol in Farbe und Titel wie in den Profil-Gruppen.
 private struct ReceiptActionLabel: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let tint: Color
 
@@ -512,7 +545,7 @@ private struct ReceiptItemEditor: View {
                     LabeledContent("Erkannt") {
                         Text(row.item.name).foregroundStyle(AppColors.inkSecondary)
                     }
-                    LabeledContent(row.item.isWeighed ? "Gewicht und Kilopreis" : "Menge und Preis") {
+                    LabeledContent(LocalizedStringKey(row.item.isWeighed ? "Gewicht und Kilopreis" : "Menge und Preis")) {
                         Text(ReceiptFormatting.amount(row.item)).foregroundStyle(AppColors.inkSecondary)
                     }
                     Toggle("Position übernehmen", isOn: Binding(get: { row.isIncluded },
@@ -538,7 +571,7 @@ private struct ReceiptItemEditor: View {
                             articleButton(id: hit.articleId, label: Self.label(hit), row: row)
                         }
                         if let searchMessage, !isSearching {
-                            Text(searchMessage).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                            Text(LocalizedStringKey(searchMessage)).font(.footnote).foregroundStyle(AppColors.inkSecondary)
                         } else if hits.isEmpty, !isSearching {
                             Text("Suchfeld oben nutzen, z. B. „Butter“ oder „Milbona Milch“.")
                                 .font(.footnote).foregroundStyle(AppColors.inkSecondary)
@@ -664,7 +697,7 @@ private struct ReceiptStorePicker: View {
                     }
                 }
                 if let message = model.storeMessage, !model.isSearchingStores {
-                    Text(message).foregroundStyle(AppColors.inkSecondary)
+                    Text(LocalizedStringKey(message)).foregroundStyle(AppColors.inkSecondary)
                 } else if ReportStoreSearch.terms(model.storeQuery).isEmpty {
                     Text("Suche nach Ort, Postleitzahl oder Markt, zum Beispiel „12345“ oder „Rewe“.")
                         .foregroundStyle(AppColors.inkSecondary)

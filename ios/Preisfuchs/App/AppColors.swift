@@ -170,10 +170,10 @@ extension View {
 
 /// Listen-Abschnitt mit Überschrift in warmem Nebentext statt System-Grau (Kontrast ab 6,8:1).
 struct KorbloSection<Content: View>: View {
-    private let title: String
+    private let title: LocalizedStringKey
     private let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }

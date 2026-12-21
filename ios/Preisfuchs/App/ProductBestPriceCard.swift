@@ -11,6 +11,7 @@ struct ProductBestPriceCard: View {
     var highest: Decimal? = nil
     var isDemo = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
 
     /// Ersparnis gegenüber dem teuersten Markt, auf Cent gerundet; nil ohne Unterschied.
     static func savings(best: Decimal, highest: Decimal?) -> Decimal? {
@@ -20,8 +21,8 @@ struct ProductBestPriceCard: View {
     }
 
     /// Laufzeit und Zugang des gezeigten Angebots, sofern vorhanden.
-    static func conditions(for price: PriceObservation) -> [String] {
-        [PriceFormatting.validityText(price.validUntil), price.appRequirementText].compactMap { $0 }
+    static func conditions(for price: PriceObservation, language: AppLanguage = .de) -> [String] {
+        language.offerConditions(for: price)
     }
 
     private var savings: Decimal? { Self.savings(best: best.price, highest: highest) }
@@ -36,7 +37,7 @@ struct ProductBestPriceCard: View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             priceBlock
             if let savings {
-                KorbloPill("Du sparst bis zu \(PriceFormatting.euro(savings))", tone: .green)
+                KorbloPill(language.text("Du sparst bis zu %@", fallback: "Du sparst bis zu %@", PriceFormatting.euro(savings)), tone: .green)
             }
             marketLine
         }
@@ -99,23 +100,25 @@ struct ProductBestPriceCard: View {
         }
         let location = best.storeLocation.trimmingCharacters(in: .whitespacesAndNewlines)
         if !location.isEmpty { lines.append(location) }
-        lines.append(contentsOf: Self.conditions(for: best))
+        lines.append(contentsOf: Self.conditions(for: best, language: language))
         return lines
     }
 
     private var accessibilityText: String {
-        var parts = ["Günstigster Preis: \(PriceFormatting.euro(best.price)) bei \(best.marketName)"]
-        if let regularPrice { parts.append("statt \(PriceFormatting.euro(regularPrice))") }
-        if let offer = OfferPriceBadge.accessibilityText(for: best) { parts.append(offer) }
+        var parts = [language.text("Günstigster Preis: %@ bei %@", fallback: "Günstigster Preis: %@ bei %@",
+                                   PriceFormatting.euro(best.price), best.marketName)]
+        if let regularPrice { parts.append(language.text("statt %@", fallback: "statt %@", PriceFormatting.euro(regularPrice))) }
+        if let offer = OfferPriceBadge.accessibilityText(for: best, language: language) { parts.append(offer) }
         if let unitPrice = best.unitPrice, let unit = best.unit {
-            parts.append("Grundpreis \(PriceFormatting.euro(unitPrice)) pro \(unit)")
+            parts.append(language.text("Grundpreis %@ pro %@", fallback: "Grundpreis %@ pro %@", PriceFormatting.euro(unitPrice), unit))
         }
         parts.append(contentsOf: detailLines)
         if let savings {
-            parts.append("Du sparst bis zu \(PriceFormatting.euro(savings)) gegenüber dem teuersten Markt")
+            let format = "Du sparst bis zu %@ gegenüber dem teuersten Markt"
+            parts.append(language.text(format, fallback: format, PriceFormatting.euro(savings)))
         }
-        if isDemo { parts.append("Demo-Preis") }
-        parts.append(ObservedDate.accessibilityText(for: best))
+        if isDemo { parts.append(language.text("Demo-Preis")) }
+        parts.append(ObservedDate.accessibilityText(for: best, language: language))
         return parts.joined(separator: ", ")
     }
 }

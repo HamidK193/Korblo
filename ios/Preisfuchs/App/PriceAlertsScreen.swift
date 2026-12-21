@@ -7,6 +7,7 @@ import SwiftUI
 /// Aussehen wie mobile/src/app/benachrichtigungen.tsx: Karten, ungelesene leicht getönt mit Punkt.
 struct PriceAlertsScreen: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
 
     private var alerts: PriceAlertsModel { model.priceAlerts }
 
@@ -41,8 +42,9 @@ struct PriceAlertsScreen: View {
         let alerts = alerts
         return Binding(get: {
             alerts.pendingRemoval.map { alert in
-                UndoOffer(id: alert.id, message: Wording.alertDeleted(alert.itemName),
-                          undoLabel: Wording.restoreAlert(alert.itemName)) { alerts.undoDelete() }
+                UndoOffer(id: alert.id,
+                          message: language.text("Preisalarm für %@ gelöscht", fallback: "Preisalarm für %@ gelöscht", alert.itemName),
+                          undoLabel: language.restoreAlarmLabel(alert.itemName)) { alerts.undoDelete() }
             }
         }, set: { _ in })
     }
@@ -91,7 +93,7 @@ struct PriceAlertsScreen: View {
                               delete: { alerts.deleteWithUndo(alert) })
             }
         }
-        Text("Korblo prüft beim Anlegen und danach einmal am Tag die beobachteten Preise in ganz Deutschland. \(PriceAlertText.observationNote) Kostenlos sind 3 Preisalarme, mit Korblo Plus unbegrenzt.")
+        Text("Korblo prüft beim Anlegen und danach einmal am Tag die beobachteten Preise in ganz Deutschland. \(language.text(PriceAlertText.observationNote)) Kostenlos sind 3 Preisalarme, mit Korblo Plus unbegrenzt.")
             .korbloText(12, relativeTo: .caption)
             .lineSpacing(2)
             .foregroundStyle(AppColors.inkSecondary)
@@ -100,7 +102,7 @@ struct PriceAlertsScreen: View {
 
     private func messageCard(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Text(message)
+            Text(LocalizedStringKey(message))
                 .korbloText(14, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.accent)
                 .accessibilityIdentifier("alerts.message")
@@ -127,7 +129,8 @@ struct PriceAlertsScreen: View {
             Kicker("Deine Preisalarme")
             Spacer(minLength: Metrics.Space.two)
             if newCount > 0 {
-                KorbloPill(newCount == 1 ? "1 neuer Treffer" : "\(newCount) neue Treffer", tone: .action)
+                KorbloPill(newCount == 1 ? language.text("1 neuer Treffer")
+                           : language.text("%lld neue Treffer", fallback: "%lld neue Treffer", newCount), tone: .action)
             }
         }
         .padding(.horizontal, Metrics.Space.one)
@@ -147,6 +150,7 @@ private struct PriceAlertRow: View {
     let product: GroceryProduct?
     let open: (GroceryProduct) -> Void
     let delete: () -> Void
+    @Environment(\.appLanguage) private var language
 
     private var key: String { alert.id.uuidString.lowercased() }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous) }
@@ -180,8 +184,9 @@ private struct PriceAlertRow: View {
                 Text(alert.itemName)
                     .korbloText(16, .bold, relativeTo: .headline)
                     .foregroundStyle(AppColors.ink)
-                if let condition = PriceAlertText.condition(alert) {
-                    Text((alert.maxPrice == nil ? "Melden: " : "Wunschpreis: ") + condition)
+                if let condition = language.alarmCondition(alert) {
+                    let format = alert.maxPrice == nil ? "Melden: %@" : "Wunschpreis: %@"
+                    Text(language.text(format, fallback: format, condition))
                         .korbloText(13, relativeTo: .footnote)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
@@ -208,7 +213,8 @@ private struct PriceAlertRow: View {
                 .accessibilityIdentifier("alerts.open.\(key)")
             }
             Spacer(minLength: 0)
-            RoundIconButton(systemImage: "trash", label: "Preisalarm für \(alert.itemName) löschen",
+            RoundIconButton(systemImage: "trash",
+                            label: language.text("Preisalarm für %@ löschen", fallback: "Preisalarm für %@ löschen", alert.itemName),
                             tint: AppColors.danger, background: AppColors.tile, action: delete)
                 .accessibilityIdentifier("alerts.delete.\(key)")
         }
