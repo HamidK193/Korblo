@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Die Online-Katalogsuche auf iPhone, Android und im Web erkennt gängige englische und türkische
+  Suchbegriffe bei jeder Oberflächensprache. „milk“ und „süt“ finden Milch, „Milka çikolata“ sucht
+  nach Schokolade der Marke Milka, und „1 l süt“ sucht nach Milch in der passenden Packungsgröße.
+  [Artikelsuche](docs/SUCHE.md#deutsch-englisch-und-türkisch)
+
 - Android 0.0.43 (48) ist im bestehenden internen Play-Test verfügbar. Unter „Profil → Sprache“
   lassen sich Deutsch, Englisch und Türkisch ausprobieren. Der signierte Emulatorlauf hat auch
   Sprachwechsel, Neustart und Einkaufsmodus geprüft. Der Plus-Kauf ist in dieser Vorschau deaktiviert.

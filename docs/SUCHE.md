@@ -43,6 +43,19 @@ Die Migration `20261206134441_public_catalog_browsing.sql` wurde auf Supabase
 eingespielt. `supabase/tests/public_catalog.test.sql` prüft die Anbindung als
 anonyme Leserolle. [OFF zu Frontfotos](https://openfoodfacts.github.io/openfoodfacts-server/api/how-to-download-images/)
 
+## Deutsch, Englisch und Türkisch
+
+Im Online-Katalog ordnet `catalog_page` bekannte Suchbegriffe unabhängig von der Oberflächensprache
+derselben Warengruppe oder Produktart zu. Bei gleichen Filtern ergeben „Wasser“, `water` und `su`
+die gleiche Trefferreihenfolge. Das gilt auch für „Milch“, `milk` und `süt` sowie für „Schokolade“,
+`chocolate`, `çikolata` und `cikolata`.
+
+Bei unterstützten Kombinationen berücksichtigt die Suche zusätzlich Marke oder Packungsgröße.
+`Milka çikolata` sucht nach Schokolade der Marke Milka. `1 l süt` sucht nach Milch in einer
+1-Liter-Packung und berücksichtigt auch die Angabe `1000 ml`. Weitere Begriffe laufen durch die
+bestehende Wortsuche. [`catalog_search_sprachen.test.sql`](../supabase/tests/catalog_search_sprachen.test.sql)
+prüft die Zuordnung, Trefferreihenfolge, Seitennavigation und exakte Suche nach Barcode oder Artikel-ID.
+
 ## Filter, Sortierung und Umkreis (alle drei Apps)
 
 Stand 09.12.2026. Gleiche Namen und Regeln in der iPhone-App, der Android-App und im Web. Code:
