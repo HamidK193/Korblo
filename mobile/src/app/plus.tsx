@@ -139,7 +139,7 @@ export default function PlusScreen() {
           </AppText>
         </Pressable>
       ) : null}
-      {!openPhaseSignedOut ? <PlusPurchase userId={session?.user.id} /> : null}
+      <PlusPurchase userId={session?.user.id} />
     </Page>
   );
 }

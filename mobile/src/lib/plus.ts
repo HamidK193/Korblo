@@ -14,7 +14,9 @@ export function parsePlusStatus(value: unknown): PlusStatus {
   if (raw.active !== true) return NO_PLUS;
   const source = raw.source === 'abo' || raw.source === 'testphase' ? raw.source : 'freigabe';
   const until = typeof raw.until === 'string' && raw.until ? raw.until : null;
-  if (until && new Date(until).getTime() <= Date.now()) return NO_PLUS;
+  const expiry = until ? Date.parse(until) : Number.NaN;
+  if (source === 'abo' && !Number.isFinite(expiry)) return NO_PLUS;
+  if (until && expiry <= Date.now()) return NO_PLUS;
   return { active: true, source, until };
 }
 
