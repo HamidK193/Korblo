@@ -49,7 +49,7 @@ struct ShareBasketSheet: View {
             }
             .disabled(isWorking)
             .overlay { if isWorking { ProgressView().tint(AppColors.accent) } }
-            .navigationTitle(Wording.shareBasket)
+            .navigationTitle(LocalizedStringKey(Wording.shareBasket))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
@@ -102,9 +102,9 @@ struct ShareBasketSheet: View {
                 Label(group == nil ? Wording.shareTogether : Wording.inviteSomeone, systemImage: "person.2.fill")
             }
             .buttonStyle(.korbloPrimary)
-            .accessibilityHint(Wording.shareTogetherText)
+            .accessibilityHint(LocalizedStringKey(Wording.shareTogetherText))
             .accessibilityIdentifier("share.together")
-            Text(Wording.shareTogetherText)
+            Text(LocalizedStringKey(Wording.shareTogetherText))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -118,7 +118,7 @@ struct ShareBasketSheet: View {
             KorbloGroup("In welche Gruppe?") {
                 ForEach(Array(choices.enumerated()), id: \.element.id) { index, household in
                     Button { Task { await together(household.id) } } label: {
-                        KorbloRow("\(household.emoji) \(household.name)",
+                        KorbloRow("\(household.emoji) \(household.name)", verbatimTitle: true,
                                   subtitle: "\(model.groups.overview.members(of: household.id).count) Personen",
                                   chevron: true, divider: index < choices.count - 1)
                     }
@@ -137,13 +137,13 @@ struct ShareBasketSheet: View {
             if let url = shareURL {
                 ShareLink(item: url, subject: Text(verbatim: "\(Wording.basket) von Korblo"),
                           message: Text(verbatim: "Mein \(Wording.basket) bei Korblo")) {
-                    Label(Wording.shareCopy, systemImage: "square.and.arrow.up")
+                    Label(LocalizedStringKey(Wording.shareCopy), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.korbloSecondary)
-                .accessibilityHint(Wording.shareCopyText)
+                .accessibilityHint(LocalizedStringKey(Wording.shareCopyText))
                 .accessibilityIdentifier("share.copy")
             } else {
-                Button {} label: { Label(Wording.shareCopy, systemImage: "square.and.arrow.up") }
+                Button {} label: { Label(LocalizedStringKey(Wording.shareCopy), systemImage: "square.and.arrow.up") }
                     .buttonStyle(.korbloSecondary)
                     .disabled(true)
                     .accessibilityIdentifier("share.copy")

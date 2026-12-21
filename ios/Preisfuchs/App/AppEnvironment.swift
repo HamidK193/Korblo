@@ -14,10 +14,12 @@ struct AppEnvironment: Sendable {
     var baskets: (any BasketSyncing)? = nil
     /// Gruppen für gemeinsame Körbe (docs/UX_V3_EINFACH.md, „Gemeinsam einkaufen sichtbar machen“); nil im Demo-Modus.
     var groups: (any GroupServicing)? = nil
+    var plusStatus: (any PlusStatusServing)? = nil
+    var plusAppleKey: String? = nil
 
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
-    static func live(config: AppConfig) -> AppEnvironment {
+    static func live(config: AppConfig, plusAppleKey: String? = nil) -> AppEnvironment {
         let client = SupabaseClientProvider.makeClient(config: config)
         let reports = SupabasePriceReportService(client: client, config: config)
         return AppEnvironment(
@@ -28,7 +30,9 @@ struct AppEnvironment: Sendable {
             feedback: reports,
             priceAlerts: SupabasePriceAlertService(client: client, config: config),
             baskets: SupabaseBasketService(client: client),
-            groups: SupabaseGroupService(client: client, config: config)
+            groups: SupabaseGroupService(client: client, config: config),
+            plusStatus: SupabasePlusService(config: config, session: SupabaseUserRequests.session(client: client)),
+            plusAppleKey: plusAppleKey
         )
     }
 
@@ -38,6 +42,6 @@ struct AppEnvironment: Sendable {
     ) -> AppEnvironment {
         if arguments.contains("--demo-data") { return .demo }
         guard let config = AppConfig(info: info) else { return .demo }
-        return .live(config: config)
+        return .live(config: config, plusAppleKey: PlusPurchaseConfiguration.appleKey(info: info))
     }
 }

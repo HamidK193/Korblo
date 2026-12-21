@@ -24,7 +24,7 @@ struct SectionHeader: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: Metrics.Space.two))
         layout {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .korbloText(.sectionTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -37,7 +37,7 @@ struct SectionHeader: View {
             if !stacked { Spacer(minLength: Metrics.Space.two) }
             if let action, let onAction {
                 Button(action: onAction) {
-                    Text(action)
+                    Text(LocalizedStringKey(action))
                         .underline()
                         .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
@@ -45,7 +45,7 @@ struct SectionHeader: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(actionLabel ?? action)
+                .accessibilityLabel(Text(LocalizedStringKey(actionLabel ?? action)))
             }
         }
     }
@@ -59,7 +59,7 @@ struct ScreenTitle: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        Text(title)
+        Text(LocalizedStringKey(title))
             .korbloText(.pageTitle)
             .foregroundStyle(AppColors.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -73,8 +73,10 @@ struct Kicker: View {
 
     init(_ text: String) { self.text = text }
 
+    @Environment(\.appLanguage) private var language
+
     var body: some View {
-        Text(text.uppercased(with: Locale(identifier: "de_DE")))
+        Text(language.text(text).uppercased(with: language.locale))
             .tracking(1)
             .korbloText(12, .heavy, relativeTo: .caption)
             .foregroundStyle(AppColors.inkSecondary)
@@ -384,7 +386,7 @@ struct KorbloSegmented<Value: Hashable>: View {
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { selection = option }
                 } label: {
-                    Text(title(option))
+                    Text(LocalizedStringKey(title(option)))
                         .korbloText(compact ? 13 : 14, selected ? .heavy : .bold, relativeTo: .subheadline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -406,7 +408,7 @@ struct KorbloSegmented<Value: Hashable>: View {
         .padding(Metrics.Inset.segment)
         .background(AppColors.soft, in: Capsule())
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(Text(LocalizedStringKey(label)))
     }
 }
 
@@ -457,10 +459,12 @@ struct KorbloGroup<Content: View>: View {
         self.content = content()
     }
 
+    @Environment(\.appLanguage) private var language
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             if let title {
-                Text(title.uppercased(with: Locale(identifier: "de_DE")))
+                Text(language.text(title).uppercased(with: language.locale))
                     .tracking(0.4)
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
@@ -476,7 +480,7 @@ struct KorbloGroup<Content: View>: View {
                         .allowsHitTesting(false)
                 }
             if let footer {
-                Text(footer)
+                Text(LocalizedStringKey(footer))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .padding(.horizontal, Metrics.Space.one)
@@ -489,6 +493,7 @@ struct KorbloGroup<Content: View>: View {
 /// die Aktion kommt vom umgebenden `Button` oder `NavigationLink` (mit `.buttonStyle(.plain)`).
 struct KorbloRow<Trailing: View>: View {
     private let title: String
+    private let verbatimTitle: Bool
     private let subtitle: String?
     private let systemImage: String?
     private let tint: Color
@@ -500,10 +505,11 @@ struct KorbloRow<Trailing: View>: View {
     private let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(_ title: String, subtitle: String? = nil, systemImage: String? = nil, tint: Color = AppColors.accent,
+    init(_ title: String, verbatimTitle: Bool = false, subtitle: String? = nil, systemImage: String? = nil, tint: Color = AppColors.accent,
          detail: String? = nil, badge: String? = nil, danger: Bool = false, chevron: Bool = false,
          divider: Bool = true, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.verbatimTitle = verbatimTitle
         self.subtitle = subtitle
         self.systemImage = systemImage
         self.tint = tint
@@ -519,23 +525,23 @@ struct KorbloRow<Trailing: View>: View {
         HStack(spacing: Metrics.Space.three) {
             if let systemImage { TintedIcon(systemImage: systemImage, tint: tint) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                (verbatimTitle ? Text(verbatim: title) : Text(LocalizedStringKey(title)))
                     .korbloText(.label)
                     .foregroundStyle(danger ? AppColors.danger : AppColors.ink)
                 if let subtitle {
-                    Text(subtitle)
+                    Text(LocalizedStringKey(subtitle))
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
                 if dynamicTypeSize.prefersStackedLayout, let detail {
-                    Text(detail)
+                    Text(LocalizedStringKey(detail))
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !dynamicTypeSize.prefersStackedLayout, let detail {
-                Text(detail)
+                Text(LocalizedStringKey(detail))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .lineLimit(1)
@@ -573,10 +579,10 @@ struct KorbloRow<Trailing: View>: View {
 }
 
 extension KorbloRow where Trailing == EmptyView {
-    init(_ title: String, subtitle: String? = nil, systemImage: String? = nil, tint: Color = AppColors.accent,
+    init(_ title: String, verbatimTitle: Bool = false, subtitle: String? = nil, systemImage: String? = nil, tint: Color = AppColors.accent,
          detail: String? = nil, badge: String? = nil, danger: Bool = false, chevron: Bool = false,
          divider: Bool = true) {
-        self.init(title, subtitle: subtitle, systemImage: systemImage, tint: tint, detail: detail, badge: badge,
+        self.init(title, verbatimTitle: verbatimTitle, subtitle: subtitle, systemImage: systemImage, tint: tint, detail: detail, badge: badge,
                   danger: danger, chevron: chevron, divider: divider) { EmptyView() }
     }
 }
@@ -599,12 +605,12 @@ struct KorbloEmptyState<Actions: View>: View {
         VStack(spacing: Metrics.Space.three) {
             IconBadge(systemImage: systemImage)
                 .accessibilityHidden(true)
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .korbloText(.sectionTitle)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
             if let text {
-                Text(text)
+                Text(LocalizedStringKey(text))
                     .korbloText(.body)
                     .lineSpacing(3)
                     .foregroundStyle(AppColors.inkSecondary)

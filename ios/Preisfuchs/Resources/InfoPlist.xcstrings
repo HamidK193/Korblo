@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo uses the camera to scan product barcodes and receipts, and to help you report prices."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo, ürün barkodlarını ve fişleri taramak ve fiyat bildirmeni sağlamak için kamerayı kullanır."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo uses your approximate location once to find your postcode and nearby stores. Apple converts the location to a postcode. Korblo receives only the postcode."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo, posta kodunu ve yakındaki marketleri bulmak için yaklaşık konumunu bir kez kullanır. Apple konumu posta koduna dönüştürür. Korblo yalnızca posta kodunu alır."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

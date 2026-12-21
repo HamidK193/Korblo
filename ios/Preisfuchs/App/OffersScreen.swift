@@ -28,7 +28,7 @@ struct OffersScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
-        .navigationTitle(Wording.tabOffers)
+        .navigationTitle(LocalizedStringKey(Wording.tabOffers))
         .toolbar(.hidden, for: .navigationBar)
     }
 
@@ -97,7 +97,7 @@ struct OffersScreen: View {
             Menu {
                 Picker("Sortierung", selection: $sort) {
                     ForEach(OfferSort.allCases, id: \.self) { option in
-                        Text(option.rawValue).tag(option)
+                        Text(LocalizedStringKey(option.rawValue)).tag(option)
                     }
                 }
             } label: {

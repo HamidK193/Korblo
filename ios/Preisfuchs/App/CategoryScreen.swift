@@ -87,7 +87,7 @@ struct CategoryScreen: View {
         HStack(spacing: Metrics.Space.three) {
             CategoryCircle(category: category, size: 56)
             Text(category)
-                .font(.display(24, relativeTo: .title2))
+                .korbloDisplay(24, relativeTo: .title2)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -107,7 +107,7 @@ struct CategoryScreen: View {
             Menu {
                 Picker("Sortierung", selection: $sort) {
                     ForEach(sortOptions, id: \.self) { option in
-                        Text(option.rawValue).tag(option)
+                        Text(LocalizedStringKey(option.rawValue)).tag(option)
                     }
                 }
             } label: {

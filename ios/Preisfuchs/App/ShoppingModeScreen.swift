@@ -35,7 +35,7 @@ struct ShoppingModeScreen: View {
                 }
             }
             .korbloScreen()
-            .navigationTitle(Wording.shoppingMode)
+            .navigationTitle(LocalizedStringKey(Wording.shoppingMode))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -106,7 +106,7 @@ struct ShoppingModeScreen: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.display(24, relativeTo: .title2))
+                        .korbloDisplay(24, relativeTo: .title2)
                         .foregroundStyle(AppColors.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(state + estimate)
@@ -212,7 +212,7 @@ struct ShoppingModeScreen: View {
 
     /// Fester Knopf unten: „Einkauf fertig“ öffnet den Abschluss.
     private func doneBar(_ plan: ListPlan) -> some View {
-        Button(Wording.shoppingDone) { finish(plan) }
+        Button(LocalizedStringKey(Wording.shoppingDone)) { finish(plan) }
             .buttonStyle(.korbloPrimary)
             .accessibilityIdentifier("shopping.done")
             .padding(.horizontal, Metrics.page)
@@ -344,7 +344,7 @@ private struct ShoppingModeRow: View {
     private func prices(checked: Bool) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(item.lineTotal.map { PriceFormatting.euro($0) } ?? "–")
-                .font(.display(18, relativeTo: .headline))
+                .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(item.lineTotal == nil || checked ? AppColors.inkSecondary : AppColors.ink)
             if let observation = item.observation {
                 ObservedDate(observation: observation)

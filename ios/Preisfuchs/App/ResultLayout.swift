@@ -75,7 +75,7 @@ struct ResultControlLabel: View {
                     .font(.system(size: 13, weight: .semibold))
                     .accessibilityHidden(true)
             }
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .korbloText(.label)
                 .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 1)
             if let count, count > 0 {
