@@ -9,7 +9,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF7F2">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A1323">
   <script src="/theme-init.js"></script>
-  <title>Hilfe und Kontakt – Korblo</title>
+  <script defer src="/support/language.js"></script>
+  <title data-i18n="title">Hilfe und Kontakt – Korblo</title>
   <meta name="description" content="Hilfe zu Korblo, dem Preisvergleich für Lebensmittel, und Kontakt zum Support.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/legal.css">
@@ -18,64 +19,64 @@
   <div class="wrap">
     <header>
       <a href="/"><img class="logo-light" src="/korblo-wordmark.svg" alt="Korblo" width="135" height="36"><img class="logo-dark" src="/korblo-wordmark-dark.svg" alt="Korblo" width="135" height="36"></a>
-      <a class="back" href="/">Zur Website</a>
+      <a class="back" href="/" data-i18n="back">Zur Website</a>
     </header>
     <main>
 
-    <h1>Hilfe und Kontakt</h1>
-    <p class="lead">Korblo vergleicht beobachtete Lebensmittelpreise in Deutschland. Hier findest du Antworten auf häufige Fragen.</p>
+    <h1 data-i18n="heading">Hilfe und Kontakt</h1>
+    <p class="lead" data-i18n="lead">Korblo vergleicht beobachtete Lebensmittelpreise in Deutschland. Hier findest du Antworten auf häufige Fragen.</p>
 
     <div class="card">
-      <h2>Schreib uns</h2>
-      <p>Fragen, Fehler, Wünsche oder ein falscher Preis? Wir antworten in der Regel innerhalb von zwei Werktagen.</p>
+      <h2 data-i18n="write">Schreib uns</h2>
+      <p data-i18n="write.body">Fragen, Fehler, Wünsche oder ein falscher Preis? Wir antworten in der Regel innerhalb von zwei Werktagen.</p>
       <p><a class="mail" href="mailto:support@korblo.de">support@korblo.de</a></p>
-      <p>Fragen zum Datenschutz: <a href="mailto:datenschutz@korblo.de">datenschutz@korblo.de</a></p>
+      <p><span data-i18n="privacy.contact">Fragen zum Datenschutz:</span> <a href="mailto:datenschutz@korblo.de">datenschutz@korblo.de</a></p>
     </div>
 
-    <h2>Häufige Fragen</h2>
+    <h2 data-i18n="faq">Häufige Fragen</h2>
 
     <details>
-      <summary>Woher kommen die Preise?</summary>
-      <p>Aus offenen Daten, Händlerprospekten und geprüften Meldungen. Bei jedem Preis steht das Datum der Beobachtung. <a href="/datenquellen/">Datenquellen und Lizenzen ansehen</a></p>
+      <summary data-i18n="prices.source">Woher kommen die Preise?</summary>
+      <p><span data-i18n="prices.source.body">Aus offenen Daten, Händlerprospekten und geprüften Meldungen. Bei jedem Preis steht das Datum der Beobachtung.</span> <a href="/datenquellen/" hreflang="de" data-i18n="prices.sources.link">Datenquellen und Lizenzen ansehen</a></p>
     </details>
 
     <details>
-      <summary>Warum weicht ein Preis im Markt ab?</summary>
-      <p>Preise ändern sich, und Filialen können unterschiedliche Preise haben. Korblo zeigt, was zuletzt beobachtet wurde, und garantiert keinen aktuellen Preis. Schau auf das Datum am Preis. Wenn du einen aktuellen Preis siehst, kannst du ihn in der App oder auf der Website melden.</p>
+      <summary data-i18n="prices.diff">Warum weicht ein Preis im Markt ab?</summary>
+      <p data-i18n="prices.diff.body">Preise ändern sich, und Filialen können unterschiedliche Preise haben. Korblo zeigt, was zuletzt beobachtet wurde, und garantiert keinen aktuellen Preis. Schau auf das Datum am Preis. Wenn du einen aktuellen Preis siehst, kannst du ihn in der App oder auf der Website melden.</p>
     </details>
 
     <details>
-      <summary>Brauche ich ein Konto?</summary>
-      <p>Nein. Suche, Preisvergleich und Korb funktionieren ohne Konto. Ein kostenloses Konto brauchst du nur, um Preise zu melden, Preisalarme zu stellen oder Körbe zwischen Geräten abzugleichen und mit anderen gemeinsam zu nutzen.</p>
+      <summary data-i18n="account">Brauche ich ein Konto?</summary>
+      <p data-i18n="account.body">Nein. Suche, Preisvergleich und Korb funktionieren ohne Konto. Ein kostenloses Konto brauchst du nur, um Preise zu melden, Preisalarme zu stellen oder Körbe zwischen Geräten abzugleichen und mit anderen gemeinsam zu nutzen.</p>
     </details>
 
     <details>
-      <summary>Gibt es Korblo als App?</summary>
-      <p>Bald: Die iPhone-App kommt in den App Store, die Android-App zu Google Play. Beide sind gerade im Test und in den Stores noch nicht erhältlich. Bis dahin nutzt du Korblo im Browser unter <a href="/app/">korblo.de/app</a>.</p>
+      <summary data-i18n="app">Gibt es Korblo als App?</summary>
+      <p><span data-i18n="app.body">Bald: Die iPhone-App kommt in den App Store, die Android-App zu Google Play. Beide sind gerade im Test und in den Stores noch nicht erhältlich. Bis dahin nutzt du Korblo im Browser unter</span> <a href="/app/">korblo.de/app</a>.</p>
     </details>
 
     <details>
-      <summary>Ich bekomme keinen Anmeldecode.</summary>
-      <p>Der Code kommt von <strong>login@korblo.de</strong>. Schau bitte auch im Spam-Ordner nach und warte ein bis zwei Minuten. Kommt nichts an, schreib uns an <a href="mailto:support@korblo.de">support@korblo.de</a>.</p>
+      <summary data-i18n="code">Ich bekomme keinen Anmeldecode.</summary>
+      <p><span data-i18n="code.from">Der Code kommt von</span> <strong>login@korblo.de</strong><span data-i18n="code.wait">. Schau bitte auch im Spam-Ordner nach und warte ein bis zwei Minuten. Kommt nichts an, schreib uns an</span> <a href="mailto:support@korblo.de">support@korblo.de</a>.</p>
     </details>
 
     <details>
-      <summary>Wie lösche ich mein Konto?</summary>
-      <p>In der App unter <strong>Profil → Konto → Konto löschen</strong>, auf der Website unter <strong>Mein Profil → Konto löschen</strong>. Dein Konto und die damit verbundenen Daten werden dann gelöscht. Klappt das nicht, schreib uns von der E-Mail-Adresse deines Kontos an <a href="mailto:support@korblo.de">support@korblo.de</a>.</p>
+      <summary data-i18n="delete">Wie lösche ich mein Konto?</summary>
+      <p><span data-i18n="delete.app">In der App unter</span> <strong data-i18n="delete.app.path">Profil → Konto → Konto löschen</strong><span data-i18n="delete.web">, auf der Website unter</span> <strong data-i18n="delete.web.path">Mein Profil → Konto löschen</strong><span data-i18n="delete.body">. Dein Konto und die damit verbundenen Daten werden dann gelöscht. Klappt das nicht, schreib uns von der E-Mail-Adresse deines Kontos an</span> <a href="mailto:support@korblo.de">support@korblo.de</a>.</p>
     </details>
 
     <details>
-      <summary>Kann man bei Korblo einen besseren Platz in der Rangliste kaufen?</summary>
-      <p>Nein. Die Reihenfolge der Preise ist nie käuflich. Werbung gibt es derzeit nicht; käme welche dazu, wäre sie immer als „Anzeige“ gekennzeichnet.</p>
+      <summary data-i18n="rank">Kann man bei Korblo einen besseren Platz in der Rangliste kaufen?</summary>
+      <p data-i18n="rank.body">Nein. Die Reihenfolge der Preise ist nie käuflich. Werbung gibt es derzeit nicht; käme welche dazu, wäre sie immer als „Anzeige“ gekennzeichnet.</p>
     </details>
 
     </main>
 
     <footer>
       <a href="/">korblo.de</a>
-      <a href="/app/">Web-App</a>
-      <a href="/impressum/">Impressum</a>
-      <a href="/datenschutz/">Datenschutz</a>
+      <a href="/app/" data-i18n="footer.web">Web-App</a>
+      <a href="/impressum/" hreflang="de" data-i18n="footer.legal">Impressum</a>
+      <a href="/datenschutz/" hreflang="de" data-i18n="footer.privacy">Datenschutz</a>
     </footer>
   </div>
 </body>

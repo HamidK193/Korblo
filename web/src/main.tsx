@@ -2122,7 +2122,7 @@ function DataSourcesFooter({ notice }: { notice?: PriceNotice }) {
       </p>
       <p className="footer-links">
         <a href={import.meta.env.BASE_URL}>{t("profile.about")}</a>
-        <a href={`${import.meta.env.BASE_URL}support/`} hrefLang="de">{t("support.contact")}</a>
+        <a href={`${import.meta.env.BASE_URL}support/`}>{t("support.contact")}</a>
         <a href={`${import.meta.env.BASE_URL}impressum/`} hrefLang="de">{t("profile.imprint")}</a>
         <a href={`${import.meta.env.BASE_URL}datenschutz/`} hrefLang="de">{t("profile.privacy")}</a>
       </p>
