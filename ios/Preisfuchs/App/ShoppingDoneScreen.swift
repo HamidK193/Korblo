@@ -47,9 +47,7 @@ struct ShoppingDoneScreen: View {
     /// Schließt den Einkaufsmodus und führt zurück in den Korb.
     let close: () -> Void
     @State private var confirmingEmpty = false
-
-    /// Aus `Wording` zusammengesetzt, bis es ein eigenes Wort dafür gibt (Integrationswunsch).
-    private var emptyLabel: String { "\(Wording.basket) leeren" }
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         ScrollView {
@@ -65,17 +63,18 @@ struct ShoppingDoneScreen: View {
         .korbloScreen()
         .navigationTitle(LocalizedStringKey(Wording.shoppingDone))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(Text(verbatim: "\(emptyLabel)?"), isPresented: $confirmingEmpty, titleVisibility: .visible) {
+        .confirmationDialog("Korb leeren?", isPresented: $confirmingEmpty, titleVisibility: .visible) {
             Button(role: .destructive) {
                 emptyBasket(onlyDone: false)
             } label: {
-                Text(verbatim: Wording.removeAllArticles(summary.itemCount))
+                if summary.itemCount == 1 { Text("Artikel entfernen") }
+                else { Text("Alle \(summary.itemCount) Artikel entfernen") }
             }
             if summary.isPartial {
                 Button {
                     emptyBasket(onlyDone: true)
                 } label: {
-                    Text(verbatim: "Nur erledigte entfernen (\(summary.doneCount))")
+                    Text("Nur erledigte entfernen (\(summary.doneCount))")
                 }
             }
             Button("Abbrechen", role: .cancel) {}
@@ -120,7 +119,7 @@ struct ShoppingDoneScreen: View {
                 .frame(height: 1)
                 .accessibilityHidden(true)
             line("Artikel", value: "\(summary.itemCount)")
-            line("Erledigt", value: "\(summary.doneCount) von \(summary.itemCount)")
+            line("Erledigt", value: language.text("%lld von %lld", fallback: "%lld von %lld", summary.doneCount, summary.itemCount))
             if !summary.storeNames.isEmpty {
                 line(summary.storeIDs.count == 1 ? "Markt" : "Märkte", value: summary.storeNames)
             }
@@ -137,7 +136,7 @@ struct ShoppingDoneScreen: View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Kicker(summary.isPartial ? "Summe der erledigten Artikel (geschätzt)" : "Summe (geschätzt)")
             if summary.hasPrices {
-                Text(verbatim: "ca. \(PriceFormatting.euro(summary.total))")
+                Text("ca. \(PriceFormatting.euro(summary.total))")
                     .korbloDisplay(30, bold: true, relativeTo: .largeTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityIdentifier("shopping.done.total")
@@ -150,7 +149,7 @@ struct ShoppingDoneScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func line(_ title: String, value: String) -> some View {
+    private func line(_ title: LocalizedStringKey, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.three) {
             Text(title)
                 .korbloText(15, relativeTo: .subheadline)
@@ -166,9 +165,12 @@ struct ShoppingDoneScreen: View {
 
     /// Summen sind Beobachtungen, keine Garantie (AGENTS.md).
     private var note: String {
-        var text = "Berechnet aus beobachteten Preisen, nicht aus deinem Kassenbon. Der tatsächliche Betrag kann abweichen."
-        if summary.unpricedCount > 0 {
-            text += " " + Wording.unpricedNote(summary.unpricedCount)
+        var text = language.text("Berechnet aus beobachteten Preisen, nicht aus deinem Kassenbon. Der tatsächliche Betrag kann abweichen.")
+        if summary.unpricedCount == 1 {
+            text += " " + language.text("1 Artikel ohne bekannten Preis ist nicht eingerechnet.")
+        } else if summary.unpricedCount > 1 {
+            let format = "%lld Artikel ohne bekannten Preis sind nicht eingerechnet."
+            text += " " + language.text(format, fallback: format, summary.unpricedCount)
         }
         return text
     }
@@ -180,7 +182,7 @@ struct ShoppingDoneScreen: View {
             Button("Fertig", action: close)
                 .buttonStyle(.korbloPrimary)
                 .accessibilityIdentifier("shopping.done.finish")
-            Button(emptyLabel) { confirmingEmpty = true }
+            Button(LocalizedStringKey(Wording.clearBasket)) { confirmingEmpty = true }
                 .buttonStyle(.korbloSecondary)
                 .accessibilityIdentifier("shopping.done.empty")
         }

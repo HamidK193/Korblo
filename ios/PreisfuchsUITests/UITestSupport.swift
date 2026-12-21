@@ -32,8 +32,10 @@ extension XCTestCase {
 
     /// Sucht auf dem Tab „Suche“ nach Milch und öffnet die Produktseite der Beispiel-Milch.
     @MainActor
-    func openMilk(in app: XCUIApplication) {
-        app.tabBars.buttons["Suche"].tap()
+    func openMilk(in app: XCUIApplication, searchTabLabel: String = "Suche") {
+        let searchTab = app.tabBars.buttons[searchTabLabel]
+        XCTAssertTrue(searchTab.waitForExistence(timeout: 10))
+        searchTab.tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()

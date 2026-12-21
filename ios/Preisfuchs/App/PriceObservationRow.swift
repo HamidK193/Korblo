@@ -14,6 +14,7 @@ struct PriceObservationRow: View {
     /// Demo-Daten tragen die kleine Marke „Demo“.
     var isDemo = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
 
     /// „günstigster“, „gleich günstig“ oder der Abstand zum günstigsten Preis („+0,20 €“); nil ohne Rangliste.
     static func rankText(price: Decimal, cheapest: Decimal?, isFirst: Bool) -> String? {
@@ -24,15 +25,13 @@ struct PriceObservationRow: View {
     }
 
     /// Laufzeit und Zugang des gezeigten Angebots, sofern vorhanden.
-    static func offerText(for price: PriceObservation) -> String? {
-        var parts: [String] = []
-        if let validity = PriceFormatting.validityText(price.validUntil) { parts.append(validity) }
-        if let app = price.appRequirementText { parts.append(app) }
+    static func offerText(for price: PriceObservation, language: AppLanguage = .de) -> String? {
+        let parts = language.offerConditions(for: price)
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// Zusatz unter dem Marktnamen: Artikel hinter dem Preis (Basics), Ort und Grundpreis, Angebot.
-    static func metaLines(for price: PriceObservation) -> [String] {
+    static func metaLines(for price: PriceObservation, language: AppLanguage = .de) -> [String] {
         var lines: [String] = []
         if let productName = price.productName?.trimmingCharacters(in: .whitespacesAndNewlines), !productName.isEmpty {
             lines.append(productName)
@@ -44,31 +43,32 @@ struct PriceObservationRow: View {
             parts.append(PriceFormatting.unitPrice(unitPrice, unit: unit))
         }
         if !parts.isEmpty { lines.append(parts.joined(separator: " · ")) }
-        if let offer = offerText(for: price) { lines.append(offer) }
+        if let offer = offerText(for: price, language: language) { lines.append(offer) }
         return lines
     }
 
     /// Ganze Zeile für VoiceOver: Markt, Preis, Einordnung, Zusatz, volles Datum.
     static func accessibilityText(for price: PriceObservation, cheapest: Decimal?, isFirst: Bool,
-                                  isDemo: Bool, now: Date = .now) -> String {
+                                  isDemo: Bool, now: Date = .now, language: AppLanguage = .de) -> String {
         var parts = [price.marketName, PriceFormatting.euro(price.price)]
         if let cheapest {
             let difference = PriceAlertText.cents(price.price - cheapest)
             if isFirst {
-                parts.append("günstigster Preis")
+                parts.append(language.text("günstigster Preis"))
             } else if difference <= 0 {
-                parts.append("gleich günstig")
+                parts.append(language.text("gleich günstig"))
             } else {
-                parts.append("\(PriceFormatting.euro(difference)) mehr als der günstigste")
+                let format = "%@ mehr als der günstigste"
+                parts.append(language.text(format, fallback: format, PriceFormatting.euro(difference)))
             }
         }
         if let regularPrice = price.regularPrice, regularPrice > price.price {
-            parts.append("statt \(PriceFormatting.euro(regularPrice))")
+            parts.append(language.text("statt %@", fallback: "statt %@", PriceFormatting.euro(regularPrice)))
         }
-        parts.append(contentsOf: metaLines(for: price))
-        if !isFirst, let offer = OfferPriceBadge.accessibilityText(for: price) { parts.append(offer) }
-        if isDemo { parts.append("Demo-Preis") }
-        parts.append(ObservedDate.accessibilityText(for: price, now: now))
+        parts.append(contentsOf: metaLines(for: price, language: language))
+        if !isFirst, let offer = OfferPriceBadge.accessibilityText(for: price, language: language) { parts.append(offer) }
+        if isDemo { parts.append(language.text("Demo-Preis")) }
+        parts.append(ObservedDate.accessibilityText(for: price, now: now, language: language))
         return parts.joined(separator: ", ")
     }
 
@@ -83,7 +83,7 @@ struct PriceObservationRow: View {
             amount(alignment: stacked ? .leading : .trailing)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.accessibilityText(for: price, cheapest: cheapest, isFirst: isFirst, isDemo: isDemo))
+        .accessibilityLabel(Self.accessibilityText(for: price, cheapest: cheapest, isFirst: isFirst, isDemo: isDemo, language: language))
     }
 
     private var market: some View {
@@ -97,7 +97,7 @@ struct PriceObservationRow: View {
                         .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 2)
                     if isDemo { MetaTag("Demo") }
                 }
-                ForEach(Self.metaLines(for: price), id: \.self) { line in
+                ForEach(Self.metaLines(for: price, language: language), id: \.self) { line in
                     Text(line)
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
@@ -116,7 +116,7 @@ struct PriceObservationRow: View {
                                normalColor: isFirst ? AppColors.savings : AppColors.ink, alignment: alignment,
                                offerStyle: isFirst ? .hidden : .tinted)
             if let rank {
-                Text(rank)
+                Text(language.text(rank))
                     .korbloText(highlighted ? .label : .body)
                     .foregroundStyle(highlighted ? AppColors.savings : AppColors.inkSecondary)
                     .lineLimit(1)

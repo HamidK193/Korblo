@@ -71,8 +71,6 @@ enum Wording {
     static let undoHint = "Rückgängig ist kurz möglich."
     /// Preisalarm ohne Rückfrage löschen, danach kurz „Rückgängig“.
     static let alertDeletedHere = "Preisalarm gelöscht"
-    static func alertDeleted(_ itemName: String) -> String { "Preisalarm für \(itemName) gelöscht" }
-    static func restoreAlert(_ itemName: String) -> String { "Rückgängig: Preisalarm für \(itemName) wiederherstellen" }
     static let sharedBasket = "Geteilter Korb"
     /// Einkaufsmodus (unverändert).
     static let shoppingMode = "Einkaufsmodus"

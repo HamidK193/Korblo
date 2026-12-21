@@ -41,22 +41,23 @@ extension View {
 /// Ein gut sichtbares Angebot am zugehörigen Preis. Ohne Normalpreis bleibt die Angabe bei „Angebot“.
 struct OfferPriceBadge: View {
     let price: PriceObservation
+    @Environment(\.appLanguage) private var language
 
     private static func discount(for price: PriceObservation) -> Int? {
         guard let value = OfferSort.discountPercent(price), value > 0 else { return nil }
         return value
     }
 
-    static func accessibilityText(for price: PriceObservation) -> String? {
+    static func accessibilityText(for price: PriceObservation, language: AppLanguage = .de) -> String? {
         if let percent = discount(for: price) {
-            return "\(percent) Prozent Rabatt"
+            return language.text("%lld Prozent Rabatt", fallback: "%lld Prozent Rabatt", percent)
         }
-        return price.isOfferPrice ? "Angebot" : nil
+        return price.isOfferPrice ? language.text("Angebot") : nil
     }
 
     var body: some View {
-        if let label = Self.accessibilityText(for: price) {
-            Text(Self.discount(for: price).map { "−\($0) %" } ?? "Angebot")
+        if let label = Self.accessibilityText(for: price, language: language) {
+            Text(Self.discount(for: price).map { "−\($0) %" } ?? language.text("Angebot"))
                 .korbloText(13, .heavy, relativeTo: .footnote)
                 .monospacedDigit()
                 .foregroundStyle(.white)
@@ -185,8 +186,8 @@ struct ProductDisclosureHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(subtitle.map { "\(title), \($0)" } ?? title)
-        .accessibilityValue(isExpanded ? "ausgeklappt" : "eingeklappt")
-        .accessibilityHint(isExpanded ? "Klappt den Abschnitt ein" : "Klappt den Abschnitt aus")
+        .accessibilityValue(isExpanded ? Text("ausgeklappt") : Text("eingeklappt"))
+        .accessibilityHint(isExpanded ? Text("Klappt den Abschnitt ein") : Text("Klappt den Abschnitt aus"))
         .accessibilityIdentifier(identifier)
     }
 }
@@ -307,6 +308,7 @@ struct ProductQuantityControl: View {
     /// Nimmt den Artikel aus dem Korb (Minus bei Menge 1).
     let remove: () -> Void
     let setQuantity: (Int) -> Void
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         HStack(spacing: Metrics.Space.two) {
@@ -317,7 +319,7 @@ struct ProductQuantityControl: View {
                     setQuantity(quantity - 1)
                 }
             }
-            Text(Wording.inBasketCount(quantity))
+            Text("\(quantity) im Korb")
                 .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(AppColors.ink)
                 .lineLimit(1)
@@ -352,7 +354,7 @@ struct ProductQuantityControl: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
-        .accessibilityLabel(Text(verbatim: "\(productName): \(label)"))
+        .accessibilityLabel(Text(verbatim: "\(productName): \(language.text(label))"))
         .accessibilityIdentifier(systemImage == "plus" ? "product.quantity.plus" : "product.quantity.minus")
     }
 }

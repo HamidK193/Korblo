@@ -20,6 +20,12 @@ final class PriceAlarmStore {
     private(set) var matches: [String: PriceObservation] = [:]
     private(set) var message: String?
 
+    private var language: AppLanguage {
+        guard LanguagePreference.isPreviewEnabled else { return .de }
+        let preference = defaults.string(forKey: LanguagePreference.storageKey).flatMap(LanguagePreference.init(rawValue:))
+        return (preference ?? .system).resolve()
+    }
+
     init(defaults: UserDefaults, namespace: String) {
         self.defaults = defaults
         storageKey = "korbwert.priceAlarms.\(namespace)"
@@ -137,11 +143,16 @@ final class PriceAlarmStore {
                 let key = "server.\(alert.id.uuidString.lowercased())"
                 let signature = "\(price):\(alert.matchedAt?.timeIntervalSince1970 ?? 0)"
                 guard delivered[key] != signature else { continue }
+                let language = language
                 let content = UNMutableNotificationContent()
-                content.title = "Preisalarm"
-                var body = alert.itemName + ": " + PriceAlertText.priceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer)
-                if let observedAt = alert.matchObservedAt { body += ", beobachtet am \(PriceFormatting.date(observedAt))" }
-                content.body = body + ". Preise sind Beobachtungen, keine Garantie."
+                content.title = language.text("Preisalarm")
+                let amount = language.alarmPriceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer)
+                var body = "\(alert.itemName): \(amount)"
+                if let observedAt = alert.matchObservedAt {
+                    body = language.text("%@, beobachtet am %@", fallback: "%@, beobachtet am %@", body,
+                                         PriceFormatting.date(observedAt))
+                }
+                content.body = body + ". " + language.text("Preise sind Beobachtungen, keine Garantie.")
                 content.sound = .default
                 do {
                     try await center.add(UNNotificationRequest(identifier: "\(storageKey).\(key)", content: content, trigger: nil))
@@ -192,8 +203,11 @@ final class PriceAlarmStore {
                   settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional,
                   alarm.match(in: product) != nil else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Zielpreis beobachtet"
-            content.body = "\(product.name): \(PriceFormatting.euro(observation.price)) bei \(observation.marketName), beobachtet am \(PriceFormatting.date(observation.observedAt))."
+            let language = language
+            content.title = language.text("Zielpreis beobachtet")
+            let amount = language.alarmPriceAt(PriceFormatting.euro(observation.price), retailer: observation.marketName)
+            content.body = language.text("%@, beobachtet am %@.", fallback: "%@, beobachtet am %@.",
+                                         "\(product.name): \(amount)", PriceFormatting.date(observation.observedAt))
             content.sound = .default
             do {
                 try await center.add(UNNotificationRequest(identifier: notificationID(product.id), content: content, trigger: nil))

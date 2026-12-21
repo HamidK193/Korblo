@@ -28,7 +28,12 @@ final class ReceiptScanModel {
     private(set) var nettoMember: String?
     var purchaseDate = Calendar.preisfuchs.startOfDay(for: .now)
     /// Hinweis zum erkannten Datum (fehlt oder älter als 30 Tage).
-    private(set) var dateHint: String?
+    enum DateHint {
+        case outsideAllowedRange(LocalDate)
+        case missing
+    }
+
+    private(set) var dateHint: DateHint?
     private(set) var selectedStore: ReceiptStore?
     var storeQuery = ""
     private(set) var storeResults: [ReceiptStore] = []
@@ -149,10 +154,10 @@ final class ReceiptScanModel {
                 purchaseDate = date.startOfDay()
                 dateHint = nil
             } else {
-                dateHint = "Auf dem Bon steht der \(PriceFormatting.date(date.startOfDay())). Bons können wir nur bis 30 Tage nach dem Kauf annehmen."
+                dateHint = .outsideAllowedRange(date)
             }
         } else {
-            dateHint = "Kaufdatum nicht erkannt. Bitte prüfe das Datum."
+            dateHint = .missing
         }
     }
 

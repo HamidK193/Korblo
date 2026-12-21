@@ -4,6 +4,7 @@ import SwiftUI
 /// „Preise je Markt“ (Android `PriceRanking`): weiße Karte, je Markt eine Zeile, günstigster zuerst.
 /// Tippen auf eine Zeile öffnet die Preisdetails. Die Rangliste ist nie käuflich: Hier steht nie eine Anzeige.
 struct ProductPriceRanking: View {
+    @Environment(\.appLanguage) private var language
     /// Vergleichspreise je Markt in der Reihenfolge von `sorted(_:)`.
     let prices: [PriceObservation]
     var isDemo = false
@@ -49,7 +50,7 @@ struct ProductPriceRanking: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(PriceObservationRow.accessibilityText(for: price, cheapest: cheapest,
-                                                                      isFirst: isFirst, isDemo: isDemo))
+                                                                      isFirst: isFirst, isDemo: isDemo, language: language))
             .accessibilityHint("Öffnet die Details zu diesem Preis")
             .accessibilityIdentifier("observation.\(price.id).details")
         }
