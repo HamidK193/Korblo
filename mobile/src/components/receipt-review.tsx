@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import type { TextKey } from '@/i18n/catalog';
+import { useLanguage } from '@/i18n/language';
+
 import { PrimaryButton } from '@/components/settings';
 import { AppText, AppTextInput, Icon, StoreBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -9,7 +12,7 @@ import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import {
   candidateLabel, chainForRetailerId, formatReceiptDate, initialReceiptChoice, nearestNettoBranches, NETTO_CHAIN,
-  NETTO_MEMBER_PROBLEM, NETTO_MEMBERS, NETTO_QUESTION, NETTO_QUESTION_HINT, parseReceiptDate, preselectedCandidate,
+  NETTO_MEMBERS, parseReceiptDate, preselectedCandidate,
   purchaseDateProblem, RECEIPT_MAX_ITEMS, RECEIPT_RETAILER_IDS, receiptNettoMember, receiptRetailerId, retailerName,
   submitReceipt, todayIso,
   type NettoMemberId, type ReceiptPhoto, type ReceiptPreview, type ReceiptPreviewItem,
@@ -24,11 +27,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Article = { id: string; label: string };
 type Row = { key: string; item: ReceiptPreviewItem; article?: Article; included: boolean };
 
-const SKIP_REASONS: Record<string, string> = {
-  total: 'Summe', after_total: 'nach der Summe', deposit: 'Pfand', meta: 'Zahlung oder Kasse', date: 'Datum',
-  address: 'Adresse', header: 'Marktname', text: 'ohne Preis', discount: 'Rabatt', discount_unmatched: 'Rabatt',
-  storno: 'Storno', storno_unmatched: 'Storno', quantity: 'Menge', weight: 'Gewicht', price_only: 'nur Preis',
-  no_name: 'ohne Name', price_out_of_range: 'Betrag zu hoch',
+const SKIP_REASONS: Partial<Record<string, TextKey>> = {
+  total: 'receipt.skipTotal', after_total: 'receipt.skipAfter', deposit: 'receipt.skipDeposit',
+  meta: 'receipt.skipPayment', date: 'receipt.skipDate', address: 'receipt.skipAddress', header: 'receipt.skipStore',
+  text: 'receipt.skipNoPrice', discount: 'receipt.fieldDiscount', discount_unmatched: 'receipt.fieldDiscount',
+  storno: 'receipt.skipVoid', storno_unmatched: 'receipt.skipVoid', quantity: 'receipt.fieldQuantity',
+  weight: 'receipt.skipWeight', price_only: 'receipt.skipPriceOnly', no_name: 'receipt.skipNoName',
+  price_out_of_range: 'receipt.skipRange',
 };
 
 const inputStyle = () => ({
@@ -93,13 +98,14 @@ function TextButton({ label, onPress, color = Colors.primary }: { label: string;
 
 // Katalogsuche wie in der Suche; nur geprüfte Katalogartikel (UUID) sind erlaubt.
 function ArticleSearchResults({ query, onPick }: { query: string; onPick: (article: Article) => void }) {
+  const { t } = useLanguage();
   const search = useCatalogSearch(query);
   const items = search.items.filter((product) => UUID.test(product.id)).slice(0, 6);
   if (search.loading && !items.length) return <ActivityIndicator color={Colors.primary} />;
   if (!items.length) {
     return (
       <AppText size={13} color={Colors.textSecondary}>
-        Nichts gefunden. Versuche ein anderes Wort.
+        {t('receipt.searchNone')}
       </AppText>
     );
   }
@@ -118,11 +124,12 @@ function ArticleSearchResults({ query, onPick }: { query: string; onPick: (artic
 }
 
 function ArticlePicker({ row, onPick }: { row: Row; onPick: (article: Article | undefined) => void }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const trimmed = query.trim();
   return (
     <View style={{ gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: 1, borderTopColor: Colors.border }}>
-      {row.item.candidates.length ? <SectionLabel>VORSCHLÄGE</SectionLabel> : null}
+      {row.item.candidates.length ? <SectionLabel>{t('receipt.suggestions')}</SectionLabel> : null}
       {row.item.candidates.map((candidate) => {
         const selected = row.article?.id === candidate.article_id;
         return (
@@ -147,13 +154,13 @@ function ArticlePicker({ row, onPick }: { row: Row; onPick: (article: Article | 
         accessibilityLabel="Artikel im Katalog suchen"
         value={query}
         onChangeText={setQuery}
-        placeholder="Im Katalog suchen, z. B. Butter"
+        placeholder={t('receipt.search')}
         placeholderTextColor={Colors.textSecondary}
         autoCorrect={false}
         style={inputStyle()}
       />
       {trimmed.length >= 2 ? <ArticleSearchResults query={trimmed} onPick={onPick} /> : null}
-      <TextButton label="Ohne Artikel lassen" color={Colors.textSecondary} onPress={() => onPick(undefined)} />
+      <TextButton label={t('receipt.clearChoice')} color={Colors.textSecondary} onPress={() => onPick(undefined)} />
     </View>
   );
 }
@@ -161,6 +168,7 @@ function ArticlePicker({ row, onPick }: { row: Row; onPick: (article: Article | 
 function ItemCard({ row, editing, onEdit, onPick, onToggle }: {
   row: Row; editing: boolean; onEdit: () => void; onPick: (article: Article | undefined) => void; onToggle: () => void;
 }) {
+  const { t } = useLanguage();
   const { item } = row;
   return (
     <View
@@ -183,7 +191,7 @@ function ItemCard({ row, editing, onEdit, onPick, onToggle }: {
           </AppText>
           {item.discount ? (
             <AppText size={12} color={Colors.textSecondary}>
-              Rabatt auf dem Bon: −{formatEuro(item.discount)}{item.discount_text ? ` (${item.discount_text})` : ''}. Übernommen wird der Preis vor Rabatt.
+              {t('receipt.discount', { amount: formatEuro(item.discount), detail: item.discount_text ? ` (${item.discount_text})` : '' })}
             </AppText>
           ) : null}
         </View>
@@ -196,17 +204,17 @@ function ItemCard({ row, editing, onEdit, onPick, onToggle }: {
             color={row.article ? Colors.primary : Colors.warning}
           />
           <AppText size={14} weight="semibold" color={row.article ? Colors.text : Colors.warningText} style={{ flex: 1 }}>
-            {row.article ? row.article.label : 'Ohne Artikel – wird nicht übernommen'}
+            {row.article ? row.article.label : t('receipt.unmatched')}
           </AppText>
         </View>
       ) : (
         <AppText size={13} color={Colors.textSecondary}>
-          Weggelassen – wird nicht gesendet
+          {t('receipt.omitted')}
         </AppText>
       )}
       <View style={{ flexDirection: 'row', gap: Spacing.five }}>
-        {row.included ? <TextButton label={editing ? 'Fertig' : row.article ? 'Ändern' : 'Artikel wählen'} onPress={onEdit} /> : null}
-        <TextButton label={row.included ? 'Weglassen' : 'Wieder aufnehmen'} color={row.included ? Colors.danger : Colors.primary} onPress={onToggle} />
+        {row.included ? <TextButton label={editing ? t('common.done') : row.article ? t('receipt.change') : t('receipt.matchItem')} onPress={onEdit} /> : null}
+        <TextButton label={row.included ? t('receipt.omit') : t('receipt.include')} color={row.included ? Colors.danger : Colors.primary} onPress={onToggle} />
       </View>
       {editing && row.included ? <ArticlePicker row={row} onPick={onPick} /> : null}
     </View>
@@ -224,6 +232,7 @@ type Props = {
 };
 
 export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake }: Props) {
+  const { t } = useLanguage();
   const { stores, branches } = useAppState();
   const [initial] = useState(() => initialReceiptChoice(preview, lines));
   // Kachel (retailers.id oder „netto“) und bei Netto die Firma (vom Bon, aus der Netto-Frage oder der Filiale).
@@ -252,18 +261,18 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
   // Gesendet wird bei Netto immer die Firma: die der gewählten Filiale, sonst die Antwort auf „Welcher Netto?“.
   const retailerId = receiptRetailerId(choice, nettoMember, nettoBranch && knownStore ? nettoBranch.member : null);
   const purchasedOn = parseReceiptDate(dateText);
-  const dateProblem = purchaseDateProblem(purchasedOn);
+  const dateProblem = purchaseDateProblem(purchasedOn, undefined, t);
   const included = rows.filter((row) => row.included);
   const withArticle = included.filter((row) => row.article);
   const unknownChain = !preview.retailer_id && preview.retailer_hint && !chainForRetailerId(preview.retailer_hint);
   const extraRetailer = preview.retailer_id && !chainForRetailerId(preview.retailer_id) ? preview.retailer_id : undefined;
   const problem = !retailerId
-    ? 'Bitte wähle den Markt aus.'
+    ? t('receipt.chooseStore')
     : retailerId === NETTO_CHAIN
-      ? NETTO_MEMBER_PROBLEM
+      ? t('receipt.nettoRequired')
       : dateProblem
-      ?? (!withArticle.length ? 'Wähle bei mindestens einer Position einen Artikel.' : undefined)
-      ?? (included.length > RECEIPT_MAX_ITEMS ? 'Bitte behalte mindestens eine Position (höchstens 100).' : undefined);
+      ?? (!withArticle.length ? t('receipt.chooseItem') : undefined)
+      ?? (included.length > RECEIPT_MAX_ITEMS ? t('receipt.itemLimit') : undefined);
 
   const chooseChain = (id: string) => {
     setChoice(id);
@@ -293,13 +302,13 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
         items: included.map((row) => ({ item: row.item, articleId: row.article?.id })),
       },
       session,
-      { supabase },
+      { supabase, t },
     );
     setSending(false);
     if (result.status === 'sent') {
       onSent();
     } else if (result.status === 'not_available') {
-      setError('Das Senden von Bons ist gerade nicht erreichbar.');
+      setError(t('receipt.sendUnavailable'));
     } else {
       setPhotoPath(result.photoPath);
       setError(result.message);
@@ -309,15 +318,15 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
   return (
     <View style={{ gap: Spacing.five }}>
       <View style={{ gap: Spacing.three }}>
-        <SectionLabel>IN WELCHEM MARKT?</SectionLabel>
+        <SectionLabel>{t('receipt.whichStore')}</SectionLabel>
         {unknownChain ? (
           <AppText size={13} color={Colors.warningText}>
-            Erkannt: {retailerName(preview.retailer_hint ?? '')}. Diese Kette ist bei Korblo noch nicht dabei. Wähle den Markt, falls er doch passt.
+            {t('receipt.unsupportedStore', { store: retailerName(preview.retailer_hint ?? '') })}
           </AppText>
         ) : null}
         {!choice && !unknownChain ? (
           <AppText size={13} color={Colors.textSecondary}>
-            Den Markt konnten wir nicht sicher erkennen. Bitte wähle ihn aus.
+            {t('receipt.unknownStore')}
           </AppText>
         ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
@@ -354,9 +363,9 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
         ) : null}
         {isNetto ? (
           <View style={{ gap: Spacing.two }}>
-            <SectionLabel>{NETTO_QUESTION.toUpperCase()}</SectionLabel>
+            <SectionLabel>{t('receipt.nettoHeading')}</SectionLabel>
             <AppText size={13} color={Colors.textSecondary}>
-              {NETTO_QUESTION_HINT}
+              {t('receipt.nettoHint')}
             </AppText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
               {NETTO_MEMBERS.map((member) => (
@@ -371,11 +380,11 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
             {!nettoMember && nettoBranches.length ? (
               <>
                 <AppText size={13} color={Colors.textSecondary}>
-                  Oder wähle deine Filiale:
+                  {t('receipt.chooseBranch')}
                 </AppText>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
                   {nettoBranches.map((item) => (
-                    <Chip key={item.key} label={`Filiale: ${item.address}`} selected={false} onPress={() => chooseNettoMember(item.member)} />
+                    <Chip key={item.key} label={t('receipt.branch', { address: item.address })} selected={false} onPress={() => chooseNettoMember(item.member)} />
                   ))}
                 </View>
               </>
@@ -384,25 +393,25 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
         ) : null}
         {branch ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-            <Chip label={`Filiale: ${branch.address}`} selected={knownStore} onPress={() => setKnownStore(true)} />
-            <Chip label="Andere Filiale / weiß nicht" selected={!knownStore} onPress={() => setKnownStore(false)} />
+            <Chip label={t('receipt.branch', { address: branch.address })} selected={knownStore} onPress={() => setKnownStore(true)} />
+            <Chip label={t('receipt.otherBranch')} selected={!knownStore} onPress={() => setKnownStore(false)} />
           </View>
         ) : retailerId && retailerId !== NETTO_CHAIN ? (
           <AppText size={12} color={Colors.textSecondary}>
-            Filiale unbekannt – das ist in Ordnung.
+            {t('receipt.unknownBranch')}
           </AppText>
         ) : null}
       </View>
 
       <View style={{ gap: Spacing.two }}>
-        <SectionLabel>KAUFDATUM</SectionLabel>
+        <SectionLabel>{t('receipt.purchaseDateHeader')}</SectionLabel>
         <AppTextInput
           value={dateText}
           onChangeText={setDateText}
-          placeholder="TT.MM.JJJJ"
+          placeholder={t('receipt.dateFormat')}
           placeholderTextColor={Colors.textSecondary}
           keyboardType="numbers-and-punctuation"
-          accessibilityLabel="Kaufdatum"
+          accessibilityLabel={t('receipt.purchaseDate')}
           style={[inputStyle(), { borderColor: dateProblem ? Colors.danger : Colors.border }]}
         />
         {dateProblem ? (
@@ -413,7 +422,7 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
       </View>
 
       <View style={{ gap: Spacing.three }}>
-        <SectionLabel>{`POSITIONEN (${withArticle.length} VON ${rows.length} MIT ARTIKEL)`}</SectionLabel>
+        <SectionLabel>{t('receipt.items', { matched: withArticle.length, total: rows.length })}</SectionLabel>
         {rows.map((row) => (
           <ItemCard
             key={row.key}
@@ -431,16 +440,19 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: showSkipped }} onPress={() => setShowSkipped(!showSkipped)} style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
             <Icon name={showSkipped ? { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' } : { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={14} color={Colors.textSecondary} />
             <AppText weight="bold" size={14} color={Colors.textSecondary}>
-              Nicht übernommen ({preview.skipped.length})
+              {t('receipt.skipped', { count: preview.skipped.length })}
             </AppText>
           </Pressable>
           {showSkipped
-            ? preview.skipped.map((line, index) => (
-              <AppText key={`${index}-${line.line_text}`} size={12} color={Colors.textSecondary}>
-                {line.line_text}
-                {SKIP_REASONS[line.reason] ? ` · ${SKIP_REASONS[line.reason]}` : ''}
-              </AppText>
-            ))
+            ? preview.skipped.map((line, index) => {
+              const reason = Object.hasOwn(SKIP_REASONS, line.reason) ? SKIP_REASONS[line.reason] : undefined;
+              return (
+                <AppText key={`${index}-${line.line_text}`} size={12} color={Colors.textSecondary}>
+                  {line.line_text}
+                  {reason ? ` · ${t(reason)}` : ''}
+                </AppText>
+              );
+            })
             : null}
         </View>
       ) : null}
@@ -448,7 +460,7 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
       <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start', backgroundColor: Colors.tile, borderRadius: Radius.large, padding: Inset.card }}>
         <Icon name={{ ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' }} size={16} color={Colors.primary} />
         <AppText size={13} style={{ flex: 1 }}>
-          Preise werden geprüft, bevor sie erscheinen. Das Foto dient nur als Beleg und wird nach der Prüfung gelöscht. Die Preise gehen nur in die Korblo-Datenbank.
+          {t('receipt.reviewPrivacy')}
         </AppText>
       </View>
 
@@ -462,9 +474,9 @@ export function ReceiptReview({ preview, lines, photo, session, onSent, onRetake
         </AppText>
       ) : null}
 
-      <PrimaryButton label={sending ? 'Wird gesendet …' : 'Bon senden'} disabled={Boolean(problem) || sending} onPress={submit} />
+      <PrimaryButton label={sending ? t('receipt.sending') : t('receipt.send')} disabled={Boolean(problem) || sending} onPress={submit} />
       <View style={{ alignItems: 'center' }}>
-        <TextButton label="Anderes Foto nehmen" color={Colors.textSecondary} onPress={onRetake} />
+        <TextButton label={t('receipt.retake')} color={Colors.textSecondary} onPress={onRetake} />
       </View>
     </View>
   );

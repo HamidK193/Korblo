@@ -3,9 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { PricingPhase } from 'react-native-purchases';
 
+import { useLanguage } from '@/i18n/language';
+
 import { Group, PrimaryButton, Row, SecondaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
+import type { TextKey, Translate } from '@/i18n/catalog';
 import {
   confirmPlusWithServer, purchaseGateOpen, purchasePlus, PURCHASES_AVAILABLE,
   readPlusStore, restorePlus, storePhaseKind, type PlusPlan, type PlusStoreResult,
@@ -15,17 +18,23 @@ import { usePlus } from '@/state/plus-state';
 type Operation = 'catalog' | 'purchase' | 'restore' | 'sync';
 type Result = 'synced' | 'sandbox' | 'pending' | 'nothing' | 'error' | undefined;
 
-function phaseText(phase: PricingPhase, final: boolean): string {
+const PERIOD_LABELS: Partial<Record<string, readonly [TextKey, TextKey]>> = {
+  DAY: ['purchase.day', 'purchase.days'],
+  WEEK: ['purchase.week', 'purchase.weeks'],
+  MONTH: ['purchase.month', 'purchase.months'],
+  YEAR: ['purchase.year', 'purchase.years'],
+};
+
+function phaseText(t: Translate, phase: PricingPhase, final: boolean): string {
   const period = phase.billingPeriod;
-  const unit = { DAY: ['Tag', 'Tage'], WEEK: ['Woche', 'Wochen'], MONTH: ['Monat', 'Monate'], YEAR: ['Jahr', 'Jahre'] }[period.unit as 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'];
-  const duration = unit ? `${period.value} ${unit[period.value === 1 ? 0 : 1]}` : period.iso8601;
+  const labels = PERIOD_LABELS[period.unit];
+  const duration = labels ? t(labels[period.value === 1 ? 0 : 1], { count: period.value }) : period.iso8601;
   const kind = storePhaseKind(phase, final);
-  if (kind === 'trial') return `${duration} kostenlos`;
-  if (kind === 'renewal') return `${phase.price.formatted} je ${duration}, automatische Verlängerung`;
+  if (kind === 'trial') return t('purchase.trial', { duration });
+  const price = phase.price.formatted;
+  if (kind === 'renewal') return t('purchase.renewal', { price, duration });
   const count = phase.billingCycleCount ?? 1;
-  return count > 1
-    ? `${count} × ${phase.price.formatted} je ${duration}`
-    : `${phase.price.formatted} für ${duration}`;
+  return count > 1 ? t('purchase.cycles', { count, price, duration }) : t('purchase.fixed', { price, duration });
 }
 
 export function PlusPurchase({ userId }: { userId?: string }) {
@@ -34,6 +43,7 @@ export function PlusPurchase({ userId }: { userId?: string }) {
 }
 
 function PlayPurchase({ userId }: { userId?: string }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { refresh, active, source } = usePlus();
   const [gate, setGate] = useState(false);
@@ -114,47 +124,41 @@ function PlayPurchase({ userId }: { userId?: string }) {
     });
   };
 
-  if (!userId) return <PrimaryButton label="Für Abo-Verwaltung anmelden" onPress={() => router.push('/konto')} />;
+  if (!userId) return <PrimaryButton label={t('purchase.signIn')} onPress={() => router.push('/konto')} />;
 
   const shownResult = active && source === 'abo' && result === 'pending' ? 'synced' : result;
   const canPurchase = gate && !active && shownResult !== 'pending' && result !== 'sandbox' && result !== 'synced';
-  const notice = shownResult && {
-    synced: 'Dein Abo wurde für dieses Konto bestätigt.',
-    sandbox: 'Testkauf im Store erkannt. Er schaltet kein Produktionsabo frei.',
-    pending: 'Der Store-Vorgang ist abgeschlossen. Die Bestätigung für dein Konto steht noch aus.',
-    nothing: 'Für dieses Konto wurde kein wiederherstellbares Abo gefunden.',
-    error: 'Der Vorgang ist gerade nicht möglich. Versuch es noch einmal.',
-  }[shownResult];
+  const notice = shownResult ? t(`purchase.${shownResult}`) : undefined;
 
   return (
     <View style={{ gap: Spacing.two }}>
       {canPurchase && plans.length ? (
-        <Group title="Tarif" accessibilityRole="radiogroup">
+        <Group title={t('purchase.plan')} accessibilityRole="radiogroup">
           {plans.map((plan) => (
             <Row key={plan.option.storeProductId} role="radio" state={{ checked: selected === plan, disabled: Boolean(operation) }}
-              label={plan.period === 'year' ? 'Jährlich' : 'Monatlich'}
-              subtitle={plan.option.pricingPhases.map((phase, index, phases) => phaseText(phase, index === phases.length - 1)).join(' · ')}
+              label={plan.period === 'year' ? t('purchase.yearly') : t('purchase.monthly')}
+              subtitle={plan.option.pricingPhases.map((phase, index, phases) => phaseText(t, phase, index === phases.length - 1)).join(' · ')}
               onPress={() => setSelected(plan)} />
           ))}
         </Group>
       ) : null}
       {canPurchase && plans.length ? (
-        <PrimaryButton label="Mit Google Play abonnieren" disabled={!selected || Boolean(operation)} onPress={() => run('purchase')} />
+        <PrimaryButton label={t('purchase.subscribe')} disabled={!selected || Boolean(operation)} onPress={() => run('purchase')} />
       ) : null}
       {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
-      {operation ? <AppText accessibilityLiveRegion="polite">Wird geprüft …</AppText> : null}
+      {operation ? <AppText accessibilityLiveRegion="polite">{t('groups.checking')}</AppText> : null}
       {shownResult === 'pending' ? (
-        <PrimaryButton label="Bestätigung erneut prüfen" disabled={Boolean(operation)} onPress={() => run('sync')} />
+        <PrimaryButton label={t('purchase.checkAgain')} disabled={Boolean(operation)} onPress={() => run('sync')} />
       ) : null}
       {shownResult !== 'pending' ? (
-        <SecondaryButton label="Käufe wiederherstellen" onPress={() => { if (!operation) run('restore'); }} />
+        <SecondaryButton label={t('purchase.restore')} onPress={() => { if (!operation) run('restore'); }} />
       ) : null}
       {canPurchase && !plans.length && !operation ? (
-        <SecondaryButton label="Tarife erneut laden" onPress={() => setReload((count) => count + 1)} />
+        <SecondaryButton label={t('purchase.retryPlans')} onPress={() => setReload((count) => count + 1)} />
       ) : null}
-      <AppText size={13} color={Colors.textSecondary}>Jederzeit in den Einstellungen von Google Play kündbar.</AppText>
-      <Row label="Nutzungsbedingungen" onPress={() => router.push('/einstellungen/dokument/nutzungsbedingungen')} />
-      <Row label="Datenschutz" onPress={() => router.push('/einstellungen/dokument/datenschutz')} />
+      <AppText size={13} color={Colors.textSecondary}>{t('purchase.cancellation')}</AppText>
+      <Row label={t('purchase.terms')} onPress={() => router.push('/einstellungen/dokument/nutzungsbedingungen')} />
+      <Row label={t('purchase.privacy')} onPress={() => router.push('/einstellungen/dokument/datenschutz')} />
     </View>
   );
 }

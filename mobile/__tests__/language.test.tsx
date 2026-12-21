@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { useState } from 'react';
 
 import LanguageScreen from '@/app/einstellungen/sprache';
+import AccountScreen from '@/app/konto';
+import ReceiptScanScreen from '@/app/kassenbon';
 import { AppText } from '@/components/ui';
 import { systemLanguage, translate } from '@/i18n/catalog';
 import { LANGUAGE_STORAGE_KEY, LanguageProvider, useLanguage } from '@/i18n/language';
@@ -10,6 +12,14 @@ import { LANGUAGE_STORAGE_KEY, LanguageProvider, useLanguage } from '@/i18n/lang
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'fr-FR' }, { languageTag: 'tr-TR' }] }));
+jest.mock('expo-router', () => ({ router: { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() } }));
+jest.mock('@/state/family-state', () => ({ useFamily: () => ({
+  session: { user: { email: 'sample@example.test', is_anonymous: false }, access_token: 'test-token' },
+}) }));
+jest.mock('@/components/login-panel', () => ({ LoginPanel: () => null }));
+jest.mock('@/components/receipt-review', () => ({ ReceiptReview: () => null }));
+jest.mock('@/lib/receipt-ocr', () => ({ receiptOcrAvailability: () => 'expo_go' }));
+jest.mock('expo-image', () => ({ Image: () => null }));
 
 function Screen() {
   const { ready, language, t } = useLanguage();
@@ -36,4 +46,18 @@ test('the switch keeps the mounted screen and user data, exposes selection, and 
   await previous.unmount();
   await render(<LanguageProvider enabled><Screen /></LanguageProvider>);
   await waitFor(() => expect(screen.getByRole('radio', { name: 'English' })).toBeChecked());
+});
+
+test('English account status preserves the email and translates the unavailable receipt scan', async () => {
+  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+  await render(
+    <LanguageProvider enabled>
+      <AccountScreen />
+      <ReceiptScanScreen />
+    </LanguageProvider>,
+  );
+  expect(await screen.findByText('Signed in as sample@example.test.')).toBeOnTheScreen();
+  expect(screen.getByText('To sign out or delete your account, go to Account in your profile.')).toBeOnTheScreen();
+  expect(screen.getByText('Receipt scanning is available in the installed app')).toBeOnTheScreen();
+  expect(screen.getByText(/Google Play or a test build/)).toBeOnTheScreen();
 });

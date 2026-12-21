@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { LoginPanel } from '@/components/login-panel';
 import { ReceiptReview } from '@/components/receipt-review';
 import { PrimaryButton, SecondaryButton } from '@/components/settings';
@@ -11,11 +13,11 @@ import { EmptyState } from '@/components/system-states';
 import { AppText, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { useAndroidInsets } from '@/lib/android-insets';
-import { recognizeReceipt, receiptOcrAvailability, RECEIPT_OCR_UNAVAILABLE_MESSAGE } from '@/lib/receipt-ocr';
+import { recognizeReceipt, receiptOcrAvailability } from '@/lib/receipt-ocr';
 import {
-  isReceiptSession, previewReceipt, RECEIPT_SUCCESS_MESSAGE, type ReceiptPhoto, type ReceiptPreview,
+  isReceiptSession, previewReceipt, type ReceiptPhoto, type ReceiptPreview,
 } from '@/lib/receipts';
-import { MAX_PHOTO_BYTES, PHOTO_SIZE_MESSAGE } from '@/lib/reports';
+import { MAX_PHOTO_BYTES } from '@/lib/reports';
 import { useFamily } from '@/state/family-state';
 
 // Kassenbon scannen: Foto → Texterkennung auf dem Gerät → Prüfen auf dem Server → Bestätigen → Senden.
@@ -23,15 +25,16 @@ import { useFamily } from '@/state/family-state';
 type Phase = 'start' | 'reading' | 'read' | 'checking' | 'review' | 'done';
 
 function Header() {
+  const { t } = useLanguage();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
       <AppText weight="extrabold" size={24} style={{ flex: 1 }}>
-        Kassenbon scannen
+        {t('profile.scanReceipt')}
       </AppText>
       <Pressable
         onPress={() => router.back()}
         accessibilityRole="button"
-        accessibilityLabel="Schließen"
+        accessibilityLabel={t('common.close')}
         hitSlop={10}
         style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.tile, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={18} color={Colors.text} />
@@ -52,6 +55,7 @@ function Busy({ text }: { text: string }) {
 }
 
 export default function ReceiptScanScreen() {
+  const { t } = useLanguage();
   const insets = useAndroidInsets();
   const { session } = useFamily();
   const signedIn = isReceiptSession(session);
@@ -78,7 +82,7 @@ export default function ReceiptScanScreen() {
       if (source === 'camera') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          setError('Ohne Kamerafreigabe kannst du ein Foto aus deiner Mediathek wählen.');
+          setError(t('receipt.cameraDenied'));
           return;
         }
       }
@@ -89,11 +93,11 @@ export default function ReceiptScanScreen() {
       if (!asset) return;
       const mime = asset.mimeType ?? 'image/jpeg';
       if (mime !== 'image/jpeg' && mime !== 'image/png' && mime !== 'image/webp') {
-        setError('Bitte wähle ein Foto im Format JPG, PNG oder WebP.');
+        setError(t('receipt.photoTypes'));
         return;
       }
       if (asset.fileSize !== undefined && asset.fileSize > MAX_PHOTO_BYTES) {
-        setError(PHOTO_SIZE_MESSAGE);
+        setError(t('receipt.photoSize'));
         return;
       }
       const picked: ReceiptPhoto = { uri: asset.uri, mime, size: asset.fileSize };
@@ -105,12 +109,12 @@ export default function ReceiptScanScreen() {
         setPhase('read');
       } else {
         setError(ocr.status === 'unavailable'
-          ? `${RECEIPT_OCR_UNAVAILABLE_MESSAGE}.`
-          : 'Der Text konnte nicht erkannt werden. Bitte versuche ein anderes Foto.');
+          ? t('receipt.installedOnly') + '.'
+          : t('receipt.readFailed'));
         setPhase('start');
       }
     } catch {
-      setError('Das Foto konnte nicht geöffnet werden. Bitte versuche es erneut.');
+      setError(t('receipt.openFailed'));
       setPhase('start');
     }
   };
@@ -118,12 +122,12 @@ export default function ReceiptScanScreen() {
   const check = async () => {
     setError(undefined);
     setPhase('checking');
-    const result = await previewReceipt(lines, null, session);
+    const result = await previewReceipt(lines, null, session, { t });
     if (result.status === 'ok') {
       setPreview(result.preview);
       setPhase('review');
     } else {
-      setError(result.status === 'not_available' ? 'Die Bon-Prüfung ist gerade nicht erreichbar.' : result.message);
+      setError(result.status === 'not_available' ? t('receipt.checkUnavailable') : result.message);
       setPhase('read');
     }
   };
@@ -134,60 +138,60 @@ export default function ReceiptScanScreen() {
       <View style={{ alignItems: 'center', gap: Spacing.four, paddingTop: Spacing.five }}>
         <IconBadge name={{ ios: 'checkmark.circle', android: 'check_circle', web: 'check_circle' }} size={72} />
         <AppText weight="extrabold" size={22} style={{ textAlign: 'center' }}>
-          {RECEIPT_SUCCESS_MESSAGE}
+          {t('receipt.success')}
         </AppText>
         <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          Preise aus Bons sind Beobachtungen mit Kaufdatum, keine Garantie. Das Foto wird nach der Prüfung gelöscht.
+          {t('receipt.afterSend')}
         </AppText>
-        <PrimaryButton label="Fertig" onPress={() => router.back()} />
-        <SecondaryButton label="Weiteren Bon scannen" onPress={restart} />
+        <PrimaryButton label={t('common.done')} onPress={() => router.back()} />
+        <SecondaryButton label={t('receipt.scanAnother')} onPress={restart} />
       </View>
     );
   } else if (availability !== 'available') {
     content = (
       <EmptyState
         icon={{ ios: 'doc.text.viewfinder', android: 'document_scanner', web: 'document_scanner' }}
-        title={RECEIPT_OCR_UNAVAILABLE_MESSAGE}
+        title={t('receipt.installedOnly')}
         text={availability === 'expo_go'
-          ? 'In Expo Go fehlt die Texterkennung. Öffne Korblo als installierte App (Play Store oder Test-Version), um Kassenbons zu scannen. Einzelne Preise kannst du weiter melden.'
-          : 'Öffne Korblo auf deinem Handy, um Kassenbons zu scannen. Einzelne Preise kannst du weiter melden.'}>
-        <SecondaryButton label="Zurück" onPress={() => router.back()} />
+          ? t('receipt.expoGo')
+          : t('receipt.onPhone')}>
+        <SecondaryButton label={t('common.back')} onPress={() => router.back()} />
       </EmptyState>
     );
   } else if (!signedIn) {
     content = (
       <View style={{ gap: Spacing.three }}>
         <AppText size={14} color={Colors.textSecondary}>
-          Zum Scannen von Kassenbons melde dich bitte an. So können wir Rückfragen zuordnen und Missbrauch verhindern.
+          {t('receipt.signIn')}
         </AppText>
         <LoginPanel />
       </View>
     );
   } else if (phase === 'reading') {
-    content = <Busy text="Text wird auf deinem Handy erkannt …" />;
+    content = <Busy text={t('receipt.reading')} />;
   } else if (phase === 'checking') {
-    content = <Busy text="Bon wird geprüft …" />;
+    content = <Busy text={t('receipt.checking')} />;
   } else if (phase === 'review' && preview && photo) {
     content = preview.items.length ? (
       <ReceiptReview preview={preview} lines={lines} photo={photo} session={session} onSent={() => setPhase('done')} onRetake={restart} />
     ) : (
-      <EmptyState title="Keine Positionen erkannt" text="Auf dem Bon haben wir keine Artikel mit Preis gefunden. Versuche ein schärferes Foto, auf dem der ganze Bon zu sehen ist.">
-        <SecondaryButton label="Anderes Foto nehmen" onPress={restart} />
+      <EmptyState title={t('receipt.noItems')} text={t('receipt.noItemsHelp')}>
+        <SecondaryButton label={t('receipt.retake')} onPress={restart} />
       </EmptyState>
     );
   } else if (phase === 'read' && photo) {
     content = (
       <View style={{ gap: Spacing.four }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
-          <Image source={photo.uri} style={{ width: 72, height: 96, borderRadius: Radius.medium }} contentFit="cover" accessibilityLabel="Foto vom Kassenbon" />
+          <Image source={photo.uri} style={{ width: 72, height: 96, borderRadius: Radius.medium }} contentFit="cover" accessibilityLabel={t('receipt.photo')} />
           <View style={{ flex: 1, gap: Spacing.one }}>
             <AppText weight="bold" size={17}>
-              {lines.length === 1 ? '1 Zeile erkannt' : `${lines.length} Zeilen erkannt`}
+              {lines.length === 1 ? t('receipt.linesOne') : t('receipt.linesMany', { count: lines.length })}
             </AppText>
             {lines.length ? (
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLines }} onPress={() => setShowLines(!showLines)} style={{ minHeight: TOUCH, justifyContent: 'center' }}>
                 <AppText weight="bold" size={14} color={Colors.primary}>
-                  {showLines ? 'Text ausblenden' : 'Erkannten Text ansehen'}
+                  {showLines ? t('receipt.hideText') : t('receipt.showText')}
                 </AppText>
               </Pressable>
             ) : null}
@@ -204,27 +208,27 @@ export default function ReceiptScanScreen() {
         ) : null}
         {lines.length ? (
           <>
-            <PrimaryButton label="Bon prüfen" onPress={check} />
+            <PrimaryButton label={t('receipt.check')} onPress={check} />
             <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
               <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />
               <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-                Erst jetzt wird der erkannte Text an Korblo gesendet.
+                {t('receipt.consent')}
               </AppText>
             </View>
           </>
         ) : (
           <AppText size={14} color={Colors.danger}>
-            Auf dem Foto wurde kein Text erkannt. Lege den Bon glatt hin und fotografiere ihn bei gutem Licht.
+            {t('receipt.noText')}
           </AppText>
         )}
-        <SecondaryButton label="Anderes Foto nehmen" onPress={restart} />
+        <SecondaryButton label={t('receipt.retake')} onPress={restart} />
       </View>
     );
   } else {
     content = (
       <View style={{ gap: Spacing.four }}>
         <AppText size={15} color={Colors.textSecondary}>
-          Fotografiere deinen Kassenbon. Der Text wird auf deinem Handy erkannt. Danach prüfst du die Positionen, bevor etwas gesendet wird.
+          {t('receipt.intro')}
         </AppText>
         <View style={{ flexDirection: 'row', gap: Spacing.two }}>
           {(['camera', 'library'] as const).map((source) => (
@@ -239,13 +243,13 @@ export default function ReceiptScanScreen() {
                 color={Colors.text}
               />
               <AppText weight="bold" size={15}>
-                {source === 'camera' ? 'Aufnehmen' : 'Auswählen'}
+                {source === 'camera' ? t('receipt.take') : t('receipt.choose')}
               </AppText>
             </Pressable>
           ))}
         </View>
         <AppText size={12} color={Colors.textSecondary}>
-          Tipp: Bon glatt hinlegen, gutes Licht, der ganze Bon im Bild. Maximal 3 MB, JPG, PNG oder WebP. Bitte keine Kartendaten oder Gesichter mit aufs Foto.
+          {t('receipt.photoHint')}
         </AppText>
       </View>
     );

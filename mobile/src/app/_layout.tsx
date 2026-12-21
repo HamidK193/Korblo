@@ -148,7 +148,7 @@ function AppNavigator() {
         <Stack.Screen name="einstellungen/sprache" options={{ title: t('language.title') }} />
         <Stack.Screen name="einstellungen/standort" options={{ title: t('profile.location') }} />
         <Stack.Screen name="einstellungen/maerkte" options={{ title: t('profile.stores') }} />
-        <Stack.Screen name="einstellungen/mitteilungen" options={{ title: 'Mitteilungen einstellen' }} />
+        <Stack.Screen name="einstellungen/mitteilungen" options={{ title: t('notifications.settings') }} />
         {/* Nur noch Weiterleitung zu „Rechtliches“ (Datenschutz und „Deine Daten“ stehen dort). */}
         <Stack.Screen name="einstellungen/datenschutz" options={{ title: t('profile.legal') }} />
         <Stack.Screen name="einstellungen/datenquellen" options={{ title: t('profile.sources') }} />

@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { AppText, Icon, Kicker, ObservedDate } from '@/components/ui';
 import { Colors, Inset, Radius } from '@/constants/theme';
 import { loadFamilySizes, type SizeOption } from '@/lib/families';
@@ -10,6 +12,7 @@ import { formatEuro } from '@/lib/pricing';
 // „Andere Größen“ auf der Produktseite: dasselbe Produkt (family_key) in anderen Packungen mit Preis,
 // nach Grundpreis. Antippen öffnet den Artikel. Fehler: Abschnitt bleibt weg.
 export function OtherSizes({ productId }: { productId: string }) {
+  const { t } = useLanguage();
   const [sizes, setSizes] = useState<SizeOption[]>([]);
 
   useEffect(() => {
@@ -23,7 +26,7 @@ export function OtherSizes({ productId }: { productId: string }) {
   if (!sizes.length) return null;
   return (
     <View style={{ gap: 8 }}>
-      <Kicker>Andere Größen</Kicker>
+      <Kicker>{t('product.sizes')}</Kicker>
       <View style={{ borderRadius: Radius.large, backgroundColor: Colors.card, paddingHorizontal: Inset.row }}>
         {sizes.map((size, index) => {
           const unitPrice = size.unitPrice && size.unit ? `${formatEuro(size.unitPrice)} / ${size.unit}` : undefined;
@@ -33,7 +36,7 @@ export function OtherSizes({ productId }: { productId: string }) {
               key={size.articleId}
               accessibilityRole="button"
               accessibilityLabel={label}
-              accessibilityHint="Öffnet diese Größe."
+              accessibilityHint={t('product.openSize')}
               onPress={() => router.push({ pathname: '/produkt/[id]', params: { id: size.articleId } })}
               style={({ pressed }) => ({
                 flexDirection: 'row',

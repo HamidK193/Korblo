@@ -2,6 +2,7 @@ import './red/native-mocks';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Dimensions, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { Product } from '@/data/products';
 import { mockState, testProduct } from './red/fixtures';
@@ -25,6 +26,7 @@ jest.mock('@/constants/app', () => ({ ...jest.requireActual('@/constants/app'), 
 import ProductScreen from '@/app/produkt/[id]';
 import { rememberViewedProduct } from '@/lib/recent-products';
 import { MAX_QUANTITY } from '@/lib/cloud-lists';
+import { LANGUAGE_STORAGE_KEY, LanguageProvider } from '@/i18n/language';
 
 // Alle Texte in der Reihenfolge auf dem Bildschirm.
 type Node = { children: (Node | string)[] };
@@ -60,6 +62,18 @@ test('without a connection the page says so and offers „Erneut laden“ instea
 test('opening the product remembers it for „Zuletzt angesehen“', async () => {
   await render(<ProductScreen />);
   expect(rememberViewedProduct).toHaveBeenCalledWith(expect.objectContaining({ id: 'ux-test-product' }));
+});
+
+test('English product detail preserves the product name, euro price and observation date', async () => {
+  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+  await render(<LanguageProvider enabled><ProductScreen /></LanguageProvider>);
+  expect(await screen.findByText('Lowest price')).toBeOnTheScreen();
+  expect(screen.getByText('TEST Produkt')).toBeOnTheScreen();
+  expect(screen.getByText('Save up to 2,00 €')).toBeOnTheScreen();
+  expect(screen.getAllByText(/\d{2}\.\d{2}\.\d{2}/).length).toBeGreaterThan(0);
+  expect(screen.getAllByLabelText(/^Observed on \d{2}\.\d{2}\.\d{4}/).length).toBeGreaterThan(0);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add to basket' }));
+  expect(mockState.addToCart).toHaveBeenCalledWith('ux-test-product');
 });
 
 test('sections follow the concept; with a price „Preis melden“ sits in „Stimmt etwas nicht?“ and the footer has only „In den Korb“', async () => {

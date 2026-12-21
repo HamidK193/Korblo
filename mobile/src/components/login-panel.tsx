@@ -125,7 +125,7 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
       async () => void (await action()),
       (failure) => {
         const reason = signInErrorReason(failure);
-        return reason ? `${failText.replace(/\.$/, '')} (Fehler ${reason}).` : failText;
+        return reason ? t('account.providerError', { text: failText.replace(/\.$/, ''), reason }) : failText;
       }
     );
 

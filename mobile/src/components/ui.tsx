@@ -12,6 +12,7 @@ import { getChain, type StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
 import { useChainLogo } from '@/lib/chain-logos';
 import type { PriceObservation, Product } from '@/data/products';
+import { translate, type Translate } from '@/i18n/catalog';
 import { useLanguage } from '@/i18n/language';
 import { useDisplayFontReady } from '@/lib/fonts';
 import { isStale } from '@/lib/prices';
@@ -266,8 +267,11 @@ export function SectionHeader({ title, meta, action, onAction }: { title: string
 
 // Datum der Beobachtung als Text zum Vorlesen: „Demo-Preis, Beobachtet am 03.12.2026“.
 // Die Quelle steht nicht am Preis, sondern nur unter „Datenquellen“ (Betreiberentscheidung 08.12.2026).
-export function observationText(observation: Pick<PriceObservation, 'observedAt' | 'demo'>): string {
-  return [observation.demo ? 'Demo-Preis' : undefined, observedDateLabel(observation.observedAt, isOld(observation))]
+export function observationText(
+  observation: Pick<PriceObservation, 'observedAt' | 'demo'>,
+  t: Translate = (key, values) => translate('de', key, values),
+): string {
+  return [observation.demo ? t('price.demo') : undefined, observedDateLabel(observation.observedAt, isOld(observation), t)]
     .filter(Boolean)
     .join(', ');
 }
@@ -284,13 +288,14 @@ export function ObservedDate({ observation, size = 11, style }: {
   size?: number;
   style?: TextProps['style'];
 }) {
+  const { t } = useLanguage();
   const stale = isOld(observation);
   return (
     <AppText
       size={size}
       weight={stale ? 'semibold' : 'regular'}
       color={stale ? Colors.warningText : Colors.textSecondary}
-      accessibilityLabel={observedDateLabel(observation.observedAt, stale)}
+      accessibilityLabel={observedDateLabel(observation.observedAt, stale, t)}
       numberOfLines={1}
       style={[{ fontVariant: ['tabular-nums'], flexShrink: 0 }, style]}>
       {observedDateText(observation.observedAt)}
@@ -466,6 +471,7 @@ export function PriceRanking({ product, prices, distanceKm }: {
   prices?: PriceObservation[];
   distanceKm?: (storeId: StoreId) => number | undefined;
 }) {
+  const { t } = useLanguage();
   // Kein Standardwert aus `product` in der Parameterliste: den kann der React Compiler nicht optimieren.
   const rows = [...(prices ?? product.prices)].sort((a, b) => {
     const byPrice = a.price - b.price;
@@ -475,7 +481,7 @@ export function PriceRanking({ product, prices, distanceKm }: {
 
   return (
     <View
-      accessibilityLabel="Preisvergleich"
+      accessibilityLabel={t('product.compare')}
       accessibilityRole="list"
       style={{ borderRadius: Radius.large, backgroundColor: Colors.card, paddingHorizontal: Inset.row, paddingVertical: Spacing.one }}>
       {rows.length ? rows.map((observation, index) => {
@@ -493,8 +499,8 @@ export function PriceRanking({ product, prices, distanceKm }: {
             key={`${observation.storeId}-${observation.observedAt}-${observation.price}`}
             accessible
             accessibilityRole="text"
-            accessibilityLabel={`Preis bei ${store.name}`}
-            accessibilityValue={{ text: `${formatEuro(observation.price)}, ${unitPriceLabel(product, observation.price)}, ${observationText(observation)}${first ? ', günstigster' : ''}` }}
+            accessibilityLabel={t('product.storePrice', { store: store.name })}
+            accessibilityValue={{ text: `${formatEuro(observation.price)}, ${unitPriceLabel(product, observation.price)}, ${observationText(observation, t)}${first ? `, ${t('product.cheapest')}` : ''}` }}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -514,7 +520,7 @@ export function PriceRanking({ product, prices, distanceKm }: {
               </DisplayText>
               <SupportingText weight={first || difference < 0.005 ? 'bold' : 'regular'} color={first || difference < 0.005 ? Colors.green : undefined}
                 maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ textAlign: 'right' }}>
-                {first ? 'günstigster' : difference < 0.005 ? 'gleich günstig' : `+${formatEuro(difference)}`}
+                {first ? t('product.cheapest') : difference < 0.005 ? t('product.samePrice') : `+${formatEuro(difference)}`}
               </SupportingText>
               <ObservedDate observation={observation} />
             </View>
@@ -522,7 +528,7 @@ export function PriceRanking({ product, prices, distanceKm }: {
         );
       }) : (
         <SupportingText style={{ padding: Inset.card }}>
-          Noch keine Preisbeobachtungen vorhanden.
+          {t('price.noneObserved')}
         </SupportingText>
       )}
     </View>

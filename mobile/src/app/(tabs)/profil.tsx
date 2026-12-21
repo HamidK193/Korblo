@@ -227,7 +227,7 @@ export default function ProfileScreen() {
 
       <View style={{ gap: Spacing.three }}>
         <AccountCard email={session?.user.email ?? undefined} saving={saving} />
-        <PlusCard text={plusCardText(plus, Boolean(session))} />
+        <PlusCard text={plusCardText(plus, Boolean(session), undefined, t)} />
       </View>
 
       <EntryGroup title={t('profile.shopping')} rows={shopping} />

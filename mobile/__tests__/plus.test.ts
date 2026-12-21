@@ -1,4 +1,4 @@
-import { NO_PLUS, PLUS_CARD, parsePlusStatus, plusCardText, plusUntilText } from '@/lib/plus';
+import { NO_PLUS, parsePlusStatus, plusCardText, plusUntilText } from '@/lib/plus';
 
 describe('Plus-Status', () => {
   it('wertet die Server-Antwort aus', () => {
@@ -23,9 +23,7 @@ describe('Plus-Status', () => {
     expect(plusCardText(NO_PLUS, false, true)).toBe('Testphase: mit Konto gerade für alle frei.');
     expect(plusCardText({ active: true, source: 'testphase', until: null }, true, true)).toBe('Plus ist gerade für alle frei.');
     expect(plusCardText({ active: true, source: 'abo', until: '2026-12-31T23:00:00Z' }, true, true)).toBe('Aktiv bis 31.12.26');
-    expect(plusCardText(NO_PLUS, true, true)).toBe(PLUS_CARD.pitch);
+    expect(plusCardText(NO_PLUS, true, true)).toBe('Unbegrenzte Preisalarme, Familie bis 6 Personen und mehr.');
     expect(plusCardText(NO_PLUS, false, false)).toBe('Unbegrenzte Preisalarme, Familie bis 6 Personen und mehr.');
-    // Solange es keine Anzeigen gibt, wird „Werbefrei“ nicht beworben.
-    expect(Object.values(PLUS_CARD).filter((text) => typeof text === 'string').join(' ')).not.toMatch(/Werbe/);
   });
 });

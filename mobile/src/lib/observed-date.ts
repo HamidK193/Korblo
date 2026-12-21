@@ -1,3 +1,5 @@
+import { translate, type Translate } from '@/i18n/catalog';
+
 // Datum einer Preisbeobachtung (Betreiberentscheidung 08.12.2026): am Preis steht nur das
 // Datum „03.12.26“, ohne Worte. Vorgelesen wird „Beobachtet am 03.12.2026“, bei alten
 // Beobachtungen mit dem Zusatz „möglicherweise veraltet“ (sichtbar nur über die Warnfarbe).
@@ -36,9 +38,13 @@ export function observedRangeLabel(isoDates: readonly string[]): string | undefi
 }
 
 // „Beobachtet am 03.12.2026“, alt: „Beobachtet am 03.12.2026, möglicherweise veraltet“
-export function observedDateLabel(iso: string, stale = false): string {
+export function observedDateLabel(
+  iso: string,
+  stale = false,
+  t: Translate = (key, values) => translate('de', key, values),
+): string {
   const [year, month, day] = parts(iso);
-  return `Beobachtet am ${day}.${month}.${year}${stale ? ', möglicherweise veraltet' : ''}`;
+  return t(stale ? 'price.observedStale' : 'price.observed', { date: `${day}.${month}.${year}` });
 }
 
 // Kalendertag in deutscher Zeit (MEZ, Sommerzeit MESZ) als „2026-12-03“; ein reines Datum bleibt, wie es ist,

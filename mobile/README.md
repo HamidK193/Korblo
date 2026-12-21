@@ -101,10 +101,14 @@ den Schalter nur im uploadfreien Kandidatenlauf mit `language_preview=true`. Sys
 English und Türkçe sind pro Installation gespeichert. Korb, Suche und Eingabefelder bleiben beim
 Sprachwechsel im bestehenden Navigator. Türkische Überschriften nutzen die Systemschrift.
 
-Die Vorschau übersetzt die Tab-Namen, Einführung und Standortabfrage, zentrale Such- und Angebots-
-zustände, den Korbkopf und die Korbübersicht, den Einstieg in Gruppen und Einladungen, die Anmeldung
-sowie Profil und Hilfe. Deutsch bleibt bei Detailtexten der Startseite, Artikel- und Marktseiten,
-Korbplanung und Einkaufsmodus, Systemfehlern in Nebenpfaden und Plus-Details sichtbar. Unterkategorien,
-Produkttypen, Einheiten und serverseitige Suchaliase brauchen den gemeinsamen Katalogabgleich.
-Offizielle Rechtstexte bleiben im deutschen Original. Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge
-und von Nutzern vergebene Namen bleiben in ihren vorhandenen Formaten bzw. unverändert.
+Die Vorschau umfasst Tab-Namen, Einführung und Standortabfrage, zentrale Such- und Angebotszustände,
+den Korbkopf und die Korbübersicht, Gruppen und Einladungen, Anmeldung, Konto, Profil und Hilfe.
+Dazu kommen Produktdetails, Preisalarme im Konto und auf dem Gerät, die Mitteilungseinstellungen,
+die Plus-Übersicht und der Belegscan einschließlich Prüfung und bekannter Serverfehler.
+
+Deutsch ist noch auf der Startseite im Detail, in Kategorie- und Marktansichten, in Korbplanung
+und Einkaufsmodus sowie in Scanner, Preismeldung und Korrektur sichtbar. Gespeicherte Meldungen im
+Eingang und die Texte von Push-Mitteilungen können weiterhin Deutsch enthalten. Unterkategorien,
+Produkttypen, Einheiten und Suchaliase brauchen den gemeinsamen Katalogabgleich. Artikelbezeichnungen,
+Zutaten, OCR-Text und offizielle Rechtstexte erscheinen in ihrer jeweiligen Originalsprache.
+Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge und selbst vergebene Namen behalten ihre Formate.

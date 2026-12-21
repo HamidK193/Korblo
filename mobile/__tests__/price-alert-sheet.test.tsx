@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const mockAlerts = {
   available: true,
@@ -30,6 +31,7 @@ jest.mock('@/components/sheet', () => ({
 }));
 
 import PriceAlarmSheet from '@/app/preisalarm/[id]';
+import { LANGUAGE_STORAGE_KEY, LanguageProvider } from '@/i18n/language';
 
 const mockRouter = jest.requireMock<{ router: { push: jest.Mock; back: jest.Mock } }>('expo-router').router;
 
@@ -65,4 +67,18 @@ test('plus_required shows the text and the way to Plus', async () => {
   await fireEvent.press(screen.getByText('Korblo Plus ansehen'));
   expect(mockRouter.push).toHaveBeenCalledWith('/plus');
   expect(mockRouter.back).not.toHaveBeenCalled();
+});
+
+test('Turkish price alerts keep the original item and decimal input and explain the Plus limit', async () => {
+  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'tr');
+  mockAlerts.create.mockRejectedValueOnce({ message: 'plus_required' });
+  await render(<LanguageProvider enabled><PriceAlarmSheet /></LanguageProvider>);
+  expect(await screen.findByText('Fiyat alarmı kur')).toBeOnTheScreen();
+  expect(screen.getByText('Kerrygold Irische Butter 250 g')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText('Hedef fiyat belirle'));
+  await fireEvent.changeText(screen.getByLabelText(/^Avro cinsinden hedef fiyat/), '1,49');
+  await fireEvent.press(screen.getByText('Alarmı kaydet'));
+  expect(await screen.findByText('3 fiyat alarmı ücretsiz. Korblo Plus ile sınırsız.')).toBeOnTheScreen();
+  expect(mockAlerts.create).toHaveBeenCalledWith('butter_250', 'Kerrygold Irische Butter 250 g', 1.49);
+  expect(screen.getByDisplayValue('1,49')).toBeOnTheScreen();
 });

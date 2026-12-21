@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { AppState as RNAppState } from 'react-native';
 
 import { getProduct } from '@/data/products';
+import { useLanguage } from '@/i18n/language';
 import { notifyServerAlertHits, requestNotificationPermission } from '@/lib/alarm-notifications';
 import type { InboxItem } from '@/lib/inbox';
 import {
@@ -52,6 +53,7 @@ const PriceAlertsContext = createContext<PriceAlertsState | null>(null);
 // * Neue Treffer der Konto-Alarme erscheinen in der Inbox (useAlertsInbox) und als lokale Mitteilung.
 // Neu geladen wird nach der Anmeldung, im Vordergrund und nach Plus-Änderungen (pausiert/aktiv).
 export function PriceAlertsProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const { session } = useFamily();
   const { alarms: localAlarms, removeAlarm, notifications, loaded } = useAppState();
   const uploadedFor = useRef<string | undefined>(undefined);
@@ -152,7 +154,7 @@ export function PriceAlertsProvider({ children }: { children: ReactNode }) {
     removeWithUndo: (id) => {
       hide(id, true);
       offerUndo({
-        text: 'Preisalarm gelöscht',
+        text: t('alerts.deleted'),
         undo: () => hide(id, false),
         commit: () => deletePriceAlert(id)
           .then(() => setData((state) => ({ ...state, alerts: state.alerts.filter((alert) => alert.id !== id) })))
