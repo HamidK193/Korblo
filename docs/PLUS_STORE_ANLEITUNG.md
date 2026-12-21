@@ -1,11 +1,14 @@
 # Korblo Plus: RevenueCat und Abo-Produkte einrichten (Schritte A5, B1, B2)
 
-Stand: 13.12.2026 · **Anleitung für den Betreiber, Entwurf.** Diese Datei pflegt der Chat „Monetarisierung“.
+Stand: 21.12.2026 · **Anleitung für den Betreiber, Entwurf.** Diese Datei pflegt der Chat „Monetarisierung“.
 Fahrplan: `docs/MONETARISIERUNG.md`, Abschnitt „Fahrplan bis zur ersten Einnahme“.
 
 **Erst ausführen, wenn der Betreiber den Fahrplan freigegeben hat.** Anmeldungen und Verträge macht nur der
-Betreiber. Menünamen bei Apple, Google und RevenueCat ändern sich manchmal; sieht etwas anders aus, nach dem
-sinngemäßen Eintrag suchen.
+Betreiber. Bei abweichenden Menünamen die verlinkte Anleitung des jeweiligen Stores verwenden.
+
+**Preise für Deutschland.** Das Monatsabo kostet 1,99 €, das Jahresabo regulär 12,99 €. Berechtigte Neukunden
+können 14 Tage kostenlos testen. Bei Abschluss mit dem Gründerangebot innerhalb der ersten drei Monate nach
+dem Start kostet das erste bezahlte Jahr 9,99 €. Die reguläre Verlängerung kostet 12,99 € pro Jahr.
 
 > **Nie in den Chat oder ins Repository:** `.p8`-Schlüssel, JSON-Schlüssel von Google-Dienstkonten,
 > RevenueCat-Secret-Keys, das Webhook-Passwort. Sie gehören nur in RevenueCat, Supabase-Secrets bzw.
@@ -20,11 +23,12 @@ internen Test liegt (Fahrplan C2).
 | Was | Wo | Erledigt? |
 |---|---|---|
 | Vertrag für kostenpflichtige Apps aktiv, Bankkonto, Steuerformular (W-8BEN), DSA-Händlerstatus | App Store Connect → Business | ☐ |
-| **Apple Small Business Program** beantragt: 15 % statt 30 % Provision im ersten Abo-Jahr. Ohne diesen Antrag gilt die Rechnung im Fahrplan nicht [W] | developer.apple.com → App Store Small Business Program | ☐ |
+| **Apple Small Business Program** und Wirksamkeitsdatum der reduzierten Provision bestätigen | [Apple Small Business Program](https://developer.apple.com/app-store/small-business-program/) | ☐ |
 | Google-Zahlungsprofil (Händlerkonto) | Play Console → Einstellungen → Zahlungsprofil | ☐ |
 | Umsatzsteuer-Frage geklärt (Steuerberatung bzw. Chat „Steuer“) | – | ☐ |
 
-Google nimmt für Abos 15 % [W], dafür ist kein Antrag nötig.
+Für automatisch verlängernde Abos im EWR fallen bei Play Billing derzeit 10 % Servicegebühr und 5 %
+Billing-Gebühr an. [Google Play Servicegebühren](https://support.google.com/googleplay/android-developer/answer/112622)
 
 ## 1. RevenueCat-Konto (A5, etwa 30 Minuten)
 
@@ -36,6 +40,11 @@ Google nimmt für Abos 15 % [W], dafür ist kein Antrag nötig.
    worauf sich RevenueCat bei der Übermittlung in die USA stützt (Data Privacy Framework bzw.
    Standardvertragsklauseln). Das gehört in die Datenschutzerklärung (`docs/PLUS_RECHTSTEXTE_ENTWURF.md`, 1b).
 4. **Entitlement** anlegen: Kennung `plus`, Beschreibung „Korblo Plus“.
+5. Unter **Project settings → General → Handling multiple app user IDs** für Käufe und Wiederherstellungen
+   **Keep with original App User ID** wählen. Korblo verlangt vor jedem Kauf eine Anmeldung und verwendet die
+   UUID des Korblo-Kontos als RevenueCat App User ID. Für die Wiederherstellung ist dasselbe Korblo-Konto
+   erforderlich. Test- und Produktionsprojekt verwenden dieselbe Zuordnungsregel.
+   [RevenueCat zur Konto-Zuordnung beim Wiederherstellen](https://www.revenuecat.com/docs/projects/restore-behavior)
 
 ## 2. Apple (B1 und B2, etwa 1 Stunde)
 
@@ -52,7 +61,7 @@ App Store Connect → Apps → Korblo → **Monetarisierung → Abonnements**:
 | Referenzname | Korblo Plus Monat | Korblo Plus Jahr |
 | Produkt-ID | `plus_monat` | `plus_jahr` |
 | Dauer | 1 Monat | 1 Jahr |
-| Preis (Ausgangsland Deutschland) | 1,99 € | 9,99 € (Gründer-Startpreis, Entscheidung 2 im Fahrplan) |
+| Regulärer Preis (Ausgangsland Deutschland) | 1,99 € | 12,99 € |
 | Verfügbarkeit | Deutschland (weitere Länder erst nach Absprache) | ebenso |
 | Anzeigename (Deutsch) | Korblo Plus – Monat | Korblo Plus – Jahr |
 | Beschreibung (Deutsch, max. 45 Zeichen) | Familie, mehr Körbe, unbegrenzte Alarme | ebenso |
@@ -69,9 +78,17 @@ App Store Connect → Apps → Korblo → **Monetarisierung → Abonnements**:
    Version unter „In-App-Käufe und Abonnements“ beide Abos auswählen. Das macht Apps & Domain mit deiner
    Zustimmung (Fahrplan E2).
 
-**Gründerpreis später anheben (nach 3 Monaten):** Abo `plus_jahr` → Abo-Preise → Preis ändern → 12,99 € →
-**„Aktuellen Preis für bestehende Abonnenten beibehalten“** auswählen. Diese Option nicht vergessen, sonst
-zahlen auch die Gründer mehr.
+**Gründerangebot für `plus_jahr`.** In den Abopreisen einen Angebotscode für neue Abonnenten anlegen.
+Deutschland, Vorauszahlung (**Pay up front**), ein Jahr zu **9,99 €** und automatische Verlängerung wählen.
+Bei der Frage zur Kombination mit dem Einführungsangebot **Ja** wählen. Berechtigte Personen erhalten dann
+zuerst 14 Tage Probe, danach das rabattierte Jahr und bei der nächsten Verlängerung den regulären Jahrespreis
+von 12,99 €. Die Codes so befristen, dass nur Abschlüsse innerhalb der ersten drei Monate nach dem Start
+möglich sind. Bei der Befristung die von Apple dafür angezeigte Zeitzone berücksichtigen.
+
+Im Sandbox-Test den Code im angemeldeten Korblo-Konto einlösen. Im Kaufdialog müssen Laufzeit, erste Abbuchung
+und Verlängerung korrekt stehen. Anschließend die Zuordnung zum selben Korblo-Konto nach Kauf und
+Wiederherstellung prüfen. Die Anzeige des Gründerangebots setzt einen bestandenen Test dieses Ablaufs voraus.
+[Apple zur Einrichtung von Angebotscodes](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/)
 
 ### 2b. RevenueCat mit Apple verbinden
 
@@ -97,15 +114,20 @@ Play Console → Korblo → **Monetarisieren → Produkte → Abos** → „Abo 
 1. Produkt-ID **`plus`**, Name „Korblo Plus“. Die Produkt-ID ist endgültig.
 2. **Basisplan `monat`:** automatisch verlängernd, Abrechnungszeitraum 1 Monat, Preis Deutschland **1,99 €**.
    Kulanzzeitraum und Kontopause bleiben auf der Voreinstellung. Länder wie bei Apple. Aktivieren.
-3. **Basisplan `jahr`:** automatisch verlängernd, 1 Jahr, **9,99 €**. Aktivieren.
+3. **Basisplan `jahr`:** automatisch verlängernd, 1 Jahr, **12,99 €**. Aktivieren.
 4. Bei **jedem** Basisplan ein **Angebot `test14`** anlegen:
    - Berechtigung: „Neukunden-Akquisition – hat dieses Abo noch nie gehabt“
    - eine Phase: **kostenloser Testzeitraum, 14 Tage**
    - Aktivieren
 5. Beschreibung und Vorteile (Deutsch): wie bei Apple.
 
-**Gründerpreis später anheben:** Basisplan `jahr` → Preis 12,99 €. Bestehende Abos bleiben von sich aus in der
-„Legacy-Preiskohorte“ bei 9,99 €. Die Kohorte **nicht** migrieren.
+**Gründerangebot für `jahr`.** Ein separates Angebot für Neukunden mit der Kennung `gruender` für Deutschland
+anlegen. In Phase 1 gelten 14 Tage Probe. In Phase 2 werden **9,99 € einmalig für zwölf Monate** eingezogen.
+Anschließend verlängert sich das Abo zum regulären Basisplanpreis von **12,99 € pro Jahr**. Der Android-Client
+muss bei Auswahl des Gründerangebots das passende Store-Angebot verwenden, wenn gleichzeitig `test14`
+angeboten wird. Drei Monate nach dem Start das Gründerangebot für neue Abschlüsse deaktivieren und den
+regulären Basisplan mit `test14` weiterführen. Den Ablauf vorher mit einem Lizenz-Testkonto prüfen.
+[Google Play zu Basisplänen und Angebotsphasen](https://support.google.com/googleplay/android-developer/answer/12154973)
 
 ### 3b. RevenueCat mit Google verbinden
 
@@ -134,22 +156,35 @@ Play Console → Korblo → **Monetarisieren → Produkte → Abos** → „Abo 
    - `$rc_monthly` → `plus_monat` (Apple) und `plus:monat` (Google)
    - `$rc_annual` → `plus_jahr` (Apple) und `plus:jahr` (Google)
 2. **Webhook** (sobald die Zentrale die Supabase-Funktion gebaut hat, Fahrplan A6): RevenueCat → Integrations →
-   Webhooks → URL der Funktion `revenuecat-webhook`. Als Authorization-Header ein langes Zufallspasswort
-   eintragen. Dasselbe Passwort setzt die Zentrale als Supabase-Secret. Das Passwort nur über einen sicheren
-   Weg weitergeben, nie im Chat.
+   Webhooks → URL der Funktion `revenuecat-webhook`. Als Authorization-Header den in der Backend-Konfiguration
+   vereinbarten langen Zufallswert eintragen. Die Zugangsdaten ausschließlich über die Secret-Verwaltung
+   setzen. Die Funktion bestätigt den Abo-Status anhand der RevenueCat REST API v2. Dafür braucht das Backend
+   zusätzlich einen projektspezifischen geheimen v2-API-Schlüssel mit Leserechten und die Projekt-ID. Das
+   Backend veröffentlicht die bestätigte Berechtigung als `my_plus()` mit Quelle `abo`.
+   [RevenueCat Webhooks](https://www.revenuecat.com/docs/integrations/webhooks) · [RevenueCat REST API v2](https://www.revenuecat.com/docs/api-v2)
 3. **SDK-Schlüssel** (Projekteinstellungen → API Keys): den öffentlichen Apple-Schlüssel (`appl_…`) und den
    Google-Schlüssel (`goog_…`) an Apps & Domain geben, als GitHub-Secrets (Namen legt der Apps-Chat fest).
+4. Initiale Käufe über das angemeldete SDK erfassen. Die optionale Einstellung **Track New Purchases from
+   Server-to-Server Notifications** erst aktivieren, wenn die Identität aus Store- und SDK-Ereignissen im
+   Test übereinstimmt. Die unter 2b und 3b eingerichteten Store-Benachrichtigungen bleiben für Statusänderungen
+   aktiv. Tests mit Store-Transaktionen laufen mit getrenntem Test-Backend. Produktionsrechte entstehen nur
+   aus Produktionskäufen.
+   [RevenueCat zu Store-Benachrichtigungen und Konto-Zuordnung](https://www.revenuecat.com/docs/projects/restore-behavior)
 
 ## 5. Prüfen (Fahrplan E1)
 
 | Test | iPhone (TestFlight, kostet nichts) | Android (Lizenz-Tester) |
 |---|---|---|
-| Plus-Seite zeigt Preise aus dem Store, Test „14 Tage kostenlos“ | ☐ | ☐ |
-| Kauf Monat, danach `my_plus` = Quelle `abo` | ☐ | ☐ |
+| Plus-Seite zeigt Preise aus dem Store, „14 Tage kostenlos“ bei Berechtigung | ☐ | ☐ |
+| Regulärer Abo-Kauf, danach `my_plus` mit Quelle `abo` auf dem Test-Backend | ☐ | ☐ |
+| Gründerangebot zeigt Probe, erstes Jahr 9,99 € und Verlängerung zu 12,99 € im Kaufdialog | ☐ | ☐ |
+| Nach Ende der Aktion wird für neue Abschlüsse der reguläre Jahrespreis angezeigt | ☐ | ☐ |
 | Auf zweitem Gerät bzw. Website mit demselben Konto: Plus aktiv | ☐ | ☐ |
-| „Käufe wiederherstellen“ nach Neuinstallation | ☐ | ☐ |
+| „Käufe wiederherstellen“ nach Neuinstallation mit demselben Konto | ☐ | ☐ |
+| Kauf oder Wiederherstellung unter anderem Korblo-Konto bleibt beim ursprünglichen Konto | ☐ | ☐ |
 | Kündigen → läuft bis Ende, danach kein Plus | ☐ | ☐ |
-| Gruppe: andere Mitglieder bekommen Plus-Grenzen | ☐ (sobald Gruppen da sind) | ☐ |
+| Erstattung und Entzug des Abo-Zugangs erreichen `my_plus()` | ☐ | ☐ |
+| Gruppe: andere Mitglieder bekommen Plus-Grenzen | ☐ | ☐ |
 
 Im Sandbox- bzw. Testbetrieb laufen Abos stark verkürzt: Ein Monat dauert dort nur Minuten [W]. Das ist kein
 Fehler.
