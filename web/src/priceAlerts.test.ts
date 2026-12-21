@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GroceryProduct, PriceObservation } from "./data";
 import { NBSP, formatEuro } from "./format";
+import { translator } from "./locales/messages";
 import {
   ALERT_DUPLICATE_TEXT,
   ALERT_NO_PRICE_TEXT,
@@ -51,6 +52,11 @@ describe("price alert rows", () => {
     expect(alertTargetText({ maxPrice: null, baselinePrice: 1.79 }, "250 g")).toBe(`günstiger als ${formatEuro(1.79)} je 250 g`);
     expect(alertTargetText({ maxPrice: null, baselinePrice: null })).toBe("");
     expect(alertPriceText(1.59, "250 g").replace(/\s/g, " ")).toBe("1,59 € je 250 g");
+  });
+
+  it("keeps EUR and uses translated units in target prices", () => {
+    expect(alertTargetText({ maxPrice: 1.49, baselinePrice: null }, "250 g", translator("en"))).toBe(`Target price ${formatEuro(1.49)} per 250 g`);
+    expect(alertPriceText(1.59, "6 Stück", translator("tr"))).toBe(`6 adet için ${formatEuro(1.59)}`);
   });
 });
 

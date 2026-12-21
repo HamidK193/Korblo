@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { ChartLine, ChevronDown } from "lucide-react";
+import { useLanguage } from "./locales/LanguageProvider";
 import { formatDate, formatEuro } from "./format";
 import { ARTICLE_UUID, loadPriceHistory, type DailyMinimum } from "./priceHistory";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function HistoryValues({ days }: { days: DailyMinimum[] }) {
+  const { t } = useLanguage();
   const [first] = days;
   const last = days.at(-1);
-  if (!first || !last) return <p className="product-detail-note">Noch keine Preisbeobachtungen.</p>;
+  if (!first || !last) return <p className="product-detail-note">{t("detail.price.none")}</p>;
   if (days.length === 1) {
     return (
       <div className="price-history-message">
-        <p className="product-detail-note">Noch zu wenige Preise für einen Verlauf.</p>
-        <p className="product-detail-note">Letzter Preis {formatEuro(last.price)} am {formatDate(last.day)}.</p>
+        <p className="product-detail-note">{t("detail.history.tooFew")}</p>
+        <p className="product-detail-note">{t("detail.history.latestDate", { price: formatEuro(last.price), date: formatDate(last.day) })}</p>
       </div>
     );
   }
@@ -45,12 +47,12 @@ function HistoryValues({ days }: { days: DailyMinimum[] }) {
         <time dateTime={last.day}>{formatDate(last.day)}</time>
       </p>
       <dl className="price-history-values">
-        <div><dt>Tiefster Preis</dt><dd>{formatEuro(low)}</dd></div>
-        <div><dt>Letzter Preis</dt><dd>{formatEuro(last.price)}</dd></div>
+        <div><dt>{t("detail.history.lowest")}</dt><dd>{formatEuro(low)}</dd></div>
+        <div><dt>{t("detail.history.latest")}</dt><dd>{formatEuro(last.price)}</dd></div>
       </dl>
       <table className="sr-only">
-        <caption>Tagesbestpreise der letzten 8 Wochen</caption>
-        <thead><tr><th scope="col">Datum</th><th scope="col">Preis</th></tr></thead>
+        <caption>{t("detail.history.window")}</caption>
+        <thead><tr><th scope="col">{t("detail.history.date")}</th><th scope="col">{t("detail.history.price")}</th></tr></thead>
         <tbody>
           {days.map(({ day, price }) => <tr key={day}><td>{formatDate(day)}</td><td>{formatEuro(price)}</td></tr>)}
         </tbody>
@@ -60,6 +62,7 @@ function HistoryValues({ days }: { days: DailyMinimum[] }) {
 }
 
 export function PriceHistorySection({ articleId }: { articleId: string }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState<DailyMinimum[]>();
   const [failed, setFailed] = useState(false);
@@ -84,16 +87,16 @@ export function PriceHistorySection({ articleId }: { articleId: string }) {
       <summary className="detail-control">
         <ChartLine size={20} aria-hidden="true" />
         <span className="detail-control-copy">
-          <strong>Preisverlauf</strong>
-          <span className="product-detail-note">Tagesbestpreise der letzten 8 Wochen</span>
+          <strong>{t("detail.history")}</strong>
+          <span className="product-detail-note">{t("detail.history.window")}</span>
         </span>
         <ChevronDown size={18} className="price-history-chevron" aria-hidden="true" />
       </summary>
       {open ? (
         <div className="price-history-body" aria-busy={!days && !failed}>
           {failed
-            ? <p className="product-detail-note" role="status">Preisverlauf konnte nicht geladen werden. <button className="link-button history-retry" type="button" onClick={() => setFailed(false)}>Erneut versuchen</button></p>
-            : days ? <HistoryValues days={days} /> : <p className="product-detail-note" role="status">Preisverlauf wird geladen …</p>}
+            ? <p className="product-detail-note" role="status">{t("detail.history.failed")} <button className="link-button history-retry" type="button" onClick={() => setFailed(false)}>{t("common.retry")}</button></p>
+            : days ? <HistoryValues days={days} /> : <p className="product-detail-note" role="status">{t("detail.history.loading")}</p>}
         </div>
       ) : null}
     </details>

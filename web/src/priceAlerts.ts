@@ -7,6 +7,7 @@ import { isMissingFunctionError, isPlusRequiredError } from "./cloudLists";
 import { formatEuro, formatPackageSize } from "./format";
 import { catalogArticleId, toListProductId } from "./listIds";
 import { displayTitle } from "./productTitle";
+import { translator, type Translate } from "./locales/messages";
 
 // Preisalarme (Vertrag: docs/PREISALARME.md, Migration 20261209230000_price_alerts).
 // item_id wie in Listen: Katalogartikel → article_id, Basics-Typ → Typ-ID (z. B. butter_250).
@@ -102,14 +103,15 @@ export function wishPriceInput(value: number | null) {
 }
 
 // „1,59 €“ bzw. bei Basics „1,59 € je 250 g“.
-export function alertPriceText(value: number, reference?: string) {
-  return reference ? `${formatEuro(value)} je ${reference}` : formatEuro(value);
+export function alertPriceText(value: number, reference?: string, t: Translate = translator("de")) {
+  const price = formatEuro(value);
+  return reference ? t("alert.price.reference", { price, reference: reference.replace(/\bStück$/u, t("price.unit.piece")) }) : price;
 }
 
 // Bedingung des Alarms: „Wunschpreis 1,49 €“ oder „günstiger als 1,79 €“.
-export function alertTargetText(alert: Pick<PriceAlert, "maxPrice" | "baselinePrice">, reference?: string) {
-  if (alert.maxPrice !== null) return `Wunschpreis ${alertPriceText(alert.maxPrice, reference)}`;
-  if (alert.baselinePrice !== null) return `günstiger als ${alertPriceText(alert.baselinePrice, reference)}`;
+export function alertTargetText(alert: Pick<PriceAlert, "maxPrice" | "baselinePrice">, reference?: string, t: Translate = translator("de")) {
+  if (alert.maxPrice !== null) return t("alert.target.price", { price: alertPriceText(alert.maxPrice, reference, t) });
+  if (alert.baselinePrice !== null) return t("alert.target.lower", { price: alertPriceText(alert.baselinePrice, reference, t) });
   return "";
 }
 

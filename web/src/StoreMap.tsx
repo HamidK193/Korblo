@@ -6,6 +6,8 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import { CHAIN_BADGES, useChainLogos, type ChainLogos } from "./chainLogos";
 import { formatDistance, type MapStore } from "./storeMap";
 import type { GeoPoint } from "./stores";
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage, type Translate } from "./locales/messages";
 
 // Karte mit OpenStreetMap-Kacheln (Leaflet): kein Schlüssel, keine Kosten. Nutzungsregeln des
 // Kachelservers (operations.osmfoundation.org/policies/tiles): Namensnennung sichtbar, kein Vorabladen,
@@ -61,7 +63,7 @@ function pinIcon(store: MapStore, logos: ChainLogos | undefined) {
 const storeOf = new WeakMap<L.Marker, MapStore>();
 
 // Gruppe: Kachel der nächsten Filiale (zur Mitte der PLZ) mit dunkler Marke „+N“ für die weiteren.
-function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined) {
+function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined, t: Translate) {
   const stores = cluster.getAllChildMarkers().flatMap((marker) => {
     const store = storeOf.get(marker);
     return store ? [store] : [];
@@ -70,7 +72,7 @@ function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined) {
   const count = cluster.getChildCount();
   const wrap = document.createElement("span");
   wrap.className = "store-cluster";
-  wrap.title = `${count} Filialen – zum Vergrößern klicken`;
+  wrap.title = t("store.map.cluster", { count });
   if (nearest) wrap.append(pinElement(nearest, logos));
   const more = document.createElement("span");
   more.className = "store-cluster-count";
@@ -79,26 +81,28 @@ function clusterIcon(cluster: L.MarkerCluster, logos: ChainLogos | undefined) {
   return L.divIcon({ html: wrap, className: "store-pin-wrap", iconSize: [PIN_SIZE, PIN_SIZE] });
 }
 
-function popupContent(store: MapStore) {
+function popupContent(store: MapStore, t: Translate) {
   const box = document.createElement("div");
   box.className = "store-pop";
   const title = document.createElement("strong");
   title.textContent = store.chain;
   const address = document.createElement("span");
-  address.textContent = store.address;
+  address.textContent = localizeMessage(t, store.address);
   const distance = document.createElement("span");
   distance.className = "store-pop-distance";
-  distance.textContent = `${formatDistance(store.distanceKm)} entfernt`;
+  distance.textContent = t("store.map.distance", { distance: formatDistance(store.distanceKm) });
   box.append(title, address, distance);
   return box;
 }
 
 export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoint; radiusKm: number; stores: MapStore[] }) {
+  const { t } = useLanguage();
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const circle = useRef<L.Circle | null>(null);
   const markers = useRef<L.MarkerClusterGroup | null>(null);
   const logosRef = useRef<ChainLogos | undefined>(undefined);
+  const translation = useRef(t);
   const logos = useChainLogos();
 
   useEffect(() => {
@@ -129,7 +133,7 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
       zoomToBoundsOnClick: true,
-      iconCreateFunction: (cluster) => clusterIcon(cluster, logosRef.current)
+      iconCreateFunction: (cluster) => clusterIcon(cluster, logosRef.current, translation.current)
     }).addTo(instance);
     instance.fitBounds(circle.current.getBounds(), { padding: [8, 8] });
     map.current = instance;
@@ -173,6 +177,7 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
     const layer = markers.current;
     if (!layer) return;
     logosRef.current = logos;
+    translation.current = t;
     layer.clearLayers();
     layer.addLayers(stores.map((store) => {
       const marker = L.marker([store.lat, store.lon], {
@@ -181,11 +186,11 @@ export default function StoreMap({ center, radiusKm, stores }: { center: GeoPoin
         alt: store.chain,
         riseOnHover: true,
         keyboard: false
-      }).bindPopup(popupContent(store), { closeButton: false, autoPanPadding: [12, 12] });
+      }).bindPopup(popupContent(store, t), { closeButton: false, autoPanPadding: [12, 12] });
       storeOf.set(marker, store);
       return marker;
     }));
-  }, [stores, logos]);
+  }, [stores, logos, t]);
 
-  return <div ref={host} className="store-map-canvas" role="region" aria-label="Karte mit Filialen" />;
+  return <div ref={host} className="store-map-canvas" role="region" aria-label={t("store.map")} />;
 }

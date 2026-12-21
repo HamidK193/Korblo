@@ -14,15 +14,15 @@ import {
   type PriceAlert,
   type PriceAlerts
 } from "./priceAlerts";
-import { ObservedDate, plural } from "./ui";
+import { ObservedDate } from "./ui";
+import { useLanguage } from "./locales/LanguageProvider";
+import { numberMessage, type MessageKey } from "./locales/messages";
+import { localizedPackage } from "./locales/catalogLabels";
 import type { AuthController } from "./useAccount";
 import "./feedback.css";
 
 // Preisalarme auf der Website (docs/PREISALARME.md): Dialog am Produkt und „Alarme“ im Profil.
 // Preise sind Beobachtungen mit Datum (klein am Preis), keine Live-Preise; keine Quelle am Preis.
-
-const CHECK_NOTE = "Korblo prüft täglich öffentliche Preise in Deutschland. App-Coupons sind ausgenommen.";
-const PAUSED_NOTE = "Ohne Plus werden nur deine 3 ältesten Alarme geprüft, die anderen sind pausiert.";
 
 function PriceWithDate({ label, price, retailer, observedAt, reference }: {
   label: string;
@@ -31,9 +31,10 @@ function PriceWithDate({ label, price, retailer, observedAt, reference }: {
   observedAt: string | null;
   reference?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <span className="alert-price">
-      <span>{label} <strong>{alertPriceText(price, reference)}</strong>{retailer ? ` · ${retailerLabel(retailer)}` : ""}</span>
+      <span>{label} <strong>{alertPriceText(price, reference, t)}</strong>{retailer ? ` · ${retailerLabel(retailer)}` : ""}</span>
       {observedAt ? <ObservedDate value={observedAt} /> : null}
     </span>
   );
@@ -41,21 +42,22 @@ function PriceWithDate({ label, price, retailer, observedAt, reference }: {
 
 // Stand eines Alarms: Bedingung, heutiger Bestpreis, Treffer und „pausiert“.
 function AlertState({ alert, reference }: { alert: PriceAlert; reference?: string }) {
+  const { t } = useLanguage();
   return (
     <>
       <span className="alert-target">
-        {alertTargetText(alert, reference)}
-        {alert.paused ? <span className="tag tag-warn">pausiert</span> : null}
+        {alertTargetText(alert, reference, t)}
+        {alert.paused ? <span className="tag tag-warn">{t("alert.paused")}</span> : null}
       </span>
       {alert.bestPrice !== null ? (
-        <PriceWithDate label="Heute ab" price={alert.bestPrice} retailer={alert.bestRetailer} observedAt={alert.bestObservedAt} reference={reference} />
+        <PriceWithDate label={t("alert.today")} price={alert.bestPrice} retailer={alert.bestRetailer} observedAt={alert.bestObservedAt} reference={reference} />
       ) : (
-        <span className="muted">Gerade kein aktueller Preis beobachtet.</span>
+        <span className="muted">{t("alert.today.empty")}</span>
       )}
       {alert.matchPrice !== null ? (
         <span className="alert-match">
-          {alert.unread ? <span className="alert-new">Neu</span> : null}
-          <PriceWithDate label="Treffer:" price={alert.matchPrice} retailer={alert.matchRetailer} observedAt={alert.matchObservedAt} reference={reference} />
+          {alert.unread ? <span className="alert-new">{t("alert.new")}</span> : null}
+          <PriceWithDate label={t("alert.match")} price={alert.matchPrice} retailer={alert.matchRetailer} observedAt={alert.matchObservedAt} reference={reference} />
         </span>
       ) : null}
     </>
@@ -69,13 +71,14 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
   auth: AuthController;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const wishId = useId();
   const existing = alerts.alerts?.find((alert) => alert.itemId === item.itemId);
   const [wish, setWish] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useState<MessageKey | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -89,10 +92,10 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
     setWish(wishPriceInput(existingMax));
   }, [existingId, existingMax]);
 
-  async function run(action: () => Promise<void>, message: string) {
+  async function run(action: () => Promise<void>, message: MessageKey) {
     setBusy(true);
     setError("");
-    setDone("");
+    setDone(null);
     try {
       await action();
       setDone(message);
@@ -111,74 +114,75 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
       setError(parsed.message);
       return;
     }
-    if (existing) void run(() => alerts.setMaxPrice(existing.id, parsed.value), "Gespeichert.");
-    else void run(() => alerts.create(item, parsed.value), "Preisalarm ist angelegt.");
+    if (existing) void run(() => alerts.setMaxPrice(existing.id, parsed.value), "alert.saved");
+    else void run(() => alerts.create(item, parsed.value), "alert.created");
   }
 
-  const today = item.todayPrice !== undefined ? alertPriceText(item.todayPrice, item.reference) : "";
+  const today = item.todayPrice !== undefined ? alertPriceText(item.todayPrice, item.reference, t) : "";
+  const targetLabel = t(existing ? "alert.target" : "alert.target.optional");
   let content;
   if (auth.state.phase === "loading") {
-    content = <p className="note" role="status">Anmeldung wird geprüft …</p>;
+    content = <p className="note" role="status">{t("alert.account.loading")}</p>;
   } else if (auth.state.phase !== "signed-in") {
     content = (
       <div className="feedback-login">
-        <p className="feedback-hint">Melde dich kostenlos an, um einen Preisalarm zu setzen.</p>
+        <p className="feedback-hint">{t("alert.account.required")}</p>
         <LoginPanel auth={auth} />
       </div>
     );
   } else if (!alerts.alerts) {
-    content = alerts.error ? <ActionError text={alerts.error} /> : <p className="note" role="status">Preisalarme werden geladen …</p>;
+    content = alerts.error ? <ActionError text={alerts.error} /> : <p className="note" role="status">{t("alert.loading")}</p>;
   } else {
     content = (
       <form className="feedback-form" onSubmit={submit} noValidate>
         {existing ? (
           <div className="alert-current">
             <AlertState alert={existing} reference={item.reference} />
-            {existing.paused ? <p className="note">{PAUSED_NOTE} <PlusLink /></p> : null}
+            {existing.paused ? <p className="note">{t("alert.paused.note", { count: FREE_ALERT_LIMIT })} <PlusLink /></p> : null}
           </div>
         ) : (
           <p className="feedback-hint">
             {today
-              ? `Ohne Wunschpreis meldet Korblo sich, wenn es günstiger wird als heute (ab ${today}).`
-              : "Für diesen Artikel kennen wir hier noch keinen Preis. Gib einen Wunschpreis an."}
+              ? t("alert.intro.today", { price: today })
+              : t("alert.intro.noPrice")}
           </p>
         )}
         <label className="field" htmlFor={wishId}>
-          <span className="field-label">{existing ? "Wunschpreis" : "Wunschpreis (optional)"}{item.reference ? ` je ${item.reference}` : ""}</span>
+          <span className="field-label">{item.reference ? t("alert.target.reference", { label: targetLabel, reference: localizedPackage(t, item.reference) }) : targetLabel}</span>
           <input
             id={wishId}
             className="text-input"
             inputMode="decimal"
             autoComplete="off"
-            placeholder="z. B. 1,49"
+            placeholder={t("alert.target.example")}
             value={wish}
             onChange={(event) => {
               setWish(event.target.value);
               setError("");
-              setDone("");
+              setDone(null);
             }}
           />
-          {existing ? <span className="note">Leer lassen: melden, sobald es günstiger wird als beim Anlegen.</span> : null}
+          {existing ? <span className="note">{t("alert.target.blank")}</span> : null}
         </label>
         <ActionError text={error} />
         {done ? (
           <p className="login-sent" role="status">
-            <span>{done} Alle Alarme und Treffer stehen im Profil unter <a href="#alarme">Mitteilungen</a>.</span>
+            <span>{t(done)} {t("alert.open.notifications")} <a href="#alarme">{t("profile.alerts")}</a>{t("alert.open.notifications.after")}</span>
           </p>
         ) : null}
         <button className="button button-primary button-block" type="submit" disabled={busy}>
-          {busy ? "Wird gespeichert …" : existing ? "Wunschpreis speichern" : "Preisalarm anlegen"}
+          {t(busy ? "alert.saving" : existing ? "alert.target.save" : "alert.create")}
         </button>
         {existing ? (
           <button className="button button-text danger-text" type="button" disabled={busy} onClick={() => alerts.removeWithUndo(existing)}>
-            <Trash2 size={15} aria-hidden="true" /> Preisalarm löschen
+            <Trash2 size={15} aria-hidden="true" /> {t("alert.delete")}
           </button>
         ) : null}
-        <p className="note center">{CHECK_NOTE} Kostenlos {FREE_ALERT_LIMIT} Alarme, mit Plus unbegrenzt.</p>
+        <p className="note center">{t("alert.check")} {t("alert.limit", { count: FREE_ALERT_LIMIT })}</p>
         {alerts.pendingRemoval?.itemId === item.itemId ? (
           <p className="login-sent undo-inline" role="status">
-            <span>Preisalarm gelöscht.</span>
-            <button className="link-button" type="button" onClick={alerts.undoRemove}>Rückgängig</button>
+            <span>{t("alert.deleted")}</span>
+            <button className="link-button" type="button" onClick={alerts.undoRemove}>{t("common.undo")}</button>
           </p>
         ) : null}
       </form>
@@ -197,12 +201,12 @@ export function PriceAlertDialog({ item, alerts, auth, onClose }: {
     >
       <div className="sheet-body">
         <div className="sheet-top">
-          <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label="Schließen">
+          <button className="round-button" type="button" onClick={() => ref.current?.close()} aria-label={t("common.close")}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
         <p className="kicker-plain">{item.itemName}</p>
-        <h2 id="alert-title" className="display-title feedback-title">Preisalarm</h2>
+        <h2 id="alert-title" className="display-title feedback-title">{t("detail.alert")}</h2>
         {content}
       </div>
     </dialog>
@@ -216,7 +220,7 @@ export function AlertsTab({ alerts, plus, basicReference }: {
   // Bezugsmenge eines Basics-Typs („250 g“), sonst undefined.
   basicReference: (itemId: string) => string | undefined;
 }) {
-  const error = "";
+  const { t } = useLanguage();
   const { markSeen, unread } = alerts;
 
   useEffect(() => {
@@ -229,15 +233,15 @@ export function AlertsTab({ alerts, plus, basicReference }: {
     <div className="alerts-tab">
       <div className="surface-card">
         <div className="alerts-head">
-          <h2 className="kicker">Preisalarme</h2>
+          <h2 className="kicker">{t("alert.title")}</h2>
           <p className="muted">
-            {list ? `${plural(list.length, "Alarm", "Alarme")} · ` : ""}
-            {plus ? "unbegrenzt mit Plus" : `kostenlos ${FREE_ALERT_LIMIT}, mit Plus unbegrenzt`}
+            {list ? `${numberMessage(t, "alert.count.one", "alert.count.other", list.length)} · ` : ""}
+            {plus ? t("alert.limit.plus") : t("alert.limit", { count: FREE_ALERT_LIMIT })}
           </p>
         </div>
-        <ActionError text={error || (list ? "" : alerts.error)} />
+        <ActionError text={list ? "" : alerts.error} />
         {!list ? (
-          alerts.error ? null : <p className="note" role="status">Preisalarme werden geladen …</p>
+          alerts.error ? null : <p className="note" role="status">{t("alert.loading")}</p>
         ) : list.length ? (
           <ul className="alert-list">
             {list.map((alert) => (
@@ -251,8 +255,8 @@ export function AlertsTab({ alerts, plus, basicReference }: {
                   className="icon-button"
                   type="button"
                   onClick={() => alerts.removeWithUndo(alert)}
-                  aria-label={`Preisalarm für ${alert.itemName} löschen`}
-                  title="Löschen"
+                  aria-label={t("alert.delete.item", { name: alert.itemName })}
+                  title={t("common.delete")}
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </button>
@@ -260,10 +264,10 @@ export function AlertsTab({ alerts, plus, basicReference }: {
             ))}
           </ul>
         ) : (
-          <p className="note">Noch keine Preisalarme. Öffne ein Produkt und wähle „Preisalarm“, dann meldet sich Korblo hier, wenn es günstiger wird.</p>
+          <p className="note">{t("alert.empty")}</p>
         )}
-        {list?.some((alert) => alert.paused) ? <p className="note">{PAUSED_NOTE} <PlusLink /></p> : null}
-        <p className="note">{CHECK_NOTE}</p>
+        {list?.some((alert) => alert.paused) ? <p className="note">{t("alert.paused.note", { count: FREE_ALERT_LIMIT })} <PlusLink /></p> : null}
+        <p className="note">{t("alert.check")}</p>
       </div>
       <UndoRemoval alerts={alerts} />
     </div>
@@ -272,11 +276,12 @@ export function AlertsTab({ alerts, plus, basicReference }: {
 
 // „Rückgängig“ nach dem Löschen eines Preisalarms (etwa 5 s, keine Rückfrage).
 function UndoRemoval({ alerts }: { alerts: PriceAlerts }) {
+  const { t } = useLanguage();
   if (!alerts.pendingRemoval) return null;
   return (
     <div className="undo-toast" role="status" aria-live="polite">
-      <span>Preisalarm für {alerts.pendingRemoval.itemName} gelöscht.</span>
-      <button onClick={alerts.undoRemove} type="button">Rückgängig</button>
+      <span>{t("alert.deleted.item", { name: alerts.pendingRemoval.itemName })}</span>
+      <button onClick={alerts.undoRemove} type="button">{t("common.undo")}</button>
     </div>
   );
 }

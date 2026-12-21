@@ -3,15 +3,14 @@ import { Camera, CircleCheck, ImageUp, LoaderCircle, Lock, Search, X } from "luc
 import { MAX_CATALOG_SEARCH_LENGTH, loadCatalogPage, type CatalogArticle } from "./articleCatalog";
 import { formatEuro } from "./format";
 import { LoginPanel } from "./LoginPanel";
+import { useLanguage } from "./locales/LanguageProvider";
+import { numberMessage } from "./locales/messages";
 import { recognizeReceipt, type OcrProgress } from "./receiptOcr";
 import {
   MAX_RECEIPT_PHOTO_BYTES,
   NETTO_CHAIN,
   NETTO_MEMBERS,
-  NETTO_QUESTION,
-  NETTO_QUESTION_HINT,
   RECEIPT_CHAINS,
-  RECEIPT_SUCCESS_MESSAGE,
   candidateLabel,
   draftItems,
   initialReceiptChoice,
@@ -66,18 +65,11 @@ function formatQuantity(item: ReceiptDraftItem["item"]) {
   return item.quantity > 1 ? `${item.quantity} × ${formatEuro(item.unit_price)}` : formatEuro(item.unit_price);
 }
 
-const SKIP_REASONS: Record<string, string> = {
-  total: "Summe",
-  after_total: "nach der Summe",
-  deposit: "Pfand",
-  meta: "Zahlung, Kasse",
-  date: "Datum",
-  address: "Adresse",
-  header: "Kopf",
-  text: "ohne Preis",
-  discount: "Rabatt",
-  storno: "Storno"
-};
+const SKIP_REASONS = ["total", "after_total", "deposit", "meta", "date", "address", "header", "text", "discount", "storno"] as const;
+
+function isSkipReason(reason: string): reason is typeof SKIP_REASONS[number] {
+  return SKIP_REASONS.some((known) => known === reason);
+}
 
 type Step =
   | { name: "photo" }
@@ -89,6 +81,7 @@ type Step =
 // Ganzen Kassenbon scannen (docs/KASSENBON.md): Foto → Texterkennung im Browser → Vorschau vom Server →
 // Positionen prüfen → Foto hochladen und Bon senden. Preise erscheinen erst nach der Prüfung.
 export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; onClose: () => void }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const alive = useRef(true);
   const ownAuth = useAuth(auth ? null : fallbackAuthService);
@@ -112,6 +105,7 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   const range = purchaseDateRange();
 
   useEffect(() => {
+    alive.current = true;
     const dialog = ref.current;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (dialog && !dialog.open) dialog.showModal();
@@ -133,14 +127,14 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   const pick = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    if (!file.type.startsWith("image/")) return setError("Bitte wähle ein Foto vom Kassenbon.");
+    if (!file.type.startsWith("image/")) return setError(t("receipt.photo.requiredType"));
     const prepared = await prepareReceiptPhoto(file);
-    if (!prepared) return setError("Das Foto konnte nicht gelesen werden. Bitte wähle ein JPG, PNG oder WebP.");
+    if (!prepared) return setError(t("receipt.photo.formats"));
     setOriginal(file);
     setPhoto(prepared);
     setPhotoPath(undefined);
     setPreview(null);
-    setStep({ name: "reading", progress: { label: "Texterkennung wird geladen …", progress: 0 } });
+    setStep({ name: "reading", progress: { phase: "loading", progress: 0 } });
     try {
       const recognized = await recognizeReceipt(file, (progress) => {
         if (alive.current) setStep({ name: "reading", progress });
@@ -150,7 +144,7 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
       setStep({ name: "lines", lines: recognized });
     } catch {
       if (!alive.current) return;
-      setError("Die Texterkennung konnte nicht geladen werden. Prüfe dein Internet und versuche es erneut.");
+      setError(t("receipt.ocr.failed"));
       setStep({ name: "photo" });
     }
   };
@@ -161,9 +155,9 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     const client = await loadSupabaseClientNow();
     if (!client) {
       setBusy(false);
-      return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
+      return setError(t("receipt.unavailable"));
     }
-    const result = await previewReceipt(client, lines, retailer);
+    const result = await previewReceipt(client, lines, retailer, t);
     if (!alive.current) return;
     setBusy(false);
     if (!result.ok) return setError(result.message);
@@ -212,7 +206,7 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
   // Web hat keine Filialwahl; bei Netto gilt daher die Firma aus Bon oder Netto-Frage.
   const retailerId = receiptRetailerId(choice, nettoMember);
   const draft = { retailerId, storeId: null, purchasedOn, items };
-  const problem = receiptDraftProblem(draft);
+  const problem = receiptDraftProblem(draft, undefined, t);
 
   const send = async () => {
     if (busy) return;
@@ -222,9 +216,9 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     const client = await loadSupabaseClientNow();
     if (!client) {
       setBusy(false);
-      return setError("Bons senden ist in dieser Version der Website nicht verfügbar.");
+      return setError(t("receipt.unavailable"));
     }
-    const result = await submitReceipt(client, draft, { photo, photoPath });
+    const result = await submitReceipt(client, draft, { photo, photoPath, t });
     if (!alive.current) return;
     setBusy(false);
     if (result.ok) return setStep({ name: "done" });
@@ -251,17 +245,17 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     content = (
       <div className="feedback-done" role="status">
         <CircleCheck size={40} aria-hidden="true" />
-        <strong className="display-title">{RECEIPT_SUCCESS_MESSAGE}</strong>
-        <p className="note center">Das Foto wird nach der Prüfung gelöscht.</p>
-        <button className="button button-primary button-block" type="button" onClick={close}>Fertig</button>
+        <strong className="display-title">{t("receipt.success")}</strong>
+        <p className="note center">{t("receipt.photo.deleted")}</p>
+        <button className="button button-primary button-block" type="button" onClick={close}>{t("common.done")}</button>
       </div>
     );
   } else if (account.state.phase === "loading") {
-    content = <p className="note">Anmeldung wird geprüft …</p>;
+    content = <p className="note">{t("alert.account.loading")}</p>;
   } else if (account.state.phase !== "signed-in") {
     content = (
       <div className="feedback-login">
-        <p className="feedback-hint">Zum Senden eines Bons brauchst du ein kostenloses Konto. Melde dich kurz an, danach geht es hier weiter.</p>
+        <p className="feedback-hint">{t("receipt.account.required")}</p>
         <LoginPanel auth={account} />
       </div>
     );
@@ -269,61 +263,60 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     content = (
       <div className="receipt-step">
         <p className="feedback-hint">
-          Fotografiere den ganzen Bon von oben, gerade und gut beleuchtet. Korblo liest die Positionen und schlägt passende
-          Artikel vor – du prüfst alles, bevor etwas gesendet wird.
+          {t("receipt.photo.instructions")}
         </p>
         <div className="receipt-pick">
           <label className="button button-primary">
-            <Camera size={18} aria-hidden="true" /> Foto aufnehmen
+            <Camera size={18} aria-hidden="true" /> {t("receipt.photo.take")}
             <input className="sr-only" type="file" accept="image/*" capture="environment" onChange={(event) => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
           </label>
           <label className="button button-outline">
-            <ImageUp size={18} aria-hidden="true" /> Foto auswählen
+            <ImageUp size={18} aria-hidden="true" /> {t("receipt.photo.choose")}
             <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(event) => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
           </label>
         </div>
-        <p className="note">Die Texterkennung läuft in deinem Browser. Beim ersten Mal lädt sie einmalig einige Megabyte.</p>
+        <p className="note">{t("receipt.ocr.privacy")}</p>
       </div>
     );
   } else if (step.name === "reading") {
     content = (
       <div className="receipt-step" role="status" aria-live="polite">
-        {photoUrl ? <img className="receipt-thumb" src={photoUrl} alt="Dein Kassenbon" /> : null}
-        <p className="receipt-progress"><LoaderCircle className="spin" size={18} aria-hidden="true" /> {step.progress.label}</p>
-        <progress className="receipt-bar" max={1} value={step.progress.progress} />
+        {photoUrl ? <img className="receipt-thumb" src={photoUrl} alt={t("receipt.photo.alt")} /> : null}
+        <p className="receipt-progress"><LoaderCircle className="spin" size={18} aria-hidden="true" /> {t(step.progress.phase === "loading" ? "receipt.ocr.loading" : "receipt.ocr.reading")}</p>
+        <progress className="receipt-bar" max={1} value={step.progress.progress} aria-label={t(step.progress.phase === "loading" ? "receipt.ocr.loading" : "receipt.ocr.reading")} />
       </div>
     );
   } else if (step.name === "lines") {
     const count = step.lines.filter((line) => line.trim()).length;
     content = (
       <div className="receipt-step">
-        {photoUrl ? <img className="receipt-thumb" src={photoUrl} alt="Dein Kassenbon" /> : null}
+        {photoUrl ? <img className="receipt-thumb" src={photoUrl} alt={t("receipt.photo.alt")} /> : null}
         {count ? (
           <>
-            <strong>{count === 1 ? "1 Zeile erkannt" : `${count} Zeilen erkannt`}</strong>
+            <strong>{numberMessage(t, "receipt.ocr.lines.one", "receipt.ocr.lines.other", count)}</strong>
             <details className="receipt-details">
-              <summary>Erkannten Text ansehen</summary>
+              <summary>{t("receipt.ocr.lines.view")}</summary>
               <pre>{step.lines.join("\n")}</pre>
             </details>
             <button className="button button-primary button-block" type="button" disabled={busy} onClick={() => void loadPreview(null)}>
-              {busy ? "Wird geprüft …" : "Bon prüfen"}
+              {t(busy ? "receipt.preview.loading" : "receipt.preview.open")}
             </button>
-            <p className="note center">Erst jetzt wird der erkannte Text an Korblo gesendet.</p>
+            <p className="note center">{t("receipt.preview.privacy")}</p>
           </>
         ) : (
-          <p className="form-error">Auf dem Foto wurde kein lesbarer Bontext gefunden. Bitte versuche ein schärferes Foto.</p>
+          <p className="form-error">{t("receipt.preview.noText")}</p>
         )}
-        <button className="link-button" type="button" onClick={restart}>Anderes Foto</button>
+        <button className="link-button" type="button" onClick={restart}>{t("receipt.photo.other")}</button>
       </div>
     );
   } else {
-    const hint = preview ? unknownChainHint(preview) : null;
-    const dateProblem = purchaseDateProblem(purchasedOn);
+    const hint = preview ? unknownChainHint(preview, t) : null;
+    const dateProblem = purchaseDateProblem(purchasedOn, undefined, t);
     const skipped = preview?.skipped ?? [];
     content = (
       <div className="receipt-step">
         <fieldset className="receipt-chains">
-          <legend className="field-label">In welchem Markt?</legend>
+          <legend className="field-label">{t("receipt.store")}</legend>
           {hint ? <p className="feedback-hint">{hint}</p> : null}
           <div className="receipt-chain-grid">
             {RECEIPT_CHAINS.filter((chain) => chain.chainId).map((chain) => (
@@ -341,14 +334,14 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
             ))}
           </div>
           <label className="field">
-            <span className="note">Andere Kette</span>
+            <span className="note">{t("receipt.store.other")}</span>
             <select
               className="text-input"
               value={receiptChain(choice)?.chainId ? "" : choice ?? ""}
               disabled={busy}
               onChange={(event) => event.target.value && chooseChain(event.target.value)}
             >
-              <option value="">Bitte wählen …</option>
+              <option value="">{t("receipt.store.choose")}</option>
               {RECEIPT_CHAINS.filter((chain) => !chain.chainId).map((chain) => (
                 <option key={chain.retailerId} value={chain.retailerId}>{chain.name}</option>
               ))}
@@ -358,8 +351,8 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
 
         {choice === NETTO_CHAIN ? (
           <fieldset className="receipt-chains">
-            <legend className="field-label">{NETTO_QUESTION}</legend>
-            <p className="note">{NETTO_QUESTION_HINT}</p>
+            <legend className="field-label">{t("receipt.store.netto")}</legend>
+            <p className="note">{t("receipt.store.netto.hint")}</p>
             <div className="receipt-options">
               {NETTO_MEMBERS.map((member) => (
                 <button
@@ -378,14 +371,14 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
         ) : null}
 
         <label className="field">
-          <span className="field-label">Kaufdatum</span>
+          <span className="field-label">{t("receipt.date")}</span>
           <input className="text-input" type="date" min={range.min} max={range.max} value={purchasedOn} onChange={(event) => { setPurchasedOn(event.target.value); setError(null); }} />
           {purchasedOn && dateProblem ? <span className="form-error">{dateProblem}</span> : null}
         </label>
 
         <div className="receipt-items">
-          <span className="field-label">Positionen ({items.filter((entry) => !entry.dropped).length})</span>
-          {items.length ? null : <p className="note">Auf dem Bon wurden keine Positionen erkannt. Versuche ein schärferes Foto.</p>}
+          <span className="field-label">{t("receipt.items", { count: items.filter((entry) => !entry.dropped).length })}</span>
+          {items.length ? null : <p className="note">{t("receipt.items.empty")}</p>}
           {items.map((entry, index) => (
             <ReceiptItemRow
               key={`${entry.item.position}-${entry.item.line_text}`}
@@ -399,10 +392,10 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
 
         {skipped.length ? (
           <details className="receipt-details">
-            <summary>Nicht übernommen ({skipped.length})</summary>
+            <summary>{t("receipt.items.skipped", { count: skipped.length })}</summary>
             <ul>
               {skipped.map((line, index) => (
-                <li key={index}>{line.line_text}{SKIP_REASONS[line.reason] ? <span className="muted"> · {SKIP_REASONS[line.reason]}</span> : null}</li>
+                <li key={index}>{line.line_text}{isSkipReason(line.reason) ? <span className="muted"> · {t(`receipt.skip.${line.reason}`)}</span> : null}</li>
               ))}
             </ul>
           </details>
@@ -411,16 +404,15 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
         <div className="receipt-info">
           <Lock size={16} aria-hidden="true" />
           <p>
-            Preise werden geprüft, bevor sie erscheinen. Das Foto dient nur als Beleg und wird nach der Prüfung gelöscht.
-            Die Preise gehen nur in die Korblo-Datenbank.
+            {t("receipt.review.privacy")}
           </p>
         </div>
 
         {error ? <p className="form-error" role="alert">{error}</p> : problem ? <p className="note">{problem}</p> : null}
         <button className="button button-primary button-block" type="button" disabled={busy || Boolean(problem)} onClick={() => void send()}>
-          {busy ? "Wird gesendet …" : "Bon senden"}
+          {t(busy ? "receipt.sending" : "receipt.send")}
         </button>
-        <button className="link-button" type="button" disabled={busy} onClick={restart}>Anderes Foto</button>
+        <button className="link-button" type="button" disabled={busy} onClick={restart}>{t("receipt.photo.other")}</button>
       </div>
     );
   }
@@ -437,11 +429,11 @@ export function ReceiptScanDialog({ auth, onClose }: { auth?: AuthController; on
     >
       <div className="sheet-body">
         <div className="sheet-top">
-          <button className="round-button" type="button" onClick={close} aria-label="Schließen">
+          <button className="round-button" type="button" onClick={close} aria-label={t("common.close")}>
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <h2 id="receipt-title" className="display-title feedback-title">Kassenbon scannen</h2>
+        <h2 id="receipt-title" className="display-title feedback-title">{t("detail.scan")}</h2>
         {error && step.name !== "review" ? <p className="form-error" role="alert">{error}</p> : null}
         {content}
       </div>
@@ -456,6 +448,7 @@ function ReceiptItemRow({ entry, editing, onEdit, onChange }: {
   onEdit: () => void;
   onChange: (patch: Partial<ReceiptDraftItem>) => void;
 }) {
+  const { t } = useLanguage();
   const { item, article, dropped } = entry;
   return (
     <div className={`receipt-item${dropped ? " dropped" : ""}`}>
@@ -463,10 +456,10 @@ function ReceiptItemRow({ entry, editing, onEdit, onChange }: {
         <div className="receipt-item-copy">
           <strong>{item.name}</strong>
           <span className="muted">{formatQuantity(item)}</span>
-          {item.discount ? <span className="muted">Rabatt auf dem Bon: −{formatEuro(item.discount)} (zählt nicht als Normalpreis)</span> : null}
+          {item.discount ? <span className="muted">{t("receipt.item.discount", { price: formatEuro(item.discount) })}</span> : null}
         </div>
         <button className="link-button" type="button" onClick={() => onChange({ dropped: !dropped })}>
-          {dropped ? "Wieder aufnehmen" : "Weglassen"}
+          {t(dropped ? "receipt.item.restore" : "receipt.item.skip")}
         </button>
       </div>
       {dropped ? null : (
@@ -474,10 +467,10 @@ function ReceiptItemRow({ entry, editing, onEdit, onChange }: {
           {article ? (
             <span className="receipt-article">{article.label}</span>
           ) : (
-            <span className="tag tag-warn">Ohne Artikel – wird nicht übernommen</span>
+            <span className="tag tag-warn">{t("receipt.item.unmatched")}</span>
           )}
           <button className="link-button" type="button" aria-expanded={editing} onClick={onEdit}>
-            {editing ? "Fertig" : article ? "Ändern" : "Artikel wählen"}
+            {t(editing ? "common.done" : article ? "common.change" : "receipt.item.choose")}
           </button>
         </div>
       )}
@@ -496,6 +489,7 @@ function ReceiptItemRow({ entry, editing, onEdit, onChange }: {
 
 // Andere Vorschläge oder normale Katalogsuche (nur geprüfte Katalogartikel).
 function ArticleChooser({ entry, onChoose }: { entry: ReceiptDraftItem; onChoose: (choice: ReceiptDraftItem["article"]) => void }) {
+  const { t } = useLanguage();
   const [term, setTerm] = useState("");
   const [results, setResults] = useState<CatalogArticle[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
@@ -536,32 +530,33 @@ function ArticleChooser({ entry, onChoose }: { entry: ReceiptDraftItem; onChoose
   return (
     <div className="receipt-chooser">
       {entry.item.candidates.length ? (
-        <ul className="receipt-options" aria-label="Vorschläge">
+        <ul className="receipt-options" aria-label={t("receipt.item.suggestions")}>
           {entry.item.candidates.map((candidate) => option(candidate.article_id, candidateLabel(candidate)))}
         </ul>
       ) : (
-        <p className="note">Kein Vorschlag gefunden. Suche den Artikel im Katalog.</p>
+        <p className="note">{t("receipt.item.noSuggestions")}</p>
       )}
       <label className="receipt-search">
         <Search size={16} aria-hidden="true" />
         <input
           className="text-input"
           type="search"
-          placeholder="Im Katalog suchen, z. B. Butter"
+          placeholder={t("receipt.item.search")}
+          aria-label={t("search.catalog.search")}
           maxLength={MAX_CATALOG_SEARCH_LENGTH}
           value={term}
           onChange={(event) => setTerm(event.target.value)}
         />
       </label>
-      {state === "loading" ? <p className="note">Suche läuft …</p> : null}
-      {state === "error" ? <p className="note">Der Katalog ist gerade nicht erreichbar.</p> : null}
+      {state === "loading" ? <p className="note">{t("receipt.item.searching")}</p> : null}
+      {state === "error" ? <p className="note">{t("receipt.item.search.failed")}</p> : null}
       {results.length ? (
-        <ul className="receipt-options" aria-label="Suchergebnisse">
+        <ul className="receipt-options" aria-label={t("receipt.item.results")}>
           {results.map((article) => option(article.article_id, candidateLabel(article)))}
         </ul>
       ) : null}
       {entry.article ? (
-        <button className="link-button" type="button" onClick={() => onChoose(null)}>Ohne Artikel</button>
+        <button className="link-button" type="button" onClick={() => onChoose(null)}>{t("receipt.item.none")}</button>
       ) : null}
     </div>
   );

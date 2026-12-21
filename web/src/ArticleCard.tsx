@@ -95,7 +95,7 @@ function UnpricedInfo({ article, title, basics, lowestOffers, onOpenBasic }: {
           context={{ productRef: article.article_id, productName: title, articleId: article.article_id, gtin: article.gtin ?? undefined }}
           initialKind="price"
           title={t("profile.report")}
-          intro="Du hast den Preis im Markt gesehen? Trag ihn ein und schreib in die Nachricht, in welchem Markt und wann. Ein Foto vom Preisschild hilft beim Prüfen."
+          intro={t("feedback.unpriced")}
           onClose={() => setReporting(false)}
         />
       ) : null}

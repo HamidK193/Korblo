@@ -1,6 +1,8 @@
 // „Korrektur melden / Vorschlag senden“ (API-Vertrag: docs/KORREKTUREN.md).
 // Rein bis auf sendFeedback, das den Supabase-Client als Abhängigkeit bekommt (testbar ohne Netz).
 
+import { translator, type MessageKey, type Translate } from "./locales/messages";
+
 export type FeedbackKind = "price" | "offer_ended" | "offer_end_date" | "name" | "package" | "image" | "category" | "other";
 // Zusatzfeld je Art: richtiger Preis, Enddatum, Text-Vorschlag oder keins.
 export type FeedbackField = "price" | "date" | "text" | null;
@@ -135,30 +137,38 @@ export function feedbackBody(context: FeedbackContext, draft: FeedbackDraft, pho
   return body;
 }
 
-const FIELD_LABELS: Record<string, string> = {
-  suggested_price: "Richtiger Preis",
-  suggested_date: "Angebot gilt bis",
-  suggested_text: "Vorschlag",
-  message: "Nachricht",
-  photo_path: "Foto",
-  kind: "Art der Meldung"
+const FIELD_LABELS: Record<string, MessageKey> = {
+  suggested_price: "feedback.field.suggestedPrice",
+  suggested_date: "feedback.field.offer_end_date",
+  suggested_text: "feedback.field.suggestedText",
+  message: "feedback.message",
+  photo_path: "feedback.field.photo",
+  kind: "feedback.field.kind"
 };
 
 export const LOGIN_REQUIRED_MESSAGE = "Bitte melde dich an, um eine Meldung zu senden.";
 
 // Fehler der Datenbank (Meldungstext) bzw. von Storage in freundliche Sätze übersetzen.
-export function feedbackErrorMessage(error: { message?: string; code?: string; status?: number } | null | undefined): string {
+type FeedbackError = { message?: string; code?: string; status?: number } | null | undefined;
+
+function feedbackLoginRequired(error: FeedbackError) {
+  return error?.message === "login_required" || error?.status === 401 || error?.code === "PGRST301";
+}
+
+export function feedbackErrorMessage(error: FeedbackError, t: Translate = translator("de")): string {
   const text = error?.message ?? "";
-  if (text === "login_required" || error?.status === 401 || error?.code === "PGRST301") return LOGIN_REQUIRED_MESSAGE;
-  if (text === "duplicate") return "Diese Meldung hast du in der letzten Stunde schon gesendet. Danke!";
-  if (text === "rate_limited") return "Du hast gerade viele Meldungen gesendet. Bitte versuche es später noch einmal.";
-  if (text === "photo_missing") return "Das Foto ist nicht angekommen. Bitte versuche es noch einmal.";
-  if (text === "invalid_field:message") return "Bitte schreib kurz, was nicht stimmt, oder füge ein Foto hinzu.";
+  if (feedbackLoginRequired(error)) return t("feedback.error.signin");
+  if (text === "duplicate") return t("feedback.error.duplicate");
+  if (text === "rate_limited") return t("feedback.error.rate");
+  if (text === "photo_missing") return t("feedback.error.photo.missing");
+  if (text === "invalid_field:message") return t("feedback.error.empty");
   if (text.startsWith("invalid_field:")) {
-    const label = FIELD_LABELS[text.slice("invalid_field:".length)];
-    return label ? `Bitte prüfe das Feld „${label}“.` : "Die Meldung passt nicht zu diesem Produkt. Bitte lade die Seite neu.";
+    const field = text.slice("invalid_field:".length);
+    return Object.hasOwn(FIELD_LABELS, field)
+      ? t("feedback.error.field", { label: t(FIELD_LABELS[field]) })
+      : t("feedback.error.product");
   }
-  return "Die Meldung konnte gerade nicht gesendet werden. Bitte versuche es später noch einmal.";
+  return t("feedback.error.send");
 }
 
 // Pfad im privaten Bucket: <auth.uid()>/<uuid>.<jpg|png|webp>
@@ -182,15 +192,16 @@ export async function sendFeedback(
   client: FeedbackClient,
   context: FeedbackContext,
   draft: FeedbackDraft,
-  options: { photo?: Blob | null; photoPath?: string; uuid?: () => string; today?: Date } = {}
+  options: { photo?: Blob | null; photoPath?: string; uuid?: () => string; today?: Date; t?: Translate } = {}
 ): Promise<FeedbackResult> {
+  const t = options.t ?? translator("de");
   const photo = options.photo ?? null;
   const problem = validateFeedback(draft, context, photo, options.today);
   if (problem) return { ok: false, message: problem.message };
   try {
     const { data } = await client.auth.getSession();
     const user = data.session?.user;
-    if (!user || user.is_anonymous) return { ok: false, message: LOGIN_REQUIRED_MESSAGE, loginRequired: true };
+    if (!user || user.is_anonymous) return { ok: false, message: t("feedback.error.signin"), loginRequired: true };
 
     let photoPath = options.photoPath;
     if (photo && !photoPath) {
@@ -198,22 +209,22 @@ export async function sendFeedback(
       const { error } = await client.storage.from(FEEDBACK_BUCKET).upload(path, photo, { contentType: photo.type, upsert: false });
       if (error) {
         const status = Number((error as { statusCode?: string | number }).statusCode);
-        if (status === 401 || status === 403) return { ok: false, message: LOGIN_REQUIRED_MESSAGE, loginRequired: true };
-        return { ok: false, message: "Das Foto konnte nicht hochgeladen werden. Bitte versuche es noch einmal oder sende ohne Foto." };
+        if (status === 401 || status === 403) return { ok: false, message: t("feedback.error.signin"), loginRequired: true };
+        return { ok: false, message: t("feedback.error.photo.upload") };
       }
       photoPath = path;
     }
 
     const { data: rows, error } = await client.rpc("send_product_feedback", feedbackBody(context, draft, photoPath));
     if (error) {
-      const message = feedbackErrorMessage(error);
+      const message = feedbackErrorMessage(error, t);
       // Nach „photo_missing“ muss das Foto neu hoch, sonst das schon hochgeladene wiederverwenden.
       const keep = error.message === "photo_missing" ? undefined : photoPath;
-      return { ok: false, message, loginRequired: message === LOGIN_REQUIRED_MESSAGE || undefined, photoPath: keep };
+      return { ok: false, message, loginRequired: feedbackLoginRequired(error) || undefined, photoPath: keep };
     }
     const id = Array.isArray(rows) ? (rows[0] as { id?: string } | undefined)?.id : undefined;
     return { ok: true, id };
   } catch {
-    return { ok: false, message: feedbackErrorMessage(null) };
+    return { ok: false, message: feedbackErrorMessage(null, t) };
   }
 }

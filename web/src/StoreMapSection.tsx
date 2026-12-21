@@ -3,6 +3,8 @@ import { ChevronDown } from "lucide-react";
 import { formatDistance, mapStores, mapSummary, nearestStores } from "./storeMap";
 import type { GeoPoint, StoreInfo } from "./stores";
 import type { MapStore } from "./storeMap";
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage } from "./locales/messages";
 
 // Leaflet und die Kacheln laden erst, wenn die Karte zu sehen ist (Standort-Panel oder Profil → Standort).
 const StoreMap = lazy(() => import("./StoreMap"));
@@ -16,9 +18,10 @@ export type StoreMapData = {
 
 // Karte unter der Umkreis-Auswahl: Umkreis als Kreis und je Filiale das Markt-Logo.
 export function StoreMapSection({ center, stores, radiusKm, loading = false }: StoreMapData) {
+  const { t } = useLanguage();
   const shown = useMemo(() => mapStores(stores, radiusKm), [stores, radiusKm]);
   if (!center) return null;
-  const summary = mapSummary(shown, radiusKm);
+  const summary = mapSummary(shown, radiusKm, t);
   return (
     <div className="store-map">
       <Suspense fallback={<div className="store-map-canvas store-map-loading" aria-hidden="true" />}>
@@ -38,12 +41,13 @@ export function StoreMapSection({ center, stores, radiusKm, loading = false }: S
 }
 
 function NearestStores({ stores }: { stores: MapStore[] }) {
+  const { t } = useLanguage();
   return (
-    <ul className="nearest-stores" aria-label="Filialen nach Entfernung" tabIndex={0}>
+    <ul className="nearest-stores" aria-label={t("store.map.nearest")} tabIndex={0}>
       {nearestStores(stores).map((store) => (
         <li key={store.id}>
           <strong>{store.chain}<span className="sr-only">,</span></strong>
-          <span>{store.address}<span className="sr-only">,</span></span>
+          <span>{localizeMessage(t, store.address)}<span className="sr-only">,</span></span>
           <span className="nearest-stores-distance">{formatDistance(store.distanceKm)}</span>
         </li>
       ))}
