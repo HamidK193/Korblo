@@ -360,6 +360,23 @@ def waits_for_earlier_build(text: str) -> bool:
     return "ANOTHER_BUILD_IN_REVIEW" in text
 
 
+def report_upload_state(api: Client, app_id: str, number: str, version: str) -> None:
+    status, payload = api.call("GET", f"/apps/{app_id}/buildUploads", {
+        "filter[cfBundleVersion]": number, "filter[cfBundleShortVersionString]": version,
+        "filter[platform]": "IOS", "fields[buildUploads]": "state", "limit": 20,
+    })
+    if not ok(status):
+        say(f"Upload {version} ({number}): Status nicht lesbar (HTTP {status})")
+        return
+    details = [(row.get("attributes", {}).get("state") or {}) for row in payload.get("data", [])]
+    states = sorted({detail.get("state") or "unbekannt" for detail in details})
+    codes = sorted({code for detail in details for error in (detail.get("errors") or [])
+                    if (code := error.get("code")) and re.fullmatch(r"[A-Z0-9_.-]+", code)})
+    say(f"Upload {version} ({number}): {', '.join(states) or 'kein Datensatz sichtbar'}")
+    if codes:
+        say(f"App Store Connect meldet Upload-Fehlercodes: {', '.join(codes)}")
+
+
 def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version: str = "") -> dict | None:
     deadline = time.time() + wait_minutes * 60
     while True:
@@ -369,6 +386,8 @@ def find_build(api: Client, app_id: str, number: str, wait_minutes: int, version
             params["filter[version]"] = number
         if version:
             params["filter[preReleaseVersion.version]"] = version
+        if api.dry_run and number and version:
+            params["filter[processingState]"] = "PROCESSING,FAILED,INVALID,VALID"
         status, payload = api.call("GET", "/builds", params)
         if not ok(status):
             say(f"Build: nicht lesbar ({problem(status, payload)})")
@@ -517,6 +536,9 @@ def main() -> int:
                          existing_only=pending_only)
 
     number = env.get("PF_EXTERNAL_BUILD", "").strip()
+    version = env.get("PF_EXTERNAL_VERSION", "").strip()
+    if dry_run and number and version:
+        report_upload_state(api, app_id, number, version)
     wait_text = env.get("PF_EXTERNAL_WAIT_MINUTES", "").strip()
     wait_minutes = min(int(wait_text), 60) if wait_text.isdigit() else 0
     # Nachreichen (geplanter Lauf): der neueste verarbeitete Build, auch wenn er nie in der Gruppe ankam (Build
@@ -527,7 +549,7 @@ def main() -> int:
         say("Nachreichen: neuester verarbeiteter Build, auch wenn er noch nicht in der Gruppe liegt.")
     build = None
     if not pending_only or group:
-        build = find_build(api, app_id, number, wait_minutes, env.get("PF_EXTERNAL_VERSION", "").strip())
+        build = find_build(api, app_id, number, wait_minutes, version)
     review = "NICHTS_OFFEN" if pending_only else "KEIN_BUILD"
     if pending_only and not build:
         say("Nachreichen: kein verarbeiteter Build, nichts zu tun.")
