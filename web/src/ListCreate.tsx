@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { LIST_EMOJIS, LIST_NAME_MAX, LIST_NAME_SUGGESTIONS, familyErrorText, groupListsFull, groupsOf, type Household, type SharedList } from "./cloudLists";
@@ -15,7 +16,7 @@ export function canCreateList(basket: CloudBasket) {
   return Boolean(account.personalId) || groupsOf(account.overview, account.personalId).length > 0;
 }
 
-export function NewListButton({ basket, className = "button button-soft", label = "Neuer Korb", group, personalOnly, onCreated }: {
+export function NewListButton({ basket, className = "button button-soft", label, group, personalOnly, onCreated }: {
   basket: CloudBasket;
   className?: string;
   label?: string;
@@ -23,19 +24,21 @@ export function NewListButton({ basket, className = "button button-soft", label 
   personalOnly?: boolean;
   onCreated?: (list: SharedList) => void;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   if (!canCreateList(basket)) return null;
+  const buttonLabel = label ?? t("basket.new");
   const personalId = basket.account?.personalId;
   if (personalOnly && !personalId) return null;
   const householdId = group?.id ?? (personalOnly ? personalId ?? undefined : undefined);
   const full = group ? groupListsFull(basket.limits?.[group.id]) : false;
   return (
     <>
-      <button className={className} type="button" aria-label={group ? `${label} in ${group.name}` : undefined} disabled={full} onClick={() => setOpen(true)}>
-        <Plus size={16} aria-hidden="true" /> {label}
+      <button className={className} type="button" aria-label={group ? t("basket.new.inGroup", { action: buttonLabel, group: group.name }) : undefined} disabled={full} onClick={() => setOpen(true)}>
+        <Plus size={16} aria-hidden="true" /> {buttonLabel}
       </button>
-      {full ? <p className="note">Kostenlos hat jede Gruppe 1 gemeinsamen Korb. <PlusLink /></p> : null}
-      {open ? <NewListDialog basket={basket} title={label} group={group} householdId={householdId} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
+      {full ? <p className="note">{t("groups.baskets.limit")} <PlusLink /></p> : null}
+      {open ? <NewListDialog basket={basket} title={buttonLabel} group={group} householdId={householdId} onCreated={onCreated} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
@@ -48,6 +51,7 @@ function NewListDialog({ basket, title, group, householdId, onCreated, onClose }
   onCreated?: (list: SharedList) => void;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const account = basket.account;
   const groups = account ? groupsOf(account.overview, account.personalId) : [];
   const [name, setName] = useState("");
@@ -68,7 +72,7 @@ function NewListDialog({ basket, title, group, householdId, onCreated, onClose }
     event.preventDefault();
     const clean = name.trim();
     if (!clean) {
-      setError("Gib dem Korb einen Namen.");
+      setError(t("basket.name.required"));
       return;
     }
     if (!target || submitting.current) return;
@@ -91,19 +95,19 @@ function NewListDialog({ basket, title, group, householdId, onCreated, onClose }
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="new-list-title" {...props}>
       <h2 id="new-list-title" className="display-title">{title}</h2>
       {group ? (
-        <p className="field"><span className="field-label">Gruppe</span><strong>{group.name}</strong></p>
+        <p className="field"><span className="field-label">{t("groups.group")}</span><strong>{group.name}</strong></p>
       ) : (
-        <p>Der Korb liegt in deinem Konto, hier und in der Korblo-App, und wird gleich geöffnet.</p>
+        <p>{t("basket.new.description")}</p>
       )}
       <form className="new-list-form" onSubmit={submit}>
         <div className="field">
-          <label className="field-label" htmlFor={nameId}>Name</label>
+          <label className="field-label" htmlFor={nameId}>{t("common.name")}</label>
           <input
             id={nameId}
             className="text-input"
             value={name}
             onChange={(event) => setName(event.target.value.slice(0, LIST_NAME_MAX))}
-            placeholder="z. B. Wocheneinkauf"
+            placeholder={t("basket.name.placeholder")}
             maxLength={LIST_NAME_MAX}
             autoComplete="off"
             autoFocus
@@ -117,29 +121,29 @@ function NewListDialog({ basket, title, group, householdId, onCreated, onClose }
           ) : null}
         </div>
         {!group ? <fieldset className="emoji-choices">
-          <legend className="field-label">Symbol</legend>
+          <legend className="field-label">{t("basket.symbol")}</legend>
           {LIST_EMOJIS.map((entry) => (
             <label key={entry} className={entry === emoji ? "emoji-choice selected" : "emoji-choice"}>
               <input type="radio" name="list-emoji" value={entry} checked={entry === emoji} onChange={() => setEmoji(entry)} />
               <span aria-hidden="true">{entry}</span>
-              <span className="sr-only">Symbol {entry}</span>
+              <span className="sr-only">{t("basket.symbol.option", { emoji: entry })}</span>
             </label>
           ))}
         </fieldset> : null}
         {!householdId && groups.length ? (
           <div className="field">
-            <label className="field-label" htmlFor={targetId}>Für wen?</label>
+            <label className="field-label" htmlFor={targetId}>{t("basket.forWhom")}</label>
             <select id={targetId} className="text-input" value={target} onChange={(event) => setTargetChoice(event.target.value)}>
-              {account?.personalId ? <option value={account.personalId}>Nur für mich</option> : null}
+              {account?.personalId ? <option value={account.personalId}>{t("basket.personal.only")}</option> : null}
               {groups.map((group) => <option key={group.id} value={group.id}>{group.emoji} {group.name} (gemeinsam)</option>)}
             </select>
           </div>
         ) : null}
         <ActionError text={error} />
         <div className="confirm-actions">
-          <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
+          <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>{t("common.cancel")}</button>
           <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>
-            {busy ? "Wird angelegt …" : group ? "Erstellen" : "Korb anlegen"}
+            {busy ? t("basket.new.loading") : group ? t("basket.create") : t("basket.create.one")}
           </button>
         </div>
       </form>
@@ -149,6 +153,7 @@ function NewListDialog({ basket, title, group, householdId, onCreated, onClose }
 
 // Liste umbenennen, Symbol ändern oder löschen. Gruppenlisten ändern sich für alle Mitglieder.
 export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket; list: SharedList; onClose: () => void }) {
+  const { t } = useLanguage();
   const account = basket.account;
   const group = account?.overview.households.find((household) => household.id === list.householdId && household.id !== account.personalId);
   const personalCount = account ? account.overview.lists.filter((entry) => entry.householdId === account.personalId).length : 0;
@@ -177,7 +182,7 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
   function save(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) {
-      setError("Gib dem Korb einen Namen.");
+      setError(t("basket.name.required"));
       return;
     }
     if (name.trim() === list.name && emoji === list.emoji) {
@@ -190,18 +195,18 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
   if (confirmDelete) {
     return (
       <dialog ref={ref} className="confirm-dialog" aria-labelledby="delete-list-title" aria-describedby="delete-list-text" {...props}>
-        <h2 id="delete-list-title" className="display-title">„{list.name}“ löschen?</h2>
+        <h2 id="delete-list-title" className="display-title">{t("basket.delete.confirm", { basket: list.name })}</h2>
         <p id="delete-list-text">
           {group
-            ? `Der Korb und seine Artikel werden für alle in „${group.name}“ gelöscht, auf der Website und in der App.`
-            : "Der Korb und seine Artikel werden aus deinem Konto gelöscht, auf der Website und in der App."}
-          {" "}Das lässt sich nicht rückgängig machen.
+            ? t("basket.delete.confirm.group", { group: group.name })
+            : t("basket.delete.confirm.local")}
+          {" "}{t("common.irreversible")}
         </p>
         <ActionError text={error} />
         <div className="confirm-actions">
-          <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => setConfirmDelete(false)}>Zurück</button>
+          <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => setConfirmDelete(false)}>{t("common.back")}</button>
           <button className="button button-primary" type="button" disabled={busy} onClick={() => void run(() => basket.deleteList(list.id))}>
-            {busy ? "Wird gelöscht …" : "Endgültig löschen"}
+            {busy ? t("basket.delete.loading") : t("basket.delete")}
           </button>
         </div>
       </dialog>
@@ -210,24 +215,24 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
 
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="edit-list-title" {...props}>
-      <h2 id="edit-list-title" className="display-title">Korb bearbeiten</h2>
-      {group ? <p>Gemeinsamer Korb in „{group.name}“: Änderungen sehen alle Mitglieder.</p> : <p>Änderungen gelten auch in der Korblo-App.</p>}
+      <h2 id="edit-list-title" className="display-title">{t("basket.edit")}</h2>
+      {group ? <p>{t("basket.edit.group", { group: group.name })}</p> : <p>{t("basket.edit.personal")}</p>}
       <form className="new-list-form" onSubmit={save}>
         <div className="field">
-          <label className="field-label" htmlFor={nameId}>Name</label>
+          <label className="field-label" htmlFor={nameId}>{t("common.name")}</label>
           <input id={nameId} className="text-input" value={name} onChange={(event) => setName(event.target.value.slice(0, LIST_NAME_MAX))} maxLength={LIST_NAME_MAX} autoComplete="off" />
         </div>
         <fieldset className="emoji-choices">
-          <legend className="field-label">Symbol</legend>
+          <legend className="field-label">{t("basket.symbol")}</legend>
           {emojis.map((entry) => (
             <label key={entry} className={entry === emoji ? "emoji-choice selected" : "emoji-choice"}>
               <input type="radio" name="edit-list-emoji" value={entry} checked={entry === emoji} onChange={() => setEmoji(entry)} />
               <span aria-hidden="true">{entry}</span>
-              <span className="sr-only">Symbol {entry}</span>
+              <span className="sr-only">{t("basket.symbol.option", { emoji: entry })}</span>
             </label>
           ))}
         </fieldset>
-        {lastPersonal ? <p className="note">Deinen letzten eigenen Korb kannst du nicht löschen, nur umbenennen.</p> : null}
+        {lastPersonal ? <p className="note">{t("basket.edit.last")}</p> : null}
         <ActionError text={error} />
         <div className="confirm-actions edit-list-actions">
           {lastPersonal ? null : (
@@ -235,8 +240,8 @@ export function EditListDialog({ basket, list, onClose }: { basket: CloudBasket;
               <Trash2 size={16} aria-hidden="true" /> Korb löschen …
             </button>
           )}
-          <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
-          <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird gespeichert …" : "Speichern"}</button>
+          <button className="button button-text" type="button" disabled={busy} onClick={() => ref.current?.close()}>{t("common.cancel")}</button>
+          <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? t("basket.save.loading") : t("common.save")}</button>
         </div>
       </form>
     </dialog>

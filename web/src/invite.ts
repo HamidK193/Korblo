@@ -1,3 +1,5 @@
+import { translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 import { INVITE_CODE_LENGTH, INVITE_VALID_DAYS, normalizeInviteCode } from "./cloudLists";
 
 // ?einladung= gehört zu Gruppen. ?code= bleibt der Rücksprung von Google/Apple.
@@ -11,9 +13,13 @@ export function inviteLink(code: string) {
   return url.toString();
 }
 
-export function inviteMessage(groupName: string, code: string) {
-  return `Komm in unsere Korblo-Gruppe „${groupName}“! Dann haben wir dieselben Körbe.\n`
-    + `${inviteLink(code)}\nOder in Korblo unter Gruppen & Einladungen den Code ${code} eingeben (${INVITE_VALID_DAYS} Tage gültig).`;
+export function inviteMessage(groupName: string, code: string, language: Language = "de") {
+  const t = translator(language);
+  return [
+    t("groups.invite.message", { group: groupName }),
+    inviteLink(code),
+    t("groups.invite.message.code", { code, days: INVITE_VALID_DAYS })
+  ].join("\n");
 }
 
 // Beim Laden der Seite: Code aus der Adresse merken und die Adresse aufräumen.

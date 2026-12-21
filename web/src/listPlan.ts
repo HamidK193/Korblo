@@ -1,3 +1,5 @@
+import { numberMessage, translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 import { chainForStoredId, chainRank, type ChainId } from "./chains";
 import { buildSingleStorePlans, type CartLine, type ComparisonRow, type PriceWithStore, type StoreScope } from "./comparison";
 import type { GroceryProduct } from "./data";
@@ -279,13 +281,14 @@ export function planForList(
 
 // Überschrift der Antwortkarte (X4): „Am günstigsten“ nur, wenn der Plan alle Artikel abdeckt; sonst
 // „Die meisten Artikel bei“. Gleich in mobile/src/lib/list-plan.ts und ListPlan.headline (iPhone).
-export function planHeadline(plan: ListPlan): string {
+export function planHeadline(plan: ListPlan, language: Language = "de"): string {
+  const t = translator(language);
   if (plan.strategy === "cheapest") {
-    return plan.storeIds.length > 1 ? `Auf ${plan.storeIds.length} Läden aufgeteilt` : "Günstigster Preis je Artikel";
+    return plan.storeIds.length > 1 ? t("basket.plan.split", { count: plan.storeIds.length }) : t("basket.plan.cheapest");
   }
-  if (plan.mode === "split") return plan.storeIds.length === 3 ? "Auf drei Märkte aufgeteilt" : "Auf zwei Märkte aufgeteilt";
-  if (plan.strategy === "store") return "Dein gewählter Markt";
-  return plan.complete ? "Am günstigsten" : "Die meisten Artikel bei";
+  if (plan.mode === "split") return plan.storeIds.length === 3 ? t("basket.plan.split.three") : t("basket.plan.split.two");
+  if (plan.strategy === "store") return t("basket.plan.selected");
+  return t(plan.complete ? "basket.plan.best" : "basket.plan.partial.here");
 }
 
 // Beschriftung der Summe bei Lücken: „Teilsumme (2 von 3 Artikeln)“; undefined, wenn alles einen Preis hat.
@@ -304,12 +307,13 @@ export function itemsByStore(plan: ListPlan): { storeId: StoreId; items: PlanIte
 
 // Wie vollständig der Plan ist, in einfachen Worten: „Alle 4 Artikel“ oder
 // „3 von 4 · für Bananen fehlt ein Preis“ (bei mehreren: „… für 2 Artikel fehlt ein Preis“).
-export function coverageText(plan: ListPlan, nameOf: (productId: string) => string): string {
+export function coverageText(plan: ListPlan, nameOf: (productId: string) => string, language: Language = "de"): string {
+  const t = translator(language);
   const count = plan.items.length;
-  if (plan.complete) return count === 1 ? "Für deinen Artikel" : `Alle ${count} Artikel`;
+  if (plan.complete) return count === 1 ? t("basket.plan.all.single") : t("basket.plan.all.other", { count });
   const missing = plan.missingProductIds;
-  const what = missing.length === 1 ? nameOf(missing[0]) : `${missing.length} Artikel`;
-  return `${plan.pricedCount} von ${count} · für ${what} fehlt ein Preis`;
+  const what = missing.length === 1 ? nameOf(missing[0]) : numberMessage(t, "basket.items.one", "basket.items.other", missing.length);
+  return t("basket.plan.coverage", { priced: plan.pricedCount, total: count, missing: what });
 }
 
 // Gespeicherte Marktwahl je Liste (Schlüssel: Listen-ID oder „browser“ für den Korb ohne Konto).

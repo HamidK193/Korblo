@@ -1,3 +1,5 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage, numberMessage, translator, type Translate } from "./locales/messages";
 import { useEffect, useState, type ReactElement } from "react";
 import { Check, ChevronRight, ShoppingBasket, Users } from "lucide-react";
 import { READ_ONLY_LIST_TEXT, groupsOf, isReadOnlyList, type Household, type ListCounts, type SharedList } from "./cloudLists";
@@ -6,7 +8,6 @@ import { EditListDialog, NewListButton } from "./ListCreate";
 import { ListRow } from "./ProfileLists";
 import { TogetherLine } from "./ShareBasket";
 import type { CloudBasket } from "./useCloudBasket";
-import { plural } from "./ui";
 
 // Profil → Meine Körbe: alle Körbe an einem Ort verwalten. Eigene Körbe und die Körbe jeder Gruppe,
 // je Korb öffnen, teilen (eigene), umbenennen oder löschen; neuen Korb anlegen.
@@ -29,10 +30,10 @@ export function useListCounts(basket: CloudBasket, lists: SharedList[]) {
   return counts;
 }
 
-export function countDetail(count: ListCounts[string] | undefined, fallback: string) {
+export function countDetail(count: ListCounts[string] | undefined, fallback: string, t: Translate = translator("de")) {
   if (!count) return fallback;
-  if (!count.open && !count.checked) return "Noch leer";
-  return [count.open ? plural(count.open, "Artikel offen", "Artikel offen") : "", count.checked ? `${count.checked} erledigt` : ""]
+  if (!count.open && !count.checked) return t("basket.empty.row");
+  return [count.open ? t("basket.open.count", { count: count.open }) : "", count.checked ? t("basket.checked.count", { count: count.checked }) : ""]
     .filter(Boolean)
     .join(" · ");
 }
@@ -44,6 +45,7 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
   onOpenList: (listId: string | null) => void;
   onOpenGroup: (groupId?: string) => void;
 }) {
+  const { t } = useLanguage();
   const { account } = basket;
   const [editing, setEditing] = useState<SharedList | null>(null);
   const [sharing, setSharing] = useState<SharedList | null>(null);
@@ -58,7 +60,7 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
       key={list.id}
       list={list}
       active={list.id === basket.activeList?.id}
-      detail={isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], fallback)}
+      detail={isReadOnlyList(list, basket.limits) ? localizeMessage(t, READ_ONLY_LIST_TEXT) : countDetail(counts[list.id], fallback, t)}
       onOpen={onOpenList}
       onShare={share ? setSharing : undefined}
       onEdit={setEditing}
@@ -68,21 +70,21 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
   return (
     <div className="lists-tab">
       <div className="surface-card" role="region" aria-labelledby="lists-personal-title">
-        <h2 id="lists-personal-title" className="kicker">Eigene Körbe</h2>
+        <h2 id="lists-personal-title" className="kicker">{t("basket.own")}</h2>
         {browserBasket ? (
           <button className="settings-row" type="button" onClick={() => onOpenList(null)} aria-current={basket.activeList ? undefined : "true"}>
             <span className="settings-icon list-emoji"><ShoppingBasket size={18} aria-hidden="true" /></span>
             <span className="settings-copy">
-              <strong>Korb in diesem Browser</strong>
-              <span>{basket.activeList ? "Auf diesem Gerät" : plural(Object.keys(basket.cart).length, "Artikel", "Artikel")}</span>
+              <strong>{t("basket.browser")}</strong>
+              <span>{basket.activeList ? t("basket.device") : numberMessage(t, "basket.items.one", "basket.items.other", Object.keys(basket.cart).length)}</span>
             </span>
             {basket.activeList ? <ChevronRight size={18} aria-hidden="true" /> : <Check className="active-basket-check" size={18} aria-hidden="true" />}
           </button>
         ) : null}
-        {personal.length ? <ul className="settings-list">{personal.map((list) => row(list, "Nur für dich", true))}</ul> : null}
-        {basket.note ? <p className="note">{basket.note}</p> : null}
-        {!account && !browserBasket ? <p className="note" role="status">Deine Körbe werden geladen …</p> : null}
-        {account && !personal.length && !browserBasket && !basket.note ? <p className="note">Du hast gerade keinen eigenen Korb.</p> : null}
+        {personal.length ? <ul className="settings-list">{personal.map((list) => row(list, t("basket.personal.row"), true))}</ul> : null}
+        {basket.note ? <p className="note">{localizeMessage(t, basket.note)}</p> : null}
+        {!account && !browserBasket ? <p className="note" role="status">{t("share.baskets.loading")}</p> : null}
+        {account && !personal.length && !browserBasket && !basket.note ? <p className="note">{t("basket.personal.empty")}</p> : null}
         <div className="managed-group-actions">
           <NewListButton basket={basket} personalOnly onCreated={(list) => onOpenList(list.id)} />
         </div>
@@ -90,7 +92,7 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
 
       {account && groups.length ? (
         <section className="managed-groups" aria-labelledby="managed-groups-title">
-          <h2 id="managed-groups-title" className="kicker">Gemeinsame Körbe</h2>
+          <h2 id="managed-groups-title" className="kicker">{t("basket.shared")}</h2>
           {groups.map((group) => (
             <GroupLists
               key={group.id}
@@ -111,7 +113,7 @@ export function ListsTab({ basket, displayName, inviteCount, onOpenList, onOpenG
         {inviteCount ? (
           <>
             <span className="tab-badge" aria-hidden="true">{inviteCount}</span>
-            <span className="sr-only">{plural(inviteCount, "neue Einladung", "neue Einladungen")}</span>
+            <span className="sr-only">{numberMessage(t, "groups.invites.new.one", "groups.invites.new.other", inviteCount)}</span>
           </>
         ) : null}
       </button>
@@ -131,18 +133,19 @@ function GroupLists({ basket, group, lists, names, row, onOpenList, onOpenGroup 
   onOpenList: (listId: string) => void;
   onOpenGroup: (groupId: string) => void;
 }) {
+  const { t } = useLanguage();
   const titleId = `lists-group-${group.id}`;
   return (
     <div className="surface-card" role="region" aria-labelledby={titleId}>
       <h3 id={titleId} className="managed-group-name">
-        <button className="settings-row" type="button" onClick={() => onOpenGroup(group.id)} aria-description="Mitglieder und Einladungen ansehen">
+        <button className="settings-row" type="button" onClick={() => onOpenGroup(group.id)} aria-description={t("groups.members.open")}>
           <span aria-hidden="true">{group.emoji || "🏠"}</span> {group.name} <ChevronRight size={18} aria-hidden="true" />
         </button>
       </h3>
       {lists.length ? (
-        <ul className="settings-list">{lists.map((list) => row(list, "Gemeinsamer Korb", false))}</ul>
+        <ul className="settings-list">{lists.map((list) => row(list, t("basket.group"), false))}</ul>
       ) : (
-        <p className="note">Noch kein Korb in dieser Gruppe.</p>
+        <p className="note">{t("groups.baskets.empty")}</p>
       )}
       <div className="managed-group-actions">
         <NewListButton basket={basket} group={group} onCreated={(list) => onOpenList(list.id)} />

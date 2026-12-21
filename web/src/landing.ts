@@ -1,7 +1,44 @@
 import "./landing.css";
+import { landingMessages } from "./locales/landing";
+import { LANGUAGES, isLanguage, readLanguageChoice, resolveLanguage, browserLanguages, saveLanguageChoice } from "./locales/preferences";
 
-// Erklärungsseite (/). Ohne JavaScript funktioniert alles (Formular geht per GET an /app/?plz=…);
-// hier nur: PLZ-Feld auf Ziffern begrenzen.
+const languageMenu = document.querySelector<HTMLSelectElement>("#landing-language");
+let languageChoice = readLanguageChoice();
+
+function updateLanguage() {
+  const language = resolveLanguage(languageChoice, browserLanguages());
+  document.documentElement.lang = language;
+  document.title = landingMessages.title[LANGUAGES.indexOf(language)];
+  const attributes = ["aria-label", "alt", "placeholder"] as const;
+  const text = (key: string | null) => key && Object.hasOwn(landingMessages, key)
+    ? landingMessages[key as keyof typeof landingMessages][LANGUAGES.indexOf(language)]
+    : undefined;
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    const translated = text(element.getAttribute("data-i18n"));
+    if (translated) element.textContent = translated;
+  }
+  for (const attribute of attributes) {
+    const marker = `data-i18n-${attribute}`;
+    for (const element of document.querySelectorAll(`[${marker}]`)) {
+      const translated = text(element.getAttribute(marker));
+      if (translated) element.setAttribute(attribute, translated);
+    }
+  }
+}
+
+if (languageMenu) {
+  languageMenu.value = languageChoice;
+  languageMenu.closest("label")?.removeAttribute("hidden");
+  languageMenu.addEventListener("change", () => {
+    languageChoice = isLanguage(languageMenu.value) ? languageMenu.value : "system";
+    saveLanguageChoice(languageChoice);
+    updateLanguage();
+  });
+}
+window.addEventListener("languagechange", updateLanguage);
+updateLanguage();
+
+// Das Formular funktioniert auch ohne JavaScript per GET an /app/?plz=….
 const plz = document.querySelector<HTMLInputElement>("#plz");
 plz?.addEventListener("input", () => {
   const digits = plz.value.replace(/\D/g, "").slice(0, 5);

@@ -1,4 +1,5 @@
-import { plural } from "./ui";
+import { numberMessage, translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 
 // Kleine Texte für Korb und Karten, ohne die Korb-Ansichten zu laden (Start-Paket klein halten).
 export function distanceLabel(km: number) {
@@ -6,7 +7,8 @@ export function distanceLabel(km: number) {
 }
 
 // „3 Artikel“ bzw. „3 Artikel (5 Stück)“.
-export function basketCountText(lines: number, pieces: number) {
-  const text = plural(lines, "Artikel", "Artikel");
-  return pieces > lines ? `${text} (${pieces.toLocaleString("de-DE")} Stück)` : text;
+export function basketCountText(lines: number, pieces: number, language: Language = "de") {
+  const t = translator(language);
+  const text = numberMessage(t, "basket.items.one", "basket.items.other", lines);
+  return pieces > lines ? t("basket.items.pieces", { items: text, pieces: pieces.toLocaleString("de-DE") }) : text;
 }

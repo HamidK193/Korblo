@@ -1,13 +1,12 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Send, Users } from "lucide-react";
-import { KIND_LABELS, familyErrorText, type Household } from "./cloudLists";
+import { familyErrorText, type Household } from "./cloudLists";
 import { InvitePanel, useModal } from "./GroupSharing";
 import { ActionError } from "./PlusHint";
 import {
-  SHARE_COPY_LABEL,
-  SHARE_COPY_TEXT,
-  SHARE_TOGETHER_LABEL,
-  SHARE_TOGETHER_TEXT,
   planTogether,
   shareInGroup
 } from "./together";
@@ -20,20 +19,21 @@ import type { CloudBasket } from "./useCloudBasket";
 export type ShareStart = "choose" | "together";
 
 // Die beiden Wege, der gemeinsame zuerst.
-export function ShareChoices({ onTogether, onCopy }: { onTogether: () => void; onCopy: () => void }) {
+export function ShareChoices({ onTogether, onCopy, language = "de" }: { onTogether: () => void; onCopy: () => void; language?: Language }) {
+  const t = translator(language);
   return (
     <div className="share-choices">
       <div className="share-choice">
         <button className="button button-primary button-block" type="button" aria-describedby="share-together-text" onClick={onTogether}>
-          <Users size={18} aria-hidden="true" /> {SHARE_TOGETHER_LABEL}
+          <Users size={18} aria-hidden="true" /> {t("share.together")}
         </button>
-        <p id="share-together-text" className="share-choice-text">{SHARE_TOGETHER_TEXT}</p>
+        <p id="share-together-text" className="share-choice-text">{t("share.together.detail")}</p>
       </div>
       <div className="share-choice">
         <button className="button button-outline button-block" type="button" aria-describedby="share-copy-text" onClick={onCopy}>
-          <Send size={18} aria-hidden="true" /> {SHARE_COPY_LABEL}
+          <Send size={18} aria-hidden="true" /> {t("share.copy")}
         </button>
-        <p id="share-copy-text" className="share-choice-text">{SHARE_COPY_TEXT}</p>
+        <p id="share-copy-text" className="share-choice-text">{t("share.copy.detail")}</p>
       </div>
     </div>
   );
@@ -62,6 +62,7 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
   onInvited: () => void;
   onClose: () => void;
 }) {
+  const { t, language } = useLanguage();
   const [step, setStep] = useState<Step>(start === "together" ? { kind: "together" } : { kind: "choose" });
   const { ref, props } = useModal(onClose, step.kind === "busy");
   const close = () => ref.current?.close();
@@ -99,10 +100,11 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
 
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog share-basket" aria-labelledby="share-basket-title" {...props}>
-      <h2 id="share-basket-title" className="display-title">Korb teilen</h2>
+      <h2 id="share-basket-title" className="display-title">{t("share.title")}</h2>
       {step.kind === "choose" ? (
         <>
           <ShareChoices
+            language={language}
             onTogether={() => setStep({ kind: "together" })}
             onCopy={() => {
               onSendCopy();
@@ -110,19 +112,19 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
             }}
           />
           <div className="confirm-actions">
-            <button className="button button-text" type="button" onClick={close}>Abbrechen</button>
+            <button className="button button-text" type="button" onClick={close}>{t("common.cancel")}</button>
           </div>
         </>
       ) : step.kind === "together" || step.kind === "busy" ? (
         <>
-          <p className="note" role="status">{step.kind === "busy" ? "Korb wird geteilt …" : "Deine Körbe werden geladen …"}</p>
+          <p className="note" role="status">{step.kind === "busy" ? t("share.loading") : t("share.baskets.loading")}</p>
           <div className="confirm-actions">
-            <button className="button button-text" type="button" disabled={step.kind === "busy"} onClick={close}>Abbrechen</button>
+            <button className="button button-text" type="button" disabled={step.kind === "busy"} onClick={close}>{t("common.cancel")}</button>
           </div>
         </>
       ) : step.kind === "pick" ? (
         <>
-          <p>In welche Gruppe kommt der Korb? Alle Mitglieder bearbeiten ihn danach mit.</p>
+          <p>{t("share.move.prompt")}</p>
           <ul className="share-targets">
             {step.groups.map((entry) => (
               <li key={entry.id}>
@@ -130,23 +132,23 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
                   <span className="settings-icon list-emoji" aria-hidden="true">{entry.emoji || "🏠"}</span>
                   <span className="settings-copy">
                     <strong>{entry.name}</strong>
-                    <span>{KIND_LABELS[entry.kind] ?? "Gruppe"}</span>
+                    <span>{t(`groups.kind.${entry.kind}`)}</span>
                   </span>
-                  <span className="row-action">Hierhin</span>
+                  <span className="row-action">{t("share.move.here")}</span>
                 </button>
               </li>
             ))}
           </ul>
           <div className="confirm-actions">
-            <button className="button button-text" type="button" onClick={() => setStep({ kind: "choose" })}>Zurück</button>
+            <button className="button button-text" type="button" onClick={() => setStep({ kind: "choose" })}>{t("common.back")}</button>
           </div>
         </>
       ) : step.kind === "invite" ? (
         <>
-          {list && group ? <p>„{list.emoji} {list.name}“ {step.moved ? "ist jetzt in" : "liegt in"} „{group.name}“.</p> : null}
-          {group ? <InvitePanel basket={basket} group={group} autoShare onInvite={onInvited} /> : <p className="note" role="status">Einladung wird erstellt …</p>}
+          {list && group ? <p>{t(step.moved ? "share.moved" : "share.inGroup", { basket: `${list.emoji} ${list.name}`, group: group.name })}</p> : null}
+          {group ? <InvitePanel basket={basket} group={group} autoShare onInvite={onInvited} /> : <p className="note" role="status">{t("share.invite.loading")}</p>}
           <div className="confirm-actions">
-            <button className="button button-outline" type="button" onClick={close}>Fertig</button>
+            <button className="button button-outline" type="button" onClick={close}>{t("common.done")}</button>
           </div>
         </>
       ) : (
@@ -155,8 +157,8 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
             <ActionError text={step.text} />
           </div>
           <div className="confirm-actions">
-            <button className="button button-text" type="button" onClick={close}>Schließen</button>
-            <button className="button button-outline" type="button" onClick={() => setStep({ kind: "together" })}>Noch einmal versuchen</button>
+            <button className="button button-text" type="button" onClick={close}>{t("common.close")}</button>
+            <button className="button button-outline" type="button" onClick={() => setStep({ kind: "together" })}>{t("common.retry")}</button>
           </div>
         </>
       )}

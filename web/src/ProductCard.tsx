@@ -1,9 +1,13 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { translator } from "./locales/messages";
+import type { Language } from "./locales/preferences";
+import { localizedPackage, localizedUnit } from "./locales/catalogLabels";
 import { basicPriceNote } from "./basicProducts";
 import { Fragment, useState } from "react";
 import { Check, Minus, Plus, ShoppingCart, createLucideIcon } from "lucide-react";
 import type { GroceryProduct } from "./data";
 import type { PriceWithStore } from "./comparison";
-import { NBSP, formatPackageSize, formatUnitPrice } from "./format";
+import { NBSP, formatUnitPrice } from "./format";
 import { offerTitle, searchKindSubtitle } from "./productTitle";
 import { retailerLabel } from "./chains";
 import { AppPriceBadge, ChainName, ObservedDate, OfferBadge, OfferPrice, ProductVisual, TilePrice, isOfferPrice } from "./ui";
@@ -23,19 +27,21 @@ const BasketPlus = createLucideIcon("korblo-basket-plus", [
 
 // Eckknopf der Kachel (docs/UX_V3_EINFACH.md „Produktkarte und Produktseite“), ohne eigenen Zustand:
 // nicht im Korb legt er ein Stück hinein, im Korb (Haken, ab 2 die Zahl) öffnet er das Produktblatt.
-export function CornerButtonView({ name, quantity, popping = false, onAdd, onSelect, onPopEnd }: {
+export function CornerButtonView({ name, quantity, popping = false, onAdd, onSelect, onPopEnd, language = "de" }: {
   name: string;
   quantity: number;
   popping?: boolean;
   onAdd: () => void;
   onSelect: () => void;
   onPopEnd?: () => void;
+  language?: Language;
 }) {
+  const t = translator(language);
   return (
     <button
       className={`p-card-corner${quantity ? " is-in" : ""}${popping ? " is-popping" : ""}`}
       type="button"
-      aria-label={quantity ? `${name}, ${quantity} im Korb, Menge ändern` : `${name} in den Korb legen`}
+      aria-label={quantity ? t("basket.item.in.change", { name, count: quantity }) : t("basket.item.add.aria", { name })}
       aria-haspopup={quantity ? "dialog" : undefined}
       onClick={quantity ? onSelect : onAdd}
       onAnimationEnd={onPopEnd}
@@ -50,10 +56,12 @@ export function CornerButtonView({ name, quantity, popping = false, onAdd, onSel
 // Kurzes Aufploppen nur nach dem Hinzufügen, nicht beim Laden (bei „Bewegung reduzieren“ keins, shop.css).
 function CornerButton(props: { name: string; quantity: number; onAdd: () => void; onSelect: () => void }) {
   const [popping, setPopping] = useState(false);
+  const { language } = useLanguage();
   return (
     <CornerButtonView
       {...props}
       popping={popping}
+      language={language}
       onAdd={() => {
         setPopping(true);
         props.onAdd();
@@ -97,20 +105,22 @@ export function ProductCard({
   onAdd: () => void;
   onQuantity: (delta: number) => void;
 }) {
+  const { t } = useLanguage();
   const title = offerTitle(product, price);
   const subtype = catalogResult ? searchKindSubtitle(
     catalogResult === "text" ? product.searchKind : undefined,
     title,
-    product.productType !== product.category ? product.productType : undefined
+    product.productType !== product.category ? product.productType : undefined,
+    t
   ) : undefined;
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const size = formatPackageSize(product.packageSize);
+  const size = localizedPackage(t, product.packageSize);
   const offer = price ? isOfferPrice(price) : false;
   // Packungszeile der Kachel: Größe (Basics: umgerechnet auf die Vergleichsmenge), belegte Produktart, Grundpreis.
   const pack = [
-    product.basicType && size ? { key: "size", className: "p-card-size", text: basicPriceNote(size, price) } : size ? { key: "size", className: "p-card-size", text: size } : null,
+    product.basicType && size ? { key: "size", className: "p-card-size", text: basicPriceNote(size, price, t) } : size ? { key: "size", className: "p-card-size", text: size } : null,
     subtype ? { key: "subtype", className: "search-subtype", text: subtype } : null,
-    !product.basicType && price?.unitPrice && price.unit && !compact ? { key: "unit", className: "unit-price", text: formatUnitPrice(price.unitPrice, price.unit) } : null
+    !product.basicType && price?.unitPrice && price.unit && !compact ? { key: "unit", className: "unit-price", text: formatUnitPrice(price.unitPrice, localizedUnit(t, price.unit)) } : null
   ].filter((part): part is { key: string; className: string; text: string } => Boolean(part));
 
   return (
@@ -144,7 +154,7 @@ export function ProductCard({
           )}
         </button>
       </Heading>
-      {row && product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+      {row && product.reviewRequired ? <span className="tag tag-warn">{t("item.unverified")}</span> : null}
       {!row ? (
         <div className="p-card-bottom">
           {price ? (
@@ -153,7 +163,7 @@ export function ProductCard({
               {/* Im Elementbaum nach dem Preis (Vorlesen: Preis, „statt“, Rabatt), sichtbar oben links auf dem Bild. */}
               {offer ? <OfferBadge price={price} className="p-card-deal" /> : null}
               <AppPriceBadge price={price} />
-              {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+              {product.reviewRequired ? <span className="tag tag-warn">{t("item.unverified")}</span> : null}
               <div className="card-meta">
                 <span className="card-meta-chain"><ChainName chainId={price.chainId} name={retailerLabel(price.retailer)} /></span>
                 {price.source.startsWith("Demo") ? <span className="tag tag-demo">Demo</span> : null}
@@ -162,8 +172,8 @@ export function ProductCard({
             </>
           ) : (
             <>
-              <p className="p-card-missing">Noch kein Preis</p>
-              {product.reviewRequired ? <span className="tag tag-warn">Artikelzuordnung ungeprüft</span> : null}
+              <p className="p-card-missing">{t("item.price.empty")}</p>
+              {product.reviewRequired ? <span className="tag tag-warn">{t("item.unverified")}</span> : null}
             </>
           )}
         </div>
@@ -175,9 +185,9 @@ export function ProductCard({
                 <OfferPrice price={price} />
                 {product.basicType && size ? (
                   // Basics: Preis auf die Vergleichsmenge umgerechnet, nicht der Packungspreis (W36).
-                  <small className="unit-price">{basicPriceNote(size, price)}</small>
+                  <small className="unit-price">{basicPriceNote(size, price, t)}</small>
                 ) : price.unitPrice && price.unit && !compact ? (
-                  <small className="unit-price">{formatUnitPrice(price.unitPrice, price.unit)}</small>
+                  <small className="unit-price">{formatUnitPrice(price.unitPrice, localizedUnit(t, price.unit))}</small>
                 ) : null}
               </div>
               <AppPriceBadge price={price} />
@@ -187,7 +197,7 @@ export function ProductCard({
               </div>
             </>
           ) : (
-            <p className="p-card-missing">Noch kein Preis in deiner Nähe</p>
+            <p className="p-card-missing">{t("item.price.empty.nearby")}</p>
           )}
         </div>
       )}
@@ -195,22 +205,22 @@ export function ProductCard({
         <>
           <CornerButton name={size ? `${title} ${size}` : title} quantity={quantity} onAdd={onAdd} onSelect={onSelect} />
           {/* Menge nach dem Hinzufügen ansagen; der Knopf behält dabei den Fokus. */}
-          <span className="sr-only" aria-live="polite">{quantity ? `${quantity} im Korb` : ""}</span>
+          <span className="sr-only" aria-live="polite">{quantity ? t("basket.item.in.count", { count: quantity }) : ""}</span>
         </>
       ) : quantity ? (
-        <div className="stepper p-card-stepper" role="group" aria-label={`Menge ${title}`}>
-          <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>
+        <div className="stepper p-card-stepper" role="group" aria-label={t("basket.item.quantity", { name: title })}>
+          <button type="button" onClick={() => onQuantity(-1)} aria-label={quantity === 1 ? t("basket.item.remove.aria", { name: title }) : t("basket.item.decrease", { name: title })}>
             <Minus size={15} aria-hidden="true" />
           </button>
-          <span className="p-card-count" aria-live="polite"><strong>{quantity}</strong><small>Im Korb</small></span>
-          <button type="button" onClick={() => onQuantity(1)} aria-label={`Eins mehr ${title}`}>
+          <span className="p-card-count" aria-live="polite"><strong>{quantity}</strong><small>{t("basket.item.in")}</small></span>
+          <button type="button" onClick={() => onQuantity(1)} aria-label={t("basket.item.increase", { name: title })}>
             <Plus size={15} aria-hidden="true" />
           </button>
         </div>
       ) : (
-        <button className="p-card-add" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
+        <button className="p-card-add" type="button" onClick={onAdd} aria-label={t("basket.item.add.aria", { name: title })}>
           <ShoppingCart size={17} aria-hidden="true" />
-          <span>In den Korb</span>
+          <span>{t("basket.item.add")}</span>
         </button>
       )}
     </article>

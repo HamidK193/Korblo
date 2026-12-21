@@ -1,3 +1,4 @@
+import type { Translate } from "./locales/messages";
 import { decodeEntities, formatPackageSize } from "./format";
 import { searchKindLabel } from "./searchKinds";
 
@@ -13,10 +14,11 @@ function containsWord(text: string, word: string): boolean {
   return false;
 }
 
-export function searchKindSubtitle(kind: string | null | undefined, title: string, fallback?: string) {
+export function searchKindSubtitle(kind: string | null | undefined, title: string, fallback?: string, t?: Translate) {
   const label = searchKindLabel(kind);
   if (!label) return fallback;
-  return containsWord(title.toLocaleLowerCase("de"), label.toLocaleLowerCase("de")) ? undefined : label;
+  if (containsWord(title.toLocaleLowerCase("de"), label.toLocaleLowerCase("de"))) return undefined;
+  return t ? searchKindLabel(kind, t) : label;
 }
 
 export function productTitle({ brand, name }: { brand?: string | null; name: string }): string {

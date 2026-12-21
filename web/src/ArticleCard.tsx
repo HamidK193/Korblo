@@ -1,15 +1,14 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { categoryLabelFromId, localizedPackage, productTypeLabel } from "./locales/catalogLabels";
 import { useState } from "react";
 import { Flag } from "lucide-react";
 import { catalogPackshot, type CatalogArticle } from "./articleCatalog";
 import type { BasicSummary } from "./basics";
-import { categories as productCategories } from "./data";
 import { FeedbackDialog } from "./FeedbackDialog";
-import { NBSP, formatPackageSize } from "./format";
+import { NBSP } from "./format";
 import { displayTitle } from "./productTitle";
 import { ObservedDate, ProductTile } from "./ui";
-import { NO_PRICE_LABEL, comparableBasic, type LowestBasicOffer } from "./unpriced";
-
-const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
+import { comparableBasic, type LowestBasicOffer } from "./unpriced";
 
 // Katalogartikel als Karte (Artikelkatalog und „Im Katalog, noch ohne Preis“ bei „Preise vergleichen“).
 export function ArticleCard({
@@ -27,35 +26,36 @@ export function ArticleCard({
   onCompare: (productId: string) => void;
   onOpenBasic: (basicId: string) => void;
 }) {
+  const { t } = useLanguage();
   const packshot = catalogPackshot(article);
   const subcategory = article.subcategory && article.subcategory !== article.category ? article.subcategory : null;
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const image = packshot ? [packshot.thumb, packshot.full].find(url => !failedUrls.includes(url)) : undefined;
 
   const title = displayTitle({ brand: article.brand_name, name: article.name, packageSize: article.package_size });
-  const size = formatPackageSize(article.package_size);
+  const size = localizedPackage(t, article.package_size);
 
   return (
     <article className="article-catalog-card">
       <div className="article-catalog-image">
         {image ? (
-          <img src={image} alt={packshot?.ai ? "KI-Bild" : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
+          <img src={image} alt={packshot?.ai ? t("item.aiImage") : ""} width="68" height="76" loading="lazy" decoding="async" onError={() => setFailedUrls(urls => [...urls, image])} />
         ) : (
           <ProductTile product={{ category: article.category, name: article.name, brand: article.brand_name, packageSize: article.package_size }} size="mini" />
         )}
       </div>
       <div className="article-catalog-copy">
-        <small>{categoryLabels.get(article.category) ?? article.category}{subcategory ? ` · ${subcategory}` : null}</small>
+        <small>{categoryLabelFromId(t, article.category)}{subcategory ? ` · ${productTypeLabel(t, subcategory)}` : null}</small>
         <h3>{title}{size ? <span className="muted">{NBSP}· {size}</span> : null}</h3>
         {productId ? (
           <div className="article-catalog-price-state">
-            <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>Preise vergleichen</button>
+            <button className="button button-soft" type="button" onClick={() => onCompare(productId)}>{t("search.catalog.compare")}</button>
           </div>
         ) : article.hasObservedPrice === false ? (
           <UnpricedInfo article={article} title={[title, size].filter(Boolean).join(" ")} basics={basics} lowestOffers={lowestOffers} onOpenBasic={onOpenBasic} />
         ) : (
           <div className="article-catalog-price-state">
-            {article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
+            {t(article.hasObservedPrice ? "search.catalog.price.known" : "search.catalog.price.unknown")}
           </div>
         )}
       </div>
@@ -73,11 +73,12 @@ function UnpricedInfo({ article, title, basics, lowestOffers, onOpenBasic }: {
   lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onOpenBasic: (basicId: string) => void;
 }) {
+  const { t } = useLanguage();
   const [reporting, setReporting] = useState(false);
   const comparable = comparableBasic(article.basic_type, basics, lowestOffers);
   return (
     <div className="unpriced-info">
-      <span className="unpriced-label">{NO_PRICE_LABEL}</span>
+      <span className="unpriced-label">{t("item.price.empty")}</span>
       {comparable ? (
         <span className="unpriced-compare-line">
           <button className="link-button unpriced-compare" type="button" aria-haspopup="dialog" onClick={() => onOpenBasic(comparable.basicId)}>
@@ -87,13 +88,13 @@ function UnpricedInfo({ article, title, basics, lowestOffers, onOpenBasic }: {
         </span>
       ) : null}
       <button className="button button-soft unpriced-report" type="button" aria-haspopup="dialog" onClick={() => setReporting(true)}>
-        <Flag size={15} aria-hidden="true" /> Preis melden
+        <Flag size={15} aria-hidden="true" /> {t("profile.report")}
       </button>
       {reporting ? (
         <FeedbackDialog
           context={{ productRef: article.article_id, productName: title, articleId: article.article_id, gtin: article.gtin ?? undefined }}
           initialKind="price"
-          title="Preis melden"
+          title={t("profile.report")}
           intro="Du hast den Preis im Markt gesehen? Trag ihn ein und schreib in die Nachricht, in welchem Markt und wann. Ein Foto vom Preisschild hilft beim Prüfen."
           onClose={() => setReporting(false)}
         />

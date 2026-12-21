@@ -1,8 +1,9 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage, numberMessage } from "./locales/messages";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, ChevronRight, LogOut, Pencil, Plus, Share2, Trash2, UserPlus } from "lucide-react";
 import {
   INVITE_CODE_LENGTH,
-  KIND_LABELS,
   familyErrorText,
   groupsOf,
   normalizeInviteCode,
@@ -13,7 +14,6 @@ import {
 import { CreateGroupForm, InvitePanel, LeaveGroupDialog, ShareListDialog } from "./GroupSharing";
 import type { CloudBasket } from "./useCloudBasket";
 import type { AuthController } from "./useAccount";
-import { plural } from "./ui";
 import { ActionError } from "./PlusHint";
 
 // Profil, angemeldet: eigene Listen, Familie & Gruppen (beitreten per Code) und Konto löschen.
@@ -27,6 +27,7 @@ export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
   onShare?: (list: SharedList) => void;
   onEdit: (list: SharedList) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <li className="list-row">
       <button className="settings-row" type="button" onClick={() => onOpen(list.id)} aria-current={active ? "true" : undefined}>
@@ -37,17 +38,17 @@ export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
         </span>
         <span className="list-row-indicators">
           {active ? <Check className="active-basket-check" size={18} aria-hidden="true" /> : null}
-          <span className="sr-only">Öffnen</span>
+          <span className="sr-only">{t("common.open")}</span>
           <ChevronRight size={18} aria-hidden="true" />
         </span>
       </button>
       <span className="list-row-actions">
         {onShare ? (
           <button className="button button-soft list-share-button" type="button" onClick={() => onShare(list)} aria-label={`${list.name} mit anderen teilen`}>
-            <Share2 size={15} aria-hidden="true" /> Teilen
+            <Share2 size={15} aria-hidden="true" /> {t("share.action")}
           </button>
         ) : null}
-        <button className="icon-button list-edit-button" type="button" onClick={() => onEdit(list)} aria-label={`${list.name} umbenennen oder löschen`} title="Umbenennen oder löschen">
+        <button className="icon-button list-edit-button" type="button" onClick={() => onEdit(list)} aria-label={t("basket.edit.aria", { basket: list.name })} title={t("basket.edit.short")}>
           <Pencil size={16} aria-hidden="true" />
         </button>
       </span>
@@ -57,6 +58,7 @@ export function ListRow({ list, active, detail, onOpen, onShare, onEdit }: {
 
 // Eigene Liste in diese Gruppe holen (Auswahl, falls mehrere).
 export function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; group: Household; lists: SharedList[] }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [listId, setListId] = useState(lists[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
@@ -81,18 +83,18 @@ export function AddListToGroup({ basket, group, lists }: { basket: CloudBasket; 
   if (!open) {
     return (
       <button className="button button-soft" type="button" onClick={() => { setListId(lists[0]?.id ?? ""); setOpen(true); }}>
-        <Share2 size={15} aria-hidden="true" /> Korb teilen
+        <Share2 size={15} aria-hidden="true" /> {t("share.title")}
       </button>
     );
   }
   return (
     <form className="add-list-form" onSubmit={add}>
-      <label className="sr-only" htmlFor={selectId}>Eigener Korb für {group.name}</label>
+      <label className="sr-only" htmlFor={selectId}>{t("groups.addPersonal", { group: group.name })}</label>
       <select id={selectId} className="text-input" value={listId} onChange={(event) => setListId(event.target.value)}>
         {lists.map((list) => <option key={list.id} value={list.id}>{list.emoji} {list.name}</option>)}
       </select>
-      <button className="button button-primary" type="submit" disabled={busy || !listId}>{busy ? "…" : "In die Gruppe"}</button>
-      <button className="button button-text" type="button" disabled={busy} onClick={() => setOpen(false)}>Abbrechen</button>
+      <button className="button button-primary" type="submit" disabled={busy || !listId}>{busy ? "…" : t("groups.move")}</button>
+      <button className="button button-text" type="button" disabled={busy} onClick={() => setOpen(false)}>{t("common.cancel")}</button>
       <ActionError text={error} />
     </form>
   );
@@ -106,6 +108,7 @@ type JoinState =
   | { step: "done"; name: string };
 
 export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBasket; defaultDisplayName: string }) {
+  const { t } = useLanguage();
   const [code, setCode] = useState("");
   const [name, setName] = useState(defaultDisplayName);
   const [state, setState] = useState<JoinState>({ step: "code" });
@@ -115,7 +118,7 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
     setState({ step: "checking" });
     try {
       const found = await basket.previewInvite(value);
-      setState(found ? { step: "confirm", preview: found } : { step: "code", error: "Der Code ist ungültig oder abgelaufen." });
+      setState(found ? { step: "confirm", preview: found } : { step: "code", error: t("groups.error.invalidCode") });
     } catch (error) {
       setState({ step: "code", error: familyErrorText(error) });
     }
@@ -124,7 +127,7 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
   async function check(event: FormEvent) {
     event.preventDefault();
     if (code.length !== INVITE_CODE_LENGTH) {
-      setState({ step: "code", error: `Der Code hat ${INVITE_CODE_LENGTH} Zeichen.` });
+      setState({ step: "code", error: t("groups.code.length", { count: INVITE_CODE_LENGTH }) });
       return;
     }
     await checkCode(code);
@@ -136,7 +139,7 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
     const preview = state.preview;
     const displayName = name.trim();
     if (!displayName) {
-      setState({ step: "confirm", preview, error: "Gib einen Namen ein, unter dem dich die Gruppe sieht." });
+      setState({ step: "confirm", preview, error: t("groups.member.enterName") });
       return;
     }
     setState({ step: "joining", preview });
@@ -155,10 +158,10 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
       <form className="join-form" onSubmit={join}>
         <p className="join-preview">
           <span aria-hidden="true">{preview.emoji}</span>
-          <span><strong>{preview.name}</strong> · {KIND_LABELS[preview.kind] ?? "Gruppe"} · {plural(preview.memberCount, "Mitglied", "Mitglieder")}</span>
+          <span><strong>{preview.name}</strong> · {t(`groups.kind.${preview.kind}`)} · {numberMessage(t, "groups.members.one", "groups.members.other", preview.memberCount)}</span>
         </p>
         <label className="field">
-          <span className="field-label">Dein Name in der Gruppe</span>
+          <span className="field-label">{t("groups.member.name")}</span>
           <input
             className="text-input"
             value={name}
@@ -169,13 +172,13 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
             aria-describedby="join-name-hint"
           />
         </label>
-        <p id="join-name-hint" className="note">Den Namen sehen nur die Mitglieder dieser Gruppe.</p>
+        <p id="join-name-hint" className="note">{t("groups.member.privacy")}</p>
         {state.step === "confirm" && state.error ? <ActionError text={state.error} /> : null}
         <div className="join-actions">
           <button className="button button-primary" type="submit" disabled={state.step === "joining" || !name.trim()}>
-            {state.step === "joining" ? "Wird beigetreten …" : "Beitreten"}
+            {state.step === "joining" ? t("groups.join.loading") : t("groups.join")}
           </button>
-          <button className="button button-text" type="button" onClick={() => setState({ step: "code" })} disabled={state.step === "joining"}>Abbrechen</button>
+          <button className="button button-text" type="button" onClick={() => setState({ step: "code" })} disabled={state.step === "joining"}>{t("common.cancel")}</button>
         </div>
       </form>
     );
@@ -183,9 +186,9 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
 
   return (
     <form className="join-form" onSubmit={check}>
-      {state.step === "done" ? <p className="login-sent" role="status">Du bist jetzt in „{state.name}“. Die Körbe der Gruppe findest du unter „Meine Körbe“ und im Korb.</p> : null}
+      {state.step === "done" ? <p className="login-sent" role="status">{t("groups.join.done", { group: state.name })}</p> : null}
       <div className="field">
-        <label className="field-label" htmlFor={codeId}>Einladungscode</label>
+        <label className="field-label" htmlFor={codeId}>{t("groups.code.label")}</label>
         <span className="join-row">
           <input
             id={codeId}
@@ -195,11 +198,11 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            placeholder={`${INVITE_CODE_LENGTH} Zeichen`}
+            placeholder={t("groups.code.placeholder", { count: INVITE_CODE_LENGTH })}
             aria-invalid={state.step === "code" && state.error ? true : undefined}
           />
           <button className="button button-outline" type="submit" disabled={state.step === "checking" || !code}>
-            {state.step === "checking" ? "Wird geprüft …" : "Code prüfen"}
+            {state.step === "checking" ? t("auth.code.checking") : t("groups.code.check")}
           </button>
         </span>
       </div>
@@ -209,16 +212,17 @@ export function JoinGroupForm({ basket, defaultDisplayName }: { basket: CloudBas
 }
 
 export function DeleteAccountCard({ auth }: { auth: AuthController }) {
+  const { t } = useLanguage();
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="surface-card" aria-labelledby="delete-account-title" role="region">
-      <p id="delete-account-title" className="kicker">Konto löschen</p>
+      <p id="delete-account-title" className="kicker">{t("auth.delete.title")}</p>
       <p className="note">
         Löscht dein Konto und deine eigenen Körbe endgültig, auch in der App. Gemeinsame Körbe bleiben bei den
         anderen Mitgliedern. Dein Korb bleibt als Kopie in diesem Browser.
       </p>
       <button className="button button-text danger-text" type="button" onClick={() => setConfirming(true)}>
-        <Trash2 size={16} aria-hidden="true" /> Konto löschen …
+        <Trash2 size={16} aria-hidden="true" /> {t("auth.delete.open")}
       </button>
       {confirming ? <DeleteAccountDialog auth={auth} onClose={() => setConfirming(false)} /> : null}
     </div>
@@ -226,6 +230,7 @@ export function DeleteAccountCard({ auth }: { auth: AuthController }) {
 }
 
 function DeleteAccountDialog({ auth, onClose }: { auth: AuthController; onClose: () => void }) {
+  const { t } = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const [attempted, setAttempted] = useState(false);
   const pending = auth.state.pending === "delete";
@@ -246,13 +251,13 @@ function DeleteAccountDialog({ auth, onClose }: { auth: AuthController; onClose:
         if (pending) event.preventDefault();
       }}
     >
-      <h2 id="delete-account-dialog-title" className="display-title">Konto endgültig löschen?</h2>
+      <h2 id="delete-account-dialog-title" className="display-title">{t("auth.delete.confirm")}</h2>
       <p id="delete-account-dialog-text">
         Dein Konto und deine eigenen Körbe werden gelöscht, auf der Website und in der App. Das lässt sich nicht rückgängig machen.
       </p>
-      {attempted && !pending && auth.state.error ? <p className="form-error" role="alert">{auth.state.error}</p> : null}
+      {attempted && !pending && auth.state.error ? <p className="form-error" role="alert">{localizeMessage(t, auth.state.error)}</p> : null}
       <div className="confirm-actions">
-        <button className="button button-outline" type="button" autoFocus disabled={pending} onClick={() => ref.current?.close()}>Abbrechen</button>
+        <button className="button button-outline" type="button" autoFocus disabled={pending} onClick={() => ref.current?.close()}>{t("common.cancel")}</button>
         <button
           className="button button-primary"
           type="button"
@@ -262,7 +267,7 @@ function DeleteAccountDialog({ auth, onClose }: { auth: AuthController; onClose:
             if (await auth.deleteAccount()) ref.current?.close();
           }}
         >
-          {pending ? "Wird gelöscht …" : "Endgültig löschen"}
+          {pending ? t("basket.delete.loading") : t("basket.delete")}
         </button>
       </div>
     </dialog>

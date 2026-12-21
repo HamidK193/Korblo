@@ -1,8 +1,9 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage, numberMessage, type Translate } from "./locales/messages";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { ArrowLeft, ChevronRight, Crown, LogOut, Mail, Plus, UserPlus, X } from "lucide-react";
 import {
   GROUP_MAX_MEMBERS,
-  KIND_LABELS,
   READ_ONLY_LIST_TEXT,
   familyErrorText,
   groupIsFull,
@@ -10,7 +11,7 @@ import {
   groupsOf,
   isMissingFunctionError,
   isReadOnlyList,
-  memberLimitText,
+  type HouseholdLimit,
   type Household,
   type ReceivedInvite,
   type SentInvite,
@@ -22,7 +23,6 @@ import { EditListDialog, NewListButton } from "./ListCreate";
 import { countDetail, useListCounts } from "./ListsPage";
 import { AddListToGroup, JoinGroupForm, ListRow } from "./ProfileLists";
 import type { CloudBasket } from "./useCloudBasket";
-import { plural } from "./ui";
 import { ActionError, PlusLink } from "./PlusHint";
 
 // Profil → Gruppen: Einladungen an mich, meine Gruppen als Karten, eine Gruppe mit Mitgliedern,
@@ -61,9 +61,15 @@ export function useMyInvites(basket: CloudBasket | undefined): MyInvites {
   return { invites, unavailable, reload };
 }
 
-function daysLeft(iso: string) {
+function groupCapacity(t: Translate, limit: HouseholdLimit) {
+  return limit.plus || limit.memberLimit >= GROUP_MAX_MEMBERS
+    ? t("groups.members.capacity", { count: limit.members, limit: limit.memberLimit })
+    : t("groups.members.capacity.plus", { count: limit.members, limit: limit.memberLimit, max: GROUP_MAX_MEMBERS });
+}
+
+function daysLeft(t: Translate, iso: string) {
   const days = Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000);
-  return days <= 1 ? "läuft heute ab" : `noch ${days} Tage`;
+  return days <= 1 ? t("groups.invite.expires.today") : t("groups.invite.expires.days", { days });
 }
 
 function initials(name: string) {
@@ -79,11 +85,12 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
   // Gleich diese Gruppe öffnen (z. B. aus Profil → Listen).
   initialGroup?: string | null;
 }) {
+  const { t } = useLanguage();
   const { account } = basket;
   const [selected, setSelected] = useState<string | null>(initialGroup ?? null);
   const [creating, setCreating] = useState(false);
   if (!account) {
-    return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? "Deine Gruppen werden geladen …" : basket.note || "Deine Gruppen sind gerade nicht erreichbar."}</p></div>;
+    return <div className="surface-card"><p className="note">{basket.mode === "connecting" ? t("groups.loading") : localizeMessage(t, basket.note) || t("groups.unavailable")}</p></div>;
   }
   const groups = groupsOf(account.overview, account.personalId);
   const group = selected ? groups.find((entry) => entry.id === selected) : undefined;
@@ -94,10 +101,10 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
   if (selected && selected === initialGroup) {
     return (
       <div className="surface-card">
-        <p className="note" role="status">Die Gruppe konnte nicht geladen werden.</p>
+        <p className="note" role="status">{t("groups.failed")}</p>
         <div className="group-actions">
-          <button className="button button-outline" type="button" onClick={() => void basket.refreshOverview()}>Erneut versuchen</button>
-          <button className="button button-text" type="button" onClick={() => setSelected(null)}>Alle Gruppen</button>
+          <button className="button button-outline" type="button" onClick={() => void basket.refreshOverview()}>{t("common.retry")}</button>
+          <button className="button button-text" type="button" onClick={() => setSelected(null)}>{t("groups.all")}</button>
         </div>
       </div>
     );
@@ -108,7 +115,7 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
       <ReceivedInvitesCard basket={basket} myInvites={myInvites} displayName={displayName} onJoined={(id) => setSelected(id)} />
 
       <div className="surface-card" role="region" aria-labelledby="my-groups-title">
-        <p id="my-groups-title" className="kicker">Deine Gruppen</p>
+        <p id="my-groups-title" className="kicker">{t("groups.list")}</p>
         {groups.length ? (
           <ul className="group-cards">
             {groups.map((entry) => {
@@ -122,14 +129,14 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
                     <span className="group-card-emoji" aria-hidden="true">{entry.emoji || "🏠"}</span>
                     <span className="group-card-copy">
                       <strong>{entry.name}</strong>
-                      <span>{KIND_LABELS[entry.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : plural(members.length, "Mitglied", "Mitglieder")} · {plural(lists.length, "Korb", "Körbe")}</span>
+                      <span>{t(`groups.kind.${entry.kind}`)} · {limit ? groupCapacity(t, limit) : numberMessage(t, "groups.members.one", "groups.members.other", members.length)} · {numberMessage(t, "basket.count.one", "basket.count.other", lists.length)}</span>
                       <span className="group-card-people">
                         <span className="avatar-stack" aria-hidden="true">
                           {members.slice(0, 5).map((member) => (
                             <span key={member.userId} className={member.userId === userId ? "mini-avatar me" : "mini-avatar"}>{initials(member.displayName)}</span>
                           ))}
                         </span>
-                        {others.length ? `${others.join(", ")} und du` : "nur du"}
+                        {others.length ? t("groups.member.andYou", { names: others.join(", ") }) : t("groups.member.onlyYou")}
                       </span>
                     </span>
                     <ChevronRight size={20} aria-hidden="true" />
@@ -139,7 +146,7 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
             })}
           </ul>
         ) : (
-          <p className="note">Du bist noch in keiner Gruppe. Gründe eine für Familie, WG oder Freunde, dann habt ihr gemeinsame Körbe.</p>
+          <p className="note">{t("groups.empty")}</p>
         )}
         {creating ? (
           <CreateGroupForm
@@ -153,14 +160,14 @@ export function GroupsTab({ basket, userId, displayName, myInvites, onOpenList, 
           />
         ) : (
           <button className="button button-outline group-create" type="button" onClick={() => setCreating(true)}>
-            <Plus size={17} aria-hidden="true" /> Gruppe gründen
+            <Plus size={17} aria-hidden="true" /> {t("groups.create")}
           </button>
         )}
       </div>
 
       <div className="surface-card" role="region" aria-labelledby="join-code-title">
-        <p id="join-code-title" className="kicker">Einladungscode eingeben</p>
-        <p className="note">Hast du einen Einladungscode oder -link bekommen? Gib den Code hier ein.</p>
+        <p id="join-code-title" className="kicker">{t("groups.code.enter")}</p>
+        <p className="note">{t("groups.code.hint")}</p>
         <JoinGroupForm basket={basket} defaultDisplayName={displayName} />
       </div>
     </div>
@@ -173,11 +180,12 @@ function ReceivedInvitesCard({ basket, myInvites, displayName, onJoined }: {
   displayName: string;
   onJoined: (householdId: string) => void;
 }) {
+  const { t } = useLanguage();
   const { invites } = myInvites;
   if (!invites.length) return null;
   return (
     <div className="surface-card invites-card" role="region" aria-labelledby="received-invites-title">
-      <p id="received-invites-title" className="kicker">Einladungen an dich</p>
+      <p id="received-invites-title" className="kicker">{t("groups.invites")}</p>
       <ul className="received-invites">
         {invites.map((invite) => (
           <ReceivedInviteRow key={invite.code} basket={basket} invite={invite} displayName={displayName} onDone={myInvites.reload} onJoined={onJoined} />
@@ -194,6 +202,7 @@ function ReceivedInviteRow({ basket, invite, displayName, onDone, onJoined }: {
   onDone: () => Promise<void>;
   onJoined: (householdId: string) => void;
 }) {
+  const { t } = useLanguage();
   const [joining, setJoining] = useState(false);
   const [name, setName] = useState(displayName);
   const [busy, setBusy] = useState(false);
@@ -215,7 +224,7 @@ function ReceivedInviteRow({ basket, invite, displayName, onDone, onJoined }: {
   function join(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) {
-      setError("Gib einen Namen ein, unter dem dich die Gruppe sieht.");
+      setError(t("groups.member.enterName"));
       return;
     }
     void run(async () => {
@@ -230,26 +239,26 @@ function ReceivedInviteRow({ basket, invite, displayName, onDone, onJoined }: {
         <span className="group-card-emoji" aria-hidden="true">{invite.emoji || "🏠"}</span>
         <span className="group-card-copy">
           <strong>{invite.name}</strong>
-          <span>{KIND_LABELS[invite.kind] ?? "Gruppe"} · {plural(invite.memberCount, "Mitglied", "Mitglieder")}</span>
-          <span>{invite.invitedBy ? `Von ${invite.invitedBy} · ` : ""}{daysLeft(invite.expiresAt)}</span>
+          <span>{t(`groups.kind.${invite.kind}`)} · {numberMessage(t, "groups.members.one", "groups.members.other", invite.memberCount)}</span>
+          <span>{invite.invitedBy ? `${t("groups.invite.from", { name: invite.invitedBy })} · ` : ""}{daysLeft(t, invite.expiresAt)}</span>
         </span>
       </div>
       {joining ? (
         <form className="received-invite-join" onSubmit={join}>
           <label className="field">
-            <span className="field-label" id={nameId}>Dein Name in der Gruppe</span>
+            <span className="field-label" id={nameId}>{t("groups.member.name")}</span>
             <input className="text-input" aria-labelledby={nameId} value={name} onChange={(event) => setName(event.target.value.slice(0, 30))} maxLength={30} autoFocus />
           </label>
           <div className="join-actions">
-            <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? "Wird beigetreten …" : "Beitreten"}</button>
-            <button className="button button-text" type="button" disabled={busy} onClick={() => setJoining(false)}>Abbrechen</button>
+            <button className="button button-primary" type="submit" disabled={busy || !name.trim()}>{busy ? t("groups.join.loading") : t("groups.join")}</button>
+            <button className="button button-text" type="button" disabled={busy} onClick={() => setJoining(false)}>{t("common.cancel")}</button>
           </div>
         </form>
       ) : (
         <div className="join-actions">
-          <button className="button button-primary" type="button" disabled={busy} onClick={() => setJoining(true)}>Annehmen</button>
+          <button className="button button-primary" type="button" disabled={busy} onClick={() => setJoining(true)}>{t("groups.invite.accept")}</button>
           <button className="button button-text" type="button" disabled={busy} onClick={() => void run(() => basket.groupApi?.declineInvite(invite.code) ?? Promise.resolve())}>
-            Ablehnen
+            {t("groups.invite.decline")}
           </button>
         </div>
       )}
@@ -265,6 +274,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
   onBack: () => void;
   onOpenList: (listId: string) => void;
 }) {
+  const { t } = useLanguage();
   const account = basket.account!;
   const members = account.overview.members.filter((member) => member.householdId === group.id);
   const lists = account.overview.lists.filter((list) => list.householdId === group.id);
@@ -283,61 +293,61 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
     <div className="groups-tab">
       <div className="surface-card group-detail-head">
         <button className="button button-text group-back" type="button" onClick={onBack}>
-          <ArrowLeft size={17} aria-hidden="true" /> Alle Gruppen
+          <ArrowLeft size={17} aria-hidden="true" /> {t("groups.all")}
         </button>
         <div className="group-detail-title">
           <span className="group-card-emoji large" aria-hidden="true">{group.emoji || "🏠"}</span>
           <div>
             <h2 className="display-title">{group.name}</h2>
-            <p className="muted">{KIND_LABELS[group.kind] ?? "Gruppe"} · {limit ? memberLimitText(limit) : `${members.length} von ${GROUP_MAX_MEMBERS} Mitgliedern`}</p>
+            <p className="muted">{t(`groups.kind.${group.kind}`)} · {limit ? groupCapacity(t, limit) : t("groups.members.capacity", { count: members.length, limit: GROUP_MAX_MEMBERS })}</p>
           </div>
         </div>
       </div>
 
       <div className="group-detail-grid">
         <div className="surface-card" role="region" aria-labelledby="group-lists-title">
-          <p id="group-lists-title" className="kicker">Gemeinsame Körbe</p>
+          <p id="group-lists-title" className="kicker">{t("basket.shared")}</p>
           {lists.length ? (
             <ul className="settings-list">
               {lists.map((list) => {
-                const detail = isReadOnlyList(list, basket.limits) ? READ_ONLY_LIST_TEXT : countDetail(counts[list.id], "Gemeinsamer Korb");
+                const detail = isReadOnlyList(list, basket.limits) ? localizeMessage(t, READ_ONLY_LIST_TEXT) : countDetail(counts[list.id], t("basket.group"), t);
                 return <ListRow key={list.id} list={list} active={list.id === basket.activeList?.id} detail={detail} onOpen={onOpenList} onEdit={setEditing} />;
               })}
             </ul>
-          ) : <p className="note">Noch kein Korb. Leg einen an oder hol einen eigenen Korb dazu.</p>}
+          ) : <p className="note">{t("groups.baskets.empty.detail")}</p>}
           <div className="managed-group-actions">
-            <NewListButton basket={basket} group={group} label="Neuer gemeinsamer Korb" onCreated={(list) => onOpenList(list.id)} />
+            <NewListButton basket={basket} group={group} label={t("basket.new.shared")} onCreated={(list) => onOpenList(list.id)} />
             {personal.length && !groupListsFull(limit) ? <AddListToGroup basket={basket} group={group} lists={personal} /> : null}
           </div>
         </div>
 
         <div className="surface-card" role="region" aria-labelledby="group-members-title">
-          <p id="group-members-title" className="kicker">Mitglieder</p>
+          <p id="group-members-title" className="kicker">{t("groups.members")}</p>
           <ul className="member-list">
             {members.map((member) => (
               <li key={member.userId} className="member-row">
                 <span className={member.userId === userId ? "mini-avatar large me" : "mini-avatar large"} aria-hidden="true">{initials(member.displayName)}</span>
                 <span className="member-name">
-                  <strong>{member.displayName}{member.userId === userId ? " (du)" : ""}</strong>
-                  {member.role === "admin" ? <span className="member-role"><Crown size={12} aria-hidden="true" /> Gründer</span> : null}
+                  <strong>{member.userId === userId ? t("groups.member.you", { name: member.displayName }) : member.displayName}</strong>
+                  {member.role === "admin" ? <span className="member-role"><Crown size={12} aria-hidden="true" /> {t("groups.member.role")}</span> : null}
                 </span>
               </li>
             ))}
           </ul>
           <button className="button button-text danger-text" type="button" onClick={() => setLeaving(true)}>
-            <LogOut size={15} aria-hidden="true" /> Gruppe verlassen
+            <LogOut size={15} aria-hidden="true" /> {t("groups.leave")}
           </button>
-          {me ? null : <p className="note">Du bist nicht (mehr) in dieser Gruppe.</p>}
+          {me ? null : <p className="note">{t("groups.member.missing")}</p>}
         </div>
       </div>
 
       <div className="surface-card" role="region" aria-labelledby="group-invite-title">
-        <p id="group-invite-title" className="kicker">Leute einladen</p>
+        <p id="group-invite-title" className="kicker">{t("groups.invite.people")}</p>
         {full ? (
           freeLimit ? (
-            <p className="note">Die Gruppe ist voll: Kostenlos sind 2 Personen, mit Plus bis {GROUP_MAX_MEMBERS}. <PlusLink /></p>
+            <p className="note">{t("groups.full.free", { max: GROUP_MAX_MEMBERS })} <PlusLink /></p>
           ) : (
-            <p className="note">Diese Gruppe hat schon {GROUP_MAX_MEMBERS} Mitglieder.</p>
+            <p className="note">{t("groups.full.max", { max: GROUP_MAX_MEMBERS })}</p>
           )
         ) : (
           <>
@@ -345,7 +355,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
               <InvitePanel basket={basket} group={group} />
             ) : (
               <button className="button button-soft group-link-button" type="button" onClick={() => setShowLink(true)}>
-                <UserPlus size={16} aria-hidden="true" /> Mitglied einladen
+                <UserPlus size={16} aria-hidden="true" /> {t("groups.invite")}
               </button>
             )}
             <EmailInviteForm basket={basket} group={group} />
@@ -373,6 +383,7 @@ function GroupDetail({ basket, group, userId, onBack, onOpenList }: {
 // Per E-Mail einladen: die Person sieht die Einladung nach dem Anmelden unter Profil → Gruppen.
 // Der Server verschickt keine Mail; „E-Mail schreiben“ öffnet das eigene Mailprogramm mit dem Link.
 function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Household }) {
+  const { t, language } = useLanguage();
   const api = basket.groupApi;
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -408,7 +419,7 @@ function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Househ
       setEmail("");
       await reload();
     } catch (failure) {
-      setError(isMissingFunctionError(failure) ? "Einladen per E-Mail ist gleich verfügbar. Teil so lange den Link." : familyErrorText(failure));
+      setError(isMissingFunctionError(failure) ? t("groups.invite.emailUnavailable") : familyErrorText(failure));
     } finally {
       setBusy(false);
     }
@@ -426,12 +437,12 @@ function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Househ
 
   if (unavailable) return null;
   const mailto = sent
-    ? `mailto:${encodeURIComponent(sent.email)}?subject=${encodeURIComponent(`Einladung in die Korblo-Gruppe „${group.name}“`)}&body=${encodeURIComponent(inviteMessage(group.name, sent.code))}`
+    ? `mailto:${encodeURIComponent(sent.email)}?subject=${encodeURIComponent(t("groups.invite.subject", { group: group.name }))}&body=${encodeURIComponent(inviteMessage(group.name, sent.code, language))}`
     : "";
   return (
     <div className="email-invite">
       <form className="email-invite-form" onSubmit={submit}>
-        <label className="field-label" htmlFor={emailId}>E-Mail-Adresse</label>
+        <label className="field-label" htmlFor={emailId}>{t("auth.email")}</label>
         <span className="join-row">
           <input
             id={emailId}
@@ -444,29 +455,30 @@ function EmailInviteForm({ basket, group }: { basket: CloudBasket; group: Househ
             placeholder="name@beispiel.de"
           />
           <button className="button button-primary" type="submit" disabled={busy || !email.trim()}>
-            <Mail size={16} aria-hidden="true" /> {busy ? "…" : "Einladen"}
+            <Mail size={16} aria-hidden="true" /> {busy ? "…" : t("groups.invite.action")}
           </button>
         </span>
       </form>
-      <p className="note">Wer sich mit dieser Adresse bei Korblo anmeldet, sieht die Einladung unter Profil → Gruppen und kann annehmen oder ablehnen.</p>
+      <p className="note">{t("groups.invite.envelope")}</p>
       <ActionError text={error} />
       {sent ? (
         <p className="login-sent invite-sent" role="status">
-          Eingeladen: {sent.email}. Damit die Person davon erfährt,{" "}
-          <a href={mailto}>schreib ihr eine E-Mail</a> mit dem Link ({inviteLink(sent.code)}).
+          {t("groups.invite.sent", { email: sent.email })}{" "}
+          <a href={mailto}>{t("groups.invite.sendMail")}</a>{" "}
+          <span dir="ltr">({inviteLink(sent.code)})</span>
         </p>
       ) : null}
       {pending?.length ? (
         <div className="pending-invites">
-          <p className="field-label">Offene Einladungen</p>
+          <p className="field-label">{t("groups.invite.pending")}</p>
           <ul>
             {pending.map((invite) => (
               <li key={invite.code}>
                 <span className="pending-invite-copy">
                   <strong>{invite.email}</strong>
-                  <span>{invite.invitedBy ? `von ${invite.invitedBy} · ` : ""}{daysLeft(invite.expiresAt)}</span>
+                  <span>{invite.invitedBy ? `${t("groups.invite.from", { name: invite.invitedBy })} · ` : ""}{daysLeft(t, invite.expiresAt)}</span>
                 </span>
-                <button className="icon-button" type="button" onClick={() => void revoke(invite.code)} aria-label={`Einladung an ${invite.email} zurückziehen`} title="Zurückziehen">
+                <button className="icon-button" type="button" onClick={() => void revoke(invite.code)} aria-label={t("groups.invite.revoke.aria", { email: invite.email })} title={t("groups.invite.revoke")}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </li>

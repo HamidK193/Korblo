@@ -1,3 +1,5 @@
+import { useLanguage } from "./locales/LanguageProvider";
+import { localizeMessage } from "./locales/messages";
 import { PLUS_REQUIRED_TEXT } from "./cloudLists";
 import { ALERT_PLUS_TEXT } from "./priceAlerts";
 
@@ -5,16 +7,18 @@ import { ALERT_PLUS_TEXT } from "./priceAlerts";
 
 const PLUS_TEXTS = new Set([PLUS_REQUIRED_TEXT, ALERT_PLUS_TEXT]);
 
-export function PlusLink({ children = "Korblo Plus ansehen" }: { children?: string }) {
-  return <a className="plus-link" href="#plus">{children}</a>;
+export function PlusLink({ children }: { children?: string }) {
+  const { t } = useLanguage();
+  return <a className="plus-link" href="#plus">{children ?? t("plus.open")}</a>;
 }
 
 // Fehlermeldung unter einer Aktion; bei Plus-Grenzen mit Link zur Plus-Seite.
 export function ActionError({ text, plus = PLUS_TEXTS.has(text) }: { text: string; plus?: boolean }) {
+  const { t } = useLanguage();
   if (!text) return null;
   return (
     <p className="form-error" role="alert">
-      {text}{plus ? <> <PlusLink /></> : null}
+      {localizeMessage(t, text)}{plus ? <> <PlusLink /></> : null}
     </p>
   );
 }

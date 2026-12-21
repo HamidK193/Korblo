@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { searchKindSuggestions } from "./searchKinds";
+import { translator } from "./locales/messages";
 
 const hits = (...kinds: Array<string | null | undefined>) => kinds.map((searchKind) => ({ searchKind }));
 
@@ -34,5 +35,17 @@ describe("Suchvorschläge aus den sichtbaren Katalogtreffern", () => {
   it("zeigt ohne belegte Art keine Vorschläge", () => {
     expect(searchKindSuggestions("Schokolade", hits(null, "unbekannt", "water_medium"))).toEqual([]);
     expect(searchKindSuggestions("Katzenfutter", [])).toEqual([]);
+  });
+
+  it.each(["Chocolate", "ÇİKOLATA", "cikolata"])("zeigt für %s übersetzte Labels mit demselben Katalogziel", (query) => {
+    expect(searchKindSuggestions(query, hits("chocolate_bar"), translator("tr"))).toEqual([
+      { label: "Çikolata barları", term: "Schokoriegel" }
+    ]);
+  });
+
+  it.each(["Cat food", "KEDİ MAMASI", "kedi maması"])("erkennt %s unabhängig von der Oberflächensprache", (query) => {
+    expect(searchKindSuggestions(query, hits("cat_wet"), translator("en"))).toEqual([
+      { label: "Wet food", term: "Katzen-Nassfutter" }
+    ]);
   });
 });

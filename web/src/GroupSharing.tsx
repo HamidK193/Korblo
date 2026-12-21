@@ -1,10 +1,10 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Copy, Share2, UserPlus } from "lucide-react";
 import {
   GROUP_KINDS,
   GROUP_MAX_MEMBERS,
   INVITE_VALID_DAYS,
-  KIND_LABELS,
   familyErrorText,
   type GroupKind,
   type Household,
@@ -24,6 +24,7 @@ type Invite = { code: string; link: string };
 // autoShare: gleich danach das Teilen des Geräts öffnen (klappt nur kurz nach einem Tipp; sonst bleiben die Knöpfe).
 // onInvite: der Einladungslink steht bereit.
 export function InvitePanel({ basket, group, autoShare = false, onInvite }: { basket: CloudBasket; group: Household; autoShare?: boolean; onInvite?: () => void }) {
+  const { t, language } = useLanguage();
   const [invite, setInvite] = useState<Invite | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -53,18 +54,18 @@ export function InvitePanel({ basket, group, autoShare = false, onInvite }: { ba
   async function copy() {
     if (!invite) return;
     try {
-      await navigator.clipboard.writeText(inviteMessage(group.name, invite.code));
+      await navigator.clipboard.writeText(inviteMessage(group.name, invite.code, language));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      setError("Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.");
+      setError(t("groups.invite.copy.failed"));
     }
   }
 
   async function shareInvite(target: Invite | null = invite) {
     if (!target) return;
     try {
-      await navigator.share({ title: `Korblo-Gruppe „${group.name}“`, text: inviteMessage(group.name, target.code) });
+      await navigator.share({ title: t("groups.invite.groupTitle", { group: group.name }), text: inviteMessage(group.name, target.code, language) });
     } catch {
       // Abgebrochen oder ohne Tipp nicht erlaubt: Die Knöpfe bleiben.
     }
@@ -75,29 +76,29 @@ export function InvitePanel({ basket, group, autoShare = false, onInvite }: { ba
       {error ? (
         <>
           <ActionError text={error} />
-          <button className="button button-soft" type="button" onClick={() => void create()}>Noch einmal versuchen</button>
+          <button className="button button-soft" type="button" onClick={() => void create()}>{t("common.retry")}</button>
         </>
       ) : !invite ? (
-        <p className="note" role="status">Einladung wird erstellt …</p>
+        <p className="note" role="status">{t("share.invite.loading")}</p>
       ) : (
         <>
-          <p className="invite-lead">Schick diesen Link an alle, die mit einkaufen. Wer ihn öffnet, meldet sich an und ist in „{group.name}“.</p>
-          <input className="text-input invite-link" value={invite.link} readOnly aria-label="Einladungslink" onFocus={(event) => event.currentTarget.select()} />
+          <p className="invite-lead">{t("groups.invite.instructions", { group: group.name })}</p>
+          <input className="text-input invite-link" value={invite.link} readOnly aria-label={t("groups.invite.link")} onFocus={(event) => event.currentTarget.select()} />
           <div className="invite-actions">
             {canShare ? (
               <button className="button button-primary" type="button" onClick={() => void shareInvite()}>
-                <Share2 size={17} aria-hidden="true" /> Teilen
+                <Share2 size={17} aria-hidden="true" /> {t("share.action")}
               </button>
             ) : null}
             <button className={canShare ? "button button-outline" : "button button-primary"} type="button" onClick={() => void copy()}>
-              {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />} {copied ? "Kopiert" : "Einladung kopieren"}
+              {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />} {copied ? t("groups.invite.copied.short") : t("groups.invite.copy")}
             </button>
           </div>
           <p className="invite-code-line">
-            In der App: Code <strong className="invite-code">{invite.code}</strong>
+            {t("groups.invite.appCode")} <strong className="invite-code">{invite.code}</strong>
           </p>
-          <p className="note">{INVITE_VALID_DAYS} Tage gültig · bis zu {GROUP_MAX_MEMBERS} Mitglieder je Gruppe.</p>
-          <span className="sr-only" role="status">{copied ? "Einladung kopiert" : ""}</span>
+          <p className="note">{t("groups.invite.valid", { days: INVITE_VALID_DAYS, max: GROUP_MAX_MEMBERS })}</p>
+          <span className="sr-only" role="status">{copied ? t("groups.invite.copied") : ""}</span>
         </>
       )}
     </div>
@@ -105,13 +106,14 @@ export function InvitePanel({ basket, group, autoShare = false, onInvite }: { ba
 }
 
 // Neue Gruppe: Art, Name der Gruppe und eigener Name darin.
-export function CreateGroupForm({ basket, defaultDisplayName, submitLabel = "Gruppe gründen", onCreated, onCancel }: {
+export function CreateGroupForm({ basket, defaultDisplayName, submitLabel, onCreated, onCancel }: {
   basket: CloudBasket;
   defaultDisplayName: string;
   submitLabel?: string;
   onCreated: (householdId: string) => void | Promise<void>;
   onCancel: () => void;
 }) {
+  const { t } = useLanguage();
   const [kind, setKind] = useState<GroupKind>("familie");
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState(defaultDisplayName);
@@ -124,7 +126,7 @@ export function CreateGroupForm({ basket, defaultDisplayName, submitLabel = "Gru
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!name.trim() || !displayName.trim()) {
-      setError("Gib einen Namen für die Gruppe und deinen Namen ein.");
+      setError(t("groups.create.invalid"));
       return;
     }
     setBusy(true);
@@ -141,26 +143,26 @@ export function CreateGroupForm({ basket, defaultDisplayName, submitLabel = "Gru
   return (
     <form className="group-form" onSubmit={submit}>
       <fieldset className="kind-choices">
-        <legend className="field-label">Art der Gruppe</legend>
+        <legend className="field-label">{t("groups.kind")}</legend>
         {GROUP_KINDS.map((entry) => (
           <label key={entry.kind} className={entry.kind === kind ? "kind-choice selected" : "kind-choice"}>
             <input type="radio" name="group-kind" value={entry.kind} checked={entry.kind === kind} onChange={() => setKind(entry.kind)} />
-            <span aria-hidden="true">{entry.emoji}</span> {KIND_LABELS[entry.kind]}
+            <span aria-hidden="true">{entry.emoji}</span> {t(`groups.kind.${entry.kind}`)}
           </label>
         ))}
       </fieldset>
       <div className="field">
-        <label className="field-label" htmlFor={nameId}>Name der Gruppe</label>
+        <label className="field-label" htmlFor={nameId}>{t("groups.name")}</label>
         <input id={nameId} className="text-input" value={name} onChange={(event) => setName(event.target.value.slice(0, 40))} placeholder={example} autoComplete="off" maxLength={40} />
       </div>
       <div className="field">
-        <label className="field-label" htmlFor={meId}>Dein Name in der Gruppe</label>
+        <label className="field-label" htmlFor={meId}>{t("groups.member.name")}</label>
         <input id={meId} className="text-input" value={displayName} onChange={(event) => setDisplayName(event.target.value.slice(0, 30))} autoComplete="given-name" maxLength={30} />
       </div>
       <ActionError text={error} />
       <div className="join-actions">
-        <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Wird gegründet …" : submitLabel}</button>
-        <button className="button button-text" type="button" onClick={onCancel} disabled={busy}>Abbrechen</button>
+        <button className="button button-primary" type="submit" disabled={busy}>{busy ? t("groups.create.loading") : submitLabel ?? t("groups.create")}</button>
+        <button className="button button-text" type="button" onClick={onCancel} disabled={busy}>{t("common.cancel")}</button>
       </div>
     </form>
   );
@@ -195,6 +197,7 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
   defaultDisplayName: string;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [state, setState] = useState<ShareStep>(groups.length ? { step: "choose" } : { step: "create" });
   const { ref, props } = useModal(onClose, state.step === "moving");
   const close = () => ref.current?.close();
@@ -213,11 +216,11 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
   return (
     <dialog ref={ref} className="confirm-dialog share-dialog" aria-labelledby="share-list-title" {...props}>
       <h2 id="share-list-title" className="display-title">
-        {state.step === "invite" ? "Jetzt Leute einladen" : <>„{list.emoji} {list.name}“ teilen</>}
+        {state.step === "invite" ? t("groups.invite.now") : t("groups.share.for", { basket: `${list.emoji} ${list.name}` })}
       </h2>
       {state.step === "choose" || state.step === "moving" ? (
         <>
-          <p>Der Korb kommt in eine Gruppe. Alle Mitglieder sehen und bearbeiten ihn danach live, hier und in der App.</p>
+          <p>{t("groups.share.detail")}</p>
           {state.step === "choose" && state.error ? <ActionError text={state.error} /> : null}
           <ul className="share-targets">
             {groups.map((group) => (
@@ -226,30 +229,30 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
                   <span className="settings-icon list-emoji" aria-hidden="true">{group.emoji || "🏠"}</span>
                   <span className="settings-copy">
                     <strong>{group.name}</strong>
-                    <span>{KIND_LABELS[group.kind] ?? "Gruppe"}</span>
+                    <span>{t(`groups.kind.${group.kind}`)}</span>
                   </span>
-                  <span className="row-action">{state.step === "moving" ? "…" : "Hierhin"}</span>
+                  <span className="row-action">{state.step === "moving" ? "…" : t("share.move.here")}</span>
                 </button>
               </li>
             ))}
             <li>
               <button className="settings-row" type="button" disabled={state.step === "moving"} onClick={() => setState({ step: "create" })}>
                 <span className="settings-icon" aria-hidden="true"><UserPlus size={18} /></span>
-                <span className="settings-copy"><strong>Neue Gruppe gründen</strong><span>Familie, WG oder Freunde</span></span>
+                <span className="settings-copy"><strong>{t("groups.create.new")}</strong><span>{t("groups.kind.examples")}</span></span>
               </button>
             </li>
           </ul>
           <div className="confirm-actions">
-            <button className="button button-text" type="button" disabled={state.step === "moving"} onClick={close}>Abbrechen</button>
+            <button className="button button-text" type="button" disabled={state.step === "moving"} onClick={close}>{t("common.cancel")}</button>
           </div>
         </>
       ) : state.step === "create" ? (
         <>
-          <p>Gründe eine Gruppe für den Korb. Danach bekommst du einen Link zum Einladen.</p>
+          <p>{t("groups.share.form")}</p>
           <CreateGroupForm
             basket={basket}
             defaultDisplayName={defaultDisplayName}
-            submitLabel="Gründen und Korb teilen"
+            submitLabel={t("groups.create.share")}
             onCreated={(groupId) => moveTo(groupId)}
             onCancel={() => (groups.length ? setState({ step: "choose" }) : close())}
           />
@@ -259,7 +262,7 @@ export function ShareListDialog({ basket, list, groups, defaultDisplayName, onCl
           <p>„{list.name}“ ist jetzt in {invited ? `„${invited.name}“` : "der Gruppe"}.</p>
           {invited ? <InvitePanel basket={basket} group={invited} /> : null}
           <div className="confirm-actions">
-            <button className="button button-outline" type="button" onClick={close}>Fertig</button>
+            <button className="button button-outline" type="button" onClick={close}>{t("common.done")}</button>
           </div>
         </>
       )}
@@ -275,14 +278,15 @@ export function LeaveGroupDialog({ basket, group, lastMember, listCount, onClose
   listCount: number;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { ref, props } = useModal(onClose, busy);
   const text = lastMember
     ? listCount
-      ? "Du bist das letzte Mitglied. Die Gruppe wird aufgelöst, ihre Körbe kommen zu deinen eigenen Körben."
-      : "Du bist das letzte Mitglied. Die Gruppe wird aufgelöst."
-    : "Die gemeinsamen Körbe bleiben bei den anderen Mitgliedern. Du siehst sie danach nicht mehr. Zurück kommst du nur mit einer neuen Einladung.";
+      ? t("groups.leave.last.withBaskets")
+      : t("groups.leave.last")
+    : t("groups.leave.other");
 
   async function leave() {
     setBusy(true);
@@ -298,12 +302,12 @@ export function LeaveGroupDialog({ basket, group, lastMember, listCount, onClose
 
   return (
     <dialog ref={ref} className="confirm-dialog" aria-labelledby="leave-group-title" aria-describedby="leave-group-text" {...props}>
-      <h2 id="leave-group-title" className="display-title">„{group.name}“ verlassen?</h2>
+      <h2 id="leave-group-title" className="display-title">{t("groups.leave.title", { group: group.name })}</h2>
       <p id="leave-group-text">{text}</p>
       <ActionError text={error} />
       <div className="confirm-actions">
-        <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => ref.current?.close()}>Abbrechen</button>
-        <button className="button button-primary" type="button" disabled={busy} onClick={() => void leave()}>{busy ? "Wird verlassen …" : "Verlassen"}</button>
+        <button className="button button-outline" type="button" autoFocus disabled={busy} onClick={() => ref.current?.close()}>{t("common.cancel")}</button>
+        <button className="button button-primary" type="button" disabled={busy} onClick={() => void leave()}>{busy ? t("groups.leave.loading") : t("groups.leave.action")}</button>
       </div>
     </dialog>
   );

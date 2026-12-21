@@ -1,3 +1,4 @@
+import { translator, type Translate } from "./locales/messages";
 import { cheapestOfferPerRetailer, formatReferenceAmount, type BasicOffer, type BasicSummary } from "./basics";
 import { chainForRetailer } from "./chains";
 import { categories, demoProducts, type GroceryProduct, type PriceObservation } from "./data";
@@ -115,8 +116,8 @@ function offerName(offer: BasicOffer, reference: string): string {
 
 // Text am Basics-Preis: „umgerechnet auf 400 g“, wenn die Packung von der Bezugsmenge abweicht, sonst die Menge.
 // Nie den umgerechneten Preis bloß neben die echte Packung stellen (Regel der Zentrale, 13.12.2026).
-export function basicPriceNote(reference: string, price: Pick<PriceObservation, "packagePrice"> | undefined): string {
-  return price?.packagePrice !== undefined ? `umgerechnet auf ${reference}` : reference;
+export function basicPriceNote(reference: string, price: Pick<PriceObservation, "packagePrice"> | undefined, t: Translate = translator("de")): string {
+  return price?.packagePrice !== undefined ? t("price.converted", { size: reference }) : reference;
 }
 
 export function basicProduct(

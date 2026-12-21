@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   loadCatalogCategories,
@@ -9,7 +10,7 @@ import {
 } from "./articleCatalog";
 import { ArticleCard } from "./ArticleCard";
 import type { BasicSummary } from "./basics";
-import { categories as productCategories } from "./data";
+import { categoryLabelFromId, productTypeLabel } from "./locales/catalogLabels";
 import { catalogFamilyInfo, mergeFamilyDuplicates } from "./families";
 import { appendArticles, pricedFirst, type LowestBasicOffer } from "./unpriced";
 
@@ -20,7 +21,6 @@ type CatalogResult = CatalogPage & {
 };
 type SubcategoryOptions = { category: string; items: CatalogSubcategory[] };
 
-const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, label]));
 const number = new Intl.NumberFormat("de-DE");
 
 export function CatalogBrowser({
@@ -40,6 +40,7 @@ export function CatalogBrowser({
   onCompare: (productId: string) => void;
   onOpenBasic: (basicId: string) => void;
 }) {
+  const { t } = useLanguage();
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("");
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
@@ -126,30 +127,30 @@ export function CatalogBrowser({
     <section className="article-catalog" aria-labelledby="article-catalog-title">
       <div className="article-catalog-header">
         <div>
-          <h1 id="article-catalog-title" className="display-title">Artikelkatalog</h1>
-          <p className="muted">Alle Artikel mit Preisbeobachtung, mit Marke und Packung</p>
+          <h1 id="article-catalog-title" className="display-title">{t("search.catalog.title")}</h1>
+          <p className="muted">{t("search.catalog.detail")}</p>
         </div>
         {available ? (
           <div className="article-catalog-filters">
             <label className="select-pill">
-              Kategorie
+              {t("search.category")}
               <select value={category} onChange={event => chooseCategory(event.target.value)} disabled={!categories.length}>
-                <option value="">Alle Kategorien</option>
+                <option value="">{t("search.categories.all")}</option>
                 {categories.map(item => (
                   <option key={item.category} value={item.category}>
-                    {categoryLabels.get(item.category) ?? item.category}
+                    {categoryLabelFromId(t, item.category)}
                   </option>
                 ))}
               </select>
             </label>
             {subcategories.length ? (
               <label className="select-pill">
-                Unterkategorie
+                {t("search.catalog.subcategory")}
                 <select value={subcategory} onChange={event => setSubcategory(event.target.value)}>
-                  <option value="">Alle Unterkategorien</option>
+                  <option value="">{t("search.catalog.subcategories")}</option>
                   {subcategories.map(item => (
                     <option key={item.subcategory} value={item.subcategory}>
-                      {item.subcategory}
+                      {productTypeLabel(t, item.subcategory)}
                     </option>
                   ))}
                 </select>
@@ -158,16 +159,16 @@ export function CatalogBrowser({
           </div>
         ) : null}
       </div>
-      {!available ? <p>Der vollständige Artikelkatalog ist in der Online-Ansicht verfügbar.</p> : (
+      {!available ? <p>{t("search.catalog.offline")}</p> : (
         <>
           {categoriesFailed && !current?.error ? (
-            <p role="status">Die Kategorien konnten nicht geladen werden. <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></p>
+            <p role="status">{t("search.catalog.categories.failed")} <button className="button button-outline" type="button" onClick={() => setAttempt(value => value + 1)}>{t("common.retry")}</button></p>
           ) : null}
           <p className="article-catalog-status" role="status">
             {/* Die Zähler der Kategorien enthalten Artikel ohne Preis: deshalb nur die angezeigte Zahl. */}
             {current
-              ? `${number.format(shownArticles.length)} Artikel ${shownArticles.every(hasPrice) ? "mit Preis " : ""}angezeigt`
-              : "Artikel werden geladen …"}
+              ? t(shownArticles.every(hasPrice) ? "search.catalog.count.priced" : "search.catalog.count", { count: number.format(shownArticles.length) })
+              : t("search.more.loading")}
           </p>
           {shownArticles.length ? (
             <div className="article-catalog-grid">
@@ -185,16 +186,16 @@ export function CatalogBrowser({
               ))}
             </div>
           ) : null}
-          {current?.error ? <p role="alert">Die Artikel konnten nicht geladen werden.</p> : null}
+          {current?.error ? <p role="alert">{t("search.catalog.articles.failed")}</p> : null}
           {current && !current.error && !current.articles.length && !current.next ? (
-            <p>Keine passenden Artikel mit Preis. Ändere die Kategorie oder den Suchbegriff.</p>
+            <p>{t("search.catalog.filtered")}</p>
           ) : null}
           {current?.next ? (
             <button type="button" className="button button-outline article-catalog-action" disabled={current.loadingMore} onClick={loadMore}>
-              {current.loadingMore ? "Weitere Artikel werden geladen …" : current.error ? "Weitere Artikel erneut laden" : "Weitere Artikel"}
+              {current.loadingMore ? t("search.catalog.more.loading") : current.error ? t("search.catalog.more.retry") : t("search.catalog.more")}
             </button>
           ) : current?.error ? (
-            <button type="button" className="button button-outline article-catalog-action" onClick={() => setAttempt(value => value + 1)}>Artikel erneut laden</button>
+            <button type="button" className="button button-outline article-catalog-action" onClick={() => setAttempt(value => value + 1)}>{t("search.catalog.retry")}</button>
           ) : null}
         </>
       )}

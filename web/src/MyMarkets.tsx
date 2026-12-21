@@ -1,3 +1,4 @@
+import { useLanguage } from "./locales/LanguageProvider";
 import { Check, ChevronDown } from "lucide-react";
 import { chains, type ChainId } from "./chains";
 import { allMarkets, isAllMarkets, toggleMyMarket, type MarketSelection } from "./myMarkets";
@@ -11,10 +12,11 @@ export function MyMarkets({ selection, onChange, compact = false }: {
   onChange: (next: Set<ChainId>) => void;
   compact?: boolean;
 }) {
+  const { t } = useLanguage();
   const all = isAllMarkets(selection);
   const hint = all
-    ? "Alle Märkte zählen bei Preisen und im Korb."
-    : `${selection.size} von ${chains.length} Märkten zählen bei Preisen und im Korb.${selection.size === 1 ? " Mindestens ein Markt bleibt an." : ""}`;
+    ? t("stores.selection.all")
+    : [t("stores.selection.hint", { selected: selection.size, total: chains.length }), selection.size === 1 ? t("stores.selection.minimum") : ""].filter(Boolean).join(" ");
   const body = (
     <>
       <p className="my-markets-hint" id="meine-maerkte-hinweis">
@@ -22,7 +24,7 @@ export function MyMarkets({ selection, onChange, compact = false }: {
         {!all ? (
           <>
             {" "}
-            <button className="link-button inline" type="button" onClick={() => onChange(allMarkets())}>Alle wieder an</button>
+            <button className="link-button inline" type="button" onClick={() => onChange(allMarkets())}>{t("stores.selection.reset")}</button>
           </>
         ) : null}
       </p>
@@ -53,16 +55,16 @@ export function MyMarkets({ selection, onChange, compact = false }: {
     return (
       <details className="my-markets">
         <summary className="my-markets-title">
-          Meine Märkte <small>{all ? "alle" : `${selection.size} von ${chains.length}`}</small>
+          {t("profile.markets")} <small>{all ? t("common.all") : t("stores.selection.count", { selected: selection.size, total: chains.length })}</small>
           <ChevronDown className="my-markets-chevron" size={16} aria-hidden="true" />
         </summary>
-        <div role="group" aria-label="Meine Märkte">{body}</div>
+        <div role="group" aria-label={t("profile.markets")}>{body}</div>
       </details>
     );
   }
   return (
     <fieldset className="my-markets">
-      <legend className="my-markets-title">Meine Märkte</legend>
+      <legend className="my-markets-title">{t("profile.markets")}</legend>
       {body}
     </fieldset>
   );

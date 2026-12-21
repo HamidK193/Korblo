@@ -152,7 +152,4 @@ export const coreMessages = {
   "plus.profile.free": ["Dein Tarif: kostenlos.", "Your plan is free.", "Tarifen ücretsiz."],
   "plus.profile.benefits": ["Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.", "Ad-free, up to 6 family members and unlimited price alerts, from 1,08 € a month.", "Reklamsız kullanım, 6 kişiye kadar aile ve sınırsız fiyat uyarısı. Ayda 1,08 €’dan başlayan fiyatlarla."],
   "entry.app.title": ["Korblo – Preise vergleichen", "Korblo – Compare prices", "Korblo – Fiyat karşılaştır"],
-  "entry.invite.title": ["Korblo-Einladung", "Korblo invitation", "Korblo daveti"],
-  "entry.invite.description": ["Die Einladung wird im Browser geöffnet.", "Opening the invitation in your browser.", "Davet tarayıcıda açılıyor."],
-  "entry.invite.open": ["Zur Web-App", "Open the web app", "Web uygulamasını aç"],
 } as const;
