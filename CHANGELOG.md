@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Android 0.0.43 (48) ist im bestehenden internen Play-Test verfügbar. Unter „Profil → Sprache“
+  lassen sich Deutsch, Englisch und Türkisch ausprobieren. Der signierte Emulatorlauf hat auch
+  Sprachwechsel, Neustart und Einkaufsmodus geprüft. Der Plus-Kauf ist in dieser Vorschau deaktiviert.
+  [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/50912965821)
+  [Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/50902281778)
+
 - Kompakter Korbkopf mit Korbname und Abwärtspfeil links sowie „Teilen“ und „…“ rechts. Der Korbname
   und „Körbe verwalten“ im Profil öffnen dieselbe Übersicht mit eigenen und gemeinsamen Körben,
   Mitgliedern und Einladungen.
