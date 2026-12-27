@@ -1,15 +1,43 @@
 """Bild-Verknüpfungen (publish_packshots.py): ein KI-Bild einer anderen GTIN nur bei passender Packung."""
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from publish_packshots import (alternative_photos, basic_article, brand_goods, brand_key, brand_words, checked_packs,
                                import_approved_photos, keyed_row, publish_keyed,
-                               link_target, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
+                               link_target, main, mirror_changes, mirror_paths, off_package, off_photo_changes, same_pack,
                                valid_link_target)
 
 
 def pack(total, unit="ml"):
     return {"total": str(total), "unit": unit, "count": 1, "amount": str(total)}
+
+
+class PublishSearchIndexTests(unittest.TestCase):
+    def test_refreshes_image_flags_after_syncing_links(self):
+        calls = Mock()
+        calls.sync_links.return_value = "Bildzuordnungen geprüft"
+        calls.post.return_value.json.return_value = 2
+        with (patch.dict("publish_packshots.os.environ", {"SUPABASE_URL": "https://test/",
+                                                          "SUPABASE_SERVICE_ROLE_KEY": "key"}),
+              patch("publish_packshots.APPROVED") as approved,
+              patch("publish_packshots.requests.get") as get,
+              patch("publish_packshots.publish_neutral", return_value=({"eigen_a"}, 0)),
+              patch("publish_packshots.publish_basics", return_value=(set(), 0)),
+              patch("publish_packshots.sync_off_photos", return_value=("Fotos geprüft", {"4056489030829"})),
+              patch("publish_packshots.mirror_off_photos", return_value="Fotos kopiert"),
+              patch("publish_packshots.sync_links", calls.sync_links),
+              patch("publish_packshots.requests.post", calls.post)):
+            approved.read_text.return_value = '{"approved": {}}'
+            get.return_value.json.return_value = []
+            main()
+
+        self.assertEqual(calls.mock_calls, [
+            call.sync_links("https://test", "key", set(), {"eigen_a"}, {"4056489030829"}),
+            call.post("https://test/rest/v1/rpc/catalog_search_refresh_images", json={},
+                      headers={"apikey": "key", "Authorization": "Bearer key"}, timeout=60),
+            call.post().raise_for_status(),
+            call.post().json(),
+        ])
 
 
 class PublishKeyedTests(unittest.TestCase):

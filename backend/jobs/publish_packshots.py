@@ -689,6 +689,11 @@ def main() -> None:
     except requests.HTTPError as error:  # z. B. Migration 20261213150000 noch nicht eingespielt
         print(f"Fotos nicht kopiert: {error}", flush=True)
     print(sync_links(base, key, {row["gtin"] for row in rows}, neutral, photos), flush=True)
+    # Der Suchindex speichert für Dubletten, ob sie ein Bild haben. Erst nach allen Bildzuordnungen abgleichen.
+    refreshed = requests.post(f"{base}/rest/v1/rpc/catalog_search_refresh_images", json={},
+                              headers=headers(key), timeout=60)
+    refreshed.raise_for_status()
+    print(f"Suchindex: {refreshed.json()} Bildkennzeichen aktualisiert", flush=True)
     if len(rows) < len(approved) or neutral_missing or basics_missing:
         sys.exit(f"{len(approved) - len(rows)} freigegebene KI-Bilder, {neutral_missing} neutrale Bilder und "
                  f"{basics_missing} Basics-Bilder fehlen")
