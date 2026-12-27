@@ -25,8 +25,8 @@
    "loose": true
   },
   "butter_250": {
-   "run": "pc-regen78-nacht",
-   "model": "zimage-turbo"
+   "run": "studio-20261227-butter-basic",
+   "model": "imagegen"
   },
   "canned_tomatoes_400": {
    "run": "pc-basic-nacht-768",

@@ -1,5 +1,14 @@
 # Memory
 
+## Bildarbeit wieder aufgenommen (27.12.2026)
+
+- Bildlücken an der öffentlich ausgelieferten Bild-URL und am aktuellen Preis prüfen. Der erste
+  Abgleich ergab 119 Lücken unter 986 bepreisten Katalogtreffern, davon 77 seit dem 21.12. angelegt.
+- Basic-Butter `butter_250` nutzt ein markenfreies Studiofoto. Bei Markenartikeln bleiben exakt
+  zugeordnete Originalfotos eine Option, wenn die Studioaufnahme Aufdrucke verändert.
+- Der Bildjob gleicht nach den Zuordnungen die Bildkennzeichen im Suchindex ab. Der frühere Aufruf
+  im deaktivierten BW-Seed erreicht die regulären Preisläufe nicht.
+
 ## Sprachübergreifende Katalogsuche (21.12.2026)
 
 - iPhone, Android und Web senden Suchanfragen online an `catalog_page`. Die kuratierte Zuordnung

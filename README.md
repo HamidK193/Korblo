@@ -438,6 +438,8 @@ intern. Das freigegebene Ergebnis für einen Artikel ohne Barcode steht in `data
 Für Motive ohne Vorlage kann `--max-image-size 768` die Kantenlänge für den ersten Durchlauf begrenzen.
 Bei verpackten Basics kann der Generator die Etikettfläche leer lassen. `backend/jobs/label_overlay.py`
 setzt danach Namen und Menge. Die fertige Packung wird vor der Freigabe gesichtet.
+Der Bildjob aktualisiert nach der Veröffentlichung die Bildkennzeichen für Dubletten in der Suche.
+Für eine Bestandsaufnahme zählt die öffentlich ausgelieferte Bild-URL der aktuell bepreisten Artikel.
 
 Markt-Logos kommen ebenfalls nur aus der Datenbank (Tabelle `chain_logos`, Bucket `logos`). Quelle sind die
 quadratischen Dateien in `data/chain_logos/`; `publish-chain-logos.yml` lädt sie hoch und trägt sie ein.

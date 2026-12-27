@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- „Butter · 250 g“ nutzt ein neues neutrales Studiofoto. Zwei bisher bildlose Katalogartikel
+  erhalten geprüfte Originalfotos. Nach einer Bildveröffentlichung gleicht der Job die Bildkennzeichen
+  für Dubletten in der Suche ab.
+
 - Die Online-Katalogsuche auf iPhone, Android und im Web erkennt gängige englische und türkische
   Suchbegriffe bei jeder Oberflächensprache. „milk“ und „süt“ finden Milch, „Milka çikolata“ sucht
   nach Schokolade der Marke Milka, und „1 l süt“ sucht nach Milch in der passenden Packungsgröße.
