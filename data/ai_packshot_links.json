@@ -2450,6 +2450,12 @@
       "reason": "gleiches_produkt",
       "name": "Crema e Gusto Classico Lavazza"
     },
+    "fa62c98e-b54a-5148-857a-797b2a2557a5": {
+      "gtin": "8000070038868",
+      "reason": "gleiches_produkt",
+      "name": "Crema e Gusto Lavazza",
+      "packung_geprueft": "250 g"
+    },
     "6042cd2d-8954-5a61-8fa3-86d1d868cd5c": {
       "neutral": "spekulatius_biscuits",
       "reason": "neutral",
@@ -4758,6 +4764,12 @@
       "reason": "gleiches_produkt",
       "name": "Dallmayr Classic volles Aroma",
       "fallback": "ground_coffee_brick"
+    },
+    "c0facccc-0058-55cc-8f3a-7cb0d429168c": {
+      "gtin": "4008167023609",
+      "reason": "gleiches_produkt",
+      "name": "Dallmayr Classic",
+      "packung_geprueft": "500 g"
     },
     "1ab59651-7bd1-53ed-aa7d-786792d6c959": {
       "gtin": "4008167103714",

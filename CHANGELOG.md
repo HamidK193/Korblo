@@ -7,7 +7,8 @@
   und Milbona-Kaffeesahne. Bei Nippon Häppchen zeigt ein Originalfoto jetzt die ganze 200-g-Packung.
 - Rote und grüne Paprika, Mini-Pflaumen-Rispentomaten und Mandarinen mit Blatt haben neutrale
   Angebotsbilder. Alnatura Mais Chips Natur, Clarkys Tortilla Chips Salted und Comet Cola
-  erhalten geprüfte Originalfotos.
+  erhalten geprüfte Originalfotos. Die Angebote für Dallmayr Classic und Lavazza Crema e Gusto
+  nutzen das passende Katalogbild.
 
 - „Butter · 250 g“ nutzt ein neues neutrales Studiofoto. Zwei bisher bildlose Katalogartikel
   erhalten geprüfte Originalfotos. Nach einer Bildveröffentlichung gleicht der Job die Bildkennzeichen
