@@ -5379,6 +5379,11 @@
       "name": "Haltbare Kochsahne Milbona",
       "fallback": "cooking_cream"
     },
+    "b4092778-cb12-509c-9909-f6c21d88c0cb": {
+      "gtin": "4056489023098",
+      "reason": "gleiches_produkt",
+      "name": "Kaffeesahne Kännchen Milbona"
+    },
     "2791704a-82e6-597d-b5f9-de774f14f074": {
       "gtin": "4056489023098",
       "reason": "gleiches_produkt",

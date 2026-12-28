@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Neue Basics-Bilder für Zucker (1 kg), Thunfisch (185 g) und Erdbeeren (500 g). Geprüfte
+  Originalfotos ergänzen die Katalogartikel für Kölln-Haferflocken, Gold Fischli, K-Classic Cola
+  und Milbona-Kaffeesahne.
+
 - „Butter · 250 g“ nutzt ein neues neutrales Studiofoto. Zwei bisher bildlose Katalogartikel
   erhalten geprüfte Originalfotos. Nach einer Bildveröffentlichung gleicht der Job die Bildkennzeichen
   für Dubletten in der Suche ab.

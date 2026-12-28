@@ -236,12 +236,12 @@
    "model": "zimage-turbo"
   },
   "strawberries_500": {
-   "run": "pc-vorl1",
-   "model": "zimage-turbo"
+   "run": "studio-20261228-basics-angebote-1",
+   "model": "imagegen"
   },
   "sugar_1kg": {
-   "run": "pc-etikett-nacht-3",
-   "model": "zimage-turbo"
+   "run": "studio-20261228-basics-angebote-1",
+   "model": "imagegen"
   },
   "toast_500": {
    "run": "pc-regen75",
@@ -260,8 +260,8 @@
    "model": "zimage-turbo"
   },
   "tuna_195": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
+   "run": "studio-20261228-basics-angebote-1",
+   "model": "imagegen"
   },
   "water_15l": {
    "run": "pc-regen75",
