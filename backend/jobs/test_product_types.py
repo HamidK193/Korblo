@@ -209,7 +209,7 @@ class ProductTypeTests(unittest.TestCase):
         self.assertLessEqual(set(todo), ids)
         self.assertLessEqual(set(approved), ids)
         for entry in approved.values():
-            self.assertRegex(entry["run"], r"^(pc|basics)-[a-z0-9-]+$")
+            self.assertRegex(entry["run"], r"^(pc|basics|studio)-[a-z0-9-]+$")
         for kind in product_types():
             with self.subTest(kind=kind.id):
                 self.assertTrue(kind.id in approved or kind.id in todo or f'    "{kind.id}": "' in pipeline)
