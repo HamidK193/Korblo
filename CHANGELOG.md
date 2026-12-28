@@ -4,7 +4,7 @@
 
 - Neue Basics-Bilder für Zucker (1 kg), Thunfisch (185 g) und Erdbeeren (500 g). Geprüfte
   Originalfotos ergänzen die Katalogartikel für Kölln-Haferflocken, Gold Fischli, K-Classic Cola
-  und Milbona-Kaffeesahne.
+  und Milbona-Kaffeesahne. Bei Nippon Häppchen zeigt ein Originalfoto jetzt die ganze 200-g-Packung.
 
 - „Butter · 250 g“ nutzt ein neues neutrales Studiofoto. Zwei bisher bildlose Katalogartikel
   erhalten geprüfte Originalfotos. Nach einer Bildveröffentlichung gleicht der Job die Bildkennzeichen

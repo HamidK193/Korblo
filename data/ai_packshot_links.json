@@ -8419,6 +8419,12 @@
       "gtin": "4008577006902",
       "reason": "gleiches_produkt",
       "name": "Conditorei Kuchen Blaubeer-Cheesecake tiefgekühlt Coppenrath & Wiese"
+    },
+    "11839dec-ad32-5209-b24b-cd5f8dbb8df7": {
+      "gtin": "4021700900021",
+      "reason": "gleiches_produkt",
+      "name": "Nippon Häppchen",
+      "packung_geprueft": "200 g"
     }
   }
 }
