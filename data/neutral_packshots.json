@@ -2969,6 +2969,22 @@
       "name": "Hähnchen-Raclette",
       "subject": "About thirty small thin raw chicken breast slices for raclette, each slice only 5 mm thick and about 4 cm wide, a small flat irregular oval like a coin-sized escalope, pale pink and moist, laid in neat overlapping rows like roof tiles that fill a flat rectangular plain black plastic tray sealed with flat clear film, many small separate slices clearly visible, no whole fillets, no large pieces, seen from the front and above at about 45 degrees. Pure white background. No brand, no label, no sticker, no text or lettering, no people or hands."
     },
+    "fresh_bell_pepper_red": {
+      "name": "Paprika rot",
+      "subject": "One whole loose red sweet bell pepper, standard blocky shape with rounded lobes and a short green stem. Fully visible on a pure white studio background with a soft shadow. No packaging, sticker or text."
+    },
+    "fresh_bell_pepper_green": {
+      "name": "Grüne Paprika",
+      "subject": "One whole loose green sweet bell pepper, standard blocky shape with rounded lobes and a short green stem. Fully visible on a pure white studio background with a soft shadow. No packaging, sticker or text."
+    },
+    "mini_plum_tomatoes_vine": {
+      "name": "Mini-Pflaumen-Rispentomaten",
+      "subject": "One compact vine of ripe red oval mini plum tomatoes still attached to branching green stems, loose on a pure white studio background. No packaging, sticker or text."
+    },
+    "mandarins_with_leaves": {
+      "name": "Mandarinen mit Blatt",
+      "subject": "Three loose whole mandarins, small flattened orange citrus fruit with naturally dimpled peel, with short stems and attached green leaves on a pure white studio background. No packaging, sticker or text."
+    },
     "raclette_potatoes_net": {
       "name": "Raclette-Kartoffeln (1,5 kg)",
       "subject": "A 1.5 kg bag of small round raclette potatoes, about thirty little yellow baby potatoes each only 3 to 4 cm across with thin smooth skin, packed tight in a fine red plastic mesh net bag about 25 cm tall, standing upright, the top gathered and closed with one small flat plastic clip. Front view, the bag alone on a plain white background. No brand, no label, no sticker, no text or lettering, no people or hands."
@@ -4410,6 +4426,26 @@
     "venison_steak": {
       "run": "pc-regen68",
       "model": "zimage-turbo"
+    },
+    "fresh_bell_pepper_red": {
+      "run": "studio-20261228-frische-angebote",
+      "model": "imagegen",
+      "loose": true
+    },
+    "fresh_bell_pepper_green": {
+      "run": "studio-20261228-frische-angebote",
+      "model": "imagegen",
+      "loose": true
+    },
+    "mini_plum_tomatoes_vine": {
+      "run": "studio-20261228-frische-angebote",
+      "model": "imagegen",
+      "loose": true
+    },
+    "mandarins_with_leaves": {
+      "run": "studio-20261228-frische-angebote",
+      "model": "imagegen",
+      "loose": true
     }
   }
 }

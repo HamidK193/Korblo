@@ -8425,6 +8425,26 @@
       "reason": "gleiches_produkt",
       "name": "Nippon Häppchen",
       "packung_geprueft": "200 g"
+    },
+    "9a545899-9de2-5540-9d9f-6da89eb0a19a": {
+      "neutral": "fresh_bell_pepper_red",
+      "reason": "neutral",
+      "name": "Paprika rot"
+    },
+    "511499a4-1006-56b3-b119-1d916474ceff": {
+      "neutral": "fresh_bell_pepper_green",
+      "reason": "neutral",
+      "name": "Grüne Paprika"
+    },
+    "4d68b56a-23b2-58c0-a5f7-e17201fd4791": {
+      "neutral": "mini_plum_tomatoes_vine",
+      "reason": "neutral",
+      "name": "Mini Pflaumen Rispentomaten"
+    },
+    "ad8aa91d-d92e-54d6-a726-e7c59fbb985b": {
+      "neutral": "mandarins_with_leaves",
+      "reason": "neutral",
+      "name": "Mandarinen mit Blatt"
     }
   }
 }
