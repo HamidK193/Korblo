@@ -38,6 +38,7 @@ const CATEGORY_TILES = 6;
 const GROUP_LIMIT = 6;
 export const NO_HITS_TEXT = 'Versuche einen allgemeinen Begriff wie „Milch“ oder „Nudeln“. Wenn du ein bestimmtes Produkt vor dir hast, kannst du seinen Barcode scannen.';
 const SEARCH_LABELS: FilterLabels = { defaultSort: DEFAULT_SEARCH_FILTERS.sort };
+type CatalogMode = 'automatic' | 'priced' | 'catalog';
 
 // Bei großer Systemschrift passt „Produkt oder Marke suchen“ nicht ins Feld; die Lupe sagt schon „suchen“.
 export function searchPlaceholder(fontScale: number) {
@@ -53,9 +54,9 @@ export default function SearchScreen() {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const { fontScale } = useWindowDimensions();
   const [query, setQuery] = useState(params.q ?? '');
-  const [catalogMode, setCatalogMode] = useState(false);
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>('automatic');
   const changeQuery = (text: string) => {
-    setCatalogMode(false);
+    setCatalogMode('automatic');
     setQuery(text);
   };
   const [filters, setFilters] = useState<SearchFilters>(() => ({ ...DEFAULT_SEARCH_FILTERS, onlyBasics: params.nurBasics === '1' }));
@@ -113,8 +114,8 @@ export default function SearchScreen() {
         <CatalogResults query={deferredQuery} remote={deferredQuery.trim().length > 0} filters={filters} onFiltersChange={setFilters}
           defaults={DEFAULT_SEARCH_FILTERS} withCategory grouped onOpen={remember}
           onPickSuggestion={query === deferredQuery ? changeQuery : undefined}
-          catalogMode={query === deferredQuery && catalogMode}
-          onToggleCatalog={query === deferredQuery ? () => setCatalogMode(!catalogMode) : undefined} />
+          catalogMode={query === deferredQuery ? catalogMode : 'priced'}
+          onChooseCatalogMode={query === deferredQuery ? setCatalogMode : undefined} />
       ) : (
         <SearchStart recent={recentSearches.slice(0, MAX_RECENT)} onPick={changeQuery} onRemove={removeRecentSearch} />
       )}
@@ -206,8 +207,8 @@ type CatalogResultsProps = {
   grouped?: boolean;
   onOpen?: (product: Product) => void;
   onPickSuggestion?: (query: string) => void;
-  catalogMode?: boolean;
-  onToggleCatalog?: () => void;
+  catalogMode?: CatalogMode;
+  onChooseCatalogMode?: (mode: Exclude<CatalogMode, 'automatic'>) => void;
 };
 
 // Schalter, die in der Chip-Zeile der Suche immer stehen (gleiche Reihenfolge wie auf dem iPhone).
@@ -245,7 +246,7 @@ function SearchFilterRow({ filters, chips, onToggle, onRemove, onOpenFilter }: {
 // gleiche Regeln wie Web und iPhone.
 export function CatalogResults({
   query, categoryId, remote, filters, onFiltersChange, defaults, withCategory = false, grouped = false,
-  onOpen, onPickSuggestion, catalogMode = false, onToggleCatalog,
+  onOpen, onPickSuggestion, catalogMode = 'priced', onChooseCatalogMode,
 }: CatalogResultsProps) {
   const { t, language } = useLanguage();
   const state = useAppState();
@@ -257,12 +258,15 @@ export function CatalogResults({
   const [expanded, setExpanded] = useState<{ query: string; groups: readonly ListGroup[] }>({ query, groups: [] });
   const openGroups = new Set(expanded.query === query ? expanded.groups : []);
   const category = categoryId ?? filters.categoryId;
-  const canBrowseFullCatalog = Boolean(onToggleCatalog) && remote && !filters.onlyBasics
+  const canBrowseFullCatalog = Boolean(onChooseCatalogMode) && remote && !filters.onlyBasics
     && !filters.onlyDeals && !filters.onlyRecent && !filters.storeIds?.length;
-  const includesUnpriced = canBrowseFullCatalog && catalogMode;
   const catalog = useCatalogSearch(query, category, {
-    enabled: remote && !filters.onlyBasics, pricedOnly: !includesUnpriced, preferServerOrder: grouped,
+    enabled: remote && !filters.onlyBasics,
+    pricedOnly: !(canBrowseFullCatalog && catalogMode === 'catalog'),
+    preferServerOrder: grouped,
+    fallbackToUnpriced: canBrowseFullCatalog && catalogMode === 'automatic' && !isCatalogBarcode(query),
   });
+  const includesUnpriced = catalog.includesUnpriced;
   // „Nur Basics“: statt einzelner Artikel die Produkttypen mit dem günstigsten Angebot je Kette. Die Übersicht
   // dient auch „Vergleichbar: … ab …“ bei Artikeln ohne Preis.
   const { basics, lowestOffers } = useBasicSummaries();
@@ -347,7 +351,9 @@ export function CatalogResults({
       <ListState status="empty" title={t(browseFullCatalog ? 'search.noPricedHits' : 'search.noHits')}
         text={chips.length ? t('search.changeFilters') : t('search.noHitsHelp')}
         onRetry={chips.length ? clearAll : undefined} actionLabel={t('search.resetFilters')}>
-        {browseFullCatalog && onToggleCatalog ? <SecondaryButton label={t('search.openCatalog')} onPress={onToggleCatalog} /> : null}
+        {browseFullCatalog && onChooseCatalogMode ? (
+          <SecondaryButton label={t('search.openCatalog')} onPress={() => onChooseCatalogMode('catalog')} />
+        ) : null}
       </ListState>
     );
   const footer = !results.length || filters.onlyBasics ? null
@@ -372,8 +378,9 @@ export function CatalogResults({
           <>
             <SearchFilterRow filters={filters} chips={chips} onToggle={(key, value) => set({ [key]: value })} onRemove={remove}
               onOpenFilter={() => setSheetOpen(true)} />
-            {includesUnpriced && onToggleCatalog ? (
-              <SecondaryButton label={t('search.pricedOnly')} onPress={onToggleCatalog} />
+            {canBrowseFullCatalog && catalog.server && onChooseCatalogMode && (includesUnpriced || results.length > 0) ? (
+              <SecondaryButton label={t(includesUnpriced ? 'search.pricedOnly' : 'search.openCatalog')}
+                onPress={() => onChooseCatalogMode(includesUnpriced ? 'priced' : 'catalog')} />
             ) : null}
             {countText ? <SupportingText weight="semibold" accessibilityLiveRegion="polite">{countText}</SupportingText> : null}
           </>

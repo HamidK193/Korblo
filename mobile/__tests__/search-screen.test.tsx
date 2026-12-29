@@ -35,6 +35,7 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 250)
 beforeEach(() => {
   mockParams = {};
   loadPage.mockReset();
+  mockState.addToCart.mockClear();
 });
 
 // UX v3 (docs/UX_V3_EINFACH.md „Suche“): ohne Eingabe höchstens fünf „Zuletzt gesucht“ und sechs Kategorie-Kacheln.
@@ -115,7 +116,8 @@ test('a failed first request keeps the term and retries it without a false empty
   expect(term).toHaveProp('value', 'Unbekannter Begriff');
   await fireEvent.press(screen.getByRole('button', { name: 'Erneut versuchen' }));
   expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
-  expect(loadPage).toHaveBeenLastCalledWith('Unbekannter Begriff', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(loadPage).toHaveBeenNthCalledWith(2, 'Unbekannter Begriff', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(loadPage).toHaveBeenLastCalledWith('Unbekannter Begriff', undefined, undefined, expect.anything(), { onlyPriced: false });
 
   await fireEvent.press(screen.getByRole('button', { name: 'Bio' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Filter zurücksetzen' }));
@@ -123,43 +125,74 @@ test('a failed first request keeps the term and retries it without a false empty
   expect(screen.getByRole('button', { name: 'Bio' })).toBeOnTheScreen();
 });
 
-test('price search stays the default, with a way to add a catalog article without a price', async () => {
-  const article = (id: string, name: string, hasPrice: boolean) => ({
-    id, name, brand: '', categoryId: 'getraenke', packageSize: '1 l', unitAmount: 1, unit: 'l' as const,
-    imageUrl: '', prices: [], history: [], hasPrice,
-  });
-  loadPage.mockResolvedValue({ items: [article('a', 'Zitronenlimo ohne Preis', false), article('b', 'Zitronenlimo mit Preis', true)] });
-  await render(<SearchScreen />);
-  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Zitronenlimo');
-  await settle();
-  expect(await screen.findByText('Zitronenlimo mit Preis')).toBeOnTheScreen();
-  expect(screen.queryByText('Zitronenlimo ohne Preis')).toBeNull();
-  expect(screen.getByText('1 Treffer')).toBeOnTheScreen();
+const catalogItem = (id: string, name: string, hasPrice = false) => ({
+  id, name, brand: '', categoryId: 'drogerie-haushalt', packageSize: '10 Stück', unitAmount: 10, unit: 'Stk' as const,
+  imageUrl: '', prices: [], history: [], hasPrice,
+});
 
-  loadPage.mockResolvedValue({ items: [article('c', 'Holunderlimo ohne Preis', false)] });
-  await fireEvent.changeText(screen.getByLabelText('Produkt oder Marke suchen'), 'Holunderlimo');
-  await settle();
-  expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
-  expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
+test('with price hits the full catalogue is still visible as an action', async () => {
+  const withPrice = catalogItem('a', 'Zahnpasta Sensitiv', true);
+  const withoutPrice = catalogItem('b', 'Zahnpasta Minze');
+  loadPage.mockImplementation(async (_term, _category, _cursor, _signal, options) => ({
+    items: options?.onlyPriced ? [withPrice] : [withPrice, withoutPrice],
+  }));
+  await render(<SearchScreen />);
   const search = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(search, 'Zahnpasta');
+  expect(await screen.findByText('Zahnpasta Sensitiv')).toBeOnTheScreen();
+  expect(screen.queryByText('Zahnpasta Minze')).toBeNull();
+  expect(loadPage).toHaveBeenCalledTimes(1);
+
   await fireEvent.press(screen.getByRole('button', { name: 'Im Artikelkatalog suchen' }));
-  expect(await screen.findByText('Holunderlimo ohne Preis')).toBeOnTheScreen();
+  expect(await screen.findByText('Zahnpasta Minze')).toBeOnTheScreen();
+  expect(search).toHaveProp('value', 'Zahnpasta');
+  expect(loadPage).toHaveBeenLastCalledWith('Zahnpasta', undefined, undefined, expect.anything(), { onlyPriced: false });
+});
+
+test('an empty price search shows a real household article and adds its ID to the basket', async () => {
+  const toiletPaper = catalogItem('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Toilettenpapier Recycling');
+  const tissues = catalogItem('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Papiertaschentücher');
+  loadPage.mockImplementation(async (term, _category, _cursor, _signal, options) => ({
+    items: options?.onlyPriced ? [] : [term === 'Klopapier' ? toiletPaper : tissues],
+  }));
+  await render(<SearchScreen />);
+  const search = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(search, 'Klopapier');
+  expect(await screen.findByText('Toilettenpapier Recycling')).toBeOnTheScreen();
   expect(screen.getByText('Noch kein Preis')).toBeOnTheScreen();
-  expect(search).toHaveProp('value', 'Holunderlimo');
-  expect(loadPage).toHaveBeenLastCalledWith('Holunderlimo', undefined, undefined, expect.anything(), { onlyPriced: false });
-  await fireEvent.press(screen.getByRole('button', { name: 'Holunderlimo ohne Preis in den Korb legen' }));
-  expect(mockState.addToCart).toHaveBeenLastCalledWith('c');
+  expect(search).toHaveProp('value', 'Klopapier');
+  expect(loadPage).toHaveBeenNthCalledWith(1, 'Klopapier', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(loadPage).toHaveBeenNthCalledWith(2, 'Klopapier', undefined, undefined, expect.anything(), { onlyPriced: false });
+  await fireEvent.press(screen.getByRole('button', { name: 'Toilettenpapier Recycling in den Korb legen' }));
+  expect(mockState.addToCart).toHaveBeenLastCalledWith(toiletPaper.id);
 
   await fireEvent.press(screen.getByRole('button', { name: 'Nur Artikel mit Preis' }));
   await screen.findByRole('button', { name: 'Im Artikelkatalog suchen' });
-  expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
-  expect(loadPage).toHaveBeenLastCalledWith('Holunderlimo', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(screen.queryByText('Toilettenpapier Recycling')).toBeNull();
+  expect(loadPage).toHaveBeenCalledTimes(3);
+  expect(loadPage).toHaveBeenLastCalledWith('Klopapier', undefined, undefined, expect.anything(), { onlyPriced: true });
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Im Artikelkatalog suchen' }));
-  await screen.findByText('Holunderlimo ohne Preis');
   await fireEvent.changeText(search, 'Taschentücher');
-  await screen.findByRole('button', { name: 'Im Artikelkatalog suchen' });
-  expect(loadPage).toHaveBeenLastCalledWith('Taschentücher', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(await screen.findByText('Papiertaschentücher')).toBeOnTheScreen();
+  expect(loadPage).toHaveBeenLastCalledWith('Taschentücher', undefined, undefined, expect.anything(), { onlyPriced: false });
+});
+
+test('an explicit offer filter and a typed barcode still request prices only', async () => {
+  loadPage.mockResolvedValue({ items: [] });
+  await render(<SearchScreen />);
+  const search = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.changeText(search, 'Klopapier');
+  await fireEvent.press(screen.getByRole('button', { name: 'Angebote' }));
+  await settle();
+  expect(loadPage).toHaveBeenCalledTimes(1);
+  expect(loadPage).toHaveBeenLastCalledWith('Klopapier', undefined, undefined, expect.anything(), { onlyPriced: true });
+  expect(screen.queryByRole('button', { name: 'Im Artikelkatalog suchen' })).toBeNull();
+
+  await fireEvent.changeText(search, '4006381333931');
+  await fireEvent.press(screen.getByRole('button', { name: 'Angebote entfernen' }));
+  await settle();
+  expect(loadPage).toHaveBeenCalledTimes(2);
+  expect(loadPage).toHaveBeenLastCalledWith('4006381333931', undefined, undefined, expect.anything(), { onlyPriced: true });
 });
 
 // UX v3: je Gruppe zuerst sechs Treffer, darunter „Mehr zeigen“; erst dann lädt der Server weitere Artikel.

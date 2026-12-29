@@ -11,7 +11,7 @@ struct SearchScreen: View {
     @Environment(\.appLanguage) private var language
     @State private var showsFilters = false
     @State private var showsScanner = false
-    @State private var catalogTerm: String?
+    @State private var catalogChoice: (term: String, includesUnpriced: Bool)?
     @State private var pager = CatalogPager()
 
     private var term: String {
@@ -27,13 +27,15 @@ struct SearchScreen: View {
             && !filters.offersOnly && !filters.recentOnly && filters.retailers.isEmpty
     }
 
-    /// Die Preissuche ist der Standard. Der Artikelkatalog kann zusätzlich Artikel ohne Preis anzeigen.
+    /// Beginnt mit Preisen. Ohne Treffer folgen Katalogartikel, außer bei ausdrücklich gewählter Preissuche.
     private var query: CatalogQuery {
-        let includesUnpriced = canShowFullCatalog && catalogTerm == term
+        let choice = catalogChoice.flatMap { $0.term == term ? $0.includesUnpriced : nil }
+        let includesUnpriced = canShowFullCatalog && choice == true
         return CatalogQuery(term: term, category: model.catalogCategory,
                             enabled: showsResults && model.canBrowseCatalog && !model.filters.basicsOnly,
                             onlyPriced: model.scannedCode != term && !includesUnpriced,
-                            includesUnpriced: includesUnpriced)
+                            includesUnpriced: includesUnpriced,
+                            fallbackToUnpriced: canShowFullCatalog && choice == nil)
     }
 
     var body: some View {
@@ -80,7 +82,7 @@ struct SearchScreen: View {
             }
         }
         .onSubmit(of: .search) { model.rememberSearch() }
-        .onChange(of: term) { catalogTerm = nil }
+        .onChange(of: term) { catalogChoice = nil }
         .task(id: current) { await pager.reload(current, model: model) }
         .refreshable {
             await model.reload()
@@ -89,13 +91,15 @@ struct SearchScreen: View {
     }
 
     private func searchContent(_ current: CatalogQuery, scroll: ScrollViewProxy) -> some View {
-        let catalogAction: (() -> Void)? = canShowFullCatalog ? { toggleCatalog() } : nil
+        let catalogAction: ((Bool) -> Void)? = canShowFullCatalog ? { include in
+            catalogChoice = (term, include)
+        } : nil
         return VStack(alignment: .leading, spacing: Metrics.Space.four) {
             DataNotice(model: model)
             CatalogFeedback(model: model)
             if showsResults {
                 SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters,
-                              toggleCatalog: catalogAction, refine: { (kind: CatalogSearchKind) in
+                              chooseCatalog: catalogAction, refine: { (kind: CatalogSearchKind) in
                     model.rememberSearch()
                     model.searchText = kind.searchTerm
                     model.rememberSearch()
@@ -108,10 +112,6 @@ struct SearchScreen: View {
         .padding(.horizontal, Metrics.page)
         .padding(.vertical, Metrics.Space.four)
         .id("search.content")
-    }
-
-    private func toggleCatalog() {
-        catalogTerm = catalogTerm == term ? nil : term
     }
 }
 
@@ -327,7 +327,7 @@ private struct SearchResults: View {
     let pager: CatalogPager
     let query: CatalogQuery
     @Binding var showsFilters: Bool
-    let toggleCatalog: (() -> Void)?
+    let chooseCatalog: ((Bool) -> Void)?
     let refine: (CatalogSearchKind) -> Void
     @Environment(\.appLanguage) private var language
     /// Gruppen, deren Treffer über die ersten sechs hinaus offen sind; ein neues Suchwort klappt sie wieder zu.
@@ -341,11 +341,7 @@ private struct SearchResults: View {
         let chips = filterChips
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             chipRow(chips)
-            if query.includesUnpriced, let toggleCatalog {
-                Button("Nur Artikel mit Preis", action: toggleCatalog)
-                    .buttonStyle(.korbloSecondaryCompact)
-                    .accessibilityIdentifier("search.pricedOnly")
-            }
+            catalogToggle(hasResults: found.count > 0)
             if found.count > 0 || (!found.isBusy && !found.catalogFailed && !model.awaitsFirstPrices && model.errorMessage == nil) {
                 Text(found.countText(in: language))
                     .korbloText(13, .bold, relativeTo: .footnote)
@@ -364,6 +360,10 @@ private struct SearchResults: View {
 
     // MARK: Daten
 
+    private var includesUnpriced: Bool {
+        query.includesUnpriced || (pager.loadedQuery == query && pager.includesUnpriced)
+    }
+
     private var listing: SearchListing {
         if model.filters.basicsOnly {
             // Basics ersetzen die Artikel („Nur Basics“).
@@ -371,7 +371,11 @@ private struct SearchResults: View {
         }
         let isCurrent = pager.loadedQuery == query
         if query.enabled && isCurrent && pager.hasLoadedPage {
-            let articles = model.catalogSearchRows(pager.entries, query: query)
+            var displayQuery = query
+            displayQuery.includesUnpriced = includesUnpriced
+            let rows = model.catalogSearchRows(pager.entries, query: displayQuery)
+            let articles = includesUnpriced && model.filters.sort == .recommended
+                ? UnpricedCatalog.pricedFirst(rows, hasPrice: \.hasPrice) : rows
             return SearchListing(articles: articles, isBusy: pager.isLoading,
                                  hasMore: pager.hasMore, catalogFailed: pager.failed)
         }
@@ -443,6 +447,16 @@ private struct SearchResults: View {
     }
 
     // MARK: Ansicht
+
+    @ViewBuilder
+    private func catalogToggle(hasResults: Bool) -> some View {
+        if let chooseCatalog, includesUnpriced || (hasResults && pager.loadedQuery == query && pager.hasLoadedPage) {
+            let title = includesUnpriced ? "Nur Artikel mit Preis" : "Im Artikelkatalog suchen"
+            Button(LocalizedStringKey(title)) { chooseCatalog(!includesUnpriced) }
+                .buttonStyle(.korbloSecondaryCompact)
+                .accessibilityIdentifier(includesUnpriced ? "search.pricedOnly" : "search.openCatalog")
+        }
+    }
 
     /// Filterzeile direkt unter dem Suchfeld: „Filter“ öffnet das Blatt mit allen Möglichkeiten, die Chips
     /// schalten die häufigsten direkt um.
@@ -516,13 +530,13 @@ private struct SearchResults: View {
         if found.count == 0 && !found.hasMore && !found.isBusy && !found.catalogFailed && !model.isLoading
             && !model.awaitsFirstPrices && model.errorMessage == nil {
             let hasFilters = filterChips.contains(where: \.selected)
-            let canBrowse = !query.includesUnpriced && toggleCatalog != nil
+            let canBrowse = !includesUnpriced && chooseCatalog != nil
             KorbloEmptyState(canBrowse ? "Keine Treffer mit Preis" : "Keine Treffer",
                              text: hasFilters ? "Setze die Filter zurück oder versuche einen anderen Begriff."
                                  : "Versuche einen allgemeinen Begriff wie „Milch“ oder „Nudeln“.",
                              systemImage: "magnifyingglass") {
-                if canBrowse, let toggleCatalog {
-                    Button("Im Artikelkatalog suchen", action: toggleCatalog)
+                if canBrowse, let chooseCatalog {
+                    Button("Im Artikelkatalog suchen") { chooseCatalog(true) }
                         .buttonStyle(.korbloSecondaryCompact)
                         .accessibilityIdentifier("search.openCatalog")
                 }
