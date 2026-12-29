@@ -30,6 +30,45 @@
           "supports": ["pack_type", "card_count"]
         }
       ]
+    },
+    {
+      "gtin": "4070765012026",
+      "article_id": "b9c7e3b0-b371-51c1-85e8-dd8459c2d62e",
+      "name": "Mikrofaser-Geschirrtücher 40 × 60 cm Profissimo",
+      "brand": "Profissimo",
+      "category": "Drogerie & Haushalt",
+      "subcategory": "Putzen & Haushalt",
+      "market": "DE",
+      "package_size": "2 Stück",
+      "material": "Mikrofaser",
+      "width_cm": 40,
+      "length_cm": 60,
+      "source": "Korblo redaktionell",
+      "reviewed_on": "2026-12-29",
+      "evidence": [
+        {
+          "url": "https://www.dm.de/p/d/1677787/profissimo-geschirr-und-poliertuecher-aus-mikrofaser",
+          "supports": ["gtin", "brand", "package_size", "material", "width_cm", "length_cm"]
+        }
+      ]
+    },
+    {
+      "gtin": "4066447704402",
+      "article_id": "5b690346-8ca7-5457-88e9-7990c1e0eca1",
+      "name": "Hundekotbeutel Dein Bestes",
+      "brand": "Dein Bestes",
+      "category": "Tierfutter",
+      "subcategory": "Weitere Tiere & Zubehör",
+      "market": "DE",
+      "package_size": "4 × 20 Beutel",
+      "source": "Korblo redaktionell",
+      "reviewed_on": "2026-12-29",
+      "evidence": [
+        {
+          "url": "https://www.dm.de/p/d/1401444/dein-bestes-hundekotbeutel-4x20-stueck",
+          "supports": ["gtin", "brand", "package_size"]
+        }
+      ]
     }
   ]
 }
