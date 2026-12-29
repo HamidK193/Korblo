@@ -39,27 +39,8 @@ struct SearchScreen: View {
     var body: some View {
         let current = query
         ScrollViewReader { scroll in
-            ScrollView {
-                VStack(alignment: .leading, spacing: Metrics.Space.four) {
-                    DataNotice(model: model)
-                    CatalogFeedback(model: model)
-                    if showsResults {
-                        SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters,
-                                      toggleCatalog: canShowFullCatalog ? toggleCatalog : nil) { kind in
-                            model.rememberSearch()
-                            model.searchText = kind.searchTerm
-                            model.rememberSearch()
-                            scroll.scrollTo("search.content", anchor: .top)
-                        }
-                    } else {
-                        SearchStart(model: model)
-                    }
-                }
-                .padding(.horizontal, Metrics.page)
-                .padding(.vertical, Metrics.Space.four)
-                .id("search.content")
-            }
-            .scrollDismissesKeyboard(.immediately)
+            ScrollView(.vertical, content: { searchContent(current, scroll: scroll) })
+                .scrollDismissesKeyboard(.immediately)
         }
         .korbloScreen()
         .navigationTitle(LocalizedStringKey(Wording.tabSearch))
@@ -105,6 +86,28 @@ struct SearchScreen: View {
             await model.reload()
             await pager.reload(query, model: model)
         }
+    }
+
+    private func searchContent(_ current: CatalogQuery, scroll: ScrollViewProxy) -> some View {
+        let catalogAction: (() -> Void)? = canShowFullCatalog ? { toggleCatalog() } : nil
+        return VStack(alignment: .leading, spacing: Metrics.Space.four) {
+            DataNotice(model: model)
+            CatalogFeedback(model: model)
+            if showsResults {
+                SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters,
+                              toggleCatalog: catalogAction, refine: { (kind: CatalogSearchKind) in
+                    model.rememberSearch()
+                    model.searchText = kind.searchTerm
+                    model.rememberSearch()
+                    scroll.scrollTo("search.content", anchor: .top)
+                })
+            } else {
+                SearchStart(model: model)
+            }
+        }
+        .padding(.horizontal, Metrics.page)
+        .padding(.vertical, Metrics.Space.four)
+        .id("search.content")
     }
 
     private func toggleCatalog() {
