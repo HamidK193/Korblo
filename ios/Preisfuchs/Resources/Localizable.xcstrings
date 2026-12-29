@@ -5849,6 +5849,23 @@
         }
       }
     },
+    "Im Artikelkatalog suchen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the product catalogue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün kataloğunda ara"
+          }
+        }
+      }
+    },
     "Im Katalog suchen": {
       "extractionState": "manual",
       "localizations": {
@@ -6440,6 +6457,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonuç bulunamadı"
+          }
+        }
+      }
+    },
+    "Keine Treffer mit Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results with prices"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyatı olan sonuç yok"
           }
         }
       }
@@ -8756,6 +8790,23 @@
         }
       }
     },
+    "Nur Artikel mit Preis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only products with prices"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca fiyatı olan ürünler"
+          }
+        }
+      }
+    },
     "Nur Basics": {
       "extractionState": "manual",
       "localizations": {
@@ -10078,6 +10129,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ürünü göster"
+          }
+        }
+      }
+    },
+    "Produkt oder Marke suchen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a product or brand"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün veya marka ara"
           }
         }
       }

@@ -470,8 +470,9 @@ final class PriceListModel {
     var localSearchFallback: [GroceryProduct] { filteredLocalProducts }
 
     func catalogSearchRows(_ entries: [CatalogEntry], query: CatalogQuery) -> [CatalogArticle] {
-        let rows = CatalogArticle.rows(entries: query.matchingEntries(entries), products: products, excluding: [])
-        let candidates = scopeKeys == nil ? rows : rows.filter { $0.product.hasCurrentPrice() }
+        let rows = CatalogArticle.rows(entries: query.matchingEntries(entries), products: products, excluding: [],
+                                       includesUnpriced: query.includesUnpriced)
+        let candidates = query.includesUnpriced || scopeKeys == nil ? rows : rows.filter { $0.product.hasCurrentPrice() }
         guard filters != CatalogFilters() else { return candidates }
         let filtered = filters.apply(to: candidates.map(\.product), stores: storeDistances)
         let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.product.id, $0.entry) })

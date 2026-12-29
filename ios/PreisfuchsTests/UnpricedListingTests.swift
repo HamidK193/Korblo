@@ -4,8 +4,8 @@ import PreisfuchsDomain
 import Testing
 @testable import Preisfuchs
 
-/// Artikel ohne Preis stehen vorerst in keiner Liste (Betreiberentscheidung 14.12.2026, docs/APP_ABGLEICH.md
-/// „Artikel ohne Preis“). Korb und Favoriten zeigen sie weiter; ein Scan öffnet ihre Produktseite.
+/// Die Preissuche blendet Artikel ohne Preis aus. Der explizite Artikelkatalog zeigt sie, und ein Scan
+/// öffnet ihre Produktseite auch aus der Preissuche.
 @Suite("Artikel ohne Preis")
 struct UnpricedListingTests {
     private let priced = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -26,6 +26,18 @@ struct UnpricedListingTests {
         // Was schon als Treffer mit Preis darüber steht, kommt nicht doppelt.
         let below = CatalogArticle.rows(entries: entries, products: [], excluding: [UUID(uuidString: priced)!.uuidString])
         #expect(below.isEmpty)
+    }
+
+    @Test("Der ausdrücklich geöffnete Artikelkatalog behält auch Treffer ohne Preis")
+    func catalogRowsIncludingUnpriced() throws {
+        let entries = try decode([
+            entry(unpriced, name: "Taschentücher", hasPrice: false),
+            entry(priced, name: "Küchenrolle", hasPrice: true),
+            entry(unknown, name: "Handtücher", hasPrice: nil),
+        ])
+        let rows = CatalogArticle.rows(entries: entries, products: [], excluding: [], includesUnpriced: true)
+        #expect(rows.map(\.entry.name) == ["Taschentücher", "Küchenrolle", "Handtücher"])
+        #expect(rows.map(\.hasPrice) == [false, true, false])
     }
 
     @Test("Scan: nur Artikel ohne Preis → der erste öffnet sich; mit einem Treffer mit Preis nicht")

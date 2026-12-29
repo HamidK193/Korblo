@@ -52,13 +52,14 @@ enum CatalogSearchKind: String {
 }
 
 /// Abfrage an den Katalog: Suchwort, Kategorie und ob der Katalog gerade durchsucht wird.
-/// `onlyPriced`: nur Artikel mit Preis vom Server (`only_priced`); aus nur nach einem Scan, damit ein Artikel ohne
-/// Preis seine Produktseite öffnen kann.
+/// `onlyPriced` filtert bei der Abfrage nach Preisen. Der Scan lädt auch Artikel ohne Preis,
+/// nur der explizite Artikelkatalog führt sie als Treffer auf.
 struct CatalogQuery: Equatable, Sendable {
     let term: String
     let category: String?
     let enabled: Bool
     var onlyPriced = true
+    var includesUnpriced = false
 
     private var isGTIN: Bool {
         [8, 12, 13, 14].contains(term.count) && term.utf8.allSatisfy { (48...57).contains($0) }
@@ -189,12 +190,12 @@ struct CatalogArticle: Identifiable {
     /// Hat der Artikel einen öffentlichen Preis (geladen oder laut Katalog)?
     var hasPrice: Bool { !product.prices.isEmpty || entry.hasPrice == true }
 
-    /// Nur Artikel mit Preis, in der Reihenfolge des Servers; Artikel ohne Preis fehlen vorerst
-    /// (Betreiberentscheidung 14.12.2026, Kennzeichen `has_price` aus `catalog_page` oder ein geladener Preis).
-    /// Der Server liefert sie meist schon gar nicht (`only_priced`); nach einem Scan kommen sie und fallen hier weg.
+    /// Artikel in der Reihenfolge des Servers. In der Preissuche muss ein Preis geladen oder durch den
+    /// Katalog bestätigt sein. Der ausdrücklich geöffnete Artikelkatalog führt auch Artikel ohne Preis auf.
     /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
     /// `shown`: Artikel, die schon als Treffer mit Preis darüber stehen.
-    static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>) -> [CatalogArticle] {
+    static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>,
+                     includesUnpriced: Bool = false) -> [CatalogArticle] {
         guard !entries.isEmpty else { return [] }
         let observed = Dictionary(products.map { ($0.id.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
         let rows: [CatalogArticle] = entries.compactMap { entry -> CatalogArticle? in
@@ -203,7 +204,7 @@ struct CatalogArticle: Identifiable {
             return CatalogArticle(entry: entry, product: entry.product(prices: observed[id.lowercased()]?.prices ?? []))
         }
         let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: $0.hasPrice) }
-        return merged.filter(\.hasPrice)
+        return includesUnpriced ? merged : merged.filter(\.hasPrice)
     }
 
     /// Nach einem Scan: Findet der Katalog zum Barcode nur Artikel ohne Preis, öffnet sich der erste davon als
