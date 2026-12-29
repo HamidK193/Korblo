@@ -131,8 +131,8 @@
    "model": "zimage-turbo"
   },
   "kitchen_towels_4": {
-   "run": "pc-regen67",
-   "model": "zimage-turbo"
+   "run": "studio-20261229-haushalt-basics",
+   "model": "imagegen"
   },
   "lemons_500": {
    "run": "pc-vorl1",
@@ -212,8 +212,8 @@
    "model": "zimage-turbo"
   },
   "quark_500": {
-   "run": "pc-regen75",
-   "model": "zimage-turbo"
+   "run": "studio-20261229-haushalt-basics",
+   "model": "imagegen"
   },
   "rice_1kg": {
    "run": "pc-regen53",
@@ -248,8 +248,8 @@
    "model": "zimage-turbo"
   },
   "toilet_paper_10": {
-   "run": "basics-20261211",
-   "model": "bundled-2026-12"
+   "run": "studio-20261229-haushalt-basics",
+   "model": "imagegen"
   },
   "tomatoes_500": {
    "run": "pc-vorl1",
