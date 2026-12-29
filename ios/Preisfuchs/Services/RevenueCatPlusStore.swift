@@ -17,14 +17,23 @@ enum PlusPurchaseError: Error, Equatable {
 struct PlusOffer: Identifiable, Equatable {
     enum Term: String { case month = "plus_monat", year = "plus_jahr" }
 
-    struct Trial: Equatable {
-        let duration: DateComponents
-        let price: String
+    enum Introduction: Equatable {
+        case regular, trial, unsupported
+
+        init(freeTrial: Bool, days: Int, eligible: Bool?) {
+            if eligible == false {
+                self = .regular
+            } else if !freeTrial || days != 14 {
+                self = .unsupported
+            } else {
+                self = eligible == true ? .trial : .regular
+            }
+        }
     }
 
     let term: Term
     let price: String
-    let trial: Trial?
+    let hasTrial: Bool
     var id: String { term.rawValue }
 }
 
@@ -74,15 +83,21 @@ final class RevenueCatPlusStore: PlusPurchasing {
         for (term, package) in choices {
             guard let package else { continue }
             let product = package.storeProduct
+            let price = product.localizedPriceString
             guard product.productIdentifier == term.rawValue, let period = product.subscriptionPeriod,
+                  product.price > 0, !price.isEmpty,
                   period.value == 1, period.unit == (term == .month ? .month : .year) else { continue }
-            var trial: PlusOffer.Trial?
-            if let intro = product.introductoryDiscount, intro.paymentMode == .freeTrial,
-               await client.checkTrialOrIntroDiscountEligibility(product: product) == .eligible {
-                trial = Self.trial(intro)
+            if product.sk2Product != nil, product.productType != .autoRenewableSubscription { continue }
+            if #available(iOS 26.4, *), product.installmentsInfo != nil { continue }
+            var introduction = PlusOffer.Introduction.regular
+            if let discount = product.introductoryDiscount {
+                let eligibility = await client.checkTrialOrIntroDiscountEligibility(product: product)
+                introduction = Self.introduction(discount, eligibility: eligibility)
             }
+            // StoreKit applies introductions automatically. Skip products that could apply different terms.
+            guard introduction != .unsupported else { continue }
             packages[term.rawValue] = package
-            offers.append(PlusOffer(term: term, price: product.localizedPriceString, trial: trial))
+            offers.append(PlusOffer(term: term, price: price, hasTrial: introduction == .trial))
         }
         return offers
     }
@@ -116,17 +131,21 @@ final class RevenueCatPlusStore: PlusPurchasing {
         }
     }
 
-    private static func trial(_ discount: StoreProductDiscount) -> PlusOffer.Trial? {
+    private static func introduction(_ discount: StoreProductDiscount,
+                                     eligibility: IntroEligibilityStatus) -> PlusOffer.Introduction {
         let period = discount.subscriptionPeriod
-        let count = period.value * discount.numberOfPeriods
-        let duration: DateComponents
-        switch period.unit {
-        case .day: duration = DateComponents(day: count)
-        case .week: duration = DateComponents(weekOfMonth: count)
-        case .month: duration = DateComponents(month: count)
-        case .year: duration = DateComponents(year: count)
-        @unknown default: return nil
+        let days = switch period.unit {
+        case .day: period.value
+        case .week: period.value * 7
+        default: 0
         }
-        return PlusOffer.Trial(duration: duration, price: discount.localizedPriceString)
+        let eligible: Bool? = switch eligibility {
+        case .eligible: true
+        case .ineligible, .noIntroOfferExists: false
+        case .unknown: nil
+        @unknown default: nil
+        }
+        let freeTrial = discount.paymentMode == .freeTrial && discount.price == 0 && discount.numberOfPeriods == 1
+        return PlusOffer.Introduction(freeTrial: freeTrial, days: days, eligible: eligible)
     }
 }

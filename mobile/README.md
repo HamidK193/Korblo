@@ -80,11 +80,12 @@ Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Mit 
 Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Die offene Gratis-Testphase
 behält Vorrang. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
 
-RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die Play-Basispläne
-`plus:monat` und `plus:jahr`. Optional wählen `EXPO_PUBLIC_PLUS_YEAR_OFFER_ID=jahr:gruender`
-und `EXPO_PUBLIC_PLUS_MONTH_OFFER_ID=monat:test14` exakt die jeweilige für das Konto verfügbare
-Store-Option. Ohne passende Option gilt der Basisplan. Probephase, Startpreis, Dauer und Folgekosten
-stammen aus den Preisphasen der ausgewählten Play-Option.
+RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die automatisch verlängernden
+Play-Basispläne `plus:monat` und `plus:jahr`. In Google Play gehört zu jedem Basisplan das von Play auf
+Neukundenberechtigung geprüfte Angebot `test14`. Die App bietet es an, wenn Google Play es für das Konto
+liefert und unmittelbar nach 14 kostenlosen Tagen der reguläre Basispreis beginnt. Sonst verwendet sie
+den verfügbaren regulären Basisplan. Sie zeigt den lokalisierten Store-Preis und übergibt genau die
+angezeigte Option an Google Play. Zum deutschen Start gelten 0,99 € pro Monat und 9,99 € pro Jahr.
 
 RevenueCat verwendet die kanonische Supabase-UUID. Für das Projekt muss Restore Behavior
 „Keep with original App User ID“ gelten. Die App sendet zur Bestätigung ein leeres JSON-Objekt an

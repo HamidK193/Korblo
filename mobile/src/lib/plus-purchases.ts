@@ -1,18 +1,24 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { NativeModules, Platform } from 'react-native';
-import type { CustomerInfo, PricingPhase, SubscriptionOption } from 'react-native-purchases';
+import type { CustomerInfo, SubscriptionOption } from 'react-native-purchases';
 
+import { PLUS_PURCHASES_ENABLED } from '@/constants/app';
 import { parsePlusStatus } from '@/lib/plus';
 import { supabase } from '@/lib/supabase';
 
 const key = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
-const enabled = process.env.EXPO_PUBLIC_PLUS_PURCHASES_ENABLED === 'true';
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export const PURCHASES_AVAILABLE = Boolean(key?.startsWith('goog_') && Platform.OS === 'android'
   && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient && NativeModules.RNPurchases);
+export const PLAY_SALES_CONFIGURED = PURCHASES_AVAILABLE && PLUS_PURCHASES_ENABLED;
 
-export type PlusPlan = { option: SubscriptionOption; period: 'month' | 'year' };
+export type PlusPlan = {
+  option: SubscriptionOption;
+  period: 'month' | 'year';
+  price: string;
+  hasTrial: boolean;
+};
 export type PlusStoreResult = 'sandbox' | 'production' | 'none';
 
 // Kauf, Restore, Angebotsabfrage und Abmeldung teilen eine Warteschlange: Ein Kontowechsel
@@ -43,13 +49,16 @@ export async function assertPurchaseAccount(userId: string, verify = false) {
 }
 
 export async function purchaseGateOpen(userId: string): Promise<boolean> {
-  if (!enabled || !PURCHASES_AVAILABLE || !supabase) return false;
+  if (!PLAY_SALES_CONFIGURED || !supabase) return false;
   try {
     const session = await assertPurchaseAccount(userId);
-    const { data, error } = await supabase.rpc('plus_purchase_enabled')
-      .setHeader('Authorization', `Bearer ${session.access_token}`);
+    const authorization = `Bearer ${session.access_token}`;
+    const [gate, access] = await Promise.all([
+      supabase.rpc('plus_purchase_enabled').setHeader('Authorization', authorization),
+      supabase.rpc('my_plus').setHeader('Authorization', authorization),
+    ]);
     await assertPurchaseAccount(userId);
-    return !error && data === true;
+    return !gate.error && gate.data === true && !access.error && access.data?.active === false;
   } catch {
     return false;
   }
@@ -103,20 +112,39 @@ function storeResult(info: CustomerInfo): PlusStoreResult {
   return plus?.isActive ? (plus.isSandbox ? 'sandbox' : 'production') : 'none';
 }
 
-const STORE_PRODUCTS = { month: 'plus:monat', year: 'plus:jahr' } as const;
+const STORE_PLANS = {
+  month: { id: 'monat', billingPeriod: 'P1M' },
+  year: { id: 'jahr', billingPeriod: 'P1Y' },
+} as const;
+// RevenueCat RECURRENCE_MODE values. Keep the native SDK unloaded in previews.
+const INFINITE_RECURRING = 1;
+const NON_RECURRING = 3;
 
-export function storePlans(options: readonly SubscriptionOption[], offerIds: Partial<Record<PlusPlan['period'], string>> = {}): PlusPlan[] {
+export function storePlans(options: readonly SubscriptionOption[]): PlusPlan[] {
   return (['month', 'year'] as const).flatMap((period): PlusPlan[] => {
-    const productId = STORE_PRODUCTS[period];
-    const valid = options.filter((option) => option.storeProductId === productId
-      && !option.isPrepaid && !option.installmentsInfo
-      && option.billingPeriod?.iso8601 === (period === 'month' ? 'P1M' : 'P1Y')
-      && option.pricingPhases.length > 0 && option.pricingPhases.every((phase) =>
-        phase.price.formatted && phase.billingPeriod.iso8601 && Number.isFinite(phase.price.amountMicros)));
-    const offerId = offerIds[period];
-    const option = (offerId ? valid.find((entry) => entry.id === offerId && !entry.isBasePlan) : undefined)
-      ?? valid.find((entry) => entry.isBasePlan);
-    return option ? [{ option, period }] : [];
+    const basePlan = STORE_PLANS[period];
+    const valid = options.flatMap((option): PlusPlan[] => {
+      const renewal = option.pricingPhases.at(-1);
+      if (option.storeProductId !== `plus:${basePlan.id}` || option.isPrepaid || option.installmentsInfo
+        || renewal?.recurrenceMode !== INFINITE_RECURRING || renewal.billingPeriod?.iso8601 !== basePlan.billingPeriod
+        || !renewal.price.formatted.trim() || !Number.isFinite(renewal.price.amountMicros)
+        || renewal.price.amountMicros <= 0) return [];
+
+      const hasTrial = !option.isBasePlan;
+      if (hasTrial) {
+        const [trial] = option.pricingPhases;
+        // Play muss test14 als Neukundenangebot prüfen. Eine zusätzliche Preisstufe wäre ein anderes Angebot.
+        if (option.id !== `${basePlan.id}:test14` || option.tags.some((tag) => tag === 'rc-ignore-offer' || tag === 'rc-customer-center')
+          || option.pricingPhases.length !== 2 || (trial.offerPaymentMode !== 'FREE_TRIAL' && trial.recurrenceMode !== NON_RECURRING)
+          || trial.price.amountMicros !== 0 || (trial.billingCycleCount ?? 1) !== 1
+          || !['P14D', 'P2W'].includes(trial.billingPeriod?.iso8601 ?? '')) return [];
+      } else if (option.pricingPhases.length !== 1) {
+        return [];
+      }
+      return [{ option, period, price: renewal.price.formatted, hasTrial }];
+    });
+    const plan = valid.find(({ hasTrial }) => hasTrial) ?? valid[0];
+    return plan ? [plan] : [];
   });
 }
 
@@ -124,10 +152,7 @@ export function readPlusStore(userId: string, includeOffers: boolean) {
   return withStore(userId, async (sdk) => {
     const info = await sdk.getCustomerInfo();
     const offering = includeOffers ? (await sdk.getOfferings()).all.standard : undefined;
-    const plans = storePlans(offering?.availablePackages.flatMap(({ product }) => product.subscriptionOptions ?? []) ?? [], {
-      month: process.env.EXPO_PUBLIC_PLUS_MONTH_OFFER_ID,
-      year: process.env.EXPO_PUBLIC_PLUS_YEAR_OFFER_ID,
-    });
+    const plans = storePlans(offering?.availablePackages.flatMap(({ product }) => product.subscriptionOptions ?? []) ?? []);
     return { plans, existing: storeResult(info) };
   });
 }
@@ -150,8 +175,4 @@ export async function confirmPlusWithServer(userId: string) {
   await assertPurchaseAccount(userId);
   if (error) throw error;
   return parsePlusStatus(data);
-}
-
-export function storePhaseKind(phase: PricingPhase, final: boolean): 'trial' | 'intro' | 'renewal' {
-  return phase.price.amountMicros === 0 && !final ? 'trial' : final ? 'renewal' : 'intro';
 }

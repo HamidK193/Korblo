@@ -9,6 +9,7 @@ import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { ADS_ENABLED, PLUS_OPEN_PHASE } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
 import type { TextKey } from '@/i18n/catalog';
+import { PLAY_SALES_CONFIGURED } from '@/lib/plus-purchases';
 import { plusCardText, plusUntilText } from '@/lib/plus';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
@@ -70,17 +71,19 @@ export default function PlusScreen() {
   const duration = until ? t('plus.expires', { date: until }) : t(plus.source === 'testphase' ? 'plus.untilFurtherNotice' : 'plus.indefinite');
   const freeAccess = plus.source === 'freigabe' || plus.source === 'testphase';
   const openPhaseSignedOut = PLUS_OPEN_PHASE && !signedIn;
+  const badge = plus.active ? t('plus.activeBadge') : PLUS_OPEN_PHASE ? t('plus.trialBadge')
+    : PLAY_SALES_CONFIGURED ? null : t('plus.soonBadge');
 
   // Normale Seite: Titel und Zurück setzt der Stack (_layout.tsx).
   return (
     <Page>
       <View style={{ alignItems: 'center', gap: Spacing.two }}>
         <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
-        <View style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
-          <AppText weight="bold" size={11} color="#FFFFFF">
-            {plus.active ? t('plus.activeBadge') : PLUS_OPEN_PHASE ? t('plus.trialBadge') : t('plus.soonBadge')}
-          </AppText>
-        </View>
+        {badge ? (
+          <View style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
+            <AppText weight="bold" size={11} color="#FFFFFF">{badge}</AppText>
+          </View>
+        ) : null}
         <AppText weight="extrabold" size={30}>
           Korblo Plus
         </AppText>
@@ -88,6 +91,28 @@ export default function PlusScreen() {
           {plusCardText(plus, signedIn, PLUS_OPEN_PHASE, t)}
         </AppText>
       </View>
+
+      {plus.active ? (
+        <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
+          <AppText weight="bold" size={15} color={Colors.primaryDark}>
+            {plus.source === 'testphase' ? t('plus.openPhaseAll') : t('plus.accountActive')}
+          </AppText>
+          <AppText size={13} color={Colors.primaryDark}>
+            {plus.source === 'freigabe' && until ? t('plus.freeAccessEnds', { date: until })
+              : freeAccess ? t('plus.freeAccess', { duration }) : duration}
+          </AppText>
+        </View>
+      ) : openPhaseSignedOut ? (
+        <Pressable
+          onPress={() => router.push('/konto')}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
+          <AppText weight="bold" size={16} color="#FFFFFF">
+            {t('plus.signIn')}
+          </AppText>
+        </Pressable>
+      ) : null}
+      <PlusPurchase userId={session?.user.id} />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         {BENEFITS.map((benefit) => (
@@ -127,26 +152,6 @@ export default function PlusScreen() {
         ))}
       </View>
 
-      {plus.active ? (
-        <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
-          <AppText weight="bold" size={15} color={Colors.primaryDark}>
-            {plus.source === 'testphase' ? t('plus.openPhaseAll') : t('plus.accountActive')}
-          </AppText>
-          <AppText size={13} color={Colors.primaryDark}>
-            {freeAccess ? t('plus.freeAccess', { duration }) : duration}
-          </AppText>
-        </View>
-      ) : openPhaseSignedOut ? (
-        <Pressable
-          onPress={() => router.push('/konto')}
-          accessibilityRole="button"
-          style={({ pressed }) => ({ backgroundColor: pressed ? Colors.actionPressed : Colors.action, borderRadius: Radius.pill, paddingVertical: Inset.buttonV, alignItems: 'center' })}>
-          <AppText weight="bold" size={16} color="#FFFFFF">
-            {t('plus.signIn')}
-          </AppText>
-        </Pressable>
-      ) : null}
-      <PlusPurchase userId={session?.user.id} />
     </Page>
   );
 }

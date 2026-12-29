@@ -817,6 +817,23 @@
         }
       }
     },
+    "14 Tage kostenlos. Danach werden automatisch %@ berechnet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 days free. Then you are automatically charged %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 gün ücretsiz. Ardından otomatik olarak %@ tahsil edilir."
+          }
+        }
+      }
+    },
     "8 Wochen": {
       "extractionState": "manual",
       "localizations": {
@@ -2636,19 +2653,19 @@
         }
       }
     },
-    "Das Abo verlängert sich automatisch. Du kannst es jederzeit in den App-Store-Einstellungen kündigen.": {
+    "Das Abo verlängert sich automatisch. Du kannst es im App Store verwalten oder kündigen.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your subscription renews automatically. You can cancel at any time in your App Store settings."
+            "value": "The subscription renews automatically. You can manage or cancel it in the App Store."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonelik otomatik olarak yenilenir. App Store ayarlarından istediğin zaman iptal edebilirsin."
+            "value": "Abonelik otomatik olarak yenilenir. App Store’dan yönetebilir veya iptal edebilirsin."
           }
         }
       }
@@ -5849,6 +5866,23 @@
         }
       }
     },
+    "Im App Store verwalten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage in the App Store"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store’da yönet"
+          }
+        }
+      }
+    },
     "Im Artikelkatalog suchen": {
       "extractionState": "manual",
       "localizations": {
@@ -7052,6 +7086,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Korblo: market fırsatlarını karşılaştır, sepetini planla ve fiyatları birlikte derle. https://korblo.de"
+          }
+        }
+      }
+    },
+    "Kostenlos bis %@. Der Zugang endet automatisch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free until %@. Access ends automatically."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tarihine kadar ücretsiz. Erişim otomatik olarak sona erer."
           }
         }
       }
@@ -10095,23 +10146,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fiyat geçmişi: günlük gözlemlenen en düşük fiyatlar"
-          }
-        }
-      }
-    },
-    "Probe: %@ für %@, danach %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trial: %@ for %@, then %@."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deneme: %1$@ boyunca %2$@, ardından %3$@."
           }
         }
       }

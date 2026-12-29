@@ -1,41 +1,22 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
-import type { PricingPhase } from 'react-native-purchases';
+import { Alert, Linking, View } from 'react-native';
 
 import { useLanguage } from '@/i18n/language';
 
 import { Group, PrimaryButton, Row, SecondaryButton } from '@/components/settings';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
-import type { TextKey, Translate } from '@/i18n/catalog';
 import {
-  confirmPlusWithServer, purchaseGateOpen, purchasePlus, PURCHASES_AVAILABLE,
-  readPlusStore, restorePlus, storePhaseKind, type PlusPlan, type PlusStoreResult,
+  confirmPlusWithServer, PLAY_SALES_CONFIGURED, purchaseGateOpen, purchasePlus, PURCHASES_AVAILABLE,
+  readPlusStore, restorePlus, type PlusPlan, type PlusStoreResult,
 } from '@/lib/plus-purchases';
 import { usePlus } from '@/state/plus-state';
 
 type Operation = 'catalog' | 'purchase' | 'restore' | 'sync';
 type Result = 'synced' | 'sandbox' | 'pending' | 'nothing' | 'error' | undefined;
 
-const PERIOD_LABELS: Partial<Record<string, readonly [TextKey, TextKey]>> = {
-  DAY: ['purchase.day', 'purchase.days'],
-  WEEK: ['purchase.week', 'purchase.weeks'],
-  MONTH: ['purchase.month', 'purchase.months'],
-  YEAR: ['purchase.year', 'purchase.years'],
-};
-
-function phaseText(t: Translate, phase: PricingPhase, final: boolean): string {
-  const period = phase.billingPeriod;
-  const labels = PERIOD_LABELS[period.unit];
-  const duration = labels ? t(labels[period.value === 1 ? 0 : 1], { count: period.value }) : period.iso8601;
-  const kind = storePhaseKind(phase, final);
-  if (kind === 'trial') return t('purchase.trial', { duration });
-  const price = phase.price.formatted;
-  if (kind === 'renewal') return t('purchase.renewal', { price, duration });
-  const count = phase.billingCycleCount ?? 1;
-  return count > 1 ? t('purchase.cycles', { count, price, duration }) : t('purchase.fixed', { price, duration });
-}
+const PLAY_SUBSCRIPTIONS = 'https://play.google.com/store/account/subscriptions?sku=plus&package=de.korblo.app';
 
 export function PlusPurchase({ userId }: { userId?: string }) {
   // Schlüssel nach Konto: alte Ergebnisse und Einstellungen verschwinden auch beim Kontowechsel.
@@ -124,7 +105,9 @@ function PlayPurchase({ userId }: { userId?: string }) {
     });
   };
 
-  if (!userId) return <PrimaryButton label={t('purchase.signIn')} onPress={() => router.push('/konto')} />;
+  if (!userId) return PLAY_SALES_CONFIGURED ? (
+    <PrimaryButton label={t('purchase.signIn')} onPress={() => router.push('/konto')} />
+  ) : null;
 
   const shownResult = active && source === 'abo' && result === 'pending' ? 'synced' : result;
   const canPurchase = gate && !active && shownResult !== 'pending' && result !== 'sandbox' && result !== 'synced';
@@ -134,12 +117,14 @@ function PlayPurchase({ userId }: { userId?: string }) {
     <View style={{ gap: Spacing.two }}>
       {canPurchase && plans.length ? (
         <Group title={t('purchase.plan')} accessibilityRole="radiogroup">
-          {plans.map((plan) => (
-            <Row key={plan.option.storeProductId} role="radio" state={{ checked: selected === plan, disabled: Boolean(operation) }}
-              label={plan.period === 'year' ? t('purchase.yearly') : t('purchase.monthly')}
-              subtitle={plan.option.pricingPhases.map((phase, index, phases) => phaseText(t, phase, index === phases.length - 1)).join(' · ')}
-              onPress={() => setSelected(plan)} />
-          ))}
+          {plans.map((plan) => {
+            const price = t(plan.period === 'year' ? 'purchase.yearPrice' : 'purchase.monthPrice', { price: plan.price });
+            return (
+              <Row key={plan.option.storeProductId} role="radio" state={{ checked: selected === plan, disabled: Boolean(operation) }}
+                label={price} subtitle={plan.hasTrial ? t('purchase.trialThen', { price }) : t('purchase.renewal')}
+                onPress={() => setSelected(plan)} />
+            );
+          })}
         </Group>
       ) : null}
       {canPurchase && plans.length ? (
@@ -157,6 +142,9 @@ function PlayPurchase({ userId }: { userId?: string }) {
         <SecondaryButton label={t('purchase.retryPlans')} onPress={() => setReload((count) => count + 1)} />
       ) : null}
       <AppText size={13} color={Colors.textSecondary}>{t('purchase.cancellation')}</AppText>
+      <Row label={t('purchase.manage')} onPress={() => {
+        void Linking.openURL(PLAY_SUBSCRIPTIONS).catch(() => Alert.alert(t('purchase.manage'), t('purchase.cancellation')));
+      }} />
       <Row label={t('purchase.terms')} onPress={() => router.push('/einstellungen/dokument/nutzungsbedingungen')} />
       <Row label={t('purchase.privacy')} onPress={() => router.push('/einstellungen/dokument/datenschutz')} />
     </View>

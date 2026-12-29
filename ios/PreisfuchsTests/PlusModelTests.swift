@@ -11,6 +11,16 @@ struct PlusModelTests {
         #expect(PlusPurchaseConfiguration.appleKey(info: ["PFPlusPurchaseEnabled": "YES", "PFRevenueCatAppleKey": "appl_fixture"]) == "appl_fixture")
     }
 
+    @Test func onlyEligibleFourteenDayFreeTrialsAreOffered() {
+        typealias Introduction = PlusOffer.Introduction
+        #expect(Introduction(freeTrial: true, days: 14, eligible: true) == .trial)
+        #expect(Introduction(freeTrial: true, days: 14, eligible: nil) == .regular)
+        #expect(Introduction(freeTrial: true, days: 14, eligible: false) == .regular)
+        #expect(Introduction(freeTrial: true, days: 7, eligible: true) == .unsupported)
+        #expect(Introduction(freeTrial: false, days: 14, eligible: nil) == .unsupported)
+        #expect(Introduction(freeTrial: false, days: 14, eligible: false) == .regular)
+    }
+
     @Test func confirmationRetryNeverPurchasesAgain() async {
         let account = AccountModel(auth: PlusAuthFixture())
         _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
@@ -130,7 +140,7 @@ private actor PlusServerFixture: PlusStatusServing {
 
 @MainActor
 private final class PlusStoreFixture: PlusPurchasing {
-    let offer = PlusOffer(term: .month, price: "€2.99", trial: nil)
+    let offer = PlusOffer(term: .month, price: "€2.99", hasTrial: false)
     private(set) var purchases = 0
     private(set) var restores = 0
     private(set) var boundID: UUID?

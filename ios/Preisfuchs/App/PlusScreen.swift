@@ -1,10 +1,12 @@
 import PreisfuchsDomain
+import StoreKit
 import SwiftUI
 
 /// Korblo Plus: was es kostenlos und mit Plus gibt (docs/MONETARISIERUNG.md, wie mobile/src/app/plus.tsx).
 struct PlusScreen: View {
     @Environment(PlusModel.self) private var purchase
     @Environment(\.appLanguage) private var language
+    @State private var managesSubscription = false
     /// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
     private struct Row: Identifiable {
         let feature: String
@@ -50,13 +52,18 @@ struct PlusScreen: View {
                     Text("Testphase bis \(PriceFormatting.date(until)).")
                         .korbloText(.body)
                 }
-            } else if purchase.status?.active == true {
+            } else if let status = purchase.status, status.active {
                 Text("Plus ist für dein Konto aktiv.").korbloText(.body)
+                if status.source == "freigabe", let until = status.until {
+                    let date = PriceFormatting.date(until.addingTimeInterval(-1))
+                    Text("Kostenlos bis \(date). Der Zugang endet automatisch.")
+                        .korbloText(.body)
+                }
             }
+            if purchase.storeConfigured { storeActions }
             benefits
             comparisonTable
-            if purchase.storeConfigured { storeActions }
-            else {
+            if !purchase.storeConfigured {
                 Text("Plus kann man in der App noch nicht kaufen. Sobald es losgeht, steht es hier.")
                     .korbloText(12, relativeTo: .caption)
                     .foregroundStyle(AppColors.inkSecondary)
@@ -67,6 +74,7 @@ struct PlusScreen: View {
         .navigationTitle("Korblo Plus")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("plus.screen")
+        .manageSubscriptionsSheet(isPresented: $managesSubscription)
         .task(id: purchase.activeAccount) { await purchase.refreshAccount(loadOffers: true) }
     }
 
@@ -125,8 +133,13 @@ struct PlusScreen: View {
                     .accessibilityIdentifier("plus.restore")
             }
             if !purchase.offers.isEmpty {
-                Text("Das Abo verlängert sich automatisch. Du kannst es jederzeit in den App-Store-Einstellungen kündigen.")
+                Text("Das Abo verlängert sich automatisch. Du kannst es im App Store verwalten oder kündigen.")
                     .korbloText(.body)
+            }
+            if purchase.activeAccount != nil {
+                Button("Im App Store verwalten") { managesSubscription = true }
+                    .buttonStyle(.korbloSecondary)
+                    .accessibilityIdentifier("plus.manage")
             }
             Link("Nutzungsbedingungen", destination: LegalLinks.subscriptionTerms)
             Link("Datenschutz", destination: LegalLinks.privacy)
@@ -140,21 +153,11 @@ struct PlusScreen: View {
             : language.text("plus.price.year", fallback: "%@ pro Jahr", offer.price)
         return VStack(spacing: Metrics.Space.one) {
             Text(price)
-            if let trial = offer.trial, let duration = trialDuration(trial.duration) {
-                Text("Probe: \(duration) für \(trial.price), danach \(price).")
+            if offer.hasTrial {
+                Text("14 Tage kostenlos. Danach werden automatisch \(price) berechnet.")
                     .korbloText(13, relativeTo: .footnote)
             }
         }
-    }
-
-    private func trialDuration(_ duration: DateComponents) -> String? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = language.locale
-        let formatter = DateComponentsFormatter()
-        formatter.calendar = calendar
-        formatter.unitsStyle = .full
-        formatter.allowedUnits = [.day, .weekOfMonth, .month, .year]
-        return formatter.string(from: duration)
     }
 
     private func resultText(_ result: PlusModel.Result) -> Text {

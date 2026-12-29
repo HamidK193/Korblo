@@ -1,6 +1,6 @@
-import type { SubscriptionOption } from 'react-native-purchases';
+import type { PricingPhase, SubscriptionOption } from 'react-native-purchases';
 
-import { assertPurchaseAccount, confirmPlusWithServer, PURCHASES_AVAILABLE, storePhaseKind, storePlans } from '@/lib/plus-purchases';
+import { assertPurchaseAccount, confirmPlusWithServer, PURCHASES_AVAILABLE, storePlans } from '@/lib/plus-purchases';
 
 const account = '6b9bcf34-efd0-4bac-9470-fc00384ce34e';
 const other = 'e7487295-2165-4c0c-859c-1d3d4d13ed27';
@@ -46,25 +46,62 @@ test('a guest, an anonymous user and a changed account cannot confirm a purchase
   await expect(confirmPlusWithServer(account)).rejects.toThrow('account changed');
 });
 
-const annualPeriod = { unit: 'YEAR', value: 1, iso8601: 'P1Y' };
-const annualPhase = { billingPeriod: annualPeriod, price: { amountMicros: 12990000, formatted: '12,99 €' } };
+const annualPeriod = { unit: 'YEAR', value: 1, iso8601: 'P1Y' } as PricingPhase['billingPeriod'];
+const annualPhase: PricingPhase = {
+  billingPeriod: annualPeriod, price: { amountMicros: 9990000, formatted: '9,99 €', currencyCode: 'EUR' },
+  recurrenceMode: 1, billingCycleCount: null, offerPaymentMode: null,
+};
 const annual = {
-  id: 'jahr', storeProductId: 'plus:jahr', isBasePlan: true, billingPeriod: annualPeriod,
+  id: 'jahr', storeProductId: 'plus:jahr', isBasePlan: true, tags: [], billingPeriod: annualPeriod,
   pricingPhases: [annualPhase],
 } as SubscriptionOption;
+const freePhase = {
+  billingPeriod: { unit: 'DAY', value: 14, iso8601: 'P14D' },
+  price: { amountMicros: 0, formatted: '0,00 €', currencyCode: 'EUR' },
+  recurrenceMode: 2, billingCycleCount: 1, offerPaymentMode: 'FREE_TRIAL',
+} as PricingPhase;
+const annualTrial = { ...annual, id: 'jahr:test14', isBasePlan: false, pricingPhases: [freePhase, annualPhase] };
 
-test('explicit founder option wins over another active trial; unknown offers fall back to the base plan', () => {
-  const unrelated = { ...annual, id: 'jahr:test14', isBasePlan: false };
-  const phases = [
-    { billingPeriod: { unit: 'DAY', value: 14, iso8601: 'P14D' }, price: { amountMicros: 0, formatted: '0,00 €' } },
-    { billingPeriod: annualPeriod, price: { amountMicros: 9990000, formatted: '9,99 €' } },
-    annualPhase,
+test('presents the account’s exact 14-day option with its actual renewal price', () => {
+  const monthlyPeriod = { unit: 'MONTH', value: 1, iso8601: 'P1M' } as PricingPhase['billingPeriod'];
+  const monthlyPrice = { amountMicros: 990000, formatted: '0,99 €', currencyCode: 'EUR' };
+  const monthlyPhase = { ...annualPhase, billingPeriod: monthlyPeriod, price: monthlyPrice };
+  const twoWeeks = {
+    ...freePhase, billingPeriod: { ...freePhase.billingPeriod, iso8601: 'P2W', unit: 'WEEK', value: 2 },
+    recurrenceMode: 3, billingCycleCount: null, offerPaymentMode: null,
+  } as PricingPhase;
+  const monthlyTrial = {
+    ...annualTrial, id: 'monat:test14', storeProductId: 'plus:monat', pricingPhases: [twoWeeks, monthlyPhase],
+  };
+  const plans = storePlans([annual, annualTrial, monthlyTrial]);
+  expect(plans).toEqual([
+    { option: monthlyTrial, period: 'month', price: '0,99 €', hasTrial: true },
+    { option: annualTrial, period: 'year', price: '9,99 €', hasTrial: true },
+  ]);
+  expect(plans[1].option).toBe(annualTrial);
+});
+
+test('falls back to the regular store plan when a trial is missing or has other terms', () => {
+  const firstYear = { ...annualPhase, recurrenceMode: 3 as const, offerPaymentMode: 'SINGLE_PAYMENT' as const } as PricingPhase;
+  const sevenDays = { ...freePhase, billingPeriod: { ...freePhase.billingPeriod, iso8601: 'P7D', value: 7 } };
+  const otherOffers = [
+    { ...annualTrial, id: 'jahr:gruender' },
+    { ...annualTrial, pricingPhases: [freePhase, firstYear, annualPhase] },
+    { ...annualTrial, pricingPhases: [sevenDays, annualPhase] },
+    { ...annualTrial, tags: ['rc-ignore-offer'] },
+    { ...annualTrial, tags: ['rc-customer-center'] },
+    { ...annualTrial, isPrepaid: true },
+    { ...annualTrial, installmentsInfo: { commitmentPaymentsCount: 12 } } as SubscriptionOption,
   ];
-  const founder = { ...unrelated, id: 'jahr:gruender', pricingPhases: phases } as SubscriptionOption;
-  const options = [unrelated, annual, founder];
-  expect(storePlans(options, { year: 'jahr:gruender' })[0].option).toBe(founder);
-  expect(storePlans(options, { year: 'jahr:other' })[0].option).toBe(annual);
-  expect(storePlans(options)[0].option).toBe(annual);
-  expect(founder.pricingPhases.map((phase, index) => storePhaseKind(phase, index === phases.length - 1)))
-    .toEqual(['trial', 'intro', 'renewal']);
+  expect(storePlans([annual])).toEqual([{ option: annual, period: 'year', price: '9,99 €', hasTrial: false }]);
+  for (const offer of otherOffers) {
+    expect(storePlans([offer, annual])[0].option).toBe(annual);
+  }
+});
+
+test('never describes a prepaid or finite phase as automatic renewal', () => {
+  const prepaid = { ...annual, isPrepaid: true };
+  const finite = { ...annual, pricingPhases: [{ ...annualPhase, recurrenceMode: 2 as const }] };
+  const free = { ...annual, pricingPhases: [{ ...annualPhase, price: freePhase.price }] };
+  expect(storePlans([prepaid, finite, free])).toEqual([]);
 });
