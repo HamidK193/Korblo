@@ -11,9 +11,9 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; connect-src 'self' ws: wss: https://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <meta name="description" content="Korblo zeigt Prospektangebote großer Supermarktketten, rechnet aus, wo dein Korb am günstigsten ist, und wird mit gemeldeten Preisen besser. Kostenlos." />
-    <meta property="og:title" content="Korblo – Voller Korb, kleiner Preis." />
-    <meta property="og:description" content="Angebote vergleichen und deinen Korb ohne Konto planen. Mit einem kostenlosen Konto könnt ihr den Korb gemeinsam bearbeiten." />
+    <meta name="description" content="Supermarkt-Angebote und Einkaufskosten anhand beobachteter Preise vergleichen. Kostenlos planen und mit eigenen Konten gemeinsam denselben Korb bearbeiten." />
+    <meta property="og:title" content="Supermarkt-Angebote vergleichen und gemeinsam einkaufen | Korblo" />
+    <meta property="og:description" content="Angebote vergleichen und deinen Korb ohne Konto planen. Mit kostenlosen Konten könnt ihr den Korb gemeinsam bearbeiten." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://korblo.de/" />
     <meta property="og:image" content="https://korblo.de/og-image.png?v=2" />
@@ -29,7 +29,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/brand-mark-192.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="/brand-mark-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Korblo – Supermarkt-Angebote vergleichen, Korb planen</title>
+    <title>Supermarkt-Angebote vergleichen und gemeinsam einkaufen | Korblo</title>
     <script src="/app-forward.js"></script>
     <script src="/theme-init.js"></script>
     <script type="module" src="/src/landing.ts"></script>
@@ -49,7 +49,7 @@
           <a href="#preise">Preise</a>
           <a href="#fragen">Fragen</a>
         </nav>
-        <a class="button primary small" href="app/#angebote">Im Browser vergleichen</a>
+        <a class="button primary small" href="app/#angebote">Angebote</a>
       </div>
     </header>
 
@@ -57,22 +57,16 @@
       <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Kostenlos · ohne Konto · ganz Deutschland</p>
-            <h1>Voller Korb,<br /><span class="accent">kleiner Preis.</span></h1>
+            <h1>Supermarktpreise vergleichen.<br /><span class="accent">Gemeinsam einkaufen.</span></h1>
             <p class="lead">
-              Korblo zeigt die Angebote großer Supermarktketten aus ihren Prospekten, rechnet aus, wo dein Korb nach
-              den bekannten Preisen am günstigsten ist, und wird besser, je mehr Menschen Preise melden. Mit dem Datum
-              an jedem Preis.
+              Vergleiche Angebote und Korbkosten für deine PLZ. Teile den Korb,
+              damit ihr Artikel gemeinsam ergänzen und abhaken könnt.
             </p>
             <div class="actions">
-              <a class="button primary" href="app/#angebote">Im Browser vergleichen</a>
-              <a class="button ghost" href="#fragen">Apps für iPhone und Android: bald in den Stores</a>
+              <a class="button primary" href="app/#angebote">Angebote vergleichen</a>
+              <a class="button ghost" href="app/#korb">Korb öffnen</a>
             </div>
-            <ul class="facts" aria-label="Auf einen Blick">
-              <li><strong>PLZ + Umkreis</strong><span>Märkte in deiner Nähe</span></li>
-              <li><strong>Ganzer Korb</strong><span>nicht nur Einzelpreise</span></li>
-              <li><strong>Datum am Preis</strong><span>du siehst, wie alt er ist</span></li>
-            </ul>
+            <p class="hero-note">Preisvergleich kostenlos und ohne Konto. Gemeinsam bearbeiten könnt ihr den Korb mit kostenlosen Konten.</p>
           </div>
 
           <div class="hero-visual" aria-hidden="true">
@@ -89,15 +83,15 @@
                   <img data-basic="wholegrain_bread_500" alt="" width="52" height="52" />
                   <span class="more">+4</span>
                 </div>
-                <p class="phone-label">Beispiel · Märkte im Umkreis von 5 km</p>
+                <p class="phone-label">Beispiel · Ein Laden</p>
                 <ol class="markets">
                   <li class="best"><span><strong>Markt A</strong><small>8 von 8 Preisen</small></span><b>18,42 €</b></li>
-                  <li><span><strong>Markt B</strong><small>7 von 8 Preisen</small></span><b>19,07 €</b></li>
                   <li><span><strong>Markt C</strong><small>8 von 8 Preisen</small></span><b>21,35 €</b></li>
+                  <li class="partial"><span><strong>Markt B</strong><small>7 von 8 Preisen · Teilsumme</small></span><b>15,07 €</b></li>
                 </ol>
                 <div class="split">
-                  <strong>Zwei Märkte: 17,60 €</strong>
-                  <span>Markt A + Markt B sparen 0,82 €</span>
+                  <strong>Günstigster Preis je Artikel · 17,60 €</strong>
+                  <span>Alle 8 Artikel mit Preis, verteilt auf zwei Märkte</span>
                 </div>
               </div>
             </div>
@@ -111,15 +105,6 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <section class="promises" aria-label="Unser Versprechen">
-        <ul class="wrap promise-row">
-          <li>Kostenlos vergleichen</li>
-          <li>Ohne Konto nutzbar</li>
-          <li>Datum an jedem Preis</li>
-          <li>Rangliste nie käuflich</li>
-        </ul>
       </section>
 
       <section id="so-gehts" class="section">
@@ -141,10 +126,10 @@
             <li class="step">
               <span class="step-no">2</span>
               <h3>Märkte vergleichen</h3>
-              <p>Korblo rechnet deinen Korb für jeden Markt im Umkreis aus und zeigt, wie viele Preise wirklich belegt sind.</p>
+              <p>Vergleiche die bekannten Preise im Umkreis. Fehlt bei einem Artikel ein Preis, zeigt Korblo eine Teilsumme. <a href="einkaufskosten-vergleichen/">So funktioniert der Korbvergleich</a>.</p>
               <div class="step-visual rows" aria-hidden="true">
                 <div class="row best"><span>Markt A</span><b>18,42 €</b></div>
-                <div class="row"><span>Markt B</span><b>19,07 €</b></div>
+                <div class="row"><span>Markt B · Teilsumme</span><b>15,07 €</b></div>
               </div>
             </li>
             <li class="step">
@@ -172,7 +157,7 @@
                 </div>
               </dl>
             </div>
-            <a class="button primary small" href="app/#korb">Korb im Browser öffnen</a>
+            <a class="button primary small" href="app/#korb">Korb öffnen</a>
           </div>
         </div>
       </section>
@@ -185,7 +170,7 @@
             <ul class="checks">
               <li>Preise sind <strong>Beobachtungen</strong> aus offenen Daten und Meldungen der Community. Wir garantieren keine Filialpreise.</li>
               <li>Das <strong>Datum</strong> steht an jedem Preis. Ältere Werte markieren wir deutlich.</li>
-              <li>Die <strong>Rangliste ist nie käuflich</strong>. Händler können sich keinen besseren Platz kaufen. Werbung gibt es derzeit nicht; käme welche dazu, stünde immer „Anzeige“ daran.</li>
+              <li>Die <strong>Rangliste ist nie käuflich</strong>. Händler können sich keinen besseren Platz kaufen.</li>
               <li>Ohne Konto bleiben <strong>Korb und Standort auf deinem Gerät</strong>.</li>
             </ul>
           </div>
@@ -234,7 +219,7 @@
                 <li>Ein gemeinsamer Korb zu zweit und Preise melden (mit kostenlosem Konto)</li>
                 <li>3 Preisalarme und Preisverlauf für 8 Wochen (App und Website)</li>
               </ul>
-              <a class="button ghost" href="app/#angebote">Im Browser vergleichen</a>
+              <a class="button ghost" href="app/#angebote">Angebote vergleichen</a>
             </article>
             <article class="plan plan-plus">
               <span class="plan-badge">Bald verfügbar</span>
@@ -266,7 +251,7 @@
           </details>
           <details>
             <summary>Funktioniert Korblo überall in Deutschland?</summary>
-            <p>Ja. Du gibst deine Postleitzahl und einen Umkreis an, Korblo sucht die Märkte in deiner Nähe. Wie viele Preise es schon gibt, ist von Gegend zu Gegend verschieden. Deshalb steht bei jedem Markt, wie viele Preise deines Korbs belegt sind.</p>
+            <p>Du kannst eine deutsche Postleitzahl und einen Umkreis eingeben. Wie viele Preise für die Märkte vorliegen, hängt von der Gegend ab. Beim Korbvergleich siehst du, wie viele Artikel einen Preis haben.</p>
           </details>
           <details>
             <summary>Brauche ich ein Konto?</summary>
@@ -290,7 +275,7 @@
             <h2>Was kostet dein Einkauf?</h2>
             <p>Postleitzahl eingeben und Märkte in der Nähe vergleichen.</p>
           </div>
-          <form class="plz-form" action="app/" method="get">
+          <form class="plz-form" action="app/#angebote" method="get">
             <label class="visually-hidden" for="plz">Postleitzahl</label>
             <input id="plz" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="Postleitzahl" required />
             <button class="button primary" type="submit">Vergleichen</button>
@@ -307,7 +292,7 @@
             <h2 id="foot-korblo">Korblo</h2>
             <ul>
               <li><a href="app/#angebote">Preisvergleich</a></li>
-              <li><a href="#so-gehts">So geht’s</a></li>
+              <li><a href="einkaufskosten-vergleichen/">Einkaufskosten vergleichen</a></li>
             </ul>
           </section>
           <section aria-labelledby="foot-help">
