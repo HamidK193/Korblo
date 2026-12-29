@@ -12,7 +12,11 @@
   `/einkaufskosten-vergleichen/` erklärt Teilsummen und ist über die Sitemap erreichbar. Das Skript
   für alte App-Links verwendet im HTML eine Versionskennung, damit der CDN-Cache den neuen Einstieg unterstützt.
 - `/android/` erklärt den internen Play-Test mit bestehender Einladung und zeigt eine Aufnahme des
-  geteilten Korbs. Die Web-Suche und der Artikelkatalog lassen echte Artikel ohne Preis in den Korb.
+  geteilten Korbs. `/iphone/` erklärt den TestFlight-Zugang. Die Web-Suche und der Artikelkatalog
+  lassen echte Artikel ohne Preis in den Korb.
+- Bestätigte Konten mit Anlagedatum vor dem öffentlichen App-Start bekommen ab dem Start drei
+  Kalendermonate Plus. Das tatsächliche Startdatum wird einmal beim Release gesetzt. Der Server
+  liefert die Gratiszeit als persönliche Freigabe über `my_plus()`.
 - Die neuen Basics-Motive für Toilettenpapier, Küchenrollen und Magerquark bestanden den Blindvergleich.
   Drei geprüft zugeordnete Originalfotos ergänzen die Bildrunden. Bei bepreisten Artikeln blieben nach
   dem Abgleich 357 von 1.253 sichtbaren Katalogtreffern ohne Bild-URL.

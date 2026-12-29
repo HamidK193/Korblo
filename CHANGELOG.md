@@ -7,7 +7,11 @@
   für Haushalt, Lutscher und Sammelkarten decken Deutsch, Englisch und Türkisch ab.
 - Die Web-Suche und der Artikelkatalog zeigen auch verifizierte Artikel ohne Preis und nehmen sie
   in eigene und gemeinsame Körbe auf. Angebots- und Marktfilter berücksichtigen gültige Preise.
-- Unter `/android/` gibt es eine Vorschau und den Einstieg für eingeladene Google-Play-Tester.
+- Die Startseite kündigt den App Store und Google Play mit zwei Buttons an. `/iphone/` und
+  `/android/` zeigen Vorschauen und erklären den jeweiligen Testzugang.
+- Bestätigte Konten, die vor dem öffentlichen Start angelegt wurden, erhalten ab dem Start drei
+  kostenlose Kalendermonate Korblo Plus. Die Freigabe endet automatisch. Die Startzeit wird bei
+  der Veröffentlichung gesetzt.
 
 - Die Website führt direkt zu Angeboten und zum gemeinsamen Korb. Die eigenständige Vergleichsseite
   erklärt vollständige Körbe und Teilsummen. Gängige Kampagnenkennungen lassen die Startseite geöffnet.

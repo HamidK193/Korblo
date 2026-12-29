@@ -23,7 +23,9 @@ nach `/app/` weiter.
 Die Startseite führt direkt zu Angeboten und zum gemeinsamen Korb. Die öffentliche Seite
 [Einkaufskosten vergleichen](https://korblo.de/einkaufskosten-vergleichen/) erklärt den Unterschied
 zwischen einem vollständig bepreisten Korb und einer Teilsumme.
-Die [Android-Übersicht](https://korblo.de/android/) zeigt die App und erklärt den internen Google-Play-Test.
+Die Startseite verlinkt auf die Testinformationen für [iPhone](https://korblo.de/iphone/) und
+[Android](https://korblo.de/android/). Bestätigte Konten, die vor dem öffentlichen Start angelegt
+werden, erhalten zum Start drei Monate Korblo Plus gratis. [Frühe Registrierung](https://korblo.de/#fruehstart)
 
 Der erste kostenlose Ansatz kombiniert:
 

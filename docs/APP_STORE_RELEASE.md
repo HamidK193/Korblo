@@ -259,6 +259,10 @@ frühen Konto und einem Konto ab dem Stichtag prüfen. `my_plus()` zeigt die Gra
 persönliche Freigabe und liefert das Enddatum. Die offene Testphase und Store-Käufe werden
 weiterhin über ihre eigenen Schalter gesteuert.
 
+Vor der öffentlichen Verteilung den persönlichen Plus-Status und sein Enddatum auf iPhone,
+Android und Web mit dem Release-Kandidaten prüfen. Beim Start die Registrierungskampagne auf
+der Website beenden und die beiden Store-Buttons zu den veröffentlichten Store-Einträgen führen.
+
 ## Automatische Prüfungen
 
 | Wann | Was | Wo |
