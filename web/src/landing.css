@@ -252,6 +252,9 @@ details p { padding: 0 20px 18px; color: var(--muted); }
 .cta-box { padding-inline: 36px; }
 .cta h2 { font-size: clamp(28px, 3.4vw, 38px); }
 .cta p { margin-top: 6px; }
+.launch-offer-copy { flex: 1 1 26rem; max-width: 42rem; }
+.launch-offer h2 { font-size: clamp(28px, 3.4vw, 38px); }
+.launch-offer p { margin-top: 8px; }
 .plz-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .plz-form input {
   width: 190px; min-height: 52px; padding: 0 16px; border: 0; border-radius: 14px;
