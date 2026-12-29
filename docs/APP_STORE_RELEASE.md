@@ -262,6 +262,13 @@ weiterhin über ihre eigenen Schalter gesteuert.
 Vor der öffentlichen Verteilung den persönlichen Plus-Status und sein Enddatum auf iPhone,
 Android und Web mit dem Release-Kandidaten prüfen. Beim Start die Registrierungskampagne auf
 der Website beenden und die beiden Store-Buttons zu den veröffentlichten Store-Einträgen führen.
+Die iPhone-App in App Store Connect hat die Apple-ID `6846186681`. Den Link zur öffentlichen
+App-Store-Seite auf Erreichbarkeit prüfen, sobald Apple die App freigegeben hat.
+
+Die Abo-Gruppe „Korblo Plus“ enthält die Apple-Entwürfe `plus_monat` für 1,99 € und `plus_jahr`
+für 12,99 € im deutschen Store. Beide haben deutsche Anzeigetexte. Vor der ersten Einreichung
+die gleiche Leistungsstufe für Monat und Jahr setzen und den geforderten Prüf-Screenshot
+aus dem Kaufkandidaten ergänzen. Das erste Abo reicht Korblo zusammen mit einer neuen App-Version ein.
 
 ## Automatische Prüfungen
 
