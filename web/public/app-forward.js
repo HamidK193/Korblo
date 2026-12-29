@@ -3,9 +3,11 @@
 (function () {
   var anchors = ["", "#so-gehts", "#ehrlich", "#daten", "#preise", "#fragen", "#top", "#inhalt"];
   var params = new URLSearchParams(window.location.search);
+  // Klick-IDs von Werbeplattformen gehören wie UTM-Parameter zur Erklärungsseite.
+  var campaignParams = ["gclid", "dclid", "gbraid", "wbraid", "fbclid", "ttclid", "msclkid"];
   var appParams = false;
   params.forEach(function (_value, key) {
-    if (key.indexOf("utm_") !== 0) appParams = true;
+    if (key.indexOf("utm_") !== 0 && campaignParams.indexOf(key) === -1) appParams = true;
   });
   var appHash = anchors.indexOf(window.location.hash) === -1;
   if (!appParams && !appHash) return;
