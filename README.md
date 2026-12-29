@@ -1,8 +1,9 @@
 # Korblo
 
-Korblo ist ein iOS- und Web-MVP für Lebensmittel-Preisvergleich in
-ganz Deutschland (der erste Datenpilot lief in Baden-Württemberg). Die App zeigt für Standard-Lebensmittel beobachtete Preise,
-Märkte, Quellen, Aktualität, Filialadressen und Öffnungszeiten an. Warenkörbe
+Korblo gibt es für iPhone, Android und Web. Der Preisvergleich startete mit Lebensmitteln
+und wird für Haushalts- und Drogerieartikel erweitert. Die App zeigt beobachtete Preise,
+Märkte, Quellen, Aktualität, Filialadressen und Öffnungszeiten an. Die Suche ist für
+ganz Deutschland ausgelegt. Der erste Datenpilot lief in Baden-Württemberg. Warenkörbe
 können gespeichert und per Link geteilt werden; öffentliche App-Rabatte und
 personalisierte Coupons bleiben getrennte, freiwillige Vergleichsoptionen.
 Im Korb lässt sich zwischen einem Einkauf bei einem Laden und dem günstigsten
@@ -19,6 +20,9 @@ Website seit 08.12.2026: Erklärungsseite unter <https://korblo.de/> (`web/index
 nach dem Konzept „WebLanding“), die Web-App unter <https://korblo.de/app/> (`web/app/index.html`). Alte Links
 auf `/` mit App-Parametern (Einladung, geteilter Korb, Anmeldung, Profil-Anker) leitet `web/public/app-forward.js`
 nach `/app/` weiter.
+Die Startseite führt direkt zu Angeboten und zum gemeinsamen Korb. Die öffentliche Seite
+[Einkaufskosten vergleichen](https://korblo.de/einkaufskosten-vergleichen/) erklärt den Unterschied
+zwischen einem vollständig bepreisten Korb und einer Teilsumme.
 
 Der erste kostenlose Ansatz kombiniert:
 
@@ -37,6 +41,9 @@ Die gemeinsame Katalogsuche findet Produkte nach Warengruppe, etwa Schokolade, W
 Online erkennt sie auch ausgewählte englische und türkische Suchbegriffe wie `milk`, `süt` und
 `1 l süt` bei jeder Oberflächensprache. Ohne Netz durchsuchen die Apps ihren verfügbaren lokalen Bestand.
 [Mehrsprachige Suche](docs/SUCHE.md#deutsch-englisch-und-türkisch)
+Für Haushalt, Pflege und Baby gibt es 15 Warengruppen mit deutschen, englischen und türkischen
+Suchbegriffen. Die Preisabdeckung hängt von den beobachteten Angeboten ab.
+[Alltagseinkauf und Drogerien](docs/ALLTAGSEINKAUF.md)
 Gespeicherte Körbe lassen sich für einen neuen Einkauf kopieren.
 Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.
 Hinweise, Beschreibungen und Statusmeldungen folgen auch in aufgeklappten Produktdetails
