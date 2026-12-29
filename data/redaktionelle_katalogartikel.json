@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "gtin": "0820650455698",
+      "article_id": "d8a68a38-29fc-5763-bd1d-cf17a40bbe23",
+      "name": "Pokémon-Sammelkarten Karmesin & Purpur (KP01) – Booster, Deutsch",
+      "brand": "Pokémon",
+      "category": "Sonstiges",
+      "market": "DE",
+      "language": "de",
+      "edition": "KP01",
+      "set": "Karmesin & Purpur",
+      "pack_type": "booster",
+      "card_count": 10,
+      "manufacturer_ref": "45569",
+      "source": "Korblo redaktionell",
+      "reviewed_on": "2026-12-29",
+      "evidence": [
+        {
+          "url": "https://www.vedes.com/p/pokemon-sammelkartenspiel-boosterpack-karmesin-purpur-45569-61152784",
+          "supports": ["gtin", "set", "pack_type", "manufacturer_ref"]
+        },
+        {
+          "url": "https://www.mediamarkt.de/de/product/_the-pokemon-company-int-45569-pokemon-kp01-booster-de-spielset-2857592.html",
+          "supports": ["edition", "language", "card_count", "manufacturer_ref"]
+        },
+        {
+          "url": "https://support.pokemon.com/hc/de/articles/360001024394-Was-f%C3%BCr-Pok%C3%A9mon-Sammelkartenspiel-Produkte-sind-verf%C3%BCgbar",
+          "supports": ["pack_type", "card_count"]
+        }
+      ]
+    }
+  ]
+}
