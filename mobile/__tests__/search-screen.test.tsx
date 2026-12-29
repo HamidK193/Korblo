@@ -123,9 +123,7 @@ test('a failed first request keeps the term and retries it without a false empty
   expect(screen.getByRole('button', { name: 'Bio' })).toBeOnTheScreen();
 });
 
-// Betreiberentscheidung 14.12.2026: Artikel ohne Preis stehen in keiner Trefferliste; der leere Zustand nennt
-// den Weg über den Barcode zu „Preis melden“.
-test('articles without a price are not listed, the empty state points to the scanner', async () => {
+test('price search stays the default, with a way to add a catalog article without a price', async () => {
   const article = (id: string, name: string, hasPrice: boolean) => ({
     id, name, brand: '', categoryId: 'getraenke', packageSize: '1 l', unitAmount: 1, unit: 'l' as const,
     imageUrl: '', prices: [], history: [], hasPrice,
@@ -143,6 +141,25 @@ test('articles without a price are not listed, the empty state points to the sca
   await settle();
   expect(await screen.findByText(NO_HITS_TEXT)).toBeOnTheScreen();
   expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
+  const search = screen.getByLabelText('Produkt oder Marke suchen');
+  await fireEvent.press(screen.getByRole('button', { name: 'Im Artikelkatalog suchen' }));
+  expect(await screen.findByText('Holunderlimo ohne Preis')).toBeOnTheScreen();
+  expect(screen.getByText('Noch kein Preis')).toBeOnTheScreen();
+  expect(search).toHaveProp('value', 'Holunderlimo');
+  expect(loadPage).toHaveBeenLastCalledWith('Holunderlimo', undefined, undefined, expect.anything(), { onlyPriced: false });
+  await fireEvent.press(screen.getByRole('button', { name: 'Holunderlimo ohne Preis in den Korb legen' }));
+  expect(mockState.addToCart).toHaveBeenLastCalledWith('c');
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Nur Artikel mit Preis' }));
+  await screen.findByRole('button', { name: 'Im Artikelkatalog suchen' });
+  expect(screen.queryByText('Holunderlimo ohne Preis')).toBeNull();
+  expect(loadPage).toHaveBeenLastCalledWith('Holunderlimo', undefined, undefined, expect.anything(), { onlyPriced: true });
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Im Artikelkatalog suchen' }));
+  await screen.findByText('Holunderlimo ohne Preis');
+  await fireEvent.changeText(search, 'Taschentücher');
+  await screen.findByRole('button', { name: 'Im Artikelkatalog suchen' });
+  expect(loadPage).toHaveBeenLastCalledWith('Taschentücher', undefined, undefined, expect.anything(), { onlyPriced: true });
 });
 
 // UX v3: je Gruppe zuerst sechs Treffer, darunter „Mehr zeigen“; erst dann lädt der Server weitere Artikel.
