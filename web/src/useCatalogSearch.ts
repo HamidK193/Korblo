@@ -1,29 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { loadPricedCatalogPage, type CatalogCursor } from "./articleCatalog";
+import { loadCatalogPage, type CatalogCursor } from "./articleCatalog";
 import { articleProduct } from "./cloudLists";
 import type { GroceryProduct } from "./data";
+import { articleWebId } from "./listIds";
 import { loadCatalogProductPrices } from "./supabase";
 
-type SearchPage = { products: GroceryProduct[]; next: CatalogCursor | null };
+type SearchPage = { products: GroceryProduct[]; withoutPrices: ReadonlySet<string>; next: CatalogCursor | null };
 type SearchResult = SearchPage & { key: string; loadingMore?: boolean; pageFailed?: boolean; failed?: boolean };
 
-async function fetchPage(term: string, category: string, cursor: CatalogCursor | null, signal: AbortSignal): Promise<SearchPage> {
-  const { articles, next } = await loadPricedCatalogPage(term, category, "", cursor, signal);
-  const products = articles.map((article) => ({
-    ...articleProduct(article),
-    gtin: article.gtin ?? undefined,
-    productType: article.subcategory ?? undefined,
-    searchKind: article.search_kind
-  }));
-  return { products: await loadCatalogProductPrices(products, signal), next };
+async function fetchPage(term: string, category: string, onlyPriced: boolean, cursor: CatalogCursor | null, signal: AbortSignal): Promise<SearchPage> {
+  const { articles, next } = await loadCatalogPage(term, category, "", cursor, signal, undefined, onlyPriced);
+  const products = articles.map(articleProduct);
+  const withoutPrices = new Set(articles.filter(article => article.hasObservedPrice === false)
+    .map(article => articleWebId(article.article_id)));
+  const withPrices = await loadCatalogProductPrices(products.filter(product => !withoutPrices.has(product.id)), signal);
+  const loaded = new Map(withPrices.map(product => [product.id, product]));
+  return { products: products.map(product => loaded.get(product.id) ?? product), withoutPrices, next };
 }
 
-export function useCatalogSearch(term: string, category: string, enabled: boolean) {
+export function useCatalogSearch(term: string, category: string, enabled: boolean, onlyPriced: boolean) {
   const [result, setResult] = useState<SearchResult>();
   const [attempt, setAttempt] = useState(0);
   const request = useRef<AbortController | null>(null);
   const morePending = useRef(false);
-  const key = JSON.stringify([term, category, enabled, attempt]);
+  const key = JSON.stringify([term, category, enabled, onlyPriced, attempt]);
   const current = result?.key === key ? result : undefined;
 
   useEffect(() => {
@@ -33,17 +33,17 @@ export function useCatalogSearch(term: string, category: string, enabled: boolea
     morePending.current = false;
     const timeout = window.setTimeout(async () => {
       try {
-        const page = await fetchPage(term, category, null, controller.signal);
+        const page = await fetchPage(term, category, onlyPriced, null, controller.signal);
         if (!controller.signal.aborted) setResult({ ...page, key });
       } catch {
-        if (!controller.signal.aborted) setResult({ products: [], next: null, key, failed: true });
+        if (!controller.signal.aborted) setResult({ products: [], withoutPrices: new Set(), next: null, key, failed: true });
       }
     }, 250);
     return () => {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [term, category, enabled, key]);
+  }, [term, category, enabled, onlyPriced, key]);
 
   async function loadMore() {
     const controller = request.current;
@@ -51,10 +51,14 @@ export function useCatalogSearch(term: string, category: string, enabled: boolea
     morePending.current = true;
     setResult({ ...current, loadingMore: true, pageFailed: false });
     try {
-      const page = await fetchPage(term, category, current.next, controller.signal);
+      const page = await fetchPage(term, category, onlyPriced, current.next, controller.signal);
       if (controller.signal.aborted) return;
       const seen = new Set(current.products.map((product) => product.id));
-      setResult({ ...page, key, products: [...current.products, ...page.products.filter((product) => !seen.has(product.id))] });
+      setResult({
+        ...page, key,
+        products: [...current.products, ...page.products.filter(product => !seen.has(product.id))],
+        withoutPrices: new Set([...current.withoutPrices, ...Array.from(page.withoutPrices).filter(id => !seen.has(id))])
+      });
     } catch {
       if (!controller.signal.aborted) setResult({ ...current, loadingMore: false, pageFailed: true });
     } finally {

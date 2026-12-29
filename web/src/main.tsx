@@ -22,8 +22,8 @@ import { useCatalogSearch } from "./useCatalogSearch";
 import { HouseholdBasicSuggestion } from "./HouseholdBasicSuggestion";
 import { browserBasicProduct } from "./householdBasics";
 import { browserBasicTypeId, isBrowserBasicId } from "./listIds";
-import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
-import { lowestBasicOffers } from "./unpriced";
+import { MAX_CATALOG_SEARCH_LENGTH, type CatalogArticle } from "./articleCatalog";
+import { lowestBasicOffers, pricedFirst } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
 import { basicProduct, onlyBasicProducts } from "./basicProducts";
 import { useBasicImagesVersion } from "./kiBasics";
@@ -79,7 +79,7 @@ import { lazyService, loadSupabaseClient, supabaseConfigured } from "./supabaseC
 import { usePlusStatus } from "./plus";
 import { supabasePriceAlertService, usePriceAlerts, type PriceAlertService } from "./priceAlerts";
 import { useCloudBasket } from "./useCloudBasket";
-import { personalDisplayName } from "./cloudLists";
+import { articleProduct, personalDisplayName } from "./cloudLists";
 import { loadPlanChoices, planForList, savePlanChoices, withPlanChoice, type PlanChoice } from "./listPlan";
 import {
   MAX_RECENT_PRODUCTS,
@@ -338,8 +338,9 @@ function App() {
 
   const searchTerm = query.trim();
   const exactBarcode = /^\d{8,14}$/.test(searchTerm);
+  const pricedSearchOnly = Boolean(activeChain || onlyOffers || onlyRecent);
   const remoteSearch = useCatalogSearch(searchTerm, activeCategoryId === "all" ? "" : activeCategoryId,
-    section === "products" && catalogAvailable && Boolean(searchTerm) && (!onlyBasics || exactBarcode));
+    section === "products" && catalogAvailable && Boolean(searchTerm) && (!onlyBasics || exactBarcode), pricedSearchOnly);
 
   const basketNeedsPrices = auth.state.phase === "signed-in" || Object.keys(cart).length > 0;
   const catalogIsBusy = remoteSearch.loading || remoteSearch.result?.loadingMore;
@@ -603,7 +604,7 @@ function App() {
     [comparisonProducts, onlyBasics]
   );
   const catalogProducts = useMemo(
-    // Artikel ohne Preis erscheinen nirgends in Listen (Betreiber 14.12.2026); nur Korb und Favoriten behalten sie.
+    // Preisübersicht und Kategorien ohne Suchwort zeigen Artikel mit passenden Preisen.
     () => listingProducts.filter((product) => (pricesByProduct.get(product.id)?.length ?? 0) > 0),
     [listingProducts, pricesByProduct]
   );
@@ -932,9 +933,14 @@ function App() {
     setCart((current) => addItem(current, productId));
   }
 
-  function addBrowserBasic(product: GroceryProduct) {
+  function addProductWithMetadata(product: GroceryProduct) {
     setSearchProductCache((current) => ({ ...current, [product.id]: product }));
     addToCart(product.id);
+  }
+
+  function addCatalogArticle(article: CatalogArticle, productId?: string) {
+    if (productId) addToCart(productId);
+    else addProductWithMetadata(articleProduct(article));
   }
 
   function updateQuantity(productId: string, delta: number) {
@@ -1248,8 +1254,6 @@ function App() {
   });
   const stalePriceCount = cardPrices.filter((price) => !isFresh(price)).length;
   const manyStale = !onlyRecent && cardPrices.length >= 10 && stalePriceCount / cardPrices.length >= 0.4;
-  // Bei einer Suche zusätzlich passende Katalogartikel ohne Preis zeigen (nicht in der Markt-Ansicht und nicht bei „Nur Basics“).
-
   // Ohne Treffer: Knöpfe nur zeigen, wenn sie etwas ändern (z. B. Artikel ohne Preis, die passen).
   const queryCategory = searchTerm && !activeChain && activeCategoryId === "all" ? matchingCategory(searchCategories, searchTerm) : undefined;
   // Suche ohne Suchwort, Kategorie und Markt-Ansicht: „Zuletzt gesucht“ und Kategorien statt einer Trefferliste.
@@ -1263,16 +1267,22 @@ function App() {
     const eligible = onlyOffers ? { ...product, prices: product.prices.filter(isOfferPrice) } : product;
     return getCheapest(listingPrices(eligible).filter((price) => !activeChain || chainForRetailer(price.retailer) === activeChain));
   };
-  const remoteProducts = remoteSearch.result
-    ? filterProductsForComparison(remoteSearch.result.products, { includeAppDiscounts, includePersonalizedDiscounts })
+  const remoteResult = remoteSearch.result;
+  const remoteProducts = remoteResult
+    ? filterProductsForComparison(remoteResult.products, { includeAppDiscounts, includePersonalizedDiscounts })
       .map((product) => inMyMarkets(product, myMarkets))
-      .filter((product) => (exactBarcode && product.gtin === searchTerm) || (Boolean(searchPrice(product))
-        && (!onlyBio || isBioProduct(product))
-        && (!onlyPrivateLabel || isPrivateLabel(product))))
+      .filter((product) => {
+        if (exactBarcode) return product.gtin === searchTerm;
+        if ((onlyBio && !isBioProduct(product)) || (onlyPrivateLabel && !isPrivateLabel(product))) return false;
+        // Artikel mit Beobachtungen bleiben an die Marktwahl und den Umkreis für Preise gebunden.
+        return Boolean(searchPrice(product)) || (!pricedSearchOnly && remoteResult.withoutPrices.has(product.id));
+      })
     : null;
-  const remoteHits = remoteProducts && shownSort !== "recommended"
-    ? sortProducts(remoteProducts, shownSort, searchPrice, { distanceOf })
-    : remoteProducts;
+  const remoteHits = remoteProducts
+    ? shownSort === "recommended"
+      ? pricedFirst(remoteProducts, product => Boolean(searchPrice(product)))
+      : sortProducts(remoteProducts, shownSort, searchPrice, { distanceOf })
+    : null;
   const searchHits = remoteHits ?? (exactBarcode ? [] : sortedProducts);
   const shownCount = paging.key === listKey ? paging.count : searchTerm ? SEARCH_GROUP_SIZE : LIST_PAGE_SIZE;
   const shownProducts = searchHits.slice(0, shownCount);
@@ -1446,7 +1456,7 @@ function App() {
 
   const gridClass = searchTerm || viewMode === "list" ? "product-grid product-rows" : "product-grid";
   const searchFallback = <p>Versuche es mit einem allgemeinen Begriff wie „Milch“ oder „Nudeln“{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>;
-  const suggestBrowserBasic = catalogAvailable && !activeChain && !onlyOffers && !onlyBio && !onlyPrivateLabel
+  const suggestBrowserBasic = catalogAvailable && !pricedSearchOnly && !onlyBasics && !onlyBio && !onlyPrivateLabel
     && auth.state.phase === "signed-out";
   const productGrid = (
     <>
@@ -1470,13 +1480,13 @@ function App() {
           <div className="empty-card">
             {searchTerm ? (
               <>
-                <strong>Keine Treffer mit Preis für „{searchTerm}“.</strong>
+                <strong>{remoteResult && !pricedSearchOnly ? "Keine Artikel" : "Keine Treffer mit Preis"} für „{searchTerm}“.</strong>
                 {suggestBrowserBasic ? (
                   <HouseholdBasicSuggestion
                     term={searchTerm}
                     category={activeCategoryId === "all" ? "" : activeCategoryId}
                     cart={cart}
-                    onAdd={addBrowserBasic}
+                    onAdd={addProductWithMetadata}
                     fallback={searchFallback}
                   />
                 ) : searchFallback}
@@ -1816,7 +1826,7 @@ function App() {
                         <span className="catalog-entry-icon" aria-hidden="true"><BookOpen size={22} /></span>
                         <span className="catalog-entry-copy">
                           <strong>Artikelkatalog</strong>
-                          <small>Artikel mit Preis, Marke und Packungsgröße</small>
+                          <small>Artikel mit und ohne Preis</small>
                         </span>
                         <ChevronRight className="catalog-entry-arrow" size={20} aria-hidden="true" />
                       </button>
@@ -1964,10 +1974,13 @@ function App() {
             <CatalogBrowser
               query={query}
               available={catalogAvailable}
+              initialCategory={activeCategoryId === "all" ? "" : activeCategoryId}
               comparable={comparableCatalogArticles}
+              cart={cart}
               basics={basics}
               lowestOffers={lowestOffers}
               onCompare={compareCatalogArticle}
+              onAdd={addCatalogArticle}
               onOpenBasic={openProduct}
             />
           ) : null}

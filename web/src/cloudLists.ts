@@ -1,5 +1,5 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
-import type { GroceryProduct } from "./data";
+import type { BrandType, GroceryProduct } from "./data";
 import { packshotImageFields, type PackshotFields } from "./packshot";
 import { articleWebId, catalogArticleId, isTypeId } from "./listIds";
 import { mapBaseProduct, type ProductRow } from "./supabase";
@@ -262,7 +262,12 @@ type ArticleRow = PackshotFields & {
   article_id: string;
   name: string;
   brand_name: string | null;
+  brand_type?: BrandType | null;
   category: string | null;
+  gtin?: string | null;
+  labels_tags?: string[] | null;
+  search_kind?: string | null;
+  subcategory?: string | null;
   package_size: string | null;
 };
 
@@ -272,7 +277,12 @@ export function articleProduct(row: ArticleRow): GroceryProduct {
     articleId: row.article_id,
     name: row.name,
     brand: row.brand_name ?? undefined,
+    brandType: row.brand_type ?? undefined,
     category: row.category ?? "Sonstiges",
+    gtin: row.gtin ?? undefined,
+    labels: row.labels_tags ?? undefined,
+    productType: row.subcategory ?? undefined,
+    searchKind: row.search_kind,
     packageSize: row.package_size ?? "",
     symbolName: "",
     prices: [],

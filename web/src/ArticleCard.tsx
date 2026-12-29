@@ -15,16 +15,20 @@ const categoryLabels = new Map(productCategories.map(({ id, label }) => [id, lab
 export function ArticleCard({
   article,
   productId,
+  quantity,
   basics,
   lowestOffers,
   onCompare,
+  onAdd,
   onOpenBasic
 }: {
   article: CatalogArticle;
   productId?: string;
+  quantity: number;
   basics: readonly BasicSummary[];
   lowestOffers: Readonly<Record<string, LowestBasicOffer>>;
   onCompare: (productId: string) => void;
+  onAdd: () => void;
   onOpenBasic: (basicId: string) => void;
 }) {
   const packshot = catalogPackshot(article);
@@ -58,6 +62,12 @@ export function ArticleCard({
             {article.hasObservedPrice ? "Preisbeobachtung vorhanden" : "Preisstatus derzeit nicht verfügbar"}
           </div>
         )}
+        <div className="article-catalog-cart">
+          <button className="button button-outline" type="button" onClick={onAdd} aria-label={`${title} in den Korb legen`}>
+            In den Korb
+          </button>
+          <span className="muted" role="status">{quantity ? `${quantity} im Korb` : ""}</span>
+        </div>
       </div>
     </article>
   );

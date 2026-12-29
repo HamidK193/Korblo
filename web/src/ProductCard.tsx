@@ -187,7 +187,7 @@ export function ProductCard({
               </div>
             </>
           ) : (
-            <p className="p-card-missing">Noch kein Preis in deiner Nähe</p>
+            <p className="p-card-missing">{catalogResult === "text" ? "Noch kein Preis" : "Noch kein Preis in deiner Nähe"}</p>
           )}
         </div>
       )}

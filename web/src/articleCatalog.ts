@@ -1,3 +1,4 @@
+import type { BrandType } from "./data";
 import type { ArticlePackage } from "./families";
 import { retryOnTimeout } from "./retry";
 import { supabase } from "./supabase";
@@ -12,6 +13,8 @@ type CatalogArticleRow = {
   gtin?: string | null;
   name: string;
   brand_name: string | null;
+  brand_type?: BrandType | null;
+  labels_tags?: string[] | null;
   category: string;
   // Erst ab der Kategorien-v2-Migration vorhanden.
   subcategory?: string | null;
@@ -93,6 +96,7 @@ export async function loadCatalogPage(
 ): Promise<CatalogPage> {
   const client = supabase;
   if (!client) return { articles: [], next: null };
+  const barcode = /^\d{8,14}$/.test(term.trim()) ? term.trim() : null;
   const { data, error } = await retryOnTimeout(() => client.rpc("catalog_page", {
     term,
     categories: category ? [category] : null,
@@ -101,8 +105,8 @@ export async function loadCatalogPage(
     page_size: size,
     // Nur mit gewählter Unterkategorie senden, damit ältere Datenbanken weiter antworten.
     ...(subcategory ? { subcategories: [subcategory] } : {}),
-    // Nur Artikel mit Preis, serverseitig (Migration 20261214130000); nur senden, wenn gebraucht.
-    ...(onlyPriced ? { only_priced: true } : {})
+    // Ein genauer Barcode bleibt auch ohne Preis auffindbar, etwa für eine Preismeldung.
+    ...(onlyPriced && !barcode ? { only_priced: true } : {})
   }).abortSignal(signal), signal);
   if (error) throw error;
 
@@ -115,7 +119,7 @@ export async function loadCatalogPage(
     : await loadObservedArticles(page.map(row => row.article_id), signal);
 
   return {
-    articles: page.map(row => ({
+    articles: page.filter(row => !barcode || row.gtin === barcode).map(row => ({
       ...row,
       hasObservedPrice: typeof row.has_price === "boolean" ? row.has_price : observed?.has(row.article_id) ?? null
     })),
@@ -147,25 +151,4 @@ async function loadObservedArticles(articleIds: string[], signal: AbortSignal): 
     for (const row of data ?? []) observed.add(row.article_id);
     if (!data || data.length < limit || observed.size === articleIds.length) return observed;
   }
-}
-
-// Artikel ohne Preis zeigt der Katalog nicht (Betreiber 14.12.2026). Ausnahme: der genaue Barcode, damit man
-// zu einem gescannten Artikel einen Preis melden kann.
-export function shownInCatalog(article: Pick<CatalogArticle, "hasObservedPrice" | "gtin">, term: string): boolean {
-  const barcode = term.trim();
-  return /^\d{8,14}$/.test(barcode) ? article.gtin === barcode : article.hasObservedPrice === true;
-}
-
-// Ein Barcode sucht im ganzen Katalog (die Funktion filtert selbst), sonst liefert catalog_page nur Artikel mit Preis.
-export async function loadPricedCatalogPage(
-  term: string,
-  category: string,
-  subcategory: string,
-  cursor: CatalogCursor | null,
-  signal: AbortSignal,
-  load: typeof loadCatalogPage = loadCatalogPage
-): Promise<CatalogPage> {
-  if (!/^\d{8,14}$/.test(term.trim())) return load(term, category, subcategory, cursor, signal, pageSize, true);
-  const page = await load(term, category, subcategory, cursor, signal, pageSize, false);
-  return { ...page, articles: page.articles.filter((article) => shownInCatalog(article, term)) };
 }

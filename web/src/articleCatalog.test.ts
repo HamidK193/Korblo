@@ -5,9 +5,7 @@ import {
   loadCatalogCategories,
   loadCatalogPage,
   loadCatalogSubcategories,
-  loadPricedCatalogPage,
   retryOnTimeout,
-  shownInCatalog,
   type CatalogArticle
 } from "./articleCatalog";
 
@@ -206,25 +204,28 @@ describe("article catalog", () => {
   });
 });
 
-describe("Katalog nur mit Preis", () => {
-  const item = (id: string, priced: boolean, gtin?: string): CatalogArticle => ({ ...article(id), gtin, hasObservedPrice: priced });
-
-  it("zeigt nur Artikel mit Preis, ohne Preis nur beim genauen Barcode", () => {
-    expect(shownInCatalog(item("a", true), "milch")).toBe(true);
-    expect(shownInCatalog(item("b", false), "milch")).toBe(false);
-    expect(shownInCatalog(item("c", false, "4001234567890"), "4001234567890")).toBe(true);
-    expect(shownInCatalog(item("d", false, "4001234567890"), "400123")).toBe(false);
+describe("Preisfilter und Barcodes", () => {
+  it("behält echte Katalogartikel ohne Preis in der Textsuche und in der gewählten Kategorie", async () => {
+    const articles = [
+      { ...article("priced"), name: "Waschpulver", category: "Drogerie & Haushalt", has_price: true },
+      { ...article("unpriced"), name: "Vollwaschmittel", category: "Drogerie & Haushalt", has_price: false }
+    ];
+    client.rpc.mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: articles }) });
+    const page = await loadCatalogPage("Waschmittel", "Drogerie & Haushalt", "", null, new AbortController().signal);
+    expect(client.rpc).toHaveBeenCalledWith("catalog_page", expect.objectContaining({ categories: ["Drogerie & Haushalt"] }));
+    expect(client.rpc.mock.calls[0][1]).not.toHaveProperty("only_priced");
+    expect(page.articles.map(entry => [entry.article_id, entry.hasObservedPrice])).toEqual([["priced", true], ["unpriced", false]]);
   });
 
-  it("fragt nur Artikel mit Preis an, beim Barcode den ganzen Katalog", async () => {
-    const page = { articles: [item("a", true), item("b", false, "4001234567890"), item("c", false, "4009999999999")], next: null };
-    const load = vi.fn().mockResolvedValue(page);
-    const { signal } = new AbortController();
-    await loadPricedCatalogPage("milch", "", "", null, signal, load);
-    expect(load).toHaveBeenLastCalledWith("milch", "", "", null, signal, 32, true);
-    const barcode = await loadPricedCatalogPage("4001234567890", "", "", null, signal, load);
-    expect(load).toHaveBeenLastCalledWith("4001234567890", "", "", null, signal, 32, false);
-    expect(barcode.articles.map((entry) => entry.article_id)).toEqual(["b"]);
+  it("sucht beim genauen Barcode auch mit aktivem Preisfilter im ganzen Katalog und zeigt nur die exakte GTIN", async () => {
+    const rows = [
+      { ...article("a"), gtin: "4001234567891", has_price: true },
+      { ...article("b"), gtin: "4001234567890", has_price: false }
+    ];
+    client.rpc.mockReturnValue({ abortSignal: vi.fn().mockResolvedValue({ data: rows }) });
+    const page = await loadCatalogPage("4001234567890", "", "", null, new AbortController().signal, 32, true);
+    expect(client.rpc.mock.calls[0][1]).not.toHaveProperty("only_priced");
+    expect(page.articles.map(entry => [entry.article_id, entry.hasObservedPrice])).toEqual([["b", false]]);
   });
 
   it("sendet only_priced an catalog_page", async () => {
