@@ -449,7 +449,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
             title="Preis melden" detail="Kassenbon scannen und viele Preise auf einmal melden" onClick={() => setScanning(true)} />
         </RowGroup>
 
-        <PlusCard plus={plus} signedIn={Boolean(signedIn)} onOpen={onOpenPlus} />
+        <PlusCard plus={plus} onOpen={onOpenPlus} />
 
         <RowGroup id="profile-app" title="App">
           <ThemeRow />
@@ -480,20 +480,18 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   );
 }
 
-// Plus im Profil: Status (aktiv, bis wann) oder der Weg zum Upgrade mit Preis.
-function PlusCard({ plus, signedIn, onOpen }: { plus: PlusStatus; signedIn: boolean; onOpen: () => void }) {
+// Plus im Profil: Kontostatus und Einstieg in die Details.
+function PlusCard({ plus, onOpen }: { plus: PlusStatus; onOpen: () => void }) {
   return (
     <button className={plus.active ? "surface-card plus-card active" : "surface-card plus-card"} type="button" onClick={onOpen}>
       <span className="settings-icon plus-icon"><Sparkles size={18} aria-hidden="true" /></span>
       <span className="settings-copy">
         <strong>Korblo Plus {plus.active ? <span className="plus-chip">Aktiv</span> : null}</strong>
         <span>
-          {plus.active
-            ? plusStatusText(plus)
-            : `${signedIn ? "Dein Tarif: kostenlos. " : ""}Werbefrei, Familie bis 6, unbegrenzte Preisalarme – ab 1,08 € im Monat.`}
+          {plus.active ? plusStatusText(plus) : "Werbefrei, Familie bis 6 und unbegrenzte Preisalarme."}
         </span>
       </span>
-      <span className="plus-card-action">{plus.active ? "Details" : "Upgrade ansehen"}</span>
+      <span className="plus-card-action">Details</span>
       <ChevronRight size={18} aria-hidden="true" />
     </button>
   );

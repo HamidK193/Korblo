@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Korblo Plus auf der Website: Preise und Vergleich wie in der App (mobile/src/app/plus.tsx)
-// und in docs/MONETARISIERUNG.md. Abschließen geht erst mit den Store-Apps (RevenueCat);
-// die Website zeigt Angebot und Status, verkauft aber selbst nichts.
-
-// Kauf freigeschaltet? Erst wenn App Store / Google Play Plus anbieten.
-export const PLUS_PURCHASE_AVAILABLE = false;
-
-export type PlusPlan = "jahr" | "monat";
-
-export const PLUS_PLANS: Record<PlusPlan, { title: string; price: string; period: string; note?: string; offer?: string }> = {
-  jahr: { title: "Jährlich", price: "12,99 €", period: "pro Jahr", note: "1,08 € pro Monat · 45 % sparen", offer: "Zum Start: erstes Jahr 9,99 €" },
-  monat: { title: "Monatlich", price: "1,99 €", period: "pro Monat" }
-};
+// Geplante reguläre Store-Preise für Deutschland. Im Web gibt es keinen Checkout.
+export const PLUS_PLANS = [
+  { title: "Monatlich", price: "0,99 €", period: "pro Monat" },
+  { title: "Jährlich", price: "9,99 €", period: "pro Jahr" }
+];
 
 // Preisalarme und der grundlegende Preisverlauf stehen in Apps und Web zur Verfügung.
 export const PLUS_BENEFITS: { label: string; text: string }[] = [

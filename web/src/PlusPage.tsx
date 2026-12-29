@@ -1,12 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Ban, BellRing, ChartLine, CircleCheck, Sparkles, Users } from "lucide-react";
 import {
   PLUS_BENEFITS,
   PLUS_COMPARISON,
   PLUS_PLANS,
-  PLUS_PURCHASE_AVAILABLE,
   plusStatusText,
-  type PlusPlan,
   type PlusStatus
 } from "./plus";
 import { SubpageHead } from "./ProfilePage";
@@ -18,27 +16,22 @@ const BENEFIT_ICONS: ReactNode[] = [
   <ChartLine size={20} aria-hidden="true" />
 ];
 
-// Korblo Plus wie die Plus-Seite der App: Vorteile, Vergleich, Tarife und der eigene Status.
-// Abschließen geht erst in den Store-Apps; bis dahin steht dort ehrlich „Bald verfügbar“.
+// Vorteile, Kontostatus und die geplanten Tarife für den Abschluss in der App.
 export function PlusPage({ status, signedIn, onBack, onSignIn }: {
   status: PlusStatus;
   signedIn: boolean;
   onBack: () => void;
   onSignIn: () => void;
 }) {
-  const [plan, setPlan] = useState<PlusPlan>("jahr");
-  const chosen = PLUS_PLANS[plan];
-
   return (
     <section className="plus-page" aria-labelledby="plus-title">
       <SubpageHead title="Korblo Plus" titleId="plus-title" onBack={onBack} />
 
       <div className="plus-hero surface-card">
         <span className="plus-mark" aria-hidden="true"><Sparkles size={30} /></span>
-        <span className={status.active ? "plus-badge active" : "plus-badge"}>{status.active ? "Aktiv" : PLUS_PURCHASE_AVAILABLE ? "14 Tage kostenlos" : "Bald verfügbar"}</span>
+        <span className={status.active ? "plus-badge active" : "plus-badge"}>{status.active ? "Aktiv" : "Store-Abos geplant"}</span>
         <h2 className="display-title">Mehr sparen, ohne Werbung</h2>
-        <p className="muted">Ein Abo für deine ganze Familie oder WG.</p>
-        <p className="plus-from">ab <strong>1,08 €</strong> im Monat (Jahrestarif)</p>
+        <p className="muted">Ein Zugang für deine ganze Familie oder WG.</p>
       </div>
 
       {status.active ? (
@@ -46,7 +39,7 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
           <CircleCheck size={20} aria-hidden="true" />
           <div>
             <strong>Plus ist für dein Konto freigeschaltet</strong>
-            <p>{plusStatusText(status)} Es fallen keine Kosten an. Plus gilt in der App und hier auf der Website.</p>
+            <p>{plusStatusText(status)}{status.source !== "abo" ? " Diese Freigabe ist kostenlos." : ""} Plus gilt in der App und hier auf der Website.</p>
           </div>
         </div>
       ) : null}
@@ -77,37 +70,22 @@ export function PlusPage({ status, signedIn, onBack, onSignIn }: {
       </div>
 
       {!status.active ? (
-        <div className="surface-card plus-buy">
-          <h2 className="display-title">Tarif wählen</h2>
-          <div className="plus-plans" role="radiogroup" aria-label="Tarif">
-            {(Object.keys(PLUS_PLANS) as PlusPlan[]).map((id) => {
-              const item = PLUS_PLANS[id];
-              const selected = plan === id;
-              return (
-                <button key={id} type="button" role="radio" aria-checked={selected} className={selected ? "plus-plan selected" : "plus-plan"} onClick={() => setPlan(id)}>
-                  <span className="plus-plan-radio" aria-hidden="true" />
-                  <span className="plus-plan-copy">
-                    <strong>{item.title}</strong>
-                    {item.note ? <span className="plus-plan-note">{item.note}</span> : null}
-                    {item.offer ? <span className="plus-plan-offer">{item.offer}</span> : null}
-                  </span>
-                  <span className="plus-plan-price"><strong>{item.price}</strong><small>{item.period}</small></span>
-                </button>
-              );
-            })}
-          </div>
-          <button className="button button-primary button-block" type="button" disabled={!PLUS_PURCHASE_AVAILABLE}>
-            {PLUS_PURCHASE_AVAILABLE ? "14 Tage kostenlos testen" : "Bald verfügbar"}
-          </button>
-          <p className="note">
-            {PLUS_PURCHASE_AVAILABLE
-              ? `Danach ${chosen.price} ${chosen.period} inkl. MwSt., jederzeit kündbar. Wir erinnern dich 2 Tage vor Ende der Testphase.`
-              : `Plus startet mit den Korblo-Apps im App Store und bei Google Play: 14 Tage kostenlos, danach ${chosen.price} ${chosen.period} inkl. MwSt., jederzeit kündbar. Abgeschlossen wird in der App; Plus gilt dann auch hier auf der Website. Bis dahin ist alles kostenlos.`}
-          </p>
+        <section className="surface-card" aria-labelledby="plus-pricing-title">
+          <h2 className="display-title" id="plus-pricing-title">Geplante Tarife in Deutschland</h2>
+          <dl className="plus-plans">
+            {PLUS_PLANS.map(({ title, price, period }) => (
+              <div key={title} className="plus-plan">
+                <dt>{title}</dt>
+                <dd className="plus-plan-price"><strong>{price}</strong><small>{period}</small></dd>
+              </div>
+            ))}
+          </dl>
+          <p className="note">Preise inkl. MwSt. Für berechtigte Store-Konten sind die ersten 14 Tage kostenlos. Danach ist das Abo kostenpflichtig und verlängert sich automatisch, sofern es nicht fristgerecht gekündigt wird.</p>
+          <p className="note">Der Abschluss ist in der Korblo-App über den jeweiligen Store vorgesehen. Plus gilt dann auch auf der Website.</p>
           {!signedIn ? (
             <p className="note">Plus hängt an deinem Korblo-Konto. <button className="link-button inline" type="button" onClick={onSignIn}>Jetzt anmelden oder registrieren</button></p>
           ) : null}
-        </div>
+        </section>
       ) : null}
 
       <p className="note center">
