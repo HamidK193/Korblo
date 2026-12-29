@@ -37,7 +37,7 @@ final class LanguageUXTests: XCTestCase {
         XCTAssertTrue(restarted.tabBars.buttons["Fırsatlar"].exists)
         let restartedQuery = restarted.searchFields.firstMatch
         XCTAssertTrue(restartedQuery.waitForExistence(timeout: 8))
-        XCTAssertEqual(restartedQuery.placeholderValue, "Gıda ürünü ara")
+        XCTAssertEqual(restartedQuery.placeholderValue, "Ürün veya marka ara")
         restarted.terminate()
         _ = launchApp(german + ["--reset-language"])
     }
