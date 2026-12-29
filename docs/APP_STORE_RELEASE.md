@@ -235,6 +235,30 @@ Prices are dated observations from open data (Open Prices, Open Food Facts) and 
 4. Nach „Bereit zur Veröffentlichung“: „Diese Version veröffentlichen“. Die App erscheint nach
    einigen Stunden im Store.
 
+### Drei Gratismonate für frühe Konten
+
+Zum öffentlichen App-Start bekommen bestätigte Konten, die vor diesem Zeitpunkt angelegt wurden,
+automatisch drei Kalendermonate Korblo Plus. Ein vor dem Start angelegtes Konto kann die Freigabe
+ab seiner Bestätigung nutzen. Alle Freigaben enden zum gleichen Zeitpunkt drei Monate nach dem
+Start in der Zeitzone Europe/Berlin. Bei einem kürzeren Zielmonat gilt dessen letzter Tag. Die
+Gratismonate laufen automatisch ohne Abo, Abbuchung oder Kündigung aus.
+
+Sobald der tatsächliche öffentliche Start feststeht, im Supabase SQL Editor die private Zeitmarke
+mit einem ISO-8601-Zeitpunkt samt UTC-Versatz setzen. Den Platzhalter vor dem Ausführen ersetzen.
+
+```sql
+update private.plus_early_access
+set launched_at = '<tatsächlicher öffentlicher Start mit UTC-Versatz>'::timestamptz
+where id and launched_at is null
+returning launched_at, valid_until;
+```
+
+Die Ausgabe bestätigt Start und Ende. Gibt das Update keine Zeile zurück, den bereits gesetzten
+Wert in `private.plus_early_access` prüfen. Anschließend den Plus-Status mit einem bestätigten
+frühen Konto und einem Konto ab dem Stichtag prüfen. `my_plus()` zeigt die Gratiszeit als
+persönliche Freigabe und liefert das Enddatum. Die offene Testphase und Store-Käufe werden
+weiterhin über ihre eigenen Schalter gesteuert.
+
 ## Automatische Prüfungen
 
 | Wann | Was | Wo |
