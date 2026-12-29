@@ -8,9 +8,9 @@ Bei der ersten öffentlichen Stichprobe führten 35 von 58 gängigen Begriffen z
 Katalogartikel. Toilettenpapier und Küchenrollen waren nur als allgemeine Produkttypen für
 Listen vorhanden. Tempo-Taschentücher waren als Artikel erfasst und fielen durch den Preisfilter.
 Nach dem offenen Packungsextrakt fand dieselbe Stichprobe zu 56 von 58 Begriffen mindestens
-einen Katalogtreffer. Bei 45 Begriffen fehlte eine gültige Preisbeobachtung. Die zwei verbliebenen
-Sortimentslücken betrafen Geschirrtücher und Hundekotbeutel. Dazu gibt es einzeln belegte Packungen
-von Profissimo und Dein Bestes im redaktionellen Katalog.
+einen Katalogtreffer. Geschirrtücher und Hundekotbeutel wurden anschließend mit einzeln belegten
+Packungen von Profissimo und Dein Bestes ergänzt. Bei der abschließenden öffentlichen Prüfung
+hatten alle 58 Begriffe einen Katalogtreffer. Für 45 Begriffe gab es noch keine gültige Preisbeobachtung.
 
 Die GTIN 26042558 steht als „Happy End Toilettenpapier“ mit der Packungsangabe 12 × 40 g unter Pudding und Desserts. Die GTIN 26018164 steht als „Mucci Taschentücher“ mit 6 × 71 g unter Eis. Die Haushaltssuche lässt beide aus. Die widersprüchlichen Stammdaten brauchen einen Barcode- und Packungsbeleg, bevor jemand Namen, Einheit oder Kategorie ändert.
 
