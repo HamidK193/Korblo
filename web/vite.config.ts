@@ -37,6 +37,7 @@ export default defineConfig({
         app: resolve(import.meta.dirname, "app/index.html"),
         invite: resolve(import.meta.dirname, "einladung/index.html"),
         android: resolve(import.meta.dirname, "android/index.html"),
+        iphone: resolve(import.meta.dirname, "iphone/index.html"),
         comparison: resolve(import.meta.dirname, "einkaufskosten-vergleichen/index.html"),
         // Partner-Seite vom Flyer (docs/marketing/partner-vor-ort.md)
         cafe: resolve(import.meta.dirname, "cafe/index.html")

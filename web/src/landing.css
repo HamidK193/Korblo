@@ -143,6 +143,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .lead { margin-top: 18px; max-width: 34em; font-size: 19px; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero-note { margin-top: 12px; color: var(--muted); font-size: 14px; }
+.hero-stores { margin-top: 24px; }
+.hero-stores h2 { font: 700 16px/1.35 var(--font-body); }
+.hero-store-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hero-store-links .button { background: var(--card); }
 
 /* Handy-Vorschau */
 .hero-visual { position: relative; display: flex; justify-content: center; padding: 12px 0 64px; }

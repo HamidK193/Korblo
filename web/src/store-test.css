@@ -1,8 +1,8 @@
-.android-header {
+.store-test-header {
   justify-content: space-between;
 }
 
-.android-header a:not(.brand), .android-footer a {
+.store-test-header a:not(.brand), .store-test-footer a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -11,7 +11,7 @@
   text-underline-offset: .2em;
 }
 
-.wrap.android-layout {
+.wrap.store-test-layout {
   display: grid;
   grid-template-areas: "intro preview" "steps preview";
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -20,33 +20,33 @@
   padding-block: clamp(30px, 5vw, 60px);
 }
 
-.android-copy {
+.store-test-copy {
   grid-area: intro;
   align-self: end;
 }
 
-.android-layout .page-title {
+.store-test-layout .page-title {
   font-size: clamp(38px, 5.2vw, 60px);
   font-weight: 700;
   text-wrap: balance;
 }
 
-.android-layout .actions {
+.store-test-layout .actions {
   margin-top: 16px;
 }
 
-.android-layout .actions a {
+.store-test-layout .actions a {
   padding: 10px 20px;
   text-align: center;
   line-height: 1.2;
 }
 
-.android-access {
+.store-test-access {
   margin-top: 24px;
   font-weight: 700;
 }
 
-.android-steps {
+.store-test-steps {
   grid-area: steps;
   align-self: start;
   padding: clamp(16px, 3vw, 24px);
@@ -55,26 +55,26 @@
   background: var(--card);
 }
 
-.android-steps h2 {
+.store-test-steps h2 {
   font-size: clamp(25px, 3vw, 30px);
 }
 
-.android-steps ol {
+.store-test-steps ol {
   list-style: decimal;
   margin-top: 12px;
   padding-inline-start: 1.3em;
 }
 
-.android-steps li + li {
+.store-test-steps li + li {
   margin-top: 6px;
 }
 
-.android-steps p {
+.store-test-steps p {
   margin-top: 12px;
   color: var(--muted);
 }
 
-.android-preview {
+.store-test-preview {
   grid-area: preview;
   align-self: center;
   justify-self: center;
@@ -89,26 +89,26 @@
   background: var(--rail);
 }
 
-.android-preview img {
+.store-test-preview img {
   width: min(100%, 300px);
   height: auto;
   border-radius: 18px;
   box-shadow: 0 12px 30px rgba(var(--shadow), .17);
 }
 
-.android-footer {
+.store-test-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
   padding-block: 8px;
 }
 
-.android-footer a {
+.store-test-footer a {
   font-size: 14px;
 }
 
 @media (max-width: 760px) {
-  .wrap.android-layout {
+  .wrap.store-test-layout {
     grid-template-areas: "intro" "preview" "steps";
     grid-template-columns: minmax(0, 1fr);
   }
