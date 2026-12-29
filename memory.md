@@ -2,12 +2,17 @@
 
 ## Einkauf für Haushalt und Küche (29.12.2026)
 
-- [Alltagseinkauf](docs/ALLTAGSEINKAUF.md) legt die Reihenfolge für Haushaltswaren, Drogerien und
-  stationäre Händlerpreise fest. Die gemeinsame Katalogsuche erkennt 15 Warengruppen auf Deutsch,
-  Englisch und Türkisch. Zwei widersprüchliche Packungen bleiben aus der gezielten Haushaltssuche.
+- [Alltagseinkauf](docs/ALLTAGSEINKAUF.md) erfasst Artikel, Suchbegriffe und Preisabdeckung getrennt.
+  Die gemeinsame Suche erkennt 50 Haushaltsgruppen auf Deutsch, Englisch und Türkisch. Der offene
+  Packungsextrakt liegt in `data/alltag_katalog_seed.json`, redaktionell belegte Einzelartikel in
+  `data/redaktionelle_katalogartikel.json`. Die Quellen belegen Stammdaten. Vor einer Preisanzeige
+  braucht es eine gültige Beobachtung. Zwei widersprüchliche Packungen bleiben aus der gezielten
+  Haushaltssuche.
 - Die Website führt direkt zum Angebotsvergleich und zum gemeinsamen Korb. Die öffentliche Seite
   `/einkaufskosten-vergleichen/` erklärt Teilsummen und ist über die Sitemap erreichbar. Das Skript
   für alte App-Links verwendet im HTML eine Versionskennung, damit der CDN-Cache den neuen Einstieg unterstützt.
+- `/android/` erklärt den internen Play-Test mit bestehender Einladung und zeigt eine Aufnahme des
+  geteilten Korbs. Die Web-Suche und der Artikelkatalog lassen echte Artikel ohne Preis in den Korb.
 - Die neuen Basics-Motive für Toilettenpapier, Küchenrollen und Magerquark bestanden den Blindvergleich.
   Drei geprüft zugeordnete Originalfotos ergänzen die Bildrunden. Bei bepreisten Artikeln blieben nach
   dem Abgleich 357 von 1.253 sichtbaren Katalogtreffern ohne Bild-URL.

@@ -23,6 +23,7 @@ nach `/app/` weiter.
 Die Startseite führt direkt zu Angeboten und zum gemeinsamen Korb. Die öffentliche Seite
 [Einkaufskosten vergleichen](https://korblo.de/einkaufskosten-vergleichen/) erklärt den Unterschied
 zwischen einem vollständig bepreisten Korb und einer Teilsumme.
+Die [Android-Übersicht](https://korblo.de/android/) zeigt die App und erklärt den internen Google-Play-Test.
 
 Der erste kostenlose Ansatz kombiniert:
 
@@ -41,8 +42,10 @@ Die gemeinsame Katalogsuche findet Produkte nach Warengruppe, etwa Schokolade, W
 Online erkennt sie auch ausgewählte englische und türkische Suchbegriffe wie `milk`, `süt` und
 `1 l süt` bei jeder Oberflächensprache. Ohne Netz durchsuchen die Apps ihren verfügbaren lokalen Bestand.
 [Mehrsprachige Suche](docs/SUCHE.md#deutsch-englisch-und-türkisch)
-Für Haushalt, Pflege und Baby gibt es 15 Warengruppen mit deutschen, englischen und türkischen
-Suchbegriffen. Die Preisabdeckung hängt von den beobachteten Angeboten ab.
+Die Suche enthält deutsche, englische und türkische Begriffe für 50 Gruppen aus Haushalt,
+Pflege, Baby, Küche und Zubehör sowie Begriffe für Lutscher und Sammelkarten. Die Web-App lässt
+auch belegte Katalogartikel ohne Preis in eigene und gemeinsame Körbe legen. Die Preisabdeckung
+hängt von den beobachteten Angeboten ab.
 [Alltagseinkauf und Drogerien](docs/ALLTAGSEINKAUF.md)
 Gespeicherte Körbe lassen sich für einen neuen Einkauf kopieren.
 Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.

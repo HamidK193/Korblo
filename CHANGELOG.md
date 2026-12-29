@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Der Katalog enthält zusätzliche belegte Packungen für Papierwaren, Haushalt, Küche, Pflege, Baby,
+  Haustiere und Lutscher. Ein deutscher Pokémon-Booster ist redaktionell erfasst. Die Suchbegriffe
+  für Haushalt, Lutscher und Sammelkarten decken Deutsch, Englisch und Türkisch ab.
+- Die Web-Suche und der Artikelkatalog zeigen auch verifizierte Artikel ohne Preis und nehmen sie
+  in eigene und gemeinsame Körbe auf. Angebots- und Marktfilter berücksichtigen gültige Preise.
+- Unter `/android/` gibt es eine Vorschau und den Einstieg für eingeladene Google-Play-Tester.
+
 - Die Website führt direkt zu Angeboten und zum gemeinsamen Korb. Die eigenständige Vergleichsseite
   erklärt vollständige Körbe und Teilsummen. Gängige Kampagnenkennungen lassen die Startseite geöffnet.
 - Die gemeinsame Katalogsuche erkennt 15 Warengruppen für Haushalt, Körperpflege und Baby auf Deutsch,
