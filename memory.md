@@ -17,6 +17,9 @@
 - Bestätigte Konten mit Anlagedatum vor dem öffentlichen App-Start bekommen ab dem Start drei
   Kalendermonate Plus. Das tatsächliche Startdatum wird einmal beim Release gesetzt. Der Server
   liefert die Gratiszeit als persönliche Freigabe über `my_plus()`.
+- Tarifentscheidung vom 29.12.2026 für Deutschland: 0,99 € brutto pro Monat und 9,99 € brutto pro Jahr.
+  Berechtigte Neukunden können 14 Tage im Store testen. Ohne fristgerechte Kündigung läuft das Abo
+  zum gewählten Tarif kostenpflichtig weiter. [Preise und Fahrplan](docs/MONETARISIERUNG.md)
 - Die neuen Basics-Motive für Toilettenpapier, Küchenrollen und Magerquark bestanden den Blindvergleich.
   Drei geprüft zugeordnete Originalfotos ergänzen die Bildrunden. Bei bepreisten Artikeln blieben nach
   dem Abgleich 357 von 1.253 sichtbaren Katalogtreffern ohne Bild-URL.
@@ -439,7 +442,7 @@
 - Empfehlung: EÜR, Kleinunternehmerregelung ja, USt-IdNr. beantragen; Reverse Charge mit
   Steuerberatung klären. Danach USt-IdNr. ins Impressum.
 
-## Korblo Plus und Monetarisierung (08.12.2026)
+## Korblo Plus und Monetarisierung (08.12.2026, damaliger Tarifstand)
 
 - Plan in `docs/MONETARISIERUNG.md`. Betreiber hat die Empfehlungen übernommen (Preis, Gründerangebot
   erstes Jahr 9,99 €, Gruppen-Grenzen); offen nur noch Plus zu 1.0 und Anzeigen ab Launch.

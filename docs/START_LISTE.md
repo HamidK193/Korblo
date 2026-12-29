@@ -1,19 +1,24 @@
 # Korblo – Start-Liste: Geld, Nutzer, Förderung
 
-Stand: 09.12.2026, ergänzt am 13.12.2026 (Awin, Förderung, Gründerangebot; Fahrplan in
-`docs/MONETARISIERUNG.md`). Eine Liste für alles, was jetzt geht, was vor dem Release fertig sein muss und was
-später kommt. Grundlage: `docs/MONETARISIERUNG.md` (Modell), `docs/START_VORBEREITUNG.md` (Name, Domain,
-Kosten), `docs/STORES.md` (Store-Konten).
+Startplan vom 09.12.2026 mit Ergänzungen zu Awin, Förderung und der Tarifentscheidung vom 29.12.2026.
+Der [Fahrplan zur Monetarisierung](MONETARISIERUNG.md) führt die Termine und Voraussetzungen zusammen.
+Weitere Grundlagen stehen in `docs/START_VORBEREITUNG.md` und `docs/STORES.md`.
 
 ## Betreiberentscheidungen vom 09.12.2026
 
 - **Korblo ist kein Online-Shop und vermittelt keine Online-Bestellungen.** Man schaut in Korblo nach
   und kauft vor Ort im Markt. „Online bestellen“ ist nicht geplant.
-- **Plus ist ab dem ersten Release kaufbar**, mit 14 Tagen kostenlosem Test. Ganz wichtig.
+- **Plus zum Release vorbereiten.**
 - **Zum Start keine Werbung.** AdMob wird geplant, aber erst eingebaut, wenn genug Nutzer da sind.
   Zeitpunkt entscheidet der Betreiber später.
 - **Start in ganz Deutschland.** Nutzer in ganz Deutschland zu gewinnen hat hohe Priorität.
 - **Förderung:** Der Betreiber fragt in seinem Landkreis nach; überregionale Programme prüft Claude.
+
+### Plus-Tarife vom 29.12.2026
+
+Für Deutschland gelten regulär 0,99 € brutto pro Monat und 9,99 € brutto pro Jahr. Berechtigte Neukunden
+können 14 Tage im Store testen. Ohne fristgerechte Kündigung läuft das Abo zum gewählten Tarif kostenpflichtig
+weiter. Der Verkauf braucht die Store-Abnahme und Betreiberfreigabe.
 
 ## Offen: Was wird aus Awin?
 
@@ -65,14 +70,15 @@ Entscheidung: offen (Betreiber), Empfehlung siehe oben.
 |---|---|---|
 | 1 | Apple: **Vertrag für kostenpflichtige Apps** in App Store Connect unterschreiben, Bank- und Steuerdaten hinterlegen. Ohne das gibt es keine Abos. | Betreiber |
 | 2 | Google Play: **Zahlungsprofil** anlegen (Bank, Steuer) | Betreiber |
-| 3 | In beiden Stores die Abo-Produkte anlegen: `plus_monat` 1,99 €, `plus_jahr` 12,99 €, 14 Tage Test | Betreiber, Claude schreibt die Anleitung |
+| 3 | Store-Entwürfe für Deutschland vorbereiten. Apple `plus_monat` und Play `plus` / `monat` zu 0,99 € brutto, Apple `plus_jahr` und Play `plus` / `jahr` zu 9,99 € brutto. Für jede Laufzeit 14 Tage Probe bei Berechtigung vorsehen. | Betreiber nach der [Store-Anleitung](PLUS_STORE_ANLEITUNG.md) |
 | 4 | RevenueCat-Konto (kostenlos bis zu einer Umsatzgrenze), mit den Stores verbinden | Betreiber, Claude hilft |
 | 5 | Kauf, Wiederherstellen, Kündigung und Test auf echten Geräten prüfen (TestFlight, interne Google-Test-Spur) | Betreiber + Claude |
-| 6 | Gründerangebot klären: Apple erlaubt **ein** Einführungsangebot je Nutzer. „14 Tage gratis“ und „erstes Jahr 9,99 €“ gehen nicht beide als Einführungsangebot. Geprüft 13.12.2026, Empfehlung: Jahresabo startet mit 9,99 €, nach 3 Monaten 12,99 € nur für neue Abos, Gründer behalten 9,99 € (Fahrplan, Entscheidung 2) | Betreiber entscheidet |
+| 6 | Zum öffentlichen App-Start den Stichtag für drei Kalendermonate kostenloses Plus bei bestätigten, vorher angelegten Konten setzen. Die [Aktivierung](APP_STORE_RELEASE.md#drei-gratismonate-für-frühe-konten) läuft serverseitig. | Betreiber beim Start |
 | 7 | Store-Einträge: Titel, Untertitel, Stichwörter, Screenshots, Datenschutz-Angaben | Claude (Texte), Betreiber (Konto) |
 
-Plus braucht zum Start nur 1–4. Dazu kommt bei Google der **geschlossene Test mit 12 Testern über 14 Tage**,
-ohne den es keinen Zugang zur Produktion gibt (`docs/STORES.md`). Werbung (AdMob) kommt **nicht** in den ersten Release.
+Für den Plus-Verkaufsstart gehören Einrichtung und Abnahme aus 1–5 zusammen. Bei Google setzt der
+Produktionszugang den **geschlossenen Test mit 12 Testern über 14 Tage** voraus (`docs/STORES.md`).
+Werbung (AdMob) kommt später.
 
 ## 3. AdMob-Plan (für später)
 

@@ -265,10 +265,18 @@ der Website beenden und die beiden Store-Buttons zu den veröffentlichten Store-
 Die iPhone-App in App Store Connect hat die Apple-ID `6846186681`. Den Link zur öffentlichen
 App-Store-Seite auf Erreichbarkeit prüfen, sobald Apple die App freigegeben hat.
 
-Die Abo-Gruppe „Korblo Plus“ enthält die Apple-Entwürfe `plus_monat` für 1,99 € und `plus_jahr`
-für 12,99 € im deutschen Store. Beide haben deutsche Anzeigetexte. Vor der ersten Einreichung
-die gleiche Leistungsstufe für Monat und Jahr setzen und den geforderten Prüf-Screenshot
-aus dem Kaufkandidaten ergänzen. Das erste Abo reicht Korblo zusammen mit einer neuen App-Version ein.
+### Store-Abos für Deutschland
+
+Die Apple-Entwürfe `plus_monat` und `plus_jahr` liegen in der Abo-Gruppe „Korblo Plus“ mit deutschen
+Anzeigetexten. Für die Abnahme gelten die am 29.12.2026 festgelegten regulären Bruttopreise **0,99 € pro Monat**
+und **9,99 € pro Jahr**. Vor der ersten Einreichung Preise und gleiche Leistungsstufe für beide Laufzeiten
+prüfen, die kostenlose Probe von zwei Wochen je Laufzeit kontrollieren und den Prüf-Screenshot aus dem
+Kaufkandidaten ergänzen. Apple erlaubt eine Einlösung je Abo-Gruppe. Das erste Abo wird zusammen mit einer
+neuen App-Version eingereicht. [Apple zu Einführungsangeboten](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/)
+
+Bei ausbleibender fristgerechter Kündigung geht die Store-Probe in das bezahlte Abo zum gewählten Tarif über.
+Vor der Verkaufsfreigabe den Übergang, die Preisangaben und die Kündigung im jeweiligen Store prüfen.
+[Store-Anleitung](PLUS_STORE_ANLEITUNG.md)
 
 ## Automatische Prüfungen
 

@@ -1,7 +1,7 @@
 # Korblo – Monetarisierung und Korblo Plus
 
-Stand: 13.12.2026 · Neu: Abschnitt „Fahrplan bis zur ersten Einnahme“ (direkt unten). Preis, Testphase,
-Gründerangebot und Grenzen für Gruppen sind Betreiberentscheidung vom 08.12.2026 (Empfehlungen übernommen).
+Tarifstand: 29.12.2026. Der Fahrplan stammt vom 13.12.2026 und enthält die aktuellen Tarifvorgaben.
+Die Entscheidungen zu Preisen und Gruppen sind unten mit Datum festgehalten.
 Diese Datei pflegt der Chat „Monetarisierung“.
 Vorher: Entwurf vom 04.10.2026 (noch unter dem Namen Korbwert).
 
@@ -10,10 +10,17 @@ Vorher: Entwurf vom 04.10.2026 (noch unter dem Namen Korbwert).
 Stand: 13.12.2026 (Chat „Monetarisierung“). Alle Daten und Dauern sind **Schätzungen**. **[B]** belegt,
 **[W]** wahrscheinlich, **[U]** unklar.
 
-### Kurzstand für den Betreiber (13.12.2026)
+### Kurzstand für den Betreiber
 
-- **Entschieden:** Plus kostet 1,99 €/Monat oder 12,99 €/Jahr, mit 14 Tagen Test. Bis zur Bezahlschranke hat
-  jedes Konto Plus gratis. Keine Werbung, kein Online-Bestellen.
+- **Tarifentscheidung vom 29.12.2026:** Reguläre deutsche Bruttopreise sind 0,99 € pro Monat und 9,99 €
+  pro Jahr. Berechtigte Neukunden können im jeweiligen Store 14 Tage kostenlos testen. Bei ausbleibender
+  fristgerechter Kündigung setzt sich das Abo zum gewählten Tarif kostenpflichtig fort.
+- **Frühe Konten:** Bestätigte Konten, die vor dem öffentlichen App-Start angelegt wurden, erhalten ab
+  dem Start drei Kalendermonate Plus als persönliche Freigabe. Die Freigabe läuft automatisch aus.
+
+Die folgende Bestandsaufnahme und Zeitplanung stammen vom 13.12.2026.
+
+- Keine Werbung, kein Online-Bestellen.
 - **Schon da:** Server-Regeln für Plus und Gruppen, Preisalarme, Plus-Seiten mit „Bald verfügbar“.
 - **Es fehlt:**
   - Kauf-Technik in beiden Apps
@@ -22,32 +29,25 @@ Stand: 13.12.2026 (Chat „Monetarisierung“). Alle Daten und Dauern sind **Sch
   - geschlossener Play-Test
   - Gruppen auf dem iPhone
   - mehr Preise in den meisten Regionen
-- **Erstes Geld:** realistisch **etwa April 2027**. Die Bezahlschranke kommt etwa Ende Februar, erste
-  Abbuchungen gibt es 14 Tage danach.
+- **Zeitplanung vom 13.12.2026:** Erste Auszahlungen waren für etwa April 2027 geschätzt. Der Termin
+  hängt von Freigabe, Abschlüssen und dem Abrechnungslauf der Stores ab.
 - **Förderung:** kein Zuschuss für Gehalt oder Entwicklung. Beratung, Marke und Pitch-Preise schon (`docs/FOERDERUNG.md`).
-- **Die 3 wichtigsten Entscheidungen jetzt:**
-  1. **Plus nur mit Korblo-Konto kaufen?** Empfehlung: ja. Ohne diese Entscheidung kann die Zentrale den
-     Server-Teil nicht bauen.
-  2. **Geschlossenen Play-Test jetzt starten** (12 Tester, 14 Tage)? Empfehlung: ja, sofort. Er ist der
-     längste Weg zum Verkauf.
-  3. **Gründerpreis 9,99 €/Jahr dauerhaft** statt „nur erstes Jahr“? Empfehlung: ja. Muss feststehen, bevor
-     die Abo-Produkte angelegt werden.
-
-Die übrigen vier Punkte aus Abschnitt 6 können warten: Ende der Testphase, Awin, Gewerbe/Steuer, Förderung.
+- **Vorrangige Schritte aus dem Fahrplan:** Konto-Zuordnung beim Kauf und geschlossenen Play-Test mit
+  12 Testern über 14 Tage vorbereiten. Die übrigen Punkte stehen in Abschnitt 6.
 
 ### 1. Wo wir stehen
 
-**Entschieden (nicht neu aufrollen):**
+**Entschieden:**
 
-- Plus kostet 1,99 €/Monat oder 12,99 €/Jahr, mit 14 Tagen kostenlos testen. Gründerangebot: erstes Jahr 9,99 €
-  (08.12.).
+- Monats- und Jahresabo zu den regulären Bruttopreisen aus der Entscheidung vom 29.12.2026,
+  jeweils mit 14 Tagen Store-Probe für berechtigte Neukunden.
 - Plus gilt für die ganze Gruppe. Kostenlos sind 1 Gruppe mit 2 Personen und 1 Live-Liste (08.12.).
 - Zum Start keine Werbung. Kein „Online bestellen“. Start in ganz Deutschland (09.12.).
-- Testphase: Jedes angemeldete Konto hat Plus (Schalter `plus_open_phase`). Danach kommt die Bezahlschranke mit
-  14 Tagen Test. Die Plus-Seite zeigt bis dahin „Bald verfügbar“ (11.12.).
+- Offene Testphase (11.12.2026): Jedes angemeldete Konto hat Plus, solange `plus_open_phase` aktiv ist.
+  Die Freimonate für frühe Konten und der Start des Store-Verkaufs haben eigene Einstellungen.
 - Die Preis-Rangliste ist nie käuflich. Awin ist pausiert. Anfragen an Bonial und ShopFully sind am 12.12. raus.
 
-**Technisch schon da:**
+**Bestandsaufnahme vom 13.12.2026:**
 
 | Teil | Stand |
 |---|---|
@@ -56,7 +56,7 @@ Die übrigen vier Punkte aus Abschnitt 6 können warten: Ende der Testphase, Awi
 | Plus-Seiten | iPhone `PlusScreen.swift`, Android `mobile/src/app/plus.tsx`, Web `PlusPage.tsx`. Überall „Bald verfügbar“ ohne Kauf-Funktion |
 | Store-Konten | Apple Developer aktiv, TestFlight intern und extern („Freunde & Familie“). Google Play: nur interner Test |
 
-**Fehlt bis zur ersten Einnahme:**
+**Damals offen bis zur ersten Einnahme:**
 
 | Bereich | Was fehlt |
 |---|---|
@@ -97,35 +97,30 @@ Alles in Block A kann **sofort und gleichzeitig** starten.
 | **E** | **Testen und Start** | | | |
 | E1 | Kaufen, Wiederherstellen, Kündigen und Gruppen-Plus testen: Sandbox in TestFlight (kostet nichts), Lizenz-Tester bei Google | B + Apps | 2–3 Tage | B2, C1, C2 |
 | E2 | App Store: Das erste Abo muss **zusammen mit einer App-Version** zur Prüfung [B, Apple-Regel]. Einreichen nur mit Zustimmung von B | Apps | 1–3 Tage Prüfung | E1, D1 |
-| E3 | Start in beiden Stores. Testphase bleibt an, alle haben Plus | Apps, B stimmt zu | – | E2, A1 |
+| E3 | Beim öffentlichen App-Start den tatsächlichen Startzeitpunkt für die drei Plus-Freimonate früher Konten setzen. Die Aktivierung steht im [Release-Handbuch](APP_STORE_RELEASE.md#drei-gratismonate-für-frühe-konten). | Apps, B stimmt zu | – | E2, A1 |
 | E4 | Ende der Testphase **14 Tage vorher ankündigen** (in der App, auf der Website) | B entscheidet das Datum, Apps/Web | – | E3 |
-| E5 | `plus_open_phase` aus. Die Bezahlschranke gilt, wer abschließt, bekommt 14 Tage Test | B (Workflow „Plus grants“, `testphase-aus`) | 1 Min. | E4 |
-| E6 | **Erste Abbuchung** 14 Tage nach den ersten Abschlüssen. Auszahlung: Apple monatlich, etwa 30–45 Tage nach Ende des Apple-Monats. Google monatlich um den 15. [W] | – | – | E5 |
+| E5 | Offene Testphase zum freigegebenen Termin beenden und den Store-Verkauf nach der Abnahme freigeben. Berechtigte Neukunden erhalten 14 Tage Store-Probe. Persönliche Freigaben gelten bis zu ihrem jeweiligen Ende. | B | – | E1–E4 |
+| E6 | **Erste Abbuchungen** bei Abschluss ohne Probe bzw. nach der Probe ohne fristgerechte Kündigung. Auszahlung folgt dem Abrechnungslauf des Stores. | – | – | E5 |
 
-**Grobe Zeitlinie (Schätzung):** Kauf-Technik fertig und getestet Anfang Januar 2027. Android-Produktion frühestens
-4 Wochen nach Start des geschlossenen Tests. Store-Start beider Apps Mitte bis Ende Januar. Testphase endet etwa
-4 Wochen danach, also Ende Februar. Erste Abbuchungen Mitte März 2027, **erstes Geld auf dem Konto etwa April 2027**.
-Wer A1 verschiebt, verschiebt alles.
+**Zeitlinie vom 13.12.2026 (Schätzung):** Der Fahrplan rechnete mit einem öffentlichen Start beider Apps
+Mitte bis Ende Januar 2027, dem Ende der offenen Testphase Ende Februar und ersten Auszahlungen etwa im April.
+Die tatsächlichen Termine hängen von Test, Freigabe und Verkaufsstart ab.
 
 #### Werte für die Abo-Produkte
 
 | | App Store | Google Play |
 |---|---|---|
 | Gruppe/Produkt | Abo-Gruppe „Korblo Plus“ | Abo `plus` |
-| Monat | Produkt `plus_monat`, 1,99 € | Basisplan `monat`, 1,99 € |
-| Jahr | Produkt `plus_jahr`, 9,99 € Startpreis (Gründerangebot, siehe Entscheidung 2), ab Monat 4 dann 12,99 € für neue Abos | Basisplan `jahr`, ebenso |
-| Test | Einführungsangebot „kostenlos, 14 Tage“ bei beiden Produkten | Angebot `test14`, kostenlos, 14 Tage, nur für Neukunden |
+| Monat | Produkt `plus_monat`, 0,99 € brutto | Basisplan `monat`, 0,99 € brutto |
+| Jahr | Produkt `plus_jahr`, 9,99 € brutto | Basisplan `jahr`, 9,99 € brutto |
+| Probe für berechtigte Neukunden | Kostenloses Einführungsangebot für 2 Wochen bei beiden Produkten | Je Basisplan ein Kundenakquiseangebot `test14`, 14 Tage kostenlos |
 | Familienfreigabe | aus | – |
 
 Produkt-IDs bei Apple lassen sich nie wieder verwenden, also vorher nicht „zum Test“ anlegen und löschen.
 
-**Gründerangebot technisch:** Apple erlaubt je Abo-Gruppe nur **ein** Einführungsangebot pro Person [B]. „14 Tage
-gratis“ und „erstes Jahr 9,99 €“ passen also nicht beide hinein. Einfachster Weg: Das Jahresabo startet mit
-**9,99 €**. Nach 3 Monaten steigt der Preis für **neue** Abos auf 12,99 €. Wer schon abgeschlossen hat, behält
-9,99 €: Apple bietet dafür „Aktuellen Preis für bestehende Abonnenten beibehalten“ an, Google tut das
-von sich aus über die „Legacy-Preiskohorte“ [B]. Gründer behalten den Preis damit **dauerhaft**, nicht nur im
-ersten Jahr. Soll es bei „nur erstes Jahr“ bleiben, müssten Gründer später einer Preiserhöhung zustimmen. Wer
-das nicht tut, verliert das Abo. Das ist aufwendig und kostet Vertrauen.
+Apple erlaubt eine Einlösung je Abo-Gruppe. Bei Google Play ist jedes Akquiseangebot einem Basisplan
+zugeordnet. Beide Stores prüfen die Berechtigung. Einrichtung und Kündigung stehen in der
+[Store-Anleitung](PLUS_STORE_ANLEITUNG.md).
 
 #### Auftrag Kauf-Technik (für Apps & Domain, über die Koordination)
 
@@ -139,10 +134,12 @@ das nicht tut, verliert das Abo. Das ist aufwendig und kostet Vertrauen.
    Kulanz für Zahlungsprobleme. `my_plus` meldet dann `{"source": "abo", "until": period_end}`. Freigaben und
    Testphase bleiben wie heute.
 4. **Plus-Seite** (Apple-Regel 3.1.2 und `MONETARISIERUNG.md`):
-   - Preis immer mit Laufzeit („1,99 € pro Monat“, „9,99 € pro Jahr“), Preise kommen aus dem Store und
-     werden nicht fest eingetragen.
-   - Klar sagen, was nach dem Test kostet.
-   - Satz „Jederzeit in den Einstellungen des App Store / von Google Play kündbar“.
+   - Den lokalisierten Bruttopreis und die Laufzeit aus dem Store anzeigen. In Deutschland sind die Zielpreise
+     0,99 € pro Monat und 9,99 € pro Jahr.
+   - Bei berechtigten Neukunden die 14 Tage Probe und den kostenpflichtigen Übergang zum angezeigten Tarif
+     bei ausbleibender fristgerechter Kündigung erklären. Die Vertragsdetails stehen im Store-Kaufdialog.
+   - „Abo verwalten“ mit dem Kündigungsweg des jeweiligen Stores anbieten. Die
+     [Store-Anleitung](PLUS_STORE_ANLEITUNG.md#kündigung-und-ablauf) beschreibt die Plattformdetails.
    - „Käufe wiederherstellen“.
    - Links zu Nutzungsbedingungen und Datenschutz.
    - Schließen-Knopf sichtbar, kein Countdown, kein vorausgewähltes Jahresabo ohne Preis.
@@ -162,7 +159,7 @@ behandeln sind (Kleinunternehmer, Reverse Charge). Einmal mit der Steuerberatung
 
 | # | Quelle | Wann | Warum in dieser Reihenfolge |
 |---|---|---|---|
-| 1 | **Korblo Plus** | ab Ende der Testphase (Ziel Ende Februar 2027) | entschieden, von Reichweite unabhängig, Technik ist überschaubar |
+| 1 | **Korblo Plus** | nach Freigabe des Store-Verkaufs | von Reichweite unabhängig, Store-Abnahme steht vor dem Verkauf |
 | 2 | **Prospekt-Partner** (Bonial oder ShopFully), mit Klick-Vergütung | sobald einer zusagt | bringt erlaubte Angebotsdaten und Geld zugleich. Der Klick führt zum **Prospekt des Ladens**, gekauft wird weiter vor Ort. Gekennzeichnet als „Partnerlink“, Rangliste unverändert |
 | 3 | **Förderung** (kein Umsatz) | jetzt anfragen | Beratung und Marke günstiger (Abschnitt 5 in `START_LISTE.md`) |
 | 4 | **Korblo-Preisindex** als Pressearbeit | ab genug Daten in mehreren Regionen | zuerst kostenlos für Reichweite, später als Lizenz |
@@ -215,16 +212,17 @@ Nachfass-Text (kurz, gleiche Absenderadresse):
 
 Rechenwerte:
 
-- **Netto je zahlende Person und Jahr: etwa 8 €.** Das ist ein Mittelwert aus Jahresabos (9,28 € nach MwSt. und
-  15 % Store-Anteil, Gründer 7,14 €) und Monatsabos (1,42 € pro Monat, im Mittel etwa 5 Monate).
+- **Modellwert je zahlende Person und Jahr: rund 5,30 €.** Annahmen: 19 % MwSt., 15 % Store-Anteil,
+  je zur Hälfte Jahresabos mit ca. 7,14 € und Monatsabos mit ca. 0,71 € pro bezahltem Monat bei
+  fünf bezahlten Monaten. Die Angaben sind Planungswerte vor weiteren Kosten.
 - **Annahme: 2–4 % der aktiven Nutzer zahlen.** Das ist eine Annahme, gemessen ist es nicht. RevenueCat nennt
   etwa 2 % der Downloads in Westeuropa.
 
 | Aktive Nutzer im Monat | Zahlende | Plus netto/Jahr | Prospekt-Klicks [U] | Anzeigen (erst später) |
 |---|---|---|---|---|
-| 1.000 | 20–40 | 160–320 € | unbekannt | – |
-| 5.000 | 100–200 | 800–1.600 € | 1.200–6.000 € | 1.800–7.200 € |
-| 20.000 | 400–800 | 3.200–6.400 € | 4.800–24.000 € | 7.200–28.800 € |
+| 1.000 | 20–40 | 106–212 € | unbekannt | – |
+| 5.000 | 100–200 | 530–1.060 € | 1.200–6.000 € | 1.800–7.200 € |
+| 20.000 | 400–800 | 2.120–4.240 € | 4.800–24.000 € | 7.200–28.800 € |
 
 - **Prospekt-Klicks:** 2 Klicks pro Nutzer und Monat, 0,01–0,05 € je Klick. Die Vergütung ist **nicht bekannt**,
   die Spalte zeigt nur, wovon das Ergebnis abhängt.
@@ -240,8 +238,8 @@ Rechenwerte:
 | Google | 25 $ einmalig, bezahlt |
 | RevenueCat, Cloudflare | kostenlos |
 
-Zusammen sind das **etwa 450 € im Jahr**. Plus deckt das ab etwa **55–60 Zahlenden**, also ab ungefähr
-2.000–3.000 aktiven Nutzern.
+Bei **etwa 450 € Fixkosten pro Jahr** liegt die rechnerische Kostendeckung bei ungefähr **85 Zahlenden**.
+Unter der angenommenen Quote von 2–4 % entspricht das rund 2.100–4.300 aktiven Nutzern.
 
 **Fazit:** Plus deckt die laufenden Kosten, macht aber niemanden reich. Mehr Geld kommt erst mit Reichweite,
 über Prospekt-Partner, lokale Werbung und Anzeigen. Die wichtigste Kennzahl bleibt die Zahl der aktiven
@@ -252,7 +250,7 @@ Nutzer.
 | # | Frage | Empfehlung |
 |---|---|---|
 | 1 | **Wann endet die Testphase?** | 4 Wochen nach dem Start in beiden Stores, Ziel Ende Februar 2027, mit 14 Tagen Ankündigung. Vorher müssen Kauf-Technik und Plus-Inhalt fertig sein (Gruppen auf dem iPhone) |
-| 2 | **Gründerangebot:** Jahresabo zum Start 9,99 € und für Gründer dauerhaft, statt „nur erstes Jahr“? | Ja. Einfach, fair, kein Konflikt mit den 14 Tagen Test. Mehrkosten: rund 3 € je Gründer und Jahr |
+| 2 | **Tarife und Probe** | Am 29.12.2026 entschieden und unten mit Datum dokumentiert |
 | 3 | **Was wird aus Awin?** | Online-Shop-Feeds ruhen lassen (Möglichkeit A), Import bleibt aus. Konto behalten, weil das ShopFully-Programm über Awin laufen kann (Prospekt-Klicks = Einkauf vor Ort). Details in `START_LISTE.md` |
 | 4 | **Geschlossenen Play-Test jetzt starten?** Mit wem? | Ja, sofort. Das ist der längste Weg zur ersten Einnahme. 12 Tester aus „Freunde & Familie“ mit Android-Handy |
 | 5 | **Kauf nur mit Korblo-Konto, kein Kauf auf der Website?** | Ja. Plus gilt für die Gruppe und auf allen Geräten. Website-Kauf (z. B. Stripe) erst später prüfen |
@@ -337,50 +335,31 @@ Zahlen zu Abo-Apps (RevenueCat, State of Subscription Apps 2026):
 
 ## Preis für Korblo Plus
 
-### Empfehlung
+| Tarif | Regulärer Bruttopreis in Deutschland |
+|---|---|
+| Monat | **0,99 € pro Monat** |
+| Jahr | **9,99 € pro Jahr** |
 
-| Tarif | Preis (inkl. MwSt.) | Bleibt nach MwSt. und Store-Anteil (15 %) |
-|---|---|---|
-| Monat | **1,99 €** | ca. 1,42 € |
-| Jahr | **12,99 €** (≈ 1,08 €/Monat, „über 45 % günstiger“) | ca. 9,28 € |
-| Testphase | **14 Tage kostenlos**, für beide Tarife | – |
-| Gründerangebot (erste 3 Monate nach Launch) | Erstes Jahr **9,99 €** statt 12,99 €, danach 12,99 € | ca. 7,14 € im ersten Jahr |
-
-Ein Plus-Abo gilt immer für die **ganze Gruppe** (Familie, WG), also nicht nur für eine Person.
-
-### Warum nicht 0,99 € als Dauerpreis
-
-- **Bei 0,99 € bleiben nur rund 0,71 € pro Monat.** Die 19 % MwSt. stecken im Preis, und
-  Apple und Google behalten 15 %.
-- **Der Markt akzeptiert 1,99 €.** Bring! nimmt genau 1,99 €/Monat, und zwar nur für
-  Werbefreiheit. Korblo Plus bietet mehr (Familie, Alarme, Verlauf). Zwischen 0,99 € und
-  1,99 € liegt kaum eine Kaufschwelle, beides sind „Kleingeld-Preise“. Bei gleicher Zahl an
-  Käufern bringt 1,99 € also doppelt so viel ein.
-- **Später erhöhen ist schwer.** Bei Preiserhöhungen für laufende Abos verlangen Apple und
-  Google je nach Höhe eine Zustimmung, und wer nicht zustimmt, verliert das Abo. Lieber mit
-  dem richtigen Preis starten und Frühnutzer über das Gründerangebot belohnen.
-- **Ein günstiger Einstieg geht trotzdem:** als Einführungsangebot (App Store
-  „Introductory Offer“, Google Play „Einführungspreis“), z. B. 3 Monate für 0,99 €/Monat,
-  danach 1,99 €. Damit ist die 0,99-€-Idee für den Start umgesetzt, ohne den Dauerpreis
-  festzulegen.
-
-Der bisherige Entwurf sah 14,99 €/Jahr vor. 12,99 € liegt näher an Bring! (9,99 €) und
-AnyList Haushalt (14,99 $) und bleibt unter der 13-€-Schwelle.
+Berechtigte Neukunden können beide Laufzeiten 14 Tage kostenlos testen. Bei ausbleibender fristgerechter
+Kündigung setzt sich das Abo zum gewählten Tarif kostenpflichtig fort. Im Kaufdialog stehen Bruttopreis,
+Abrechnungszeitraum und Vertragsdetails. Ein Plus-Abo gilt für die Gruppe gemäß den Plus-Grenzen.
 
 ### Testphase vor der Bezahlschranke
 
 Betreiberentscheidung 11.12.2026: Solange Korblo getestet wird (TestFlight, Play-Test, erste
-Store-Version), hat **jedes angemeldete Konto Plus**. Danach kommt die Bezahlschranke mit der
-14-Tage-Testphase unten. Schalter auf dem Server: Tabelle `public.plus_open_phase`, Workflow
-„Plus grants“ mit `testphase-an` (optional Enddatum) bzw. `testphase-aus`. `my_plus()` meldet
-dann die Quelle `testphase`.
+Store-Version), hat **jedes angemeldete Konto Plus**. Die offene Phase wird über `public.plus_open_phase`
+und den Workflow „Plus grants“ mit `testphase-an` (optional mit Enddatum) oder `testphase-aus` gesteuert.
+`my_plus()` meldet dafür die Quelle `testphase`. Über das Ende und den Store-Verkauf entscheidet der Betreiber.
 
-### Testphase richtig machen
+### Store-Probe und Freimonate
 
-- 14 Tage, einmal je Store-Konto (das verwalten Apple und Google selbst).
-- **2 Tage vor Ende eine Push-Erinnerung** („Deine Testphase endet am 22.12. – so kündigst du“).
-  Das kostet ein paar Abschlüsse, schafft aber Vertrauen und verhindert schlechte Bewertungen.
-- Während der Testphase gilt Plus für die ganze Gruppe, damit alle es ausprobieren.
+- Die Store-Probe dauert 14 Tage für berechtigte Neukunden. Apple begrenzt die Einlösung auf einmal
+  je Abo-Gruppe. Google Play prüft die Kriterien des Akquiseangebots. Tarif, Folgepreis und Kündigungsweg
+  sind vor Abschluss sichtbar.
+- Eine Erinnerung zwei Tage vor Ablauf der Store-Probe ist geplant. Die Kündigung erfolgt beim Store.
+- Frühe, bestätigte Konten erhalten ab dem öffentlichen App-Start drei Kalendermonate Plus als
+  persönliche Freigabe. Diese endet automatisch ohne Abo oder Abbuchung.
+  [Aktivierung zum App-Start](APP_STORE_RELEASE.md#drei-gratismonate-für-frühe-konten)
 
 ## Kostenlos und Plus im Detail
 
@@ -502,15 +481,14 @@ Regeln für den Hintergrund:
 
 ## Grobe Rechnung
 
-Aktualisiert am 13.12.2026: siehe „Fahrplan bis zur ersten Einnahme“, Abschnitt 5. Die frühere Rechnung
-(10.000 Nutzer, mit Anzeigen und Partnerlinks ab Launch) ist durch die Entscheidungen vom 09.12. überholt.
+Die Modellrechnung mit den Tarifen vom 29.12.2026 steht im „Fahrplan bis zur ersten Einnahme“, Abschnitt 5.
 
 ## Reihenfolge
 
 | Phase | Wann | Was |
 |---|---|---|
 | 0 | jetzt | Grenzen für Gruppen und Listen auf dem Server (kostenlos: 2 Personen, 1 Live-Liste), „Liste senden“ als Kopie und Link, Förderung prüfen |
-| 1 | Store-Start, danach Ende der Testphase | Plus (Monat, Jahr, 14 Tage Test, Gründerangebot). Keine Anzeigen, keine Partnerlinks zu Online-Shops (09.12.2026). Prospekt-Partner, sobald einer zusagt |
+| 1 | Öffentlicher App-Start und später freigegebener Store-Verkauf | Drei Freimonate für frühe Konten. Store-Abos für Monat und Jahr mit 14 Tagen Probe bei Berechtigung. Keine Anzeigen oder Partnerlinks zu Online-Shops zum Start (09.12.2026). |
 | 2 | einige tausend Nutzer | lokale Werbepartner, Händler-Portal, Preisindex als PR |
 | 3 | ca. 50.000 aktive Nutzer/Monat | Prospekt-Partner, Marken-Kampagnen, Markt-Reports |
 | später | mit Datenbasis | Daten-API, Lizenzen für den Preisindex |
@@ -547,8 +525,8 @@ Aktualisiert am 13.12.2026: siehe „Fahrplan bis zur ersten Einnahme“, Abschn
   Anzeigen.
 - **Partnerlinks:** Link-Vorlagen mit Partner-ID in `app_config`, Klicks ohne Personenbezug
   zählen.
-- **Preise anzeigen:** immer mit MwSt. und mit Laufzeit („1,99 € pro Monat, monatlich
-  kündbar“). Kündigung über die Store-Einstellungen, in der App unter Profil → Plus erklärt.
+- **Preise anzeigen:** Bruttopreis aus dem Store mit Abrechnungszeitraum, etwa „0,99 € pro Monat“ oder
+  „9,99 € pro Jahr“. Unter Profil → Plus den Kündigungsweg zum jeweiligen Store anbieten.
 
 ## Benötigte Screens (Block 8 im Screen-Plan)
 
@@ -567,7 +545,8 @@ Aktualisiert am 13.12.2026: siehe „Fahrplan bis zur ersten Einnahme“, Abschn
 
 ## Betreiberentscheidungen
 
-Entschieden am 08.12.2026 (Empfehlungen dieses Plans übernommen):
+Entschieden am 08.12.2026. Für die damaligen Preis- und Einstiegsentscheidungen unter 1 und 2 gilt
+seit dem 29.12.2026 der neue Tarifstand.
 
 1. **Preis:** 1,99 €/Monat und 12,99 €/Jahr, 14 Tage kostenlos testen.
 2. **Einstieg:** Gründerangebot, erstes Jahr 9,99 € (erste 3 Monate nach Launch). Kein
@@ -584,6 +563,13 @@ Entschieden am 09.12.2026 (Liste und nächste Schritte in `docs/START_LISTE.md`)
    Online-Shops (Quelle 3 oben, Screen 7 unten) sind damit nicht geplant. Ob Awin-Feeds als
    getrennter Bereich „Auch online erhältlich“ kommen, ist offen (`docs/START_LISTE.md`).
 
+Entschieden am 29.12.2026:
+
+8. **Reguläre Bruttopreise in Deutschland:** 0,99 € im Monat und 9,99 € im Jahr. Berechtigte Neukunden
+   erhalten 14 Tage Store-Probe. Ohne fristgerechte Kündigung läuft das Abo zum gewählten Tarif kostenpflichtig weiter.
+9. **Frühe Konten:** Bestätigte Konten, die vor dem öffentlichen Start angelegt wurden, haben ab dem Start drei
+   Kalendermonate Plus als persönliche Freigabe. Sie endet automatisch ohne Abo oder Abbuchung.
+
 ## Quellen
 
 - Bring! im App Store (Premium-Preise): https://apps.apple.com/de/app/bring-einkaufsliste-rezepte/id580669177
@@ -595,4 +581,5 @@ Entschieden am 09.12.2026 (Liste und nächste Schritte in `docs/START_LISTE.md`)
 - AnyList Complete: https://www.anylist.com/complete
 - RevenueCat, Länge der Testphase: https://www.revenuecat.com/blog/growth/free-trial-length
 - RevenueCat, Zahlen 2026: https://ppc.land/ai-apps-earn-41-more-per-user-but-churn-30-faster-revenuecat-finds/
-- Kündigungen von Jahresabos: https://heise.de/-11310636
+- [Apple zum Einführungsangebot je Abo-Gruppe](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/)
+- [Google Play zu Basis-Abos und Akquiseangeboten](https://support.google.com/googleplay/android-developer/answer/140504?hl=de)

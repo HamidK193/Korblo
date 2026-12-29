@@ -80,12 +80,13 @@ Korblo nutzt freie Quellen wie Open Prices, Open Food Facts und OpenStreetMap, P
 Fragen und Ideen: support@korblo.de
 ```
 
-Absatz für die Zeit **nach** der Testphase (erst einfügen, wenn Plus kaufbar ist; Apple verlangt dann in der
-Beschreibung Preis, Laufzeit und Links zu Nutzungsbedingungen und Datenschutz):
+Absatz für den deutschen Store-Eintrag, sobald Plus kaufbar ist. Mit dem Kaufdialog und den freigegebenen
+Nutzungsbedingungen abgleichen. [Apple zur Beschreibung von In-App-Käufen](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)
 
 ```text
 KORBLO PLUS (OPTIONAL)
-Vergleichen, Korb und Preise melden bleiben kostenlos. Korblo Plus ist für Familien und Vielnutzer: mehr Gruppen und Personen, mehr gemeinsame Körbe, unbegrenzte Preisalarme und längerer Preisverlauf. 1,99 € im Monat oder 12,99 € im Jahr, 14 Tage kostenlos testen. Das Abo verlängert sich automatisch und lässt sich jederzeit in den Einstellungen deines Apple-Kontos kündigen.
+Vergleichen, Korb und Preise melden bleiben kostenlos. Korblo Plus ist für Familien und Vielnutzer: mehr Gruppen und Personen, mehr gemeinsame Körbe, unbegrenzte Preisalarme und längerer Preisverlauf.
+In Deutschland kostet Plus 0,99 € im Monat oder 9,99 € im Jahr einschließlich Mehrwertsteuer. Berechtigte Neukunden können 14 Tage kostenlos testen. Danach läuft das Abo zum gewählten Tarif kostenpflichtig weiter, wenn du nicht fristgerecht kündigst. Du verwaltest und kündigst das Abo unter Einstellungen → dein Name → Abonnements. Wenn du das Apple-Probeabo nicht fortsetzen möchtest, kündige mindestens 24 Stunden vor Ablauf.
 Nutzungsbedingungen: https://korblo.de/agb/ · Datenschutz: https://korblo.de/datenschutz/
 ```
 
@@ -142,7 +143,12 @@ Korblo nutzt freie Quellen wie Open Prices, Open Food Facts und OpenStreetMap, P
 Fragen und Ideen: support@korblo.de
 ```
 
-Plus-Absatz wie oben, mit „in deinem Google-Play-Konto kündigen“.
+Der deutsche Google-Play-Entwurf übernimmt Vorteile, Bruttopreise und Bedingungen der Probe aus dem
+App-Store-Entwurf. Die Kündigung erklärt er mit diesem Text. [Google Play zur Kündigung](https://support.google.com/googleplay/answer/7018481?hl=de)
+
+```text
+Du verwaltest und kündigst das Abo unter Google Play → Profil → Zahlungen und Abos → Abos. Kündige vor Ablauf der Probezeit, wenn du keine bezahlte Fortsetzung möchtest.
+```
 
 ## Screenshots (Inhalt, Wunsch an „Apps & Domain“)
 

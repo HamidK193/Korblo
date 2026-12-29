@@ -1,14 +1,18 @@
 # Korblo Plus: RevenueCat und Abo-Produkte einrichten (Schritte A5, B1, B2)
 
-Stand: 21.12.2026 · **Anleitung für den Betreiber, Entwurf.** Diese Datei pflegt der Chat „Monetarisierung“.
+Tarifstand: 29.12.2026 · **Anleitung für den Betreiber, Entwurf.** Diese Datei pflegt der Chat „Monetarisierung“.
 Fahrplan: `docs/MONETARISIERUNG.md`, Abschnitt „Fahrplan bis zur ersten Einnahme“.
 
 **Erst ausführen, wenn der Betreiber den Fahrplan freigegeben hat.** Anmeldungen und Verträge macht nur der
 Betreiber. Bei abweichenden Menünamen die verlinkte Anleitung des jeweiligen Stores verwenden.
 
-**Preise für Deutschland.** Das Monatsabo kostet 1,99 €, das Jahresabo regulär 12,99 €. Berechtigte Neukunden
-können 14 Tage kostenlos testen. Bei Abschluss mit dem Gründerangebot innerhalb der ersten drei Monate nach
-dem Start kostet das erste bezahlte Jahr 9,99 €. Die reguläre Verlängerung kostet 12,99 € pro Jahr.
+**Preise für Deutschland.** Der reguläre Bruttopreis beträgt 0,99 € pro Monat oder 9,99 € pro Jahr.
+Berechtigte Neukunden können 14 Tage kostenlos testen. Bei ausbleibender fristgerechter Kündigung setzt
+sich das Abo zum gewählten Tarif kostenpflichtig fort.
+
+Die drei Gratis-Monate für frühe Konten werden beim öffentlichen App-Start serverseitig als persönliche
+Freigabe erteilt. Sie enden automatisch ohne Store-Abbuchung. Die Aktivierung steht im
+[Release-Handbuch](APP_STORE_RELEASE.md#drei-gratismonate-für-frühe-konten).
 
 > **Nie in den Chat oder ins Repository:** `.p8`-Schlüssel, JSON-Schlüssel von Google-Dienstkonten,
 > RevenueCat-Secret-Keys, das Webhook-Passwort. Sie gehören nur in RevenueCat, Supabase-Secrets bzw.
@@ -61,14 +65,16 @@ App Store Connect → Apps → Korblo → **Monetarisierung → Abonnements**:
 | Referenzname | Korblo Plus Monat | Korblo Plus Jahr |
 | Produkt-ID | `plus_monat` | `plus_jahr` |
 | Dauer | 1 Monat | 1 Jahr |
-| Regulärer Preis (Ausgangsland Deutschland) | 1,99 € | 12,99 € |
+| Regulärer Bruttopreis (Deutschland) | 0,99 € | 9,99 € |
 | Verfügbarkeit | Deutschland (weitere Länder erst nach Absprache) | ebenso |
 | Anzeigename (Deutsch) | Korblo Plus – Monat | Korblo Plus – Jahr |
 | Beschreibung (Deutsch, max. 45 Zeichen) | Familie, mehr Körbe, unbegrenzte Alarme | ebenso |
 | Familienfreigabe | **aus** | **aus** |
 
-3. Bei **beiden** Abos unter „Abo-Preise“ ein **Einführungsangebot** anlegen: Typ „Kostenlos“, Dauer
-   **2 Wochen**, Länder wie oben, ohne Enddatum.
+3. Beide Laufzeiten auf dieselbe Leistungsstufe setzen. Unter „Abo-Preise“ für jedes Produkt ein
+   kostenloses Einführungsangebot mit **2 Wochen** Laufzeit für Deutschland vorsehen. Apple gestattet
+   pro Person eine Einlösung je Abo-Gruppe. Die Berechtigung vor der Anzeige der Probe aus dem Store
+   prüfen. [Apple zu Einführungsangeboten](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/)
 4. **Informationen für die Prüfung:** ein Screenshot der Plus-Seite mit Kauf-Knopf (kommt aus dem
    TestFlight-Build) und dieser Hinweis:
    > Korblo Plus erweitert Gruppen (bis 6 Personen, 3 Gruppen), mehrere live geteilte Körbe und unbegrenzte
@@ -77,18 +83,6 @@ App Store Connect → Apps → Korblo → **Monetarisierung → Abonnements**:
 5. Das **erste** Abo kann nur **zusammen mit einer neuen App-Version** zur Prüfung. Beim Einreichen der
    Version unter „In-App-Käufe und Abonnements“ beide Abos auswählen. Das macht Apps & Domain mit deiner
    Zustimmung (Fahrplan E2).
-
-**Gründerangebot für `plus_jahr`.** In den Abopreisen einen Angebotscode für neue Abonnenten anlegen.
-Deutschland, Vorauszahlung (**Pay up front**), ein Jahr zu **9,99 €** und automatische Verlängerung wählen.
-Bei der Frage zur Kombination mit dem Einführungsangebot **Ja** wählen. Berechtigte Personen erhalten dann
-zuerst 14 Tage Probe, danach das rabattierte Jahr und bei der nächsten Verlängerung den regulären Jahrespreis
-von 12,99 €. Die Codes so befristen, dass nur Abschlüsse innerhalb der ersten drei Monate nach dem Start
-möglich sind. Bei der Befristung die von Apple dafür angezeigte Zeitzone berücksichtigen.
-
-Im Sandbox-Test den Code im angemeldeten Korblo-Konto einlösen. Im Kaufdialog müssen Laufzeit, erste Abbuchung
-und Verlängerung korrekt stehen. Anschließend die Zuordnung zum selben Korblo-Konto im SDK nach Kauf und
-Wiederherstellung prüfen. Die Anzeige des Gründerangebots setzt einen bestandenen Test dieses Ablaufs voraus.
-[Apple zur Einrichtung von Angebotscodes](https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-subscription-offer-codes/)
 
 ### 2b. RevenueCat mit Apple verbinden
 
@@ -112,22 +106,15 @@ lässt die Play Console keine Abos anlegen [W].
 Play Console → Korblo → **Monetarisieren → Produkte → Abos** → „Abo erstellen“:
 
 1. Produkt-ID **`plus`**, Name „Korblo Plus“. Die Produkt-ID ist endgültig.
-2. **Basisplan `monat`:** automatisch verlängernd, Abrechnungszeitraum 1 Monat, Preis Deutschland **1,99 €**.
-   Kulanzzeitraum und Kontopause bleiben auf der Voreinstellung. Länder wie bei Apple. Aktivieren.
-3. **Basisplan `jahr`:** automatisch verlängernd, 1 Jahr, **12,99 €**. Aktivieren.
-4. Bei **jedem** Basisplan ein **Angebot `test14`** anlegen:
-   - Berechtigung: „Neukunden-Akquisition – hat dieses Abo noch nie gehabt“
-   - eine Phase: **kostenloser Testzeitraum, 14 Tage**
-   - Aktivieren
-5. Beschreibung und Vorteile (Deutsch): wie bei Apple.
-
-**Gründerangebot für `jahr`.** Ein separates Angebot für Neukunden mit der Kennung `gruender` für Deutschland
-anlegen. In Phase 1 gelten 14 Tage Probe. In Phase 2 werden **9,99 € einmalig für zwölf Monate** eingezogen.
-Anschließend verlängert sich das Abo zum regulären Basisplanpreis von **12,99 € pro Jahr**. Der Android-Client
-muss bei Auswahl des Gründerangebots das passende Store-Angebot verwenden, wenn gleichzeitig `test14`
-angeboten wird. Drei Monate nach dem Start das Gründerangebot für neue Abschlüsse deaktivieren und den
-regulären Basisplan mit `test14` weiterführen. Den Ablauf vorher mit einem Lizenz-Testkonto prüfen.
-[Google Play zu Basisplänen und Angebotsphasen](https://support.google.com/googleplay/android-developer/answer/12154973)
+2. **Basisplan `monat`:** automatische Verlängerung, Abrechnungszeitraum 1 Monat. Deutscher Endpreis **0,99 €**.
+   Kulanzzeitraum und Kontosperre wie im bisherigen Plan auf der Voreinstellung belassen.
+3. **Basisplan `jahr`:** automatische Verlängerung, Abrechnungszeitraum 1 Jahr. Deutscher Endpreis **9,99 €**.
+4. Je Basisplan ein eigenes **Angebot `test14`** vorsehen. Als Berechtigung „Kundenakquisition“ mit
+   „Hatte noch kein Abo“ wählen. Das Angebot hat eine kostenlose Phase von **14 Tagen**. Anschließend gilt
+   der Preis des zugehörigen Basisplans. [Google Play zu Basis-Abos und Angeboten](https://support.google.com/googleplay/android-developer/answer/140504?hl=de)
+5. Beschreibung und Vorteile auf Deutsch wie bei Apple. In der Vorschau die Endpreise einschließlich Steuern
+   für den deutschen Store prüfen. Aktivitäten in der Play Console folgen dem freigegebenen Test- und
+   Veröffentlichungsplan.
 
 ### 3b. RevenueCat mit Google verbinden
 
@@ -180,16 +167,26 @@ regulären Basisplan mit `test14` weiterführen. Den Ablauf vorher mit einem Liz
 
 | Test | iPhone (TestFlight, kostet nichts) | Android (Lizenz-Tester) |
 |---|---|---|
-| Plus-Seite zeigt Preise aus dem Store, „14 Tage kostenlos“ bei Berechtigung | ☐ | ☐ |
+| Plus-Seite zeigt deutsche Bruttopreise aus dem Store, 0,99 € pro Monat und 9,99 € pro Jahr | ☐ | ☐ |
+| Beide Laufzeiten zeigen die 14 Tage Probe bei Berechtigung sowie Preis und Abrechnung nach der Probe | ☐ | ☐ |
+| Das Store-Konto sieht nach bereits genutzter Probe den regulären Tarif | ☐ | ☐ |
+| Abo-Verwaltung ist erreichbar. Bei rechtzeitiger Kündigung der Probe startet keine bezahlte Laufzeit. | ☐ | ☐ |
 | Regulärer Abo-Kauf wird vom SDK dem angemeldeten Korblo-Konto zugeordnet | ☐ | ☐ |
-| Gründerangebot zeigt Probe, erstes Jahr 9,99 € und Verlängerung zu 12,99 € im Kaufdialog | ☐ | ☐ |
-| Nach Ende der Aktion wird für neue Abschlüsse der reguläre Jahrespreis angezeigt | ☐ | ☐ |
 | SDK bestätigt „Käufe wiederherstellen“ nach Neuinstallation mit demselben Konto | ☐ | ☐ |
 | Kauf oder Wiederherstellung unter anderem Korblo-Konto überträgt die Berechtigung nicht | ☐ | ☐ |
 | `my_plus()` erteilt aufgrund des Sandbox-Kaufs keine Berechtigung mit Quelle `abo` | ☐ | ☐ |
 
 Im Sandbox- bzw. Testbetrieb laufen Abos stark verkürzt: Ein Monat dauert dort nur Minuten [W]. Das ist kein
 Fehler.
+
+### Kündigung und Ablauf
+
+- **iPhone:** Einstellungen → eigener Name → Abonnements. Wenn die Probe nicht in ein bezahltes Abo übergehen
+  soll, nennt Apple mindestens 24 Stunden Vorlauf. Für eine sofortige Kündigung und anteilige Erstattung in
+  Deutschland verweist Apple auf seinen Support. [Apple zur Kündigung der Probe](https://support.apple.com/de-de/118428) · [Apple zu Deutschland](https://support.apple.com/de-de/108098)
+- **Android:** Google Play → Profil → Zahlungen und Abos → Abos. Probe vor dem im Store angegebenen Ende
+  kündigen, wenn keine bezahlte Fortsetzung gewünscht ist. Für bereits bezahlte Abos beschreibt Google
+  den Zugang bis zum Ende des bezahlten Zeitraums. [Google Play zur Abo-Verwaltung](https://support.google.com/googleplay/answer/7018481?hl=de) · [Google zur Store-Probe](https://support.google.com/googleplay/android-developer/answer/12154973?hl=de)
 
 ### Serverprüfung und kontrollierter Produktionskauf
 
@@ -198,8 +195,8 @@ Produktionskauf, während die Anwendung dieselben Serverregeln wie im Betrieb au
 
 - Das Konto der bestätigten UUID erhält von `my_plus()` Quelle `abo`. Ein fremdes Konto erhält diese
   Berechtigung nicht. Beide Apps und die Website erkennen den Status nach erneutem Laden im berechtigten Konto.
-- Kündigung beendet den Zugang erst nach Ablauf. Erstattung oder Entzug entfernt den Abo-Zugang nach bestätigt
-  geändertem Store-Status. Andere gültige Freigaben werden weiterhin berücksichtigt.
+- Für den Zugang nach Kündigung, Erstattung oder Entzug den bestätigten Store-Status und sein Enddatum anwenden.
+  Andere gültige Freigaben sowie das eigenständige Ende der drei Gratis-Monate mitprüfen.
 - Gruppenmitglieder erhalten die korrekten Plus-Grenzen. Dasselbe synthetische Ereignis kann ohne doppelte
   Auswirkungen wiederholt verarbeitet werden.
 
