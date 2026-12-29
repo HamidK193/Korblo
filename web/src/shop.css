@@ -643,6 +643,10 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .empty-card strong, .empty-card .display-title { color: var(--ink); }
 .empty-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .empty-actions:empty { display: none; }
+.household-suggestion { width: 100%; padding-block: 12px; border-block: 1px solid var(--border); }
+.household-suggestion p { margin: 4px 0 10px; }
+.household-suggestion p[role="status"] { margin: 4px 0 0; }
+.household-suggestion p[role="status"]:empty { margin: 0; }
 .list-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; font-size: 13.5px; }
 .search-category { display: inline-block; margin: 0 0 10px; padding: 4px 0; color: var(--accent-text); }
 .sort-note, .stale-hint { margin: -4px 0 12px; }

@@ -12,6 +12,7 @@ import {
   shareInGroup
 } from "./together";
 import type { CloudBasket } from "./useCloudBasket";
+import { isBrowserBasicId } from "./listIds";
 
 // Blatt „Korb teilen“ (docs/UX_V3_EINFACH.md, Punkt 2): zuerst „Gemeinsam bearbeiten“, dann „Als Kopie senden“.
 // „Gemeinsam bearbeiten“ legt den aktiven Korb in eine Gruppe (ohne Gruppe entsteht „Mein Haushalt“, bei
@@ -102,6 +103,9 @@ export function ShareBasketDialog({ basket, signedIn, displayName, start, onSign
       <h2 id="share-basket-title" className="display-title">Korb teilen</h2>
       {step.kind === "choose" ? (
         <>
+          {Object.keys(basket.cart).some(isBrowserBasicId) ? (
+            <p className="note">Haushaltsartikel ohne Preis bleiben in diesem Browser.</p>
+          ) : null}
           <ShareChoices
             onTogether={() => setStep({ kind: "together" })}
             onCopy={() => {

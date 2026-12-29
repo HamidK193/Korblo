@@ -1,4 +1,5 @@
 import { basicPriceNote } from "./basicProducts";
+import { isBrowserBasicId } from "./listIds";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, ChevronRight, Loader2, Minus, Navigation, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { chainName } from "./chains";
@@ -178,7 +179,8 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
   const title = displayTitle(product);
   const size = formatPackageSize(product.packageSize);
   // Basics: Preis umgerechnet auf die Vergleichsmenge, nicht der Packungspreis.
-  const sizeText = size ? (product.basicType ? basicPriceNote(size, observation) : size) : "";
+  const browserBasic = isBrowserBasicId(product.id);
+  const sizeText = browserBasic && size ? `Vergleichsmenge ${size}` : size && product.basicType ? basicPriceNote(size, observation) : size;
   const offer = observation?.productName ? cleanDisplayName(observation.productName, product.packageSize) : undefined;
   const offerName = offer && offer !== title && offer !== product.name ? offer : undefined;
   const planStore = plan.storeIds[0];
@@ -207,9 +209,10 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
       <span className="basket-line-visual"><ProductVisual product={product} iconSize={26} /></span>
       <div className="basket-line-copy">
         <div className="basket-line-head">
-          <strong>{compact ? null : `${quantity}${NBSP}× `}{title}{sizeText ? <span className="muted">{NBSP}· {sizeText}</span> : null}</strong>
+          <strong>{compact ? null : `${quantity}${NBSP}× `}{title}{sizeText && !browserBasic ? <span className="muted">{NBSP}· {sizeText}</span> : null}</strong>
           <span className="basket-line-total">{item.lineTotal !== undefined ? formatEuro(item.lineTotal) : "–"}</span>
         </div>
+        {browserBasic && sizeText ? <small className="muted">{sizeText}</small> : null}
         <div className="card-meta">
           <span className={observation ? undefined : "warn-text"}>
             {compact && observation && plan.mode !== "split" ? null : detail}
@@ -217,7 +220,7 @@ export function PlanLine({ item, plan, onQuantity, onRemove, localOnly = false, 
           </span>
           {dated ? <ObservedDate value={dated.observedAt} /> : null}
         </div>
-        {localOnly ? <span className="tag tag-local">nur in diesem Browser</span> : null}
+        {localOnly || browserBasic ? <span className="tag tag-local">nur in diesem Browser</span> : null}
         <div className="basket-line-actions">
           <div className="stepper" role="group" aria-label={`Menge ${title}`}>
             <button type="button" onClick={() => onQuantity(product.id, -1)} aria-label={quantity === 1 ? `${title} aus dem Korb nehmen` : `Eins weniger ${title}`}>

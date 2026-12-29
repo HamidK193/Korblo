@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { buildCartShareUrl, decodeCart, encodeCart, sanitizeCart } from "./cartShare";
+import { browserBasicId } from "./listIds";
 
 describe("geteilte Warenkörbe", () => {
   it("kodiert und dekodiert Produktmengen verlustfrei", () => {
     const cart = { milk_15: 2, "pasta__variant-1": 3 };
     expect(decodeCart(encodeCart(cart))).toEqual(cart);
+  });
+
+  it("behält Browser-Basics lokal und überträgt sie nicht per Kopierlink", () => {
+    const localId = browserBasicId("toilet_paper_10");
+    expect(sanitizeCart({ [localId]: 2 })).toEqual({ [localId]: 2 });
+    expect(encodeCart({ [localId]: 2, toilet_paper_10: 1 })).toBe("toilet_paper_10:1");
+    expect(decodeCart(`${localId}:2,toilet_paper_10:1`)).toEqual({ toilet_paper_10: 1 });
   });
 
   it("verwirft ungültige, übergroße und unbekannte Einträge", () => {

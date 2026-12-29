@@ -15,6 +15,19 @@ import type { GroceryProduct } from "./data";
 const TYPE_ID = /^[a-z0-9][a-z0-9_]*$/i;
 const VARIANT_ID = /^([a-z0-9][a-z0-9_]*?)__[a-z0-9]+$/i;
 const ARTICLE_PREFIX = "article:";
+const BROWSER_BASIC_PREFIX = "browser-basic:";
+
+export function browserBasicId(typeId: string) {
+  return `${BROWSER_BASIC_PREFIX}${typeId}`;
+}
+
+export function isBrowserBasicId(value: string) {
+  return value.startsWith(BROWSER_BASIC_PREFIX);
+}
+
+export function browserBasicTypeId(value: string) {
+  return isBrowserBasicId(value) ? value.slice(BROWSER_BASIC_PREFIX.length) : undefined;
+}
 
 export function isTypeId(value: string) {
   return TYPE_ID.test(value) && !VARIANT_ID.test(value);
@@ -22,7 +35,7 @@ export function isTypeId(value: string) {
 
 // Website → Liste. null = nicht abgleichbar, bleibt nur im lokalen Korb.
 export function toListProductId(webId: string, product?: GroceryProduct): string | null {
-  if (!webId || webId.startsWith("review:") || product?.reviewRequired) return null;
+  if (!webId || isBrowserBasicId(webId) || webId.startsWith("review:") || product?.reviewRequired) return null;
   if (webId.startsWith(ARTICLE_PREFIX)) return webId.slice(ARTICLE_PREFIX.length) || null;
   const variant = VARIANT_ID.exec(webId);
   if (variant) {

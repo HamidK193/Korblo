@@ -1,4 +1,5 @@
 import type { Cart } from "./comparison";
+import { isBrowserBasicId } from "./listIds";
 
 const MAX_SHARED_ITEMS = 50;
 // Im eigenen Browser darf der Korb (auch als Kopie einer Konto-Liste) größer sein als ein geteilter Link.
@@ -34,7 +35,8 @@ export function sanitizeCart(value: unknown, allowedProductIds?: ReadonlySet<str
 // „id:menge,id:menge“, die ID URL-kodiert. „:“ in der ID bleibt lesbar – die Menge steht hinter dem
 // letzten Doppelpunkt, decodeCart trennt dort.
 export function encodeCart(cart: Cart) {
-  return Object.entries(sanitizeCart(cart))
+  const shareable = Object.fromEntries(Object.entries(cart).filter(([id]) => !isBrowserBasicId(id)));
+  return Object.entries(sanitizeCart(shareable))
     .map(([productId, quantity]) => `${encodeURIComponent(productId).replace(/%3A/gi, ":")}:${quantity}`)
     .join(",");
 }
@@ -46,7 +48,8 @@ export function decodeCart(value: string | null, allowedProductIds?: ReadonlySet
     const separator = entry.lastIndexOf(":");
     if (separator <= 0) return cart;
     try {
-      cart[decodeURIComponent(entry.slice(0, separator))] = Number(entry.slice(separator + 1));
+      const id = decodeURIComponent(entry.slice(0, separator));
+      if (!isBrowserBasicId(id)) cart[id] = Number(entry.slice(separator + 1));
     } catch {
       return cart;
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GroceryProduct } from "./data";
-import { indexProducts } from "./listIds";
+import { browserBasicId, indexProducts } from "./listIds";
 import {
   applyCartEdit,
   basketSnapshot,
@@ -88,6 +88,22 @@ describe("basket edits into the list", () => {
 
     const removed = applyCartEdit({ ...base, items, view, before: view.cart, after: {} });
     expect(removed.items).toEqual([item(APP_ONLY, 2)]);
+  });
+
+  it("keeps a browser-only household item separate from the same real type on sign-in and edit", () => {
+    const id = browserBasicId("toilet_paper_10");
+    const real = item("toilet_paper_10", 2);
+    const householdIndex = indexProducts([product(real.productId), product(id, { sourceProductId: real.productId })]);
+    const local = splitLocalCart({ [real.productId]: 2, [id]: 1 }, householdIndex);
+    expect(local).toEqual({ items: [real], localOnly: { [id]: 1 } });
+
+    const view = deriveBasket(local.items, householdIndex);
+    const edited = applyCartEdit({
+      ...base, index: householdIndex, items: local.items, localOnly: local.localOnly, view,
+      before: { ...view.cart, ...local.localOnly }, after: { ...view.cart, [id]: 3 }
+    });
+    expect(edited.items).toEqual([real]);
+    expect(edited.localOnly).toEqual({ [id]: 3 });
   });
 
   it("stores a variant as its base type and remembers the variant for display", () => {

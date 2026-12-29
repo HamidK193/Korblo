@@ -19,6 +19,9 @@ import { buildCartShareUrl } from "./cartShare";
 import { addItem, cartItemCount, changeQuantity, clearCart, removeItem, restoreItems } from "./cart";
 import { BarcodeSearch } from "./BarcodeSearch";
 import { useCatalogSearch } from "./useCatalogSearch";
+import { HouseholdBasicSuggestion } from "./HouseholdBasicSuggestion";
+import { browserBasicProduct } from "./householdBasics";
+import { browserBasicTypeId, isBrowserBasicId } from "./listIds";
 import { MAX_CATALOG_SEARCH_LENGTH } from "./articleCatalog";
 import { lowestBasicOffers } from "./unpriced";
 import { formatReferenceAmount, loadAllBasicOffers, loadBasicOffers, loadBasicSummaries, type BasicOffer, type BasicSummary } from "./basics";
@@ -715,9 +718,18 @@ function App() {
     const known = new Set(comparisonProducts.map((product) => product.id));
     const cached = filterProductsForComparison(Object.values(searchProductCache), { includeAppDiscounts, includePersonalizedDiscounts })
       .map((product) => inMyMarkets(product, myMarkets));
-    const extra = [...cached, ...basketSync.extraProducts].filter((product) => !known.has(product.id) && Boolean(known.add(product.id)));
+    // Lokale Haushalts-Basics bleiben nach einem Neustart auch ohne neue Suchabfrage auflösbar.
+    void basicImagesVersion;
+    const browserBasics = Object.keys(cart).flatMap((id) => {
+      const typeId = browserBasicTypeId(id);
+      const product = typeId ? browserBasicProduct(typeId) : undefined;
+      return product ? [product] : [];
+    });
+    const extra = [...cached, ...browserBasics, ...basketSync.extraProducts]
+      .filter((product) => !known.has(product.id) && Boolean(known.add(product.id)));
     return extra.length ? [...comparisonProducts, ...extra] : comparisonProducts;
-  }, [comparisonProducts, basketSync.extraProducts, searchProductCache, myMarkets, includeAppDiscounts, includePersonalizedDiscounts]);
+  }, [cart, comparisonProducts, basketSync.extraProducts, searchProductCache, myMarkets, includeAppDiscounts,
+    includePersonalizedDiscounts, basicImagesVersion]);
   const cartLines = useMemo(
     () => buildCartLines(cart, basketProducts, storeScope),
     [cart, basketProducts, storeScope]
@@ -920,6 +932,11 @@ function App() {
     setCart((current) => addItem(current, productId));
   }
 
+  function addBrowserBasic(product: GroceryProduct) {
+    setSearchProductCache((current) => ({ ...current, [product.id]: product }));
+    addToCart(product.id);
+  }
+
   function updateQuantity(productId: string, delta: number) {
     if (delta < 0 && (cart[productId] ?? 0) <= 1) {
       removeFromCart(productId);
@@ -1017,6 +1034,10 @@ function App() {
       return;
     }
 
+    if (cartLines.every(({ product }) => isBrowserBasicId(product.id))) {
+      setShareFeedback("Die Artikel in diesem Korb bleiben in diesem Browser.");
+      return;
+    }
     const url = buildCartShareUrl(cart, window.location.href, {
       includeAppDiscounts,
       includePersonalizedDiscounts
@@ -1424,6 +1445,9 @@ function App() {
   }
 
   const gridClass = searchTerm || viewMode === "list" ? "product-grid product-rows" : "product-grid";
+  const searchFallback = <p>Versuche es mit einem allgemeinen Begriff wie „Milch“ oder „Nudeln“{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>;
+  const suggestBrowserBasic = catalogAvailable && !activeChain && !onlyOffers && !onlyBio && !onlyPrivateLabel
+    && auth.state.phase === "signed-out";
   const productGrid = (
     <>
       {remoteSearch.failed ? (
@@ -1447,7 +1471,15 @@ function App() {
             {searchTerm ? (
               <>
                 <strong>Keine Treffer mit Preis für „{searchTerm}“.</strong>
-                <p>Versuche es mit einem allgemeinen Begriff wie „Milch“ oder „Nudeln“{catalogAvailable ? " oder such im Artikelkatalog" : ""}.</p>
+                {suggestBrowserBasic ? (
+                  <HouseholdBasicSuggestion
+                    term={searchTerm}
+                    category={activeCategoryId === "all" ? "" : activeCategoryId}
+                    cart={cart}
+                    onAdd={addBrowserBasic}
+                    fallback={searchFallback}
+                  />
+                ) : searchFallback}
               </>
             ) : (
               <>

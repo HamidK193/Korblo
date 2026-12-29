@@ -62,7 +62,7 @@ function korb(extra: Partial<Parameters<typeof CheckoutPage>[0]> = {}) {
   );
 }
 
-const fakeBasket = { mode: "local", account: null, activeList: null, note: "" } as unknown as CloudBasket;
+const fakeBasket = { cart: {}, mode: "local", account: null, activeList: null, note: "" } as unknown as CloudBasket;
 
 describe("Knopf „Teilen“ im Korb-Kopf", () => {
   it("zeigt den Korbwechsel am Titel und „Teilen“ neben „…“", () => {
