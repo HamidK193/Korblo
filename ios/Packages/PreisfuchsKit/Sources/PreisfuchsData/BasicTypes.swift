@@ -54,6 +54,26 @@ public struct BasicSummary: Decodable, Identifiable, Equatable, Sendable {
     }
 }
 
+/// Produkttyp für gespeicherte Korbeinträge, auch wenn gerade kein Angebot vorliegt.
+public struct BasicTypeMetadata: Decodable, Equatable, Sendable {
+    public let id: String
+    public let name: String
+    public let referenceAmount: Decimal
+    public let referenceUnit: String
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, referenceAmount, referenceUnit
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        referenceAmount = try values.decode(FlexibleNumber.self, forKey: .referenceAmount).value
+        referenceUnit = try values.decode(String.self, forKey: .referenceUnit)
+    }
+}
+
 /// Ein aktuelles Angebot eines Produkttyps aus `public_basic_prices`.
 /// `source` und `source_url` werden bewusst nicht dekodiert: Am Preis steht keine Quelle
 /// (Betreiberentscheidung 08.12.2026).
@@ -233,12 +253,15 @@ public enum BasicReference {
 
 public protocol BasicTypesServicing: Sendable {
     func basicSummaries() async throws -> [BasicSummary]
+    func basicTypeMetadata(types: [String]) async throws -> [BasicTypeMetadata]
     func basicOffers(type: String) async throws -> [BasicOffer]
     /// Angebote mehrerer Typen auf einmal (Startseite: Karten rechnen wie das Produkt-Blatt).
     func basicOffers(types: [String]) async throws -> [BasicOffer]
 }
 
 public extension BasicTypesServicing {
+    func basicTypeMetadata(types: [String]) async throws -> [BasicTypeMetadata] { [] }
+
     /// Ersatz für Dienste ohne Sammelabfrage: Typ für Typ.
     func basicOffers(types: [String]) async throws -> [BasicOffer] {
         var offers: [BasicOffer] = []
@@ -260,6 +283,22 @@ extension ArticleSearchService: BasicTypesServicing {
         ]))
         try Task.checkCancellation()
         return try PriceDecoding.makeDecoder().decode([BasicSummary].self, from: data)
+    }
+
+    public func basicTypeMetadata(types: [String]) async throws -> [BasicTypeMetadata] {
+        let wanted = Set(types.filter(BasicProduct.isKnownType))
+        guard !wanted.isEmpty else { return [] }
+        try Task.checkCancellation()
+        let data = try await perform(request(path: "rest/v1/product_types", query: [
+            URLQueryItem(name: "select", value: "id,name,reference_amount,reference_unit"),
+            URLQueryItem(name: "id", value: "in.(\(wanted.sorted().joined(separator: ",")))")
+        ]))
+        try Task.checkCancellation()
+        return try PriceDecoding.makeDecoder().decode([BasicTypeMetadata].self, from: data).filter {
+            wanted.contains($0.id) && $0.referenceAmount > 0
+                && !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !$0.referenceUnit.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
     }
 
     /// Alle aktuellen Angebote mehrerer Typen in einer Abfrage (wenige hundert Zeilen, wie

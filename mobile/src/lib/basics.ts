@@ -59,6 +59,10 @@ export type BasicSummary = {
   newestObservedAt?: string;
 };
 
+export type BasicTypeMetadata = Pick<BasicOffer, 'basicType' | 'basicName' | 'referenceAmount' | 'referenceUnit'>;
+
+type ProductTypeRow = { id: string; name: string; reference_amount: Numeric; reference_unit: string };
+
 export type BasicOffer = {
   id: string;
   basicType: string;
@@ -135,6 +139,25 @@ export async function loadBasicSummaries(signal?: AbortSignal): Promise<BasicSum
   } catch {
     return [];
   }
+}
+
+// Typ-Metadaten für gespeicherte Korbeinträge gibt es auch ohne Preis in der Angebotsübersicht.
+export async function loadBasicTypeMetadata(ids: readonly string[], signal?: AbortSignal): Promise<BasicTypeMetadata[]> {
+  const client = supabase;
+  const wanted = [...new Set(ids.filter(isBasicTypeId))].sort();
+  if (!client || !wanted.length || signal?.aborted) return [];
+  return waitFor(shared(`metadata:${wanted.join(',')}`, async (requestSignal) => {
+    const { data, error } = await client.from('product_types').select('id,name,reference_amount,reference_unit')
+      .in('id', wanted).abortSignal(requestSignal).returns<ProductTypeRow[]>();
+    if (error || !Array.isArray(data)) throw error ?? new Error('Typ-Metadaten fehlen.');
+    return data.flatMap((row) => {
+      const amount = toNumber(row.reference_amount);
+      if (!wanted.includes(row.id) || !row.name?.trim() || !row.reference_unit?.trim() || amount === undefined || amount <= 0) return [];
+      return [{
+        basicType: row.id, basicName: row.name, referenceAmount: amount, referenceUnit: row.reference_unit,
+      }];
+    });
+  }), signal);
 }
 
 async function fetchSummaries(signal: AbortSignal): Promise<BasicSummary[]> {

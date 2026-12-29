@@ -57,6 +57,30 @@ struct BasicTypesTests {
         #expect(eggs.newestObservedAt == nil)
     }
 
+    @Test("Gespeicherte Basics werden unabhängig von aktuellen Preisen aus product_types geladen")
+    func metadataWithoutPrices() async throws {
+        let payload = #"""
+        [
+          {"id":"toilet_paper_10","name":"Toilettenpapier (je 10 Rollen)","reference_amount":"10","reference_unit":"Rollen"},
+          {"id":"kitchen_towels_4","name":"Küchenrollen (je 4 Rollen)","reference_amount":4,"reference_unit":"Rollen"},
+          {"id":"milk_35","name":"Milch 3,5 %","reference_amount":1,"reference_unit":"l"}
+        ]
+        """#
+        let service = ArticleSearchService(config: try basicsConfig(), transport: { request in
+            #expect(request.httpMethod == "GET")
+            #expect(request.url?.path == "/rest/v1/product_types")
+            #expect(try basicsQuery(request) == [
+                "select": "id,name,reference_amount,reference_unit",
+                "id": "in.(kitchen_towels_4,toilet_paper_10)",
+            ])
+            return (Data(payload.utf8), try basicsResponse(200))
+        })
+        let types = try await service.basicTypeMetadata(types: ["toilet_paper_10", "kitchen_towels_4", "x),or=(1"])
+        #expect(types.map(\.id) == ["toilet_paper_10", "kitchen_towels_4"])
+        #expect(types.map(\.referenceAmount) == [10, 4])
+        #expect(types.allSatisfy { $0.referenceUnit == "Rollen" })
+    }
+
     @Test("Angebote mehrerer Typen in einer Abfrage; unsichere Typ-Namen fallen weg")
     func offersForSeveralTypes() async throws {
         let payload = #"""

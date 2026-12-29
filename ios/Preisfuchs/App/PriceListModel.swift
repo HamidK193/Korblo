@@ -1262,16 +1262,34 @@ extension PriceListModel {
         let known = Dictionary((before.products + loadedProducts + Array(basicProducts.values)).map {
             (SavedBasket.localProductID($0.id), $0)
         }, uniquingKeysWith: { first, _ in first })
+        let placeholder = "Artikel aus deinem Konto"
+        let summariesByType = Dictionary(basicSummaries.map { ($0.basicType, $0) }, uniquingKeysWith: { first, _ in first })
+        let missingTypes = merged.keys.filter { key in
+            guard BasicProduct.isKnownType(key), summariesByType[key] == nil else { return false }
+            let existing = known[SavedBasket.localProductID(key)]
+            return existing == nil || existing?.name == placeholder
+        }
+        let metadata: [BasicTypeMetadata]
+        if let basicsService, !missingTypes.isEmpty {
+            metadata = (try? await basicsService.basicTypeMetadata(types: missingTypes)) ?? []
+        } else {
+            metadata = []
+        }
+        let metadataByType = Dictionary(metadata.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var resolved = known
         for key in merged.keys {
             let productID = SavedBasket.localProductID(key)
-            if let product = known[productID], product.name != "Artikel aus deinem Konto" { continue }
+            if let product = known[productID], product.name != placeholder { continue }
             try verifyBasketSession(userID)
             if let articleID = UUID(uuidString: key), let articleService,
                let entry = try? await articleService.entry(articleID: articleID) {
                 resolved[productID] = (try? await articleService.loadProduct(for: entry)) ?? entry.product()
-            } else if let summary = basicSummaries.first(where: { $0.basicType == key }) {
+            } else if let summary = summariesByType[key] {
                 resolved[productID] = try? await loadBasicProduct(summary)
+            } else if let type = metadataByType[key] {
+                resolved[productID] = BasicProduct.product(basicType: type.id, basicName: type.name,
+                                                           referenceAmount: type.referenceAmount,
+                                                           referenceUnit: type.referenceUnit, offers: [])
             }
         }
         try verifyBasketSession(userID)
@@ -1281,9 +1299,9 @@ extension PriceListModel {
         var products = current.products.filter { !remoteProductIDs.contains(SavedBasket.localProductID($0.id)) }
         for (key, line) in reconciled {
             let productID = SavedBasket.localProductID(key)
-            let product = current.products.first { $0.id == productID && $0.name != "Artikel aus deinem Konto" }
+            let product = current.products.first { $0.id == productID && $0.name != placeholder }
                 ?? resolved[productID]
-                ?? GroceryProduct(id: productID, name: "Artikel aus deinem Konto", category: "Sonstiges",
+                ?? GroceryProduct(id: productID, name: placeholder, category: "Sonstiges",
                                   packageSize: "", symbolName: "basket", prices: [])
             products.append(product)
             current.progress.quantities[product.id] = line.quantity

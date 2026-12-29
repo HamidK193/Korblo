@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react';
+
 import { catalogProducts, getProduct, products, type Product } from '@/data/products';
 import { useBasicOffers, usesRealPrices, withBasicPrices, withoutDemoPrices, type BasicOffersLookup } from '@/lib/basket-prices';
+import { isBasicTypeId } from '@/lib/basics';
+import { hydrateCatalogProducts } from '@/lib/catalog';
 import { planForList, type ListPlan } from '@/lib/list-plan';
 import { productLookup, scopedToNearby } from '@/lib/pricing';
 import { useAppState, type PriceDataStatus } from '@/state/app-state';
@@ -22,17 +26,34 @@ type PricedProducts = { products: Product[]; find: (id: string) => Product | und
 export function usePricedProducts(ids: readonly string[]): PricedProducts {
   const { priceData, nearby } = useAppState();
   const offersFor = useBasicOffers(ids, priceData.loadedAt);
-  const priced = pricedProducts(ids, offersFor, nearby, priceData);
+  const missingTypes = [...new Set(ids.filter((id) => isBasicTypeId(id) && !getProduct(id)))].sort().join(',');
+  const [typeLookup, setTypeLookup] = useState<{ ids: string; products: ReadonlyMap<string, Product> }>();
+  useEffect(() => {
+    if (!missingTypes) return;
+    const controller = new AbortController();
+    const requested = missingTypes.split(',');
+    void hydrateCatalogProducts(requested, controller.signal).then(() => {
+      if (controller.signal.aborted) return;
+      const found = requested.flatMap((id): [string, Product][] => {
+        const product = getProduct(id);
+        return product ? [[id, product]] : [];
+      });
+      setTypeLookup({ ids: missingTypes, products: new Map(found) });
+    });
+    return () => controller.abort();
+  }, [missingTypes, priceData.loadedAt]);
+  const priced = pricedProducts(ids, offersFor, nearby, priceData, typeLookup?.products);
   const find = productLookup(priced);
-  return { products: priced, find, loading: offersFor.loading };
+  return { products: priced, find, loading: offersFor.loading || Boolean(missingTypes && typeLookup?.ids !== missingTypes) };
 }
 
 // `priceData` als Argument: ändern sich die Preise (neues Objekt), rechnet der React Compiler neu.
 function pricedProducts(
   ids: readonly string[], offersFor: BasicOffersLookup, nearby: ReadonlySet<string> | null, priceData: PriceDataStatus,
+  hydrated?: ReadonlyMap<string, Product>,
 ): Product[] {
   const withBasics = [...new Set(ids)].flatMap((id) => {
-    const product = getProduct(id);
+    const product = getProduct(id) ?? hydrated?.get(id);
     return product ? [scopedToNearby(withBasicPrices(product, offersFor(product.id)), nearby)] : [];
   });
   const waitingForPrices = priceData.kind === 'demo' && priceData.reloading && !priceData.loadedAt;

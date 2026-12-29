@@ -1,4 +1,6 @@
 import { categories, getProduct, inCategory, products, rememberCatalogProducts, type BrandType, type Product } from '@/data/products';
+import { basicTypeProduct } from '@/lib/basket-prices';
+import { isBasicTypeId, loadBasicTypeMetadata } from '@/lib/basics';
 import { sizeKey, type ArticlePackage } from '@/lib/families';
 import { supabase } from '@/lib/supabase';
 import { matchesSearch, matchRank, searchWords } from '@/lib/search-words';
@@ -195,11 +197,16 @@ export async function loadCatalogPage(
 
 // `failed`: Mindestens eine Abfrage ist gescheitert (Netz, Server) – „nicht gefunden“ ist dann nicht sicher.
 export async function hydrateCatalogProducts(ids: readonly string[], signal?: AbortSignal): Promise<{ failed: boolean }> {
-  const unknown = Array.from(new Set(ids)).filter((id) =>
-    !getProduct(id) && /^(?:gtin_\d{8,14}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i.test(id));
+  const unknown = Array.from(new Set(ids)).filter((id) => !getProduct(id));
+  const articles = unknown.filter((id) => /^(?:gtin_\d{8,14}|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/i.test(id));
+  const types = unknown.filter(isBasicTypeId);
   let failed = false;
-  for (let offset = 0; offset < unknown.length && !signal?.aborted; offset += 6) {
-    const resolved = await Promise.all(unknown.slice(offset, offset + 6).map(async (id) => {
+  const typeLookup = loadBasicTypeMetadata(types, signal).then((metadata) => {
+    if (signal?.aborted || !metadata.length) return;
+    rememberCatalogProducts(metadata.filter((type) => !getProduct(type.basicType)).map(basicTypeProduct));
+  }).catch(() => { failed = true; });
+  for (let offset = 0; offset < articles.length && !signal?.aborted; offset += 6) {
+    const resolved = await Promise.all(articles.slice(offset, offset + 6).map(async (id) => {
       const { items } = await loadCatalogPage(id, undefined, undefined, signal).catch(() => {
         failed = true;
         return { items: [] };
@@ -209,6 +216,7 @@ export async function hydrateCatalogProducts(ids: readonly string[], signal?: Ab
     }));
     if (!signal?.aborted) rememberCatalogProducts(resolved.filter((item): item is Product => item !== undefined));
   }
+  await typeLookup;
   return { failed };
 }
 
