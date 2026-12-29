@@ -24,6 +24,11 @@ Der Vorschlag enthält eine feste ID, drei Anzeigenamen und die Kategorie. Kurat
 
 Bei einem Vorschlag mit `basic_type` können die Clients den vorhandenen Produkttyp für den Korb verwenden. Die Typen `toilet_paper_10` und `kitchen_towels_4` stehen in `products` und `product_types`. Die 10 beziehungsweise 4 Rollen sind deren Vergleichsmengen. Im Katalog gibt es zu diesen IDs derzeit keine verifizierte Artikelzeile. Die Korb-Synchronisation speichert Typen bereits als Textschlüssel. Die Website kann solche IDs über `products` nachladen. Android braucht eine Metadatenauflösung für Typ-IDs zusätzlich zur UUID- und GTIN-Auflösung. iOS braucht eine Typauflösung unabhängig von `public_basic_summary`, denn die Zusammenfassung setzt ein Angebot voraus.
 
+Die Web-App bietet Gästen bei einer passenden leeren Preissuche „Zum Korb ohne Preis“. Die Zeile
+zeigt den Typ und seine Vergleichsmenge. Sie bleibt im Browser und ist als lokal gekennzeichnet.
+Beim Anmelden und beim Erstellen einer Kopie geht die lokale Zeile nicht an andere Geräte. Sobald
+die App-Testversionen die Typ-Auflösung unterstützen, kann der Übergang zum gemeinsamen Korb geprüft werden.
+
 Weitere redaktionelle Vorschläge ohne Produkttyp brauchen eine einheitliche Darstellung als freie Listeneinträge, einschließlich des Namens beim Kontoabgleich und auf allen Plattformen. Bis dahin können die Clients vorhandene Katalogartikel und passende vorhandene Typen ergänzen.
 
 ## Reihenfolge bei Sortiment und Preisen

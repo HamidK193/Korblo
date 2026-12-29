@@ -9,8 +9,8 @@
   `/einkaufskosten-vergleichen/` erklärt Teilsummen und ist über die Sitemap erreichbar. Das Skript
   für alte App-Links verwendet im HTML eine Versionskennung, damit der CDN-Cache den neuen Einstieg unterstützt.
 - Die neuen Basics-Motive für Toilettenpapier, Küchenrollen und Magerquark bestanden den Blindvergleich.
-  Zwei geprüft zugeordnete Originalfotos ergänzen die Bildrunde. Bei bepreisten Artikeln blieben nach
-  dem Abgleich 358 von 1.253 sichtbaren Katalogtreffern ohne Bild-URL.
+  Drei geprüft zugeordnete Originalfotos ergänzen die Bildrunden. Bei bepreisten Artikeln blieben nach
+  dem Abgleich 357 von 1.253 sichtbaren Katalogtreffern ohne Bild-URL.
 
 ## Bildarbeit wieder aufgenommen (27.12.2026)
 

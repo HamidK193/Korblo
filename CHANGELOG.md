@@ -6,8 +6,10 @@
   erklärt vollständige Körbe und Teilsummen. Gängige Kampagnenkennungen lassen die Startseite geöffnet.
 - Die gemeinsame Katalogsuche erkennt 15 Warengruppen für Haushalt, Körperpflege und Baby auf Deutsch,
   Englisch und Türkisch. Preisgefilterte Suchergebnisse basieren weiter auf gültigen Beobachtungen.
+- Die Web-App lässt Gäste passende Haushalts-Basics aus einer leeren Preissuche in den Browserkorb
+  legen. Die Zeilen zeigen die Vergleichsmenge und den fehlenden Preis.
 - Neue neutrale Basics-Bilder für Toilettenpapier (10 Rollen), Küchenrollen (4 Rollen) und Magerquark
-  (500 g). Geprüfte Originalfotos für Milsani Quarkgenuss Vanille und Bio-Rispentomaten ergänzen den Katalog.
+  (500 g). Geprüfte Originalfotos für Milsani Quarkgenuss Vanille, Bio-Rispentomaten und dmBio Quinoa ergänzen den Katalog.
 
 - Neue Basics-Bilder für Zucker (1 kg), Thunfisch (185 g) und Erdbeeren (500 g). Geprüfte
   Originalfotos ergänzen die Katalogartikel für Kölln-Haferflocken, Gold Fischli, K-Classic Cola
