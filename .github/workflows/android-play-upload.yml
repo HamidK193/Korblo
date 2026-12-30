@@ -1,60 +1,64 @@
-# Laedt das App-Bundle eines frueheren "Android build"-Laufs in den internen Test von Google Play.
-# Nur manuell, z. B. wenn ein Build vor dem Einrichten des Dienstkontos entstand oder der Starttest
-# (android-screenshots.yml) separat bestanden wurde. Secret: PLAY_SERVICE_ACCOUNT_JSON (docs/STORES.md).
-name: Android Play upload
-
+# Einmalige verschlüsselte Übergabe zum vorhandenen geschlossenen Testbuild.
+name: Android Play access
 on:
   workflow_dispatch:
     inputs:
-      build_run:
-        description: "Run id des Android-build-Laufs, dessen Bundle hochgeladen wird"
+      receiver_certificate:
+        description: "Öffentliches PEM-Empfängerzertifikat als Base64"
         required: true
+        type: string
 
-permissions:
-  contents: read
-  actions: read
+permissions: {}
 
 jobs:
-  upload:
+  encrypted_session:
+    if: github.repository == 'HamidK193/Korblo' && github.ref == 'refs/heads/android/plus-play-publisher-session' && github.run_attempt == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Resolve bundle version
-        id: aab
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BUILD_RUN: ${{ inputs.build_run }}
-        run: |
-          set -euo pipefail
-          number=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" --jq .run_number)
-          echo "version=$number" >> "$GITHUB_OUTPUT"
-          echo "release=0.0.$((number - 5)) (Build $number)" >> "$GITHUB_OUTPUT"
-
-      - name: Download app bundle
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: korblo-android-${{ steps.aab.outputs.version }}
-          run-id: ${{ inputs.build_run }}
-          github-token: ${{ github.token }}
-          path: build
-
-      - name: Upload to Google Play (internal test)
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: de.korblo.app
-          releaseFiles: build/app-release.aab
-          releaseName: ${{ steps.aab.outputs.release }}
-          track: internal
-          status: completed
-
-      - name: Verify active release in the internal track
+      - name: Encrypt Android Publisher access
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          VERSION_CODE: ${{ steps.aab.outputs.version }}
-        run: bash scripts/android-verify-play-track.sh
+          RECEIVER_CERTIFICATE: ${{ inputs.receiver_certificate }}
+        run: |
+          set -euo pipefail
+          umask 077
+          private_work=$(mktemp -d "$RUNNER_TEMP/korblo-publisher.XXXXXX")
+          trap 'rm -rf -- "$private_work"' EXIT
+
+          certificate="$private_work/receiver.pem"
+          expected="1f4486a0ebc15ca1672f64a7ac59b02d6d431f132b010b8a1e2cf01f2d23ec37"
+          if ! printf '%s' "$RECEIVER_CERTIFICATE" | base64 --decode > "$certificate" ||
+             ! openssl x509 -in "$certificate" -noout -checkend 0 >/dev/null 2>&1 ||
+             ! cmp -s <(openssl x509 -in "$certificate" -outform DER | sha256sum) <(printf '%s  -\n' "$expected"); then
+            echo "::error::Empfängerzertifikat konnte nicht bestätigt werden."
+            exit 1
+          fi
+
+          : "${PLAY_JSON:?Play-Dienstkonto fehlt}"
+          credentials="$private_work/account.json"
+          printf '%s' "$PLAY_JSON" > "$credentials"
+          unset PLAY_JSON
+
+          artifact="$RUNNER_TEMP/korblo-play-publisher-session.cms"
+          if ! GOOGLE_APPLICATION_CREDENTIALS="$credentials" \
+               CLOUDSDK_CONFIG="$private_work/gcloud" \
+               CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true \
+               CLOUDSDK_CORE_LOG_HTTP=false \
+               gcloud auth application-default print-access-token \
+                 --quiet --scopes=https://www.googleapis.com/auth/androidpublisher 2>/dev/null \
+               | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "$artifact" \
+                   -recip "$certificate" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256 2>/dev/null; then
+            rm -f -- "$artifact"
+            echo "::error::Der verschlüsselte Publisher-Zugang konnte nicht erzeugt werden."
+            exit 1
+          fi
+          openssl cms -cmsout -inform DER -in "$artifact" -out /dev/null
+
+      - name: Upload encrypted session
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: korblo-play-publisher-session-${{ github.run_id }}
+          path: ${{ runner.temp }}/korblo-play-publisher-session.cms
+          retention-days: 1
+          if-no-files-found: error
