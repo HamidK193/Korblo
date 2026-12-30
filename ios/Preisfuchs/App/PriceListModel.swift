@@ -194,8 +194,13 @@ final class PriceListModel {
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         let account = AccountModel(auth: environment.auth)
         self.account = account
-        plus = PlusModel(account: account, server: environment.plusStatus,
-                         store: environment.plusAppleKey.map { RevenueCatPlusStore(apiKey: $0) }, defaults: defaults)
+        let verifySandbox: (@MainActor () async -> Bool)? = environment.plusSandboxPreview
+            ? { await PlusPurchaseConfiguration.isVerifiedSandbox() } : nil
+        let plusStore = environment.plusAppleKey.map {
+            RevenueCatPlusStore(apiKey: $0, sandboxPreview: environment.plusSandboxPreview)
+        }
+        plus = PlusModel(account: account, server: environment.plusStatus, store: plusStore,
+                         defaults: defaults, verifySandbox: verifySandbox)
         groups = GroupsModel(service: environment.groups)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")

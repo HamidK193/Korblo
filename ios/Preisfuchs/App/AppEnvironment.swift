@@ -16,10 +16,11 @@ struct AppEnvironment: Sendable {
     var groups: (any GroupServicing)? = nil
     var plusStatus: (any PlusStatusServing)? = nil
     var plusAppleKey: String? = nil
+    var plusSandboxPreview = false
 
     static let demo = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: nil)
 
-    static func live(config: AppConfig, plusAppleKey: String? = nil) -> AppEnvironment {
+    static func live(config: AppConfig, plusAppleKey: String? = nil, plusSandboxPreview: Bool = false) -> AppEnvironment {
         let client = SupabaseClientProvider.makeClient(config: config)
         let reports = SupabasePriceReportService(client: client, config: config)
         return AppEnvironment(
@@ -32,7 +33,8 @@ struct AppEnvironment: Sendable {
             baskets: SupabaseBasketService(client: client),
             groups: SupabaseGroupService(client: client, config: config),
             plusStatus: SupabasePlusService(config: config, session: SupabaseUserRequests.session(client: client)),
-            plusAppleKey: plusAppleKey
+            plusAppleKey: plusAppleKey,
+            plusSandboxPreview: plusSandboxPreview
         )
     }
 
@@ -42,6 +44,7 @@ struct AppEnvironment: Sendable {
     ) -> AppEnvironment {
         if arguments.contains("--demo-data") { return .demo }
         guard let config = AppConfig(info: info) else { return .demo }
-        return .live(config: config, plusAppleKey: PlusPurchaseConfiguration.appleKey(info: info))
+        return .live(config: config, plusAppleKey: PlusPurchaseConfiguration.appleKey(info: info),
+                     plusSandboxPreview: PlusPurchaseConfiguration.sandboxPreview(info: info))
     }
 }

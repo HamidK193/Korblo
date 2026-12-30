@@ -6,6 +6,7 @@ import Observation
 final class PlusModel {
     enum Result: Equatable {
         case purchaseComplete, restoreComplete, nothingToRestore, salesPaused, storeUnavailable, storePending, otherAccount
+        case sandboxUnavailable
     }
 
     enum Confirmation: Equatable { case idle, checking, confirmed, pending }
@@ -14,6 +15,7 @@ final class PlusModel {
     private let server: (any PlusStatusServing)?
     private let store: (any PlusPurchasing)?
     private let defaults: UserDefaults
+    private let verifySandbox: (@MainActor () async -> Bool)?
     private var shownAccount: UUID?
     private var needsAccountUpdate = false
     private var needsOffers = false
@@ -25,22 +27,27 @@ final class PlusModel {
     private(set) var isWorking = false
 
     var storeConfigured: Bool { store != nil && server != nil }
+    var isSandboxPreview: Bool { verifySandbox != nil }
     var showsOpenPhase: Bool {
-        status?.source == "testphase" || (status == nil && !storeConfigured)
+        status?.source == "testphase" || (status == nil && (!storeConfigured || isSandboxPreview))
     }
     var canBuy: Bool {
-        storeConfigured && salesEnabled && activeAccount != nil && shownAccount == activeAccount
-            && status?.active == false && confirmation == .idle
-            && result != .storePending
+        guard storeConfigured, salesEnabled, activeAccount != nil, shownAccount == activeAccount,
+              confirmation == .idle, result != .storePending else { return false }
+        if isSandboxPreview {
+            return status != nil && result != .purchaseComplete && result != .restoreComplete
+        }
+        return status?.active == false
     }
     var activeAccount: UUID? { account.user?.id }
 
     init(account: AccountModel, server: (any PlusStatusServing)?, store: (any PlusPurchasing)?,
-         defaults: UserDefaults = .standard) {
+         defaults: UserDefaults = .standard, verifySandbox: (@MainActor () async -> Bool)? = nil) {
         self.account = account
         self.server = server
         self.store = store
         self.defaults = defaults
+        self.verifySandbox = verifySandbox
     }
 
     /// Löscht die Ansicht sofort. Der SDK-Wechsel wartet, bis ein laufender Store-Dialog beendet ist.
@@ -51,7 +58,8 @@ final class PlusModel {
         salesEnabled = false
         offers = []
         result = nil
-        confirmation = activeAccount.map { defaults.bool(forKey: pendingKey($0)) } == true ? .pending : .idle
+        let pending = !isSandboxPreview && activeAccount.map { defaults.bool(forKey: pendingKey($0)) } == true
+        confirmation = pending ? .pending : .idle
         needsAccountUpdate = true
         if !isWorking { Task { await refreshAccount() } }
     }
@@ -72,19 +80,22 @@ final class PlusModel {
             let current = try await server.status(for: id, refresh: false)
             guard activeAccount == id else { return }
             status = current
-            if current.confirmsSubscription {
+            if !isSandboxPreview, current.confirmsSubscription {
                 defaults.removeObject(forKey: pendingKey(id))
                 if confirmation == .pending { confirmation = .confirmed }
             }
-            if loadOffers, result == .storeUnavailable || result == .salesPaused { result = nil }
+            if loadOffers, result == .storeUnavailable || result == .salesPaused || result == .sandboxUnavailable {
+                result = nil
+            }
             if loadOffers, storeConfigured {
                 salesEnabled = false
-                let enabled = (try? await server.purchaseEnabled(for: id)) == true
+                let enabled = await salesAllowed(for: id, server: server)
                 guard activeAccount == id else { return }
                 salesEnabled = enabled
                 if !enabled {
                     offers = []
-                    if !current.active && confirmation == .idle { result = .salesPaused }
+                    if isSandboxPreview { result = .sandboxUnavailable }
+                    else if !current.active && confirmation == .idle { result = .salesPaused }
                 }
             }
             if loadOffers, canBuy, let store {
@@ -108,11 +119,13 @@ final class PlusModel {
 
     func restore() async {
         guard storeConfigured, shownAccount == activeAccount else { return }
-        await storeAction { store in try await store.restore() ? .restoreComplete : .nothingToRestore }
+        await storeAction(checkSales: isSandboxPreview) { store in
+            try await store.restore() ? .restoreComplete : .nothingToRestore
+        }
     }
 
     func retryConfirmation() async {
-        guard !isWorking, confirmation == .pending, let id = activeAccount, let server else { return }
+        guard !isSandboxPreview, !isWorking, confirmation == .pending, let id = activeAccount, let server else { return }
         isWorking = true
         defer { finishOperation() }
         await confirm(id: id, server: server)
@@ -131,6 +144,7 @@ final class PlusModel {
             let outcome = try await action(store)
             guard activeAccount == id else { return }
             result = outcome
+            guard !isSandboxPreview else { return }
             if outcome == .purchaseComplete || outcome == .restoreComplete {
                 defaults.set(true, forKey: pendingKey(id))
             }
@@ -146,14 +160,19 @@ final class PlusModel {
     }
 
     private func salesStillEnabled(id: UUID, server: any PlusStatusServing) async -> Bool {
-        let enabled = (try? await server.purchaseEnabled(for: id)) == true
+        let enabled = await salesAllowed(for: id, server: server)
         guard activeAccount == id else { return false }
         salesEnabled = enabled
         if !enabled {
             offers = []
-            result = .salesPaused
+            result = isSandboxPreview ? .sandboxUnavailable : .salesPaused
         }
         return enabled
+    }
+
+    private func salesAllowed(for id: UUID, server: any PlusStatusServing) async -> Bool {
+        if let verifySandbox { return await verifySandbox() }
+        return (try? await server.purchaseEnabled(for: id)) == true
     }
 
     private func bindStore(_ store: any PlusPurchasing, to id: UUID, server: any PlusStatusServing) async throws {

@@ -9,6 +9,9 @@ struct PlusModelTests {
         #expect(PlusPurchaseConfiguration.appleKey(info: ["PFRevenueCatAppleKey": "appl_fixture"]) == nil)
         #expect(PlusPurchaseConfiguration.appleKey(info: ["PFPlusPurchaseEnabled": "YES", "PFRevenueCatAppleKey": "test_fixture"]) == nil)
         #expect(PlusPurchaseConfiguration.appleKey(info: ["PFPlusPurchaseEnabled": "YES", "PFRevenueCatAppleKey": "appl_fixture"]) == "appl_fixture")
+        let preview = ["PFPlusSandboxPreviewEnabled": "YES", "PFRevenueCatAppleKey": "appl_fixture"]
+        #expect(PlusPurchaseConfiguration.appleKey(info: preview) == "appl_fixture")
+        #expect(PlusPurchaseConfiguration.appleKey(info: preview.merging(["PFPlusPurchaseEnabled": "YES"]) { _, new in new }) == nil)
     }
 
     @Test func onlyEligibleFourteenDayFreeTrialsAreOffered() {
@@ -82,6 +85,54 @@ struct PlusModelTests {
         #expect(model.confirmation == .pending)
     }
 
+    @Test func previewRequiresVerifiedSandboxAgainBeforePurchaseAndRestore() async {
+        let account = AccountModel(auth: PlusAuthFixture())
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        let server = PlusServerFixture()
+        let store = PlusStoreFixture()
+        var verified = false
+        let model = PlusModel(account: account, server: server, store: store, verifySandbox: { verified })
+        model.accountChanged()
+        await model.refreshAccount(loadOffers: true)
+        #expect(!model.canBuy)
+        #expect(model.offers.isEmpty)
+        #expect(model.result == .sandboxUnavailable)
+        await model.restore()
+        #expect(store.restores == 0)
+        verified = true
+        await model.refreshAccount(loadOffers: true)
+        #expect(model.canBuy)
+        verified = false
+        await model.buy(store.offer)
+        #expect(store.purchases == 0)
+        #expect(model.result == .sandboxUnavailable)
+        #expect(await server.refreshes == 0)
+    }
+
+    @Test func sandboxPurchaseWorksDuringFreePhaseWithoutRequestingProductionEntitlement() async {
+        let account = AccountModel(auth: PlusAuthFixture())
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        let server = PlusServerFixture()
+        await server.pauseSales()
+        await server.openFreePhase()
+        let store = PlusStoreFixture()
+        let model = PlusModel(account: account, server: server, store: store, verifySandbox: { true })
+        model.accountChanged()
+        await model.refreshAccount(loadOffers: true)
+        #expect(model.canBuy)
+        await model.buy(store.offer)
+        #expect(store.purchases == 1)
+        #expect(model.result == .purchaseComplete)
+        #expect(model.confirmation == .idle)
+        #expect(model.status?.source == "testphase")
+        #expect(!model.canBuy)
+        await model.restore()
+        #expect(store.restores == 1)
+        #expect(model.result == .restoreComplete)
+        #expect(model.confirmation == .idle)
+        #expect(await server.refreshes == 0)
+    }
+
     @Test func refreshUsesMatchingAccountTokenAndExistingServerContract() async throws {
         let account = UUID()
         let config = try #require(AppConfig(info: ["PFSupabaseHost": "example.org", "PFSupabaseAnonKey": "public-fixture"]))
@@ -124,16 +175,18 @@ private actor PlusServerFixture: PlusStatusServing {
     private(set) var refreshes = 0
     private var subscribed = false
     private var salesEnabled = true
+    private var freePhase = false
 
     func verifySession(for accountID: UUID) async throws {}
     func purchaseEnabled(for accountID: UUID) async throws -> Bool { salesEnabled }
     func confirmSubscription() { subscribed = true }
     func pauseSales() { salesEnabled = false }
+    func openFreePhase() { freePhase = true }
 
     func status(for accountID: UUID, refresh: Bool) async throws -> PlusStatus {
         if refresh { refreshes += 1 }
         if subscribed { return PlusStatus(active: true, source: "abo", until: nil) }
-        return refresh ? PlusStatus(active: true, source: "testphase", until: nil)
+        return refresh || freePhase ? PlusStatus(active: true, source: "testphase", until: nil)
             : PlusStatus(active: false, source: nil, until: nil)
     }
 }

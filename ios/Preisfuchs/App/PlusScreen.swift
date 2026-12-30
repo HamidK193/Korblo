@@ -99,6 +99,10 @@ struct PlusScreen: View {
     @ViewBuilder
     private var storeActions: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
+            if purchase.isSandboxPreview {
+                ProfileNote("Der App Store simuliert den Kauf ohne Abbuchung.", title: "Kaufprobe in TestFlight",
+                            systemImage: "checkmark.shield", tone: .green)
+            }
             if purchase.activeAccount == nil {
                 NavigationLink { LoginScreen(account: purchase.account, purpose: .account) } label: {
                     Text("Für Korblo Plus anmelden")
@@ -123,20 +127,22 @@ struct PlusScreen: View {
                 Text("Dein Korblo-Konto hat ein bestätigtes Plus-Abo.")
                     .korbloText(.body)
             }
-            if purchase.activeAccount != nil, purchase.result == .storeUnavailable || purchase.result == .salesPaused {
+            if purchase.activeAccount != nil,
+               purchase.result == .storeUnavailable || purchase.result == .salesPaused || purchase.result == .sandboxUnavailable {
                 Button("Plus erneut laden") { Task { await purchase.refreshAccount(loadOffers: true) } }
                     .buttonStyle(.korbloSecondary)
             }
-            if purchase.activeAccount != nil, purchase.confirmation != .pending {
+            if purchase.activeAccount != nil, purchase.confirmation != .pending,
+               !purchase.isSandboxPreview || purchase.salesEnabled {
                 Button("Käufe wiederherstellen") { Task { await purchase.restore() } }
                     .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("plus.restore")
             }
-            if !purchase.offers.isEmpty {
+            if !purchase.isSandboxPreview, !purchase.offers.isEmpty {
                 Text("Das Abo verlängert sich automatisch. Du kannst es im App Store verwalten oder kündigen.")
                     .korbloText(.body)
             }
-            if purchase.activeAccount != nil {
+            if !purchase.isSandboxPreview, purchase.activeAccount != nil {
                 Button("Im App Store verwalten") { managesSubscription = true }
                     .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("plus.manage")
@@ -154,21 +160,30 @@ struct PlusScreen: View {
         return VStack(spacing: Metrics.Space.one) {
             Text(price)
             if offer.hasTrial {
-                Text("14 Tage kostenlos. Danach werden automatisch \(price) berechnet.")
-                    .korbloText(13, relativeTo: .footnote)
+                Group {
+                    if purchase.isSandboxPreview {
+                        Text("14 Tage Probe. Regulärer Tarif \(price).")
+                    } else {
+                        Text("14 Tage kostenlos. Danach werden automatisch \(price) berechnet.")
+                    }
+                }
+                .korbloText(13, relativeTo: .footnote)
             }
         }
     }
 
     private func resultText(_ result: PlusModel.Result) -> Text {
         switch result {
-        case .purchaseComplete: Text("Der App Store hat den Kauf bestätigt.")
-        case .restoreComplete: Text("Der App Store hat den Kauf gefunden.")
+        case .purchaseComplete:
+            purchase.isSandboxPreview ? Text("Der App Store hat den Testkauf bestätigt.") : Text("Der App Store hat den Kauf bestätigt.")
+        case .restoreComplete:
+            purchase.isSandboxPreview ? Text("Der App Store hat den Testkauf gefunden.") : Text("Der App Store hat den Kauf gefunden.")
         case .nothingToRestore: Text("Der App Store hat kein aktives Plus-Abo gefunden.")
         case .salesPaused: Text("Neue Plus-Abos sind gerade pausiert.")
         case .storeUnavailable: Text("Der App Store ist gerade nicht verfügbar. Versuche es erneut.")
         case .storePending: Text("Die Bestätigung durch den App Store steht noch aus.")
         case .otherAccount: Text("Dieser Kauf gehört zu einem anderen Korblo-Konto. Melde dich dort an, um ihn wiederherzustellen.")
+        case .sandboxUnavailable: Text("Apple konnte die Testumgebung nicht bestätigen. Prüfe deine App-Store-Anmeldung und lade Plus erneut.")
         }
     }
 

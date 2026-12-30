@@ -56,6 +56,7 @@ targets:
         PFSupabaseHost: $(SUPABASE_HOST)
         PFSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         PFPlusPurchaseEnabled: $(PLUS_PURCHASE_ENABLED)
+        PFPlusSandboxPreviewEnabled: $(PLUS_SANDBOX_PREVIEW_ENABLED)
         PFRevenueCatAppleKey: $(REVENUECAT_APPLE_SDK_KEY)
         PFLanguagePreviewEnabled: $(LANGUAGE_PREVIEW_ENABLED)
         # Startbild in der Seitenfarbe (hell/dunkel) statt Weiß/Schwarz: Assets.xcassets/LaunchBackground.

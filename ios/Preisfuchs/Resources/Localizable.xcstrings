@@ -3112,6 +3112,108 @@
         }
       }
     },
+    "Der App Store simuliert den Kauf ohne Abbuchung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store simulates the purchase without charging you."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store satın alımı ücret almadan simüle eder."
+          }
+        }
+      }
+    },
+    "Kaufprobe in TestFlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test purchase in TestFlight"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TestFlight’ta deneme satın alımı"
+          }
+        }
+      }
+    },
+    "Der App Store hat den Testkauf bestätigt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store confirmed the test purchase."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store deneme satın alımını onayladı."
+          }
+        }
+      }
+    },
+    "Der App Store hat den Testkauf gefunden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store found the test purchase."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store deneme satın alımını buldu."
+          }
+        }
+      }
+    },
+    "Apple konnte die Testumgebung nicht bestätigen. Prüfe deine App-Store-Anmeldung und lade Plus erneut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple couldn't verify the test environment. Check your App Store sign-in and reload Plus."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple test ortamını doğrulayamadı. App Store oturumunu kontrol et ve Plus’ı yeniden yükle."
+          }
+        }
+      }
+    },
+    "14 Tage Probe. Regulärer Tarif %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-day trial. Standard rate %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 günlük deneme. Standart ücret %@."
+          }
+        }
+      }
+    },
     "Der App Store hat den Kauf bestätigt.": {
       "extractionState": "manual",
       "localizations": {

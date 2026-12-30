@@ -1,12 +1,23 @@
 import Foundation
 import RevenueCat
+import StoreKit
 
 enum PlusPurchaseConfiguration {
     static func appleKey(info: [String: Any]) -> String? {
-        guard (info["PFPlusPurchaseEnabled"] as? String)?.uppercased() == "YES",
+        let production = (info["PFPlusPurchaseEnabled"] as? String)?.uppercased() == "YES"
+        guard production != sandboxPreview(info: info),
               let key = info["PFRevenueCatAppleKey"] as? String,
               key.hasPrefix("appl_"), key.count > 5 else { return nil }
         return key
+    }
+
+    static func sandboxPreview(info: [String: Any]) -> Bool {
+        (info["PFPlusSandboxPreviewEnabled"] as? String)?.uppercased() == "YES"
+    }
+
+    static func isVerifiedSandbox() async -> Bool {
+        guard case .verified(let transaction)? = try? await AppTransaction.shared else { return false }
+        return transaction.bundleID == Bundle.main.bundleIdentifier && transaction.environment == .sandbox
     }
 }
 
@@ -50,12 +61,17 @@ protocol PlusPurchasing: AnyObject {
 @MainActor
 final class RevenueCatPlusStore: PlusPurchasing {
     private let apiKey: String
+    private let sandboxPreview: Bool
     private var packages: [String: Package] = [:]
 
-    init(apiKey: String) { self.apiKey = apiKey }
+    init(apiKey: String, sandboxPreview: Bool = false) {
+        self.apiKey = apiKey
+        self.sandboxPreview = sandboxPreview
+    }
 
     func signIn(as id: UUID) async throws {
-        let userID = id.uuidString.lowercased()
+        let accountID = id.uuidString.lowercased()
+        let userID = sandboxPreview ? "korblo-ios-sandbox-\(accountID)" : accountID
         if !Purchases.isConfigured {
             Purchases.configure(withAPIKey: apiKey, appUserID: userID)
         } else if Purchases.shared.appUserID != userID {

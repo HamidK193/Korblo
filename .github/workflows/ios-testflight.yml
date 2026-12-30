@@ -11,6 +11,7 @@
 # Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, APPLE_TEAM_ID, APPLE_CERTIFICATE_KEY,
 #          VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY (dieselben oeffentlichen Werte wie die Website),
 #          TESTFLIGHT_TESTERS (externe Tester, eine Adresse je Zeile),
+#          REVENUECAT_IOS_SANDBOX_SDK_KEY (öffentlicher Apple-SDK-Schlüssel für die Kaufprobe),
 #          optional GOOGLE_IOS_CLIENT_ID, GOOGLE_REVERSED_CLIENT_ID
 # Variablen: IOS_TESTFLIGHT_ENABLED, PF_BUNDLE_ID (Default de.korblo.app)
 name: iOS TestFlight
@@ -34,7 +35,11 @@ on:
         required: false
         default: false
       language_preview:
-        description: "Sprachvorschau in der bestehenden externen Gruppe testen (Plus-Kauf aus)"
+        description: "Sprachvorschau in der bestehenden externen Gruppe testen"
+        type: boolean
+        default: false
+      plus_sandbox_preview:
+        description: "Korblo Plus mit Apples Testzahlung in der bestehenden Gruppe prüfen"
         type: boolean
         default: false
       whats_new:
@@ -87,10 +92,12 @@ jobs:
           PF_BUNDLE_ID: ${{ vars.PF_BUNDLE_ID || 'de.korblo.app' }}
           PF_MARKETING_VERSION: ${{ inputs.version }}
           PF_LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
+          PF_PLUS_SANDBOX_PREVIEW: ${{ inputs.plus_sandbox_preview && 'YES' || 'NO' }}
+          REVENUECAT_APPLE_SDK_KEY: ${{ inputs.plus_sandbox_preview && secrets.REVENUECAT_IOS_SANDBOX_SDK_KEY || '' }}
           PF_EXISTING_EXTERNAL_GROUP: ${{ inputs.external && inputs.existing_testers_only }}
         run: |
-          if [ "$PF_LANGUAGE_PREVIEW" = YES ] && [ "$PF_EXISTING_EXTERNAL_GROUP" != true ]; then
-            echo "::error::Die Sprachvorschau erfordert die bestehende externe Testergruppe."
+          if { [ "$PF_LANGUAGE_PREVIEW" = YES ] || [ "$PF_PLUS_SANDBOX_PREVIEW" = YES ]; } && [ "$PF_EXISTING_EXTERNAL_GROUP" != true ]; then
+            echo "::error::Die Vorschau erfordert die bestehende externe Testergruppe."
             exit 1
           fi
           bash scripts/testflight.sh
