@@ -152,14 +152,19 @@ Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). App
 ### Google (läuft)
 
 - Google Cloud, Projekt „Preisfuchs“: Web-Client „Preisfuchs Supabase (Web)“ mit der
-  Weiterleitung `https://eanggjsdpjjskqycvknx.supabase.co/auth/v1/callback`, dazu der iOS-Client.
-- Supabase → Authentication → Providers → Google: beide Client-IDs (Web zuerst), Secret vom
+  Weiterleitung `https://eanggjsdpjjskqycvknx.supabase.co/auth/v1/callback`, der iOS-Client und
+  „Korblo Android (Play)“ mit `de.korblo.app` und dem SHA-1 der Play-App-Signatur.
+- Supabase → Authentication → Providers → Google: Web- und iOS-Client-ID (Web zuerst), Secret vom
   Web-Client, „Skip nonce checks“ an.
-- **Offen:** Die Zielgruppe steht in Google Cloud noch auf **„Test“**. Dann können sich nur
-  eingetragene Testnutzer anmelden. Für alle: Google Auth Platform → Zielgruppe →
-  **„App veröffentlichen“**. Bei den Standard-Berechtigungen (E-Mail, Profil) ist keine
-  Google-Prüfung nötig.
-- Android-Client (eigener Build) braucht später den SHA-1-Fingerabdruck aus dem Build.
+- Die Zielgruppe ist seit 15.12.2026 **„In Produktion“**. Das Überprüfungscenter bestätigte am
+  30.12.2026, dass für den konfigurierten Datenzugriff keine weitere Prüfung erforderlich ist.
+- Android versucht im Play-Build zuerst die native Google-Anmeldung. Schlägt das Google-SDK fehl,
+  öffnet Android die Anmeldung im Browser. Die Website verwendet ebenfalls den Browser.
+- In Google Auth Platform → Branding sind **Korblo**, das Logo und **`hallo@korblo.de`** als
+  Nutzersupport-Adresse hinterlegt. Laut Überprüfungscenter ist das Branding noch unveröffentlicht.
+  Für die Anzeige von Name und Logo braucht es die Markenprüfung und die anschließende Veröffentlichung.
+  Vor der Prüfung die freigegebene URL der Nutzungsbedingungen ergänzen und den Nachweis der
+  autorisierten Domains prüfen. [Google-Branding](https://support.google.com/cloud/answer/15549049)
 
 ### Apple auf dem iPhone (nativ, auch in Expo Go)
 
@@ -208,21 +213,23 @@ Berechtigung; in App Store Connect muss die App-ID „Sign in with Apple“ habe
 
 ## 9. Eigene Anmelde-Adresse `auth.korblo.de` (nach Supabase Pro)
 
-Entschieden 08.12.2026: einrichten, sobald Supabase Pro gebucht ist. Im Google-Fenster steht
-sonst „In eanggjsdpjjskqycvknx.supabase.co anmelden“. Kosten: Zusatzoption „Custom Domain“ (laut
-Supabase-Preisliste vorher prüfen), nur mit bezahltem Tarif.
+Entschieden am 08.12.2026, sobald Supabase Pro gebucht ist. Am 30.12.2026 führt der Browser-Login
+weiter über `eanggjsdpjjskqycvknx.supabase.co`. Das Add-on „Custom Domain“ kostet 10 USD pro Monat
+zusätzlich zum kostenpflichtigen Supabase-Tarif. Nach Freigabe der Kosten in dieser Reihenfolge
+einrichten. [Supabase-Preise](https://supabase.com/docs/guides/platform/manage-your-usage/custom-domains)
 
-1. Supabase → Project Settings → Add-ons → **Custom Domain** aktivieren, Domain `auth.korblo.de`.
-2. Bei IONOS (DNS von korblo.de): **CNAME** `auth` → `eanggjsdpjjskqycvknx.supabase.co` und die
-   **TXT**-Einträge, die Supabase zur Prüfung anzeigt. Warten, bis Supabase das Zertifikat meldet.
-3. Google Cloud → Clients → Web-Client: Weiterleitung
-   `https://auth.korblo.de/auth/v1/callback` **zusätzlich** eintragen (alte erst später löschen).
-4. Apple (sobald Services-ID existiert): Domain `auth.korblo.de` und Return URL
-   `https://auth.korblo.de/auth/v1/callback` ergänzen.
-5. In Supabase die Domain aktivieren (alte Adresse funktioniert weiter).
-6. Adresse umstellen: GitHub-Secret `VITE_SUPABASE_URL` (Website-Build, KI-Bilder),
-   `mobile/.env.local` (`EXPO_PUBLIC_SUPABASE_URL`) und ggf. weitere Stellen mit der alten Adresse
-   (`grep -rn eanggjsdpjjskqycvknx`). Website neu bauen, App neu laden, Anmeldung mit Google
-   auf Website und iPhone testen.
-7. Google Cloud → Branding: `korblo.de` als autorisierte Domain (ist es schon) und
-   **Markenprüfung** beantragen; danach zeigt Google „Korblo“ mit Logo statt der Adresse.
+1. In Supabase unter Project Settings → Custom Domains `auth.korblo.de` vorbereiten.
+2. In [Cloudflare](CLOUDFLARE.md) `auth` als **CNAME** auf `eanggjsdpjjskqycvknx.supabase.co` setzen
+   und die von Supabase angezeigten **TXT**-Einträge ergänzen. Für den CNAME „Nur DNS“ wählen.
+   Warten, bis Supabase das Zertifikat meldet.
+3. Vor der Aktivierung in Google Cloud → Clients beim Web-Client die Weiterleitung
+   `https://auth.korblo.de/auth/v1/callback` zusätzlich eintragen. Bei weiteren aktiven Browser-Anbietern
+   ebenfalls die neue Weiterleitung hinzufügen. Die bisherigen Weiterleitungen für den Rückweg behalten.
+4. Domain in Supabase aktivieren. Supabase startet neue OAuth-Anmeldungen sofort mit der neuen
+   Weiterleitung. Die bisherige Supabase-Projektadresse bedient vorhandene Clients weiter.
+5. Den Google-Login mit einem bestehenden Testkonto auf Website, iPhone und dem Play-Build prüfen.
+   Für den Play-Build auch den Browser-Rückfall prüfen, soweit er auftritt. Ist ein weiterer
+   Browser-Anbieter aktiv, seinen Einstieg und Rücksprung mitprüfen. Die App-Builds können ihre
+   vorhandene Projektadresse für diese Abnahme verwenden.
+
+[Supabase-Anleitung zur Domain-Aktivierung](https://supabase.com/docs/guides/platform/custom-domains)
