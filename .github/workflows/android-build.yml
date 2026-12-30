@@ -1,4 +1,4 @@
-# Baut die Android-App (Expo, mobile/) als App Bundle (.aab) fuer Google Play.
+# Baut die Android-App (Expo, mobile/) als App Bundle (.aab) fuer Google Play oder als APK für Lizenztests.
 # Nur manuell. Laeuft auf Linux, die Minuten zaehlen einfach. Einrichtung: docs/STORES.md.
 #
 # Secrets: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (dieselben oeffentlichen Werte wie die Website),
@@ -36,6 +36,14 @@ on:
         description: "Sprachvorschau (nur bei upload=false)"
         type: boolean
         default: false
+      play_sandbox:
+        description: "Installierbares APK für den Google-Play-Lizenztest (upload muss aus sein)"
+        type: boolean
+        default: false
+      play_sandbox_certificate:
+        description: "Öffentliches PEM-Empfängerzertifikat als Base64 für das verschlüsselte Lizenztest-APK"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -53,6 +61,30 @@ jobs:
       run:
         working-directory: mobile
     steps:
+      - name: Validate Play sandbox build configuration
+        if: inputs.play_sandbox
+        working-directory: .
+        env:
+          REQUEST_PLAY_UPLOAD: ${{ inputs.upload }}
+          PLAY_SANDBOX_RC_SDK_KEY: ${{ secrets.ANDROID_PLAY_SANDBOX_RC_SDK_KEY }}
+          APK_RECEIVER_CERTIFICATE: ${{ inputs.play_sandbox_certificate }}
+        run: |
+          set -euo pipefail
+          if [[ "$REQUEST_PLAY_UPLOAD" != false ]]; then
+            echo "::error::Der Play-Lizenztest erfordert upload=false."
+            exit 1
+          fi
+          if [[ ! "$PLAY_SANDBOX_RC_SDK_KEY" =~ ^goog_[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::Der öffentliche RevenueCat Android SDK Key für den Lizenztest fehlt."
+            exit 1
+          fi
+          cert="$RUNNER_TEMP/korblo-play-sandbox-recipient.pem"
+          if ! printf '%s' "$APK_RECEIVER_CERTIFICATE" | base64 --decode > "$cert" ||
+            ! openssl x509 -in "$cert" -noout -checkend 0 >/dev/null 2>&1; then
+            echo "::error::Für das private APK wird ein gültiges öffentliches Empfängerzertifikat benötigt."
+            exit 1
+          fi
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,12 +105,19 @@ jobs:
       - name: Set version
         env:
           VERSION_CODE: ${{ github.run_number }}
+          PLAY_SANDBOX: ${{ inputs.play_sandbox }}
         run: |
           node -e '
             const fs = require("fs");
             const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
             app.expo.android.versionCode = Number(process.env.VERSION_CODE);
             app.expo.version = `0.0.${Number(process.env.VERSION_CODE) - 5}`;
+            if (process.env.PLAY_SANDBOX === "true") {
+              const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              pkg.main = "./scripts/play-sandbox-entry.tsx";
+              fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+              app.expo.name = "Korblo Play-Test";
+            }
             fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
             console.log(`versionCode ${app.expo.android.versionCode}, versionName ${app.expo.version}`);
           ' 
@@ -96,6 +135,7 @@ jobs:
         run: npx expo prebuild --platform android --no-install
 
       - name: Build app bundle
+        if: "!inputs.play_sandbox"
         env:
           EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW: ${{ inputs.language_preview && !inputs.upload && 'true' || 'false' }}
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -120,11 +160,42 @@ jobs:
           cd android
           ./gradlew --no-daemon bundleRelease "${signing[@]}"
 
+      - name: Build and verify Play sandbox APK
+        if: inputs.play_sandbox
+        env:
+          EXPO_NO_DOTENV: "1"
+          EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.ANDROID_PLAY_SANDBOX_RC_SDK_KEY }}
+          EXPO_PUBLIC_PLAY_SANDBOX_APP_USER_ID: korblo-play-sandbox-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          cd android
+          ./gradlew --no-daemon assembleRelease
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk"
+          sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          apksigner=$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          "$apksigner" verify "$apk"
+          badging=$("${apksigner%/*}/aapt2" dump badging "$apk")
+          grep -qF "package: name='de.korblo.app'" <<< "$badging"
+          grep -qF "uses-permission: name='com.android.vending.BILLING'" <<< "$badging"
+
+      - name: Encrypt Play sandbox APK for the test device
+        if: inputs.play_sandbox
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          cert="$RUNNER_TEMP/korblo-play-sandbox-recipient.pem"
+          openssl cms -encrypt -binary -aes-256-gcm -in "$apk" -outform DER -out "$apk.cms" \
+            -recip "$cert" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+          rm "$apk"
+
       - name: Remove key
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.p12"
 
       - name: Upload app bundle
+        if: "!inputs.play_sandbox"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: korblo-android-${{ github.run_number }}
@@ -132,9 +203,19 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      - name: Upload encrypted Play sandbox APK
+        if: inputs.play_sandbox
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: korblo-android-play-sandbox-${{ github.run_number }}
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk.cms
+          retention-days: 14
+          if-no-files-found: error
+
   # Startet das gerade gebaute Bundle im Emulator (und nimmt dabei Store-Screenshots auf).
   # Stuerzt die App ab, bricht der Lauf hier ab und nichts geht zu Google Play (Build 5, 11.12.2026).
   smoke:
+    if: "!inputs.play_sandbox"
     needs: bundle
     permissions:
       contents: read
@@ -147,7 +228,7 @@ jobs:
 
   upload:
     needs: smoke
-    if: inputs.upload
+    if: inputs.upload && !inputs.play_sandbox
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

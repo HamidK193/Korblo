@@ -95,6 +95,25 @@ Produktionsabo erst an `active: true` und `source: "abo"`. Sandbox-Käufe und ei
 Abgleich begründen keine Produktionsberechtigung. Der Knopf für einen erneuten Abgleich ruft nur
 die Edge-Funktion auf. Store-Einrichtung, Webhook und Freigabe erfolgen separat.
 
+### APK für den Google-Play-Lizenztest
+
+Der Workflow `android-build.yml` baut mit `play_sandbox=true` und `upload=false` ein installierbares APK
+mit der Paket-ID `de.korblo.app`. `play_sandbox_certificate` erwartet ein öffentliches RSA-Empfängerzertifikat
+im PEM-Format, als Base64 kodiert. Das Artefakt `korblo-android-play-sandbox-<Buildnummer>` enthält
+`app-release.apk.cms`. Die Entschlüsselung verwendet das passende, lokal gehaltene Schlüsselpaar.
+
+- `ANDROID_PLAY_SANDBOX_RC_SDK_KEY` enthält den öffentlichen Google-Play-SDK-Schlüssel für das
+  in RevenueCat verbundene Android-Produkt.
+- Das APK startet direkt in den Lizenztest mit dem Monatsangebot `plus:monat` / `test14` aus
+  `standard`. Die Kunden-ID lautet `korblo-play-sandbox-<Run-ID>`. Der separate Einstieg verwendet
+  RevenueCat und Google Play. Die Korblo-Anmeldung und die serverseitige Plus-Freigabe werden separat geprüft.
+- Für das APK ein separates Gerät oder einen Emulator mit installiertem Google Play verwenden.
+  Das Test-APK trägt eine Debug-Signatur. Google Play muss das ausgewählte Google-Konto als
+  Lizenztester kennen und beim Kauf die Test-Zahlungsart „always approves“ anbieten.
+  Nach dem Testkauf zeigt das APK die Plus-Berechtigung und den Sandbox-Status der synthetischen Kunden-ID.
+
+[Google zur Lizenzprüfung](https://developer.android.com/google/play/billing/test)
+
 ## Sprachvorschau DE/EN/TR
 
 `EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW=true` zeigt **Profil → Sprache**. Der Android-Workflow setzt
