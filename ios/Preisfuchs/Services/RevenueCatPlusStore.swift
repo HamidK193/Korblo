@@ -15,6 +15,7 @@ enum PlusPurchaseConfiguration {
         (info["PFPlusSandboxPreviewEnabled"] as? String)?.uppercased() == "YES"
     }
 
+    @MainActor
     static func isVerifiedSandbox() async -> Bool {
         guard case .verified(let transaction)? = try? await AppTransaction.shared else { return false }
         return transaction.bundleID == Bundle.main.bundleIdentifier && transaction.environment == .sandbox

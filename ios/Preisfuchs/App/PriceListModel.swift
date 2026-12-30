@@ -194,9 +194,12 @@ final class PriceListModel {
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
         let account = AccountModel(auth: environment.auth)
         self.account = account
-        let verifySandbox: (@MainActor () async -> Bool)? = environment.plusSandboxPreview
-            ? { @MainActor @Sendable in await PlusPurchaseConfiguration.isVerifiedSandbox() }
-            : nil
+        let verifySandbox: (@MainActor () async -> Bool)?
+        if environment.plusSandboxPreview {
+            verifySandbox = PlusPurchaseConfiguration.isVerifiedSandbox
+        } else {
+            verifySandbox = nil
+        }
         let plusStore = environment.plusAppleKey.map {
             RevenueCatPlusStore(apiKey: $0, sandboxPreview: environment.plusSandboxPreview)
         }
