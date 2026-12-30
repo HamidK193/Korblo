@@ -13,8 +13,8 @@ export const APP_VERSION = `${Constants.expoConfig?.version ?? '0.0.1'} (Testver
 export const ADS_ENABLED = false;
 
 export const PLUS_PURCHASES_ENABLED = process.env.EXPO_PUBLIC_PLUS_PURCHASES_ENABLED === 'true';
-// Anonyme Nutzer sehen die offene Testphase in Vorschau-Builds. Nach der Anmeldung entscheidet my_plus().
-export const PLUS_OPEN_PHASE = !PLUS_PURCHASES_ENABLED;
+// Die offene Gratisphase endete am 30.12.2026. Über den Zugang eines Kontos entscheidet my_plus().
+export const PLUS_OPEN_PHASE = false;
 
 // Google-Anmeldung (Google-Cloud-Projekt "Preisfuchs"). Client-IDs sind oeffentlich;
 // das Client-Secret liegt nur in Supabase. iOS-Client gehoert zur Bundle-ID de.korblo.app

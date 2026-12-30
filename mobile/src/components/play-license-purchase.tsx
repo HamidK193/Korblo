@@ -143,7 +143,7 @@ export function PlayLicensePurchase({ authorize }: { authorize?: Authorize }) {
       {plan ? (
         <View style={styles.actions}>
           <AppText>Prüfe im Google-Play-Dialog das Konto und bestätige ausschließlich die ausdrücklich gekennzeichnete Testzahlung mit Testkarte.</AppText>
-          <Button title="Google-Play-Testdialog öffnen" testID="play-sandbox.open" disabled={working}
+          <Button title={`Play-Testkauf · danach ${plan.price}/Monat`} testID="play-sandbox.open" disabled={working}
             onPress={() => run(() => startCheckout(plan, authorize))} />
         </View>
       ) : null}
