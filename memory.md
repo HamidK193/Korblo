@@ -19,6 +19,12 @@
   ausdrücklich gekennzeichnete Testzahlung mit Testkarte.
   [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52821348686)
   [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52829493146)
+- iPhone 1.0.1 (Build 17) aus `e999ed7` ist in TestFlight in „Freunde & Familie“ verfügbar.
+  Die Kaufprobe prüft StoreKit-Sandbox vor Kauf und Wiederherstellung und verwendet eine eigene
+  RevenueCat-Kennung. Die automatisierten Prüfungen sind grün. Die nativen Sandbox-Belege für
+  beide Store-Versionen stehen als Gerätetest aus.
+  [iPhone-Prüflauf](https://github.com/HamidK193/Korblo/actions/runs/52824047054)
+  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
 
 ## Einkauf für Haushalt und Küche (29.12.2026)
 
