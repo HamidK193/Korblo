@@ -76,6 +76,12 @@ und die offenen Schritte für TestFlight, den deutschen App Store und Android.
 
 [Erststart, Store-Motive, Website und Sicherheitsabnahme](docs/ERSTER_NUTZEN_UND_VERTRAUEN.md)
 
+## Testverteilung am 30. Dezember 2026
+
+Android 0.0.46 (Build 51) ist im bestehenden internen Google-Play-Test verfügbar. Das bestätigte
+Play-Lizenztestkonto findet die Kaufprobe unter „Profil → Korblo Plus → Play-Kaufprüfung“.
+[Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52829493146)
+
 ## Arbeitsstand: 20. Dezember 2026
 
 Für iPhone, Android und Web ist ein kompakter Korbkopf vorgesehen. Links öffnet der Korbname mit

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Android 0.0.46 (Build 51) ist im bestehenden internen Google-Play-Test verfügbar. Die vollständige
+  App enthält die Plus-Kaufprüfung für das bestätigte Play-Lizenztestkonto. Upload-Signatur,
+  Emulatorprüfung und der abgeschlossene Rollout sind bestätigt. Die Kaufprobe am Gerät steht aus.
+  [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52821348686)
+  [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52829493146)
+
 - Der Katalog enthält zusätzliche belegte Packungen für Papierwaren, Haushalt, Küche, Pflege, Baby,
   Haustiere und Lutscher. Ein deutscher Pokémon-Booster ist redaktionell erfasst. Die Suchbegriffe
   für Haushalt, Lutscher und Sammelkarten decken Deutsch, Englisch und Türkisch ab.

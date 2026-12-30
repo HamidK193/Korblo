@@ -13,6 +13,12 @@
 - Der App-Kandidat `apps/plus-store-probe` zeigt die tatsächlichen Store-Preise und die bestätigte Probe.
   Die persönliche Gratiszeit zeigt ihr eigenes Enddatum. Käufe werden vor der Freigabe mit einem
   Store-Testkonto geprüft. [Anleitung und Prüfungen](docs/PLUS_STORE_ANLEITUNG.md)
+- Android 0.0.46 (Build 51) aus `b8ff468` ist im bestehenden internen Test aktiv. Die Play-API hat
+  VersionCode 51 mit `completed` bestätigt. Die Kaufprüfung setzt dieselbe serverseitig bestätigte
+  Korblo-E-Mail wie das Play-Lizenztestkonto voraus. Der Gerätetest prüft im Google-Play-Dialog die
+  ausdrücklich gekennzeichnete Testzahlung mit Testkarte.
+  [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52821348686)
+  [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52829493146)
 
 ## Einkauf für Haushalt und Küche (29.12.2026)
 
