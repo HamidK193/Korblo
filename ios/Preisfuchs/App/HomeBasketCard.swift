@@ -137,6 +137,7 @@ struct HomeBasketCard: View {
                             .korbloText(12, relativeTo: .caption).foregroundStyle(AppColors.inkSecondary)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let date = plan?.items.compactMap({ $0.observation?.observedAt }).min() {
                     ObservedDate(date: date)
@@ -144,8 +145,8 @@ struct HomeBasketCard: View {
                 Image(systemName: "chevron.right").foregroundStyle(AppColors.chevron).accessibilityHidden(true)
             }
             .multilineTextAlignment(.leading)
-            .frame(minHeight: 44)
-            .padding(.horizontal, Metrics.Inset.compact)
+            .padding(Metrics.Inset.compact)
+            .frame(minHeight: Metrics.touch)
             .korbloSurface()
             .contentShape(Rectangle())
         }
