@@ -124,6 +124,7 @@ function AppNavigator() {
         <Stack.Screen name="kassenbon" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="konto" options={{ title: t('account.signIn'), headerLargeTitle: false }} />
         <Stack.Screen name="plus" options={{ title: 'Korblo Plus', headerLargeTitle: false }} />
+        <Stack.Screen name="plus-kaufpruefung" options={{ title: 'Play-Kaufprüfung', headerLargeTitle: false }} />
         <Stack.Screen name="scanner" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="listen" options={sheetOptions([0.7, 1])} />
         <Stack.Screen name="gruppenkorb/[id]" options={sheetOptions([0.6, 1])} />

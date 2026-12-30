@@ -4,11 +4,12 @@ import { Pressable, View } from 'react-native';
 import { useLanguage } from '@/i18n/language';
 
 import { PlusPurchase } from '@/components/plus-purchase';
-import { Page } from '@/components/settings';
+import { Group, Page, Row } from '@/components/settings';
 import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
 import { ADS_ENABLED, PLUS_OPEN_PHASE } from '@/constants/app';
 import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
 import type { TextKey } from '@/i18n/catalog';
+import { usePlayLicenseTestAccess } from '@/lib/play-license-test-access';
 import { PLAY_SALES_CONFIGURED } from '@/lib/plus-purchases';
 import { plusCardText, plusUntilText } from '@/lib/plus';
 import { useFamily } from '@/state/family-state';
@@ -66,6 +67,7 @@ export default function PlusScreen() {
   const cellText = (value: CellValue) => value === '✓' ? t('plus.included') : value === '–' ? t('plus.excluded') : cellValue(value);
   const plus = usePlus();
   const { session } = useFamily();
+  const playLicenseTestAccess = usePlayLicenseTestAccess(session);
   const signedIn = Boolean(session);
   const until = plusUntilText(plus.until);
   const duration = until ? t('plus.expires', { date: until }) : t(plus.source === 'testphase' ? 'plus.untilFurtherNotice' : 'plus.indefinite');
@@ -113,6 +115,12 @@ export default function PlusScreen() {
         </Pressable>
       ) : null}
       <PlusPurchase userId={session?.user.id} />
+      {playLicenseTestAccess === 'allowed' ? (
+        <Group>
+          <Row label="Play-Kaufprüfung" subtitle="Plus-Monatsabo mit Google-Testzahlung prüfen"
+            onPress={() => router.push('/plus-kaufpruefung')} last />
+        </Group>
+      ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         {BENEFITS.map((benefit) => (

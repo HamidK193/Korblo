@@ -97,8 +97,16 @@ die Edge-Funktion auf. Store-Einrichtung, Webhook und Freigabe erfolgen separat.
 
 ### Google-Play-Lizenztest
 
-Der Workflow `android-build.yml` erzeugt mit `play_sandbox=true` und `upload=false` einen privaten Build
-mit der Paket-ID `de.korblo.app`. `play_sandbox_certificate` erwartet ein öffentliches
+Für die vollständige Korblo-App `android-build.yml` mit `play_sandbox=true`, `play_sandbox_format=aab`,
+`play_sandbox_entry=app` und `upload=false` starten. Das signierte Bundle ist nach der Prüfung mit
+`android-play-upload.yml` für den internen Play-Test geeignet. Die fertig installierte App öffnet die
+Kaufprobe unter **Profil → Korblo Plus → Play-Kaufprüfung**. Der Zugang prüft die bestätigte Korblo-E-Mail
+gegen `ANDROID_PLAY_SANDBOX_TESTER_EMAIL_SHA256`. Der Betreiber hinterlegt dort den kleingeschriebenen
+SHA-256-Hexwert der normalisierten Google-Play-Lizenztester-Adresse. Im normalen Korblo-Verkauf bleibt
+die Freigabe aus. Die Probe wertet den Sandbox-Beleg selbst aus und vergibt keinen Zugang über `my_plus()`.
+
+Die Voreinstellung `play_sandbox_entry=standalone` erzeugt weiter ein eigenständiges, verschlüsseltes
+Testpaket mit der Paket-ID `de.korblo.app`. `play_sandbox_certificate` erwartet ein öffentliches
 RSA-Empfängerzertifikat im PEM-Format, als Base64 kodiert. Das Artefakt
 `korblo-android-play-sandbox-<Buildnummer>` enthält das verschlüsselte Paket. Die Entschlüsselung verwendet
 das passende, lokal gehaltene Schlüsselpaar.
@@ -111,9 +119,8 @@ das passende, lokal gehaltene Schlüsselpaar.
 
 - `ANDROID_PLAY_SANDBOX_RC_SDK_KEY` enthält den öffentlichen Google-Play-SDK-Schlüssel für das
   in RevenueCat verbundene Android-Produkt.
-- Der Build startet direkt in den Lizenztest mit dem Monatsangebot `plus:monat` / `test14` aus
-  `standard`. Die Kunden-ID lautet `korblo-play-sandbox-<Run-ID>`. Der separate Einstieg verwendet
-  RevenueCat und Google Play. Die Korblo-Anmeldung und die serverseitige Plus-Freigabe werden separat geprüft.
+- Die Kaufprüfung verwendet das Monatsangebot `plus:monat` / `test14` aus `standard`. Die Kunden-ID
+  lautet `korblo-play-sandbox-<Run-ID>`. Die eigenständige Kaufprobe öffnet den Test direkt beim Start.
 - Google Play muss das ausgewählte Google-Konto als Lizenztester kennen und beim Kauf die
   Test-Zahlungsart „always approves“ anbieten. Nach dem Testkauf zeigt die App die Plus-Berechtigung
   und den Sandbox-Status der synthetischen Kunden-ID.
