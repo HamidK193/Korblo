@@ -294,12 +294,10 @@ die App läuft auf dem iPad im iPhone-Modus und muss dort bedienbar sein.
 
 ## Offene Punkte vor dem Einreichen
 
-- **Plus in der Testphase:** Betreiberentscheidung 11.12.2026: Solange getestet wird, hat jedes
-  angemeldete Konto Plus; danach kommt die Bezahlschranke. Schalter auf dem Server
-  (`public.plus_open_phase`, Workflow „Plus grants“ → `testphase-an` / `testphase-aus`, optional
-  mit Enddatum). Die Plus-Seite bleibt bis dahin bei „Bald verfügbar“. Risiko: Apple lehnt
-  Platzhalter manchmal ab (Richtlinie 2.1). Passiert das, den Kauf-Hinweis auf der Plus-Seite
-  ausblenden. Für die Bezahlschranke braucht es In-App-Kauf (RevenueCat, `docs/START_LISTE.md`)
+- **Plus in der Testphase** war seit der Betreiberentscheidung vom 11.12.2026 für alle angemeldeten
+  Konten freigeschaltet. Auf Betreiberwunsch wurde `public.plus_open_phase` am 30.12.2026 um
+  20:30 UTC ausgeschaltet. Die Kaufprobe ist über „Profil → Korblo Plus“ in den Store-Testversionen
+  verfügbar. Für den regulären Verkauf braucht es In-App-Kauf (RevenueCat, `docs/START_LISTE.md`)
   und den Vertrag für kostenpflichtige Apps (Abschnitt 1).
 - **E-Mail-Code für Prüfer:** Fordert Apple trotz Notiz ein Demo-Konto, ein Prüfer-Konto mit
   festem Code bauen (Supabase kennt Test-Codes nur für Telefonnummern, also eigene Lösung).

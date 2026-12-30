@@ -86,6 +86,9 @@ iPhone 1.0.1 (Build 17) ist in TestFlight in „Freunde & Familie“ verfügbar.
 liegt unter „Profil → Korblo Plus“.
 [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
 
+Die offene Plus-Gratisphase ist beendet. Die Kaufprobe läuft in beiden Testversionen in der jeweiligen
+Store-Sandbox.
+
 ## Arbeitsstand: 20. Dezember 2026
 
 Für iPhone, Android und Web ist ein kompakter Korbkopf vorgesehen. Links öffnet der Korbname mit

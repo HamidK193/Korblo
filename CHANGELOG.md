@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Die offene Plus-Gratisphase für angemeldete Konten wurde am 30. Dezember 2026 beendet.
 - Android 0.0.46 (Build 51) ist im bestehenden internen Google-Play-Test verfügbar. Die vollständige
   App enthält die Plus-Kaufprüfung für das bestätigte Play-Lizenztestkonto. Upload-Signatur,
   Emulatorprüfung und der abgeschlossene Rollout sind bestätigt. Die Kaufprobe am Gerät steht aus.

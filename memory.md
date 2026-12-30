@@ -25,6 +25,10 @@
   beide Store-Versionen stehen als Gerätetest aus.
   [iPhone-Prüflauf](https://github.com/HamidK193/Korblo/actions/runs/52824047054)
   [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
+- Auf Betreiberwunsch endete die offene Plus-Gratisphase für alle Konten am 30.12.2026 um
+  20:30 UTC. Die persönliche Freigabe des Betreiberkontos wurde beendet. Die Live-Prüfung
+  von `my_plus()` bestätigte für dieses Konto `active: false`. Die native Kaufprobe läuft in
+  der jeweiligen Store-Sandbox.
 
 ## Einkauf für Haushalt und Küche (29.12.2026)
 
