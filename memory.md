@@ -7,6 +7,9 @@
 - RevenueCat meldet für Apple und Google Play gültige Zugangsdaten. Die Play-Prüfung umfasst Käufe und
   beide Katalogabfragen. Das Google-Dienstkonto hat die App-Rechte für Korblo und die zwei für die
   Kaufprüfung erforderlichen Kontoberechtigungen.
+- Ein Kauf von `plus_monat_test` im RevenueCat Test Store wurde am 30.12.2026 mit dem Web-SDK bestätigt.
+  Der Sandbox-Beleg aktivierte `plus` für das synthetische Testkonto. Die App-Store- und Play-Käufe werden
+  mit den jeweiligen Store-Sandboxes gesondert geprüft.
 - Der App-Kandidat `apps/plus-store-probe` zeigt die tatsächlichen Store-Preise und die bestätigte Probe.
   Die persönliche Gratiszeit zeigt ihr eigenes Enddatum. Käufe werden vor der Freigabe mit einem
   Store-Testkonto geprüft. [Anleitung und Prüfungen](docs/PLUS_STORE_ANLEITUNG.md)
