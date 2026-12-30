@@ -12,6 +12,9 @@
 - Bestätigte Konten, die vor dem öffentlichen Start angelegt wurden, erhalten ab dem Start drei
   kostenlose Kalendermonate Korblo Plus. Die Freigabe endet automatisch. Die Startzeit wird bei
   der Veröffentlichung gesetzt.
+- Die Website zeigt die geplanten deutschen Plus-Tarife von 0,99 € im Monat und 9,99 € im Jahr.
+  Die Store-Entwürfe sehen 14 Tage Probe für berechtigte Neukunden und die kostenpflichtige Fortsetzung
+  bei ausbleibender fristgerechter Kündigung vor.
 
 - Die Website führt direkt zu Angeboten und zum gemeinsamen Korb. Die eigenständige Vergleichsseite
   erklärt vollständige Körbe und Teilsummen. Gängige Kampagnenkennungen lassen die Startseite geöffnet.

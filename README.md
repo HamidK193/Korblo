@@ -26,6 +26,9 @@ zwischen einem vollständig bepreisten Korb und einer Teilsumme.
 Die Startseite verlinkt auf die Testinformationen für [iPhone](https://korblo.de/iphone/) und
 [Android](https://korblo.de/android/). Bestätigte Konten, die vor dem öffentlichen Start angelegt
 werden, erhalten zum Start drei Monate Korblo Plus gratis. [Frühe Registrierung](https://korblo.de/#fruehstart)
+Für die Store-Abos in Deutschland sind 0,99 € im Monat und 9,99 € im Jahr vorgesehen. Berechtigte
+Neukunden erhalten 14 Tage Probe. Danach läuft das Abo bei ausbleibender fristgerechter Kündigung
+kostenpflichtig weiter. [Plus-Tarife](https://korblo.de/#preise)
 
 Der erste kostenlose Ansatz kombiniert:
 

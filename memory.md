@@ -1,5 +1,13 @@
 # Memory
 
+## Plus-Einrichtung (30.12.2026)
+
+- Apple und Google Play enthalten die deutschen Abo-Entwürfe mit 0,99 € im Monat, 9,99 € im Jahr und
+  jeweils zwei Wochen Probe für berechtigte Neukunden. RevenueCat führt die Produkte beider Stores in `standard`.
+- Der App-Kandidat `apps/plus-store-probe` zeigt die tatsächlichen Store-Preise und die bestätigte Probe.
+  Die persönliche Gratiszeit zeigt ihr eigenes Enddatum. Käufe werden vor der Freigabe mit einem
+  Store-Testkonto geprüft. [Anleitung und Prüfungen](docs/PLUS_STORE_ANLEITUNG.md)
+
 ## Einkauf für Haushalt und Küche (29.12.2026)
 
 - [Alltagseinkauf](docs/ALLTAGSEINKAUF.md) erfasst Artikel, Suchbegriffe und Preisabdeckung getrennt.

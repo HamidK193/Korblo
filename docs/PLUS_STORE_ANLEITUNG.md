@@ -14,6 +14,11 @@ Die drei Gratis-Monate für frühe Konten werden beim öffentlichen App-Start se
 Freigabe erteilt. Sie enden automatisch ohne Store-Abbuchung. Die Aktivierung steht im
 [Release-Handbuch](APP_STORE_RELEASE.md#drei-gratismonate-für-frühe-konten).
 
+Am 30.12.2026 waren beide Laufzeiten und die Probeangebote für Deutschland in App Store Connect und
+in der Play Console als Verkaufsvorbereitung hinterlegt. In RevenueCat enthält `standard` beide Stores
+und den Test Store. Die Zahlungsseite ist in den beiden App-Kandidaten umgesetzt. Vor der Verkaufsfreigabe
+sind die Prüfungen unter [Store und SDK in der Sandbox](#store-und-sdk-in-der-sandbox) durchzuführen.
+
 > **Nie in den Chat oder ins Repository:** `.p8`-Schlüssel, JSON-Schlüssel von Google-Dienstkonten,
 > RevenueCat-Secret-Keys, das Webhook-Passwort. Sie gehören nur in RevenueCat, Supabase-Secrets bzw.
 > GitHub-Secrets. Die öffentlichen SDK-Schlüssel von RevenueCat (`appl_…`, `goog_…`) sind für die Apps
@@ -118,18 +123,17 @@ Play Console → Korblo → **Monetarisieren → Produkte → Abos** → „Abo 
 
 ### 3b. RevenueCat mit Google verbinden
 
-1. In **Google Cloud** (Projekt „Korblo Play“ gibt es schon) diese zwei APIs aktivieren: „Google Play Android
-   Developer API“ und „Google Play Developer Reporting API“.
-2. **Dienstkonto** anlegen, Name „revenuecat“, ohne Rollen in Google Cloud. Einen **JSON-Schlüssel**
-   erzeugen und herunterladen.
-3. Play Console → **Nutzer und Berechtigungen** → die E-Mail des Dienstkontos einladen. Rechte für die App
-   Korblo:
-   - „App-Informationen ansehen“
-   - „Finanzdaten ansehen“
-   - „Bestellungen und Abos verwalten“
-4. RevenueCat → **Apps → Play Store** hinzufügen: Name „Korblo Android“, Paket `de.korblo.app`, JSON-Schlüssel
-   hochladen. Bis Google die Rechte freischaltet, können **bis zu 36 Stunden** vergehen [W]. Fehlermeldungen
-   am ersten Tag sind normal.
+1. Im bestehenden **Google-Cloud-Projekt Preisfuchs** die „Google Play Android Developer API“ und die
+   „Google Play Developer Reporting API“ aktivieren.
+2. Ein eigenes **Dienstkonto** „Korblo RevenueCat“ mit einem **JSON-Schlüssel** verwenden.
+3. In der Play Console unter **Nutzer und Berechtigungen** die Korblo-App dem Dienstkonto zuordnen.
+   Katalogzugriff und Store-Präsenz werden für Korblo vergeben. Für die Kaufprüfung braucht RevenueCat zusätzlich
+   „Finanzdaten, Bestellungen und Antworten aus der Kündigungsumfrage ansehen“ und „Bestellungen und Abos
+   verwalten“ unter **Kontoberechtigungen**. Diese beiden Rechte gelten für das Play-Entwicklerkonto.
+   [RevenueCat zur Kaufprüfung](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials/troubleshooting)
+4. Unter **Apps → Play Store** in RevenueCat das Paket `de.korblo.app` konfigurieren und den JSON-Schlüssel
+   direkt hochladen. Prüfen, ob Katalog und Käufe validiert werden. Die Übernahme geänderter Play-Rechte
+   kann laut RevenueCat bis zu 36 Stunden dauern. [RevenueCat zur Verbindung](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials)
 5. RevenueCat zeigt unter „Google developer notifications“ ein **Pub/Sub-Thema**. In der Play Console →
    Monetarisierungs-Einrichtung → Echtzeit-Entwicklerbenachrichtigungen dieses Thema eintragen und
    „Testbenachrichtigung senden“.
