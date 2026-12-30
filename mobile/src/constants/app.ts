@@ -12,10 +12,8 @@ export const APP_VERSION = `${Constants.expoConfig?.version ?? '0.0.1'} (Testver
 // keine Werbe- oder Analyse-Werkzeuge; vor dem Einschalten Einwilligung und Datenschutz anpassen.
 export const ADS_ENABLED = false;
 
-// Testphase: Plus ist mit Konto für alle frei. Abgemeldet zeigt die App das nach diesem Schalter an,
-// angemeldet entscheidet der Server (my_plus, source 'testphase').
-// Wie iPhone; ersetzen, sobald plus_open_phase für anon lesbar ist.
-export const PLUS_OPEN_PHASE = true;
+// Die offene Gratisphase endete am 30.12.2026. Über den Zugang eines Kontos entscheidet my_plus().
+export const PLUS_OPEN_PHASE = false;
 
 // Google-Anmeldung (Google-Cloud-Projekt "Preisfuchs"). Client-IDs sind oeffentlich;
 // das Client-Secret liegt nur in Supabase. iOS-Client gehoert zur Bundle-ID de.korblo.app

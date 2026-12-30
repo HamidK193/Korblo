@@ -39,7 +39,7 @@ test('signed out: groups Einkauf, App and Hilfe, no group Konto and nothing that
   for (const title of ['EINKAUF', 'APP', 'HILFE']) expect(screen.getByText(title)).toBeOnTheScreen();
   expect(screen.queryByText('KONTO')).not.toBeOnTheScreen();
   expect(screen.getByText('Du nutzt Korblo ohne Konto.')).toBeOnTheScreen();
-  expect(screen.getByText('Testphase: mit Konto gerade für alle frei.')).toBeOnTheScreen();
+  expect(screen.getByText('Unbegrenzte Preisalarme, Familie bis 6 Personen und mehr.')).toBeOnTheScreen();
   for (const gone of ['Favoriten', 'Preisalarme', 'Meine Körbe', 'Datenschutz & Werbung', 'Mitteilungen einstellen', 'Werbefrei', 'Die Preis-Rangliste ist nicht käuflich.']) {
     expect(screen.queryByText(gone)).not.toBeOnTheScreen();
   }
