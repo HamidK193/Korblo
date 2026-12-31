@@ -20,12 +20,13 @@
   ausdrücklich gekennzeichnete Testzahlung mit Testkarte.
   [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52863483118)
   [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52869147811)
-- iPhone 1.0.1 (Build 17) aus `e999ed7` ist in TestFlight in „Freunde & Familie“ verfügbar.
+- iPhone 1.0.1 (Build 18) aus `8e15a81` ist in TestFlight in „Freunde & Familie“ verfügbar.
+  Die Simulatorprüfung deckt die Anzeige gespeicherter Körbe und die Plus-Ansicht als Gast ab.
   Die Kaufprobe prüft StoreKit-Sandbox vor Kauf und Wiederherstellung und verwendet eine eigene
-  RevenueCat-Kennung. Die automatisierten Prüfungen sind grün. Die nativen Sandbox-Belege für
-  beide Store-Versionen stehen als Gerätetest aus.
-  [iPhone-Prüflauf](https://github.com/HamidK193/Korblo/actions/runs/52824047054)
-  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
+  RevenueCat-Kennung. Der signierte Upload war erfolgreich. Nach HTTP 422 beim Beta-Submit
+  bestätigte eine lesende Apple-Abfrage `APPROVED` und `IN_BETA_TESTING` in der bestehenden Gruppe.
+  [iPhone-Prüflauf](https://github.com/HamidK193/Korblo/actions/runs/52870377607)
+  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52876333065)
 - Auf Betreiberwunsch endete die offene Plus-Gratisphase für alle Konten am 30.12.2026 um
   20:30 UTC. Die persönliche Freigabe des Betreiberkontos wurde beendet. Die Live-Prüfung
   von `my_plus()` bestätigte für dieses Konto `active: false`. Die native Kaufprobe läuft in

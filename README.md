@@ -82,9 +82,9 @@ Android 0.0.47 (Build 52) ist im bestehenden internen Google-Play-Test verfügba
 Play-Lizenztestkonto findet die Kaufprobe unter „Profil → Korblo Plus → Play-Kaufprüfung“.
 [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52869147811)
 
-iPhone 1.0.1 (Build 17) ist in TestFlight in „Freunde & Familie“ verfügbar. Die Apple-Kaufprobe
+iPhone 1.0.1 (Build 18) ist in TestFlight in „Freunde & Familie“ verfügbar. Die Apple-Kaufprobe
 liegt unter „Profil → Korblo Plus“.
-[TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
+[TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52876333065)
 
 Die offene Plus-Gratisphase ist beendet. Die Kaufprobe läuft in beiden Testversionen in der jeweiligen
 Store-Sandbox.

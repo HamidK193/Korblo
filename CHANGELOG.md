@@ -9,11 +9,13 @@
   Kaufprobe am Gerät steht aus.
   [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52863483118)
   [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52869147811)
-- iPhone 1.0.1 (Build 17) ist in der bestehenden TestFlight-Gruppe „Freunde & Familie“ verfügbar.
-  Apple bestätigt `APPROVED` und `IN_BETA_TESTING`. Die vollständige App enthält die native
-  Sandbox-Kaufprobe unter „Profil → Korblo Plus“. Die Kaufprobe am Gerät steht aus.
-  [Signierter Upload](https://github.com/HamidK193/Korblo/actions/runs/52827479771)
-  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52832567647)
+- iPhone 1.0.1 (Build 18) ist in TestFlight in „Freunde & Familie“ verfügbar. Gespeicherte Körbe
+  auf der Startseite haben mehr Innenabstand und wachsen bei langen Texten mit. Die App zeigt den
+  Hinweis auf die Gratisphase erst bei einem aktiven, vom Server bestätigten Kontostatus. Die
+  Sandbox-Kaufprobe liegt unter „Profil → Korblo Plus“. Apple bestätigt `APPROVED` und
+  `IN_BETA_TESTING`.
+  [App- und Simulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52870377607)
+  [TestFlight-Status](https://github.com/HamidK193/Korblo/actions/runs/52876333065)
 
 - Der Katalog enthält zusätzliche belegte Packungen für Papierwaren, Haushalt, Küche, Pflege, Baby,
   Haustiere und Lutscher. Ein deutscher Pokémon-Booster ist redaktionell erfasst. Die Suchbegriffe
