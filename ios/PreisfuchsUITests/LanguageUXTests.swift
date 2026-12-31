@@ -52,12 +52,13 @@ final class LanguageUXTests: XCTestCase {
     }
 
     @MainActor
-    func testPlusRemainsFreeAndPurchaseControlsStayOff() {
+    func testGuestPlusHidesExpiredFreePhaseAndPurchaseControls() {
         let app = launchApp(["--tab=Profil", "-AppleLanguages", "(de)", "--reset-language"])
         let plus = app.buttons["profile.plus"]
         XCTAssertTrue(scrollTo(plus, in: app))
         plus.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["plus.openPhase"].firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.navigationBars["Korblo Plus"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.descendants(matching: .any)["plus.openPhase"].firstMatch.exists)
         XCTAssertFalse(app.buttons["plus.restore"].exists)
         XCTAssertFalse(app.buttons["plus.buy.plus_monat"].exists)
         XCTAssertFalse(app.buttons["plus.buy.plus_jahr"].exists)

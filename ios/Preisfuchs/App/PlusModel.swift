@@ -29,7 +29,7 @@ final class PlusModel {
     var storeConfigured: Bool { store != nil && server != nil }
     var isSandboxPreview: Bool { verifySandbox != nil }
     var showsOpenPhase: Bool {
-        status?.source == "testphase" || (status == nil && (!storeConfigured || isSandboxPreview))
+        status?.active == true && status?.source == "testphase"
     }
     var canBuy: Bool {
         guard storeConfigured, salesEnabled, activeAccount != nil, shownAccount == activeAccount,

@@ -111,14 +111,16 @@ struct PlusModelTests {
 
     @Test func sandboxPurchaseWorksDuringFreePhaseWithoutRequestingProductionEntitlement() async {
         let account = AccountModel(auth: PlusAuthFixture())
-        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
         let server = PlusServerFixture()
         await server.pauseSales()
         await server.openFreePhase()
         let store = PlusStoreFixture()
         let model = PlusModel(account: account, server: server, store: store, verifySandbox: { true })
+        #expect(!model.showsOpenPhase)
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
         model.accountChanged()
         await model.refreshAccount(loadOffers: true)
+        #expect(model.showsOpenPhase)
         #expect(model.canBuy)
         await model.buy(store.offer)
         #expect(store.purchases == 1)
