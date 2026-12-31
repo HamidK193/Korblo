@@ -1,15 +1,17 @@
 # Rechtstexte für korblo.de
 
-Stand 08.12.2026. Keine Rechtsberatung; vor Werbung, Abo oder Store-Start prüfen lassen.
+Stand 31.12.2026. Die allgemeinen Nutzungsbedingungen sind veröffentlicht. Werbe- und Abo-Regelungen
+vor dem jeweiligen Start prüfen lassen.
 
 | Seite | Adresse | Datei |
 | --- | --- | --- |
 | Hilfe und Kontakt | https://korblo.de/support/ | `web/public/support/index.html` |
 | Impressum | https://korblo.de/impressum/ | `web/public/impressum/index.html` |
 | Datenschutz | https://korblo.de/datenschutz/ | `web/public/datenschutz/index.html` |
+| Nutzungsbedingungen | https://korblo.de/agb/ | `web/public/agb/index.html` |
 
 Diese Adressen trägt man in App Store Connect ein (Support-URL, Datenschutz-URL) und
-bei Google (OAuth-Branding: Datenschutz-Link).
+bei Google für das OAuth-Branding (Datenschutz und Nutzungsbedingungen).
 
 Anbieter laut Betreiber (08.12.2026): Einzelperson, Privatanschrift = Geschäftsanschrift.
 

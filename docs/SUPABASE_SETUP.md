@@ -166,13 +166,13 @@ Supabase eingeschaltet ist (öffentliche Einstellungen `/auth/v1/settings`). App
   Vor der Prüfung die freigegebene URL der Nutzungsbedingungen ergänzen und den Nachweis der
   autorisierten Domains prüfen. [Google-Branding](https://support.google.com/cloud/answer/15549049)
 
-#### Vorbereitung der Google-Markenprüfung (30.12.2026)
+#### Vorbereitung der Google-Markenprüfung (31.12.2026)
 
-- Die Nutzungsbedingungen und der Datenschutzhinweis zur von Google übermittelten Profilbild-URL
-  liegen als lokale Web-Entwürfe bis zur Betreiberfreigabe vor. Nach Veröffentlichung
-  `https://korblo.de/agb/` und `https://korblo.de/datenschutz/` ohne Anmeldung aufrufen und die
-  Links auf der Startseite prüfen. Danach die gültige URL der Nutzungsbedingungen im Branding
-  hinterlegen. `/agb/` lieferte bei der Vorbereitung HTTP 404.
+- Die freigegebenen Nutzungsbedingungen und der Datenschutzhinweis zur möglichen Profilbild-URL
+  aus der Google-Anmeldung sind veröffentlicht. `https://korblo.de/agb/` und
+  `https://korblo.de/datenschutz/` sind ohne Anmeldung erreichbar und auf der Startseite verlinkt.
+  Die gültige URL der Nutzungsbedingungen ist für das Branding vorgesehen.
+  [Pages-Veröffentlichung](https://github.com/HamidK193/Korblo/actions/runs/52869945446)
 - Die Inhaberschaft der Domain-Property `korblo.de` ist im Entwicklerkonto noch offen. Der manuelle
   TXT-Dialog in der Google Search Console ist vorbereitet. Zum Eintragen des TXT-Nachweises ist
   die Anmeldung in Cloudflare nötig. Anschließend die Inhaberschaft im Entwicklerkonto bestätigen.
