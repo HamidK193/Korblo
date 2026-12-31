@@ -1,6 +1,6 @@
 # Memory
 
-## Plus-Einrichtung (30.12.2026)
+## Plus-Einrichtung und Testverteilung (30.–31.12.2026)
 
 - Apple und Google Play enthalten die deutschen Abo-Entwürfe mit 0,99 € im Monat, 9,99 € im Jahr und
   jeweils zwei Wochen Probe für berechtigte Neukunden. RevenueCat führt die Produkte beider Stores in `standard`.
@@ -13,12 +13,13 @@
 - Der App-Kandidat `apps/plus-store-probe` zeigt die tatsächlichen Store-Preise und die bestätigte Probe.
   Die persönliche Gratiszeit zeigt ihr eigenes Enddatum. Käufe werden vor der Freigabe mit einem
   Store-Testkonto geprüft. [Anleitung und Prüfungen](docs/PLUS_STORE_ANLEITUNG.md)
-- Android 0.0.46 (Build 51) aus `b8ff468` ist im bestehenden internen Test aktiv. Die Play-API hat
-  VersionCode 51 mit `completed` bestätigt. Die Kaufprüfung setzt dieselbe serverseitig bestätigte
+- Android 0.0.47 (Build 52) aus `cf165ca` ist im bestehenden internen Test aktiv. Die Play-API hat
+  VersionCode 52 mit `completed` bestätigt. Der Knopf für den Play-Testkauf zeigt den Folgepreis
+  aus dem Store. Die Kaufprüfung setzt dieselbe serverseitig bestätigte
   Korblo-E-Mail wie das Play-Lizenztestkonto voraus. Der Gerätetest prüft im Google-Play-Dialog die
   ausdrücklich gekennzeichnete Testzahlung mit Testkarte.
-  [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52821348686)
-  [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52829493146)
+  [Build und Emulatorprüfung](https://github.com/HamidK193/Korblo/actions/runs/52863483118)
+  [Play-Status](https://github.com/HamidK193/Korblo/actions/runs/52869147811)
 - iPhone 1.0.1 (Build 17) aus `e999ed7` ist in TestFlight in „Freunde & Familie“ verfügbar.
   Die Kaufprobe prüft StoreKit-Sandbox vor Kauf und Wiederherstellung und verwendet eine eigene
   RevenueCat-Kennung. Die automatisierten Prüfungen sind grün. Die nativen Sandbox-Belege für
