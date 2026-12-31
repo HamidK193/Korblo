@@ -34,10 +34,8 @@ struct PlusScreen: View {
 
     // MARK: Testphase
 
-    /// Testphase (docs/MONETARISIERUNG.md „Testphase vor der Bezahlschranke“, Betreiberentscheidung 11.12.2026):
-    /// Solange Korblo getestet wird, hat jedes angemeldete Konto Plus (Server-Schalter `plus_open_phase`).
-    /// Die App liest den Schalter noch nicht; endet die Testphase, hier auf `false` stellen.
-    static let isOpenPhase = true
+    /// Die offene Gratisphase für alle Konten endete am 30.12.2026.
+    static let isOpenPhase = false
 
     /// Texte der Plus-Karte im Profil, damit Karte und Seite dasselbe sagen.
     static var cardBadge: String { isOpenPhase ? "Korblo Plus · Testphase" : "Korblo Plus · bald" }
