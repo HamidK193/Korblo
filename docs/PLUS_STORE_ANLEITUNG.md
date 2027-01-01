@@ -206,3 +206,27 @@ Produktionskauf, während die Anwendung dieselben Serverregeln wie im Betrieb au
 
 Echte Abbuchung und eine damit erzeugte Serverberechtigung `abo` erst im ausdrücklich freigegebenen,
 kontrollierten Produktionskauf abnehmen.
+
+## 6. Kontolöschung über den Support
+
+1. Anfragen an [support@korblo.de](mailto:support@korblo.de) vertraulich bearbeiten.
+   Den Löschwunsch und die Kontoinhaberschaft über die bestätigte Kontoadresse prüfen.
+   Keine Passwörter oder Einmalcodes anfordern. Bei unklarer Zuordnung keine Daten löschen.
+2. Vor der Löschung die Konto-ID und die bestätigte Adresse im geschützten Supportvorgang
+   abgleichen. Die Konto-ID verbindet Korblo mit der App User ID für reguläre Store-Käufe.
+   Bei einem bereits gelöschten Konto die Zuordnung gesondert klären. Keine Kundendaten
+   in öffentlich einsehbare Tickets, Build-Protokolle oder das Repository aufnehmen.
+3. Auf ein mögliches weiterlaufendes Store-Abo und die [Kündigungswege](#kündigung-und-ablauf)
+   hinweisen. Die Löschung des Kontos kündigt weder das Apple- noch das Google-Abo.
+   Die Kontolöschung bleibt auch ohne vorherige Kündigung möglich.
+4. Die Selbstbedienung unter Profil → Konto → Konto löschen ruft `delete_my_account` auf.
+   Bei Supportfällen den bestätigten Löschauftrag über den zuständigen Betreiber abwickeln.
+   Die Kontolöschung entfernt die lokale Abo-Zuordnung in `private.plus_store_entitlements`.
+   Einträge in `public.plus_grants` sind an die E-Mail-Adresse gebunden. Diese separat prüfen
+   und die zugehörige manuelle Freigabe bei bestätigter Löschung entfernen.
+5. Den zugehörigen [RevenueCat-Datensatz](https://www.revenuecat.com/docs/dashboard-and-metrics/customer-profile)
+   anhand der verifizierten ID samt möglichen Aliasen prüfen. Für den Löschauftrag die
+   zugeordneten Daten separat entfernen und den Abschluss im Dashboard prüfen. Die Abfrage
+   „Get or Create Customer“ würde einen gelöschten Kunden erneut anlegen.
+6. Das Ergebnis und noch offene Schritte getrennt bestätigen. Die für die Zuordnung
+   erhobenen Daten nach Abschluss aus der Arbeitsablage entfernen.
