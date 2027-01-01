@@ -4,13 +4,10 @@ import { Button, StyleSheet, Text, View } from 'react-native';
 import type { CustomerInfo } from 'react-native-purchases';
 
 import { AppText } from '@/components/ui';
-import { PLAY_LICENSE_TEST_CONFIGURED } from '@/lib/play-license-test-config';
+import { PLAY_LICENSE_TEST_CONFIGURED, sandboxAppUserId as appUserId, sandboxSdkKey as androidKey } from '@/lib/play-license-test-config';
 import { storePlans, type PlusPlan } from '@/lib/plus-store-plans';
 
-const appUserId = process.env.EXPO_PUBLIC_PLAY_SANDBOX_APP_USER_ID ?? '';
-const androidKey = process.env.EXPO_PUBLIC_PLAY_SANDBOX_ANDROID_KEY;
-const productId = 'plus:monat';
-const optionId = 'monat:test14';
+const renewalMicros = { month: 990000, year: 9990000 };
 const attemptKey = `korblo-play-sandbox-attempt:${appUserId}`;
 type Authorize = () => Promise<boolean>;
 const accessRequired = { status: 'Dieser Play-Lizenztest ist für dein Konto nicht freigeschaltet.' };
@@ -20,19 +17,24 @@ function nativePurchases(): typeof import('react-native-purchases') {
   return require('react-native-purchases') as typeof import('react-native-purchases');
 }
 
-function evidence(info: CustomerInfo, orderId?: string) {
+function evidence(info: CustomerInfo, requestedProduct?: string, orderId?: string, requestedOption?: string) {
   const plus = info.entitlements.active.plus;
   const product = plus?.productIdentifier ?? null;
   const basePlan = plus?.productPlanIdentifier ?? null;
   const active = plus?.isActive === true;
   const isSandbox = plus?.isSandbox ?? null;
   const store = plus?.store ?? null;
-  const sameProduct = product === productId || (product === 'plus' && basePlan === 'monat');
+  const verifiedPlan = ['monat', 'jahr'].find((id) =>
+    (product === `plus:${id}` && (!basePlan || basePlan === id)) || (product === 'plus' && basePlan === id));
+  const productId = verifiedPlan ? `plus:${verifiedPlan}` : null;
+  const sameProduct = !!productId && (!requestedProduct || productId === requestedProduct);
   return {
-    ok: info.originalAppUserId === appUserId && active && isSandbox === true && store === 'PLAY_STORE' && sameProduct,
+    ok: info.originalAppUserId === appUserId && plus?.identifier === 'plus'
+      && active && isSandbox === true && store === 'PLAY_STORE' && sameProduct,
     appUserId,
-    requestedProduct: productId,
-    requestedOption: optionId,
+    productId,
+    requestedProduct: requestedProduct ?? null,
+    requestedOption: requestedOption ?? null,
     entitlement: plus?.identifier ?? null,
     active,
     isSandbox,
@@ -47,7 +49,8 @@ function evidence(info: CustomerInfo, orderId?: string) {
 
 type ProbeState = {
   status: string;
-  plan?: PlusPlan;
+  plans?: PlusPlan[];
+  canRestore?: boolean;
   result?: ReturnType<typeof evidence>;
 };
 
@@ -73,19 +76,42 @@ async function prepare(authorize?: Authorize): Promise<ProbeState> {
   await Purchases.invalidateCustomerInfoCache();
   const info = await checkedCustomer();
   const result = evidence(info);
-  if (result.ok) return { status: 'Google-Play-Testkauf bestätigt.', result };
+  if (result.ok) return { status: 'Google-Play-Testkauf bestätigt.', result, canRestore: true };
+  const canRestore = !Object.keys(info.entitlements.active).length;
   if (await AsyncStorage.getItem(attemptKey) || info.allPurchasedProductIdentifiers.length || Object.keys(info.entitlements.active).length) {
-    return { status: 'Ein Kaufversuch oder eine Berechtigung ist bereits vermerkt. Prüfe den Kunden in RevenueCat.', result };
+    return { status: 'Ein Kaufversuch oder eine Berechtigung ist bereits vermerkt. Prüfe den Kunden in RevenueCat.', result, canRestore };
   }
-  const packages = (await Purchases.getOfferings()).all.standard?.availablePackages ?? [];
+  const offerings = await Purchases.getOfferings().catch(() => null);
+  if (!offerings) return { status: 'Die Play-Angebote konnten nicht geladen werden.', canRestore };
+  const packages = offerings.all.standard?.availablePackages ?? [];
   const options = packages.flatMap(({ product }) => product.subscriptionOptions ?? []);
-  const plan = storePlans(options).find(({ option, hasTrial }) =>
-    hasTrial && option.storeProductId === productId && option.id === optionId);
-  const renewal = plan?.option.pricingPhases.at(-1)?.price;
-  if (!plan || renewal?.currencyCode !== 'EUR' || renewal.amountMicros !== 990000) {
-    return { status: 'Das erwartete Monatsangebot mit 14 Tagen Probe und danach 0,99 € ist für dieses Play-Konto nicht verfügbar.' };
+  const plans = storePlans(options).filter(({ option, hasTrial, period }) => {
+    const renewal = option.pricingPhases.at(-1)?.price;
+    return (period === 'month' || !!authorize) && hasTrial
+      && renewal?.currencyCode === 'EUR' && renewal.amountMicros === renewalMicros[period];
+  });
+  return plans.length
+    ? { status: '14 Tage Probe. Danach gilt der angezeigte reguläre Tarif.', plans, canRestore }
+    : { status: 'Für dieses Play-Konto ist kein passendes Angebot mit 14 Tagen Probe verfügbar.', canRestore };
+}
+
+async function restoreTestPurchase(authorize: Authorize, productId?: string): Promise<ProbeState> {
+  if (!(await authorize())) return accessRequired;
+  const { default: Purchases } = nativePurchases();
+  await Purchases.invalidateCustomerInfoCache();
+  const info = await checkedCustomer();
+  const prior = evidence(info, productId);
+  if (Object.keys(info.entitlements.active).length && !prior.ok) {
+    return { status: 'Die vorhandene Berechtigung passt nicht zum Play-Lizenztest.', result: prior };
   }
-  return { status: `14 Tage Probe. Danach ${plan.price} pro Monat im regulären Tarif.`, plan };
+  if (!(await authorize()) || await Purchases.getAppUserID() !== appUserId) return accessRequired;
+  const restored = await Purchases.restorePurchases();
+  if (!(await authorize()) || await Purchases.getAppUserID() !== appUserId) return accessRequired;
+  const result = evidence(restored, productId ?? prior.productId ?? undefined);
+  return {
+    status: result.ok ? 'Google-Play-Testkauf wiederhergestellt.' : 'Wiederherstellung nicht bestätigt.',
+    result, canRestore: result.ok,
+  };
 }
 
 async function startCheckout(plan: PlusPlan, authorize?: Authorize): Promise<ProbeState> {
@@ -93,22 +119,23 @@ async function startCheckout(plan: PlusPlan, authorize?: Authorize): Promise<Pro
   if (await AsyncStorage.getItem(attemptKey) || info.allPurchasedProductIdentifiers.length || Object.keys(info.entitlements.active).length) {
     return { status: 'Ein Kaufversuch oder eine Berechtigung ist bereits vermerkt. Prüfe den Kunden in RevenueCat.', result: evidence(info) };
   }
-  if (authorize && !(await authorize())) return accessRequired;
   const { default: Purchases } = nativePurchases();
+  if (authorize && (!(await authorize()) || await Purchases.getAppUserID() !== appUserId)) return accessRequired;
   await AsyncStorage.setItem(attemptKey, 'opened');
   try {
     const { customerInfo, transaction } = await Purchases.purchaseSubscriptionOption(plan.option);
-    const result = evidence(customerInfo, transaction?.transactionIdentifier);
+    if (authorize && (!(await authorize()) || await Purchases.getAppUserID() !== appUserId)) return accessRequired;
+    const result = evidence(customerInfo, plan.option.storeProductId, transaction?.transactionIdentifier, plan.option.id);
     return {
       status: result.ok ? 'Google-Play-Testkauf bestätigt.' : result.isSandbox === false
         ? 'Google Play meldet einen echten Kauf. Prüfe das Abo im Play Store.'
         : 'Google Play hat den Vorgang beendet. Prüfe den Kunden in RevenueCat.',
-      result,
+      result, canRestore: result.ok,
     };
   } catch (error) {
     if ((error as { userCancelled?: boolean } | null)?.userCancelled === true) {
       await AsyncStorage.removeItem(attemptKey);
-      return { status: 'Der Play-Dialog wurde abgebrochen.', plan };
+      return { status: 'Der Play-Dialog wurde abgebrochen.', plans: [plan], canRestore: true };
     }
     return { status: 'Der Kaufstatus ist offen. Prüfe die Berechtigung oder den Kunden in RevenueCat.' };
   }
@@ -134,21 +161,28 @@ export function PlayLicensePurchase({ authorize }: { authorize?: Authorize }) {
   const refresh = useCallback(() => run(() => prepare(authorize)), [authorize, run]);
   useEffect(refresh, [refresh]);
 
-  const { plan, result } = state;
+  const { plans, result } = state;
   return (
     <View style={styles.content}>
       <AppText size={23} weight="bold" accessibilityRole="header">Korblo Plus · Play-Lizenztest</AppText>
-      <Text selectable testID="play-sandbox.customer">{appUserId}</Text>
+      <AppText selectable testID="play-sandbox.customer">{appUserId}</AppText>
       <AppText accessibilityLiveRegion="polite">{state.status}</AppText>
-      {plan ? (
+      {plans ? (
         <View style={styles.actions}>
           <AppText>Prüfe im Google-Play-Dialog das Konto und bestätige ausschließlich die ausdrücklich gekennzeichnete Testzahlung mit Testkarte.</AppText>
-          <Button title={`Play-Testkauf · danach ${plan.price}/Monat`} testID="play-sandbox.open" disabled={working}
-            onPress={() => run(() => startCheckout(plan, authorize))} />
+          {plans.map((plan) => (
+            <Button key={plan.period} title={`Play-Testkauf · danach ${plan.price}/${plan.period === 'month' ? 'Monat' : 'Jahr'}`}
+              testID={plan.period === 'month' ? 'play-sandbox.open' : 'play-sandbox.open-year'} disabled={working}
+              onPress={() => run(() => startCheckout(plan, authorize))} />
+          ))}
         </View>
       ) : null}
       {result ? (
         <Text selectable style={styles.proof} testID="play-sandbox.result">{JSON.stringify(result, null, 2)}</Text>
+      ) : null}
+      {state.canRestore && authorize ? (
+        <Button title="Testkauf wiederherstellen" testID="play-sandbox.restore" disabled={working}
+          onPress={() => run(() => restoreTestPurchase(authorize, result?.productId ?? undefined))} />
       ) : null}
       <Button title="Store-Status prüfen" testID="play-sandbox.refresh" disabled={working} onPress={refresh} />
     </View>
@@ -158,5 +192,5 @@ export function PlayLicensePurchase({ authorize }: { authorize?: Authorize }) {
 const styles = StyleSheet.create({
   content: { gap: 16 },
   actions: { gap: 12 },
-  proof: { backgroundColor: '#f0f3f5', padding: 12, fontFamily: 'monospace' },
+  proof: { backgroundColor: '#f0f3f5', color: '#231833', padding: 12, fontFamily: 'monospace' },
 });

@@ -37,7 +37,7 @@ export default function AccountScreen() {
   }
 
   return (
-    <Page contentStyle={{ gap: Spacing.four }}>
+    <Page keyboardShouldPersistTaps="handled" contentStyle={{ gap: Spacing.four }}>
       <AppText size={15} color={Colors.textSecondary}>
         {t('account.syncIntro')}
       </AppText>

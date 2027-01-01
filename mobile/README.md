@@ -119,8 +119,13 @@ das passende, lokal gehaltene Schlüsselpaar.
 
 - `ANDROID_PLAY_SANDBOX_RC_SDK_KEY` enthält den öffentlichen Google-Play-SDK-Schlüssel für das
   in RevenueCat verbundene Android-Produkt.
-- Die Kaufprüfung verwendet das Monatsangebot `plus:monat` / `test14` aus `standard`. Die Kunden-ID
-  lautet `korblo-play-sandbox-<Run-ID>`. Die eigenständige Kaufprobe öffnet den Test direkt beim Start.
+- Die Kaufprüfung zeigt nur verfügbare `test14`-Angebote aus `standard` für `plus:monat` (0,99 €)
+  und in der vollständigen App auch `plus:jahr` (9,99 €). Pro Testkunde ist ein Kaufversuch
+  vorgesehen. Die Kunden-ID lautet `korblo-play-sandbox-<Run-ID>`. Die eigenständige Kaufprobe
+  öffnet den Monatstest direkt beim Start.
+- Nach erneuter Anmeldung in der vollständigen App im selben Build **Testkauf wiederherstellen**
+  wählen. Auch ohne lokalen Plus-Status prüft die Probe Lizenztestkonto, Kunden-ID, Play Store, Sandbox und Tarif.
+  **Store-Status prüfen** liest lediglich den Status.
 - Google Play muss das ausgewählte Google-Konto als Lizenztester kennen und beim Kauf die
   Test-Zahlungsart „always approves“ anbieten. Nach dem Testkauf zeigt die App die Plus-Berechtigung
   und den Sandbox-Status der synthetischen Kunden-ID.
@@ -146,3 +151,16 @@ von Push-Mitteilungen können weiterhin Deutsch enthalten. Unterkategorien,
 Produkttypen, Einheiten und Suchaliase brauchen den gemeinsamen Katalogabgleich. Artikelbezeichnungen,
 Zutaten, OCR-Text und offizielle Rechtstexte erscheinen in ihrer jeweiligen Originalsprache.
 Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge und selbst vergebene Namen behalten ihre Formate.
+
+## Anmeldung und Darstellung prüfen
+
+Ab der Integration vom 01.01.2027 bieten beide Apps unter „Profil“ → „Anmelden“ →
+„Mit E-Mail fortfahren“ auch „Mit Passwort anmelden“ für bestehende Konten an. Die Auswahl
+sendet keinen Einmalcode. Ein Konto entsteht weiterhin nur über die vorhandenen
+Registrierungswege. Die Apps speichern kein Passwort. Plus bleibt eine serverseitige
+Berechtigung des angemeldeten Kontos.
+
+Der Android-UX-Lauf prüft ohne Zugangsdaten den Wechsel zwischen Code und Passwort.
+Bei dunklem Android-System erscheinen zusätzlich Profilaufnahmen mit „Dunkel“, „Hell“
+und „Automatisch“. Auf Geräten mit herstellerspezifischer Farbkorrektur den Kontrast
+der Wortmarke auf der Startseite und die drei Profiloptionen zusätzlich kontrollieren.

@@ -151,8 +151,10 @@ export function RoundButton({ icon, label, onPress, color = Colors.text, selecte
 // Zwei oder mehr gleichwertige Ansichten: Butter-Schiene, gewählte Option weiß.
 const COMPACT_SEGMENT = 36;
 // `compact`: kleiner und links bündig, tritt optisch zurück (Korb, UX v3); die Tippfläche bleibt 48 dp hoch.
-export function Segmented<T extends string>({ options, value, onChange, label, compact }: {
+export function Segmented<T extends string>({ options, value, onChange, label, compact, fitLabels }: {
   options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; label: string; compact?: boolean;
+  // Ungleich lange Einzelwörter (z. B. „Automatisch“ und „Hell“) teilen sich die Breite nach Inhalt.
+  fitLabels?: boolean;
 }) {
   const slop = compact ? (TOUCH - COMPACT_SEGMENT) / 2 : 0;
   return (
@@ -171,7 +173,9 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
             onPress={() => onChange(option.value)}
             hitSlop={slop ? { top: slop, bottom: slop } : undefined}
             style={{
-              flex: compact ? undefined : 1,
+              flex: compact || fitLabels ? undefined : 1,
+              flexGrow: fitLabels ? 1 : undefined,
+              flexShrink: fitLabels ? 1 : undefined,
               minHeight: compact ? COMPACT_SEGMENT : TOUCH,
               paddingHorizontal: compact ? Spacing.three : Spacing.two,
               paddingVertical: compact ? Spacing.one : Spacing.two,
@@ -182,6 +186,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
               boxShadow: selected ? '0 1px 3px rgba(45, 27, 61, 0.12)' : undefined,
             }}>
             <SupportingText weight={selected ? 'extrabold' : 'bold'} color={selected ? Colors.text : Colors.textSecondary}
+              numberOfLines={fitLabels ? 1 : undefined} adjustsFontSizeToFit={fitLabels}
               maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ textAlign: 'center' }}>
               {option.label}
             </SupportingText>

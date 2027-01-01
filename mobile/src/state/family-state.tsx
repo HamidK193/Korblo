@@ -71,6 +71,7 @@ type FamilyState = {
   refresh: () => Promise<void>;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   createGroup: (name: string, kind: HouseholdKind, emoji: string, displayName: string) => Promise<string>;
@@ -555,6 +556,11 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       if (!supabase) throw new Error('not configured');
       const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
       if (error) throw error;
+    },
+    signInWithPassword: async (email, password) => {
+      if (!supabase) throw new Error('not configured');
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error || !data.session) throw new Error('sign-in failed');
     },
     verifyCode: async (email, code) => {
       if (!supabase) throw new Error('not configured');

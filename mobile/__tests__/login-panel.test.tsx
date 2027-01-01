@@ -7,6 +7,8 @@ import { LoginPanel } from '@/components/login-panel';
 // Seit 15.12.2026 auch ohne Code einen kurzen Grund (Supabase lehnt Google-Tokens ohne Code ab).
 
 const mockSignInWithGoogle = jest.fn();
+const mockSignInWithPassword = jest.fn();
+const mockSendCode = jest.fn();
 jest.mock('@/lib/social-auth', () => ({
   appleNativeAvailable: async () => false,
   enabledProviders: async () => ['google'],
@@ -14,7 +16,7 @@ jest.mock('@/lib/social-auth', () => ({
   signInWithGoogle: () => mockSignInWithGoogle(),
 }));
 jest.mock('@/state/family-state', () => ({
-  useFamily: () => ({ available: true, sendCode: jest.fn(), verifyCode: jest.fn() }),
+  useFamily: () => ({ available: true, sendCode: mockSendCode, verifyCode: jest.fn(), signInWithPassword: mockSignInWithPassword }),
 }));
 
 test('a failed Google sign-in names the error code', async () => {
@@ -46,4 +48,30 @@ test('the heading „Anmelden oder registrieren“ can be left out where the pag
   await render(<LoginPanel heading={false} />);
   expect(await screen.findByText('Mit E-Mail fortfahren')).toBeOnTheScreen();
   expect(screen.queryByText('Anmelden oder registrieren')).toBeNull();
+});
+
+test('password sign-in keeps the original password, clears it and supports switching back to code', async () => {
+  mockSignInWithPassword.mockRejectedValueOnce(new Error('private technical detail'));
+  await render(<LoginPanel />);
+  await fireEvent.press(screen.getByText('Mit E-Mail fortfahren'));
+  await fireEvent.changeText(screen.getByLabelText('E-Mail-Adresse'), ' test@domain.example ');
+  await fireEvent.press(screen.getByText('Mit Passwort anmelden'));
+  expect(screen.getByLabelText('Passwort').props.secureTextEntry).toBe(true);
+  expect(screen.getByText('Anmelden')).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('Passwort'), ' with spaces ');
+  await fireEvent.press(screen.getByText('Anmelden'));
+  expect(mockSignInWithPassword).toHaveBeenCalledWith('test@domain.example', ' with spaces ');
+  expect(mockSendCode).not.toHaveBeenCalled();
+  expect(await screen.findByText('Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Passwort').props.value).toBe('');
+  await fireEvent.press(screen.getByText('Mit E-Mail-Code anmelden'));
+  expect(screen.queryByLabelText('Passwort')).toBeNull();
+  await fireEvent.press(screen.getByText('Code per E-Mail senden'));
+  expect(mockSendCode).toHaveBeenCalledTimes(1);
+});
+
+test('one-time-code verification remains separate from password sign-in', async () => {
+  await render(<LoginPanel emailOnly />);
+  expect(screen.queryByText('Mit Passwort anmelden')).toBeNull();
+  expect(screen.getByText('Code per E-Mail senden')).toBeOnTheScreen();
 });

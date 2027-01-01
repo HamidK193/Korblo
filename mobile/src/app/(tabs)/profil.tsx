@@ -237,7 +237,7 @@ export default function ProfileScreen() {
 
       <EntryGroup title="App" rows={app}>
         <Row icon={{ ios: 'circle.lefthalf.filled', android: 'contrast', web: 'contrast' }} tint={Colors.tintViolet} label={t('profile.appearance')}>
-          <Segmented label={t('profile.appearance')} options={THEME_OPTIONS.map((option) => ({ ...option, label: t(({ system: 'profile.auto', light: 'profile.light', dark: 'profile.dark' } as const)[option.value]) }))} value={preference} onChange={setPreference} />
+          <Segmented fitLabels label={t('profile.appearance')} options={THEME_OPTIONS.map((option) => ({ ...option, label: t(({ system: 'profile.auto', light: 'profile.light', dark: 'profile.dark' } as const)[option.value]) }))} value={preference} onChange={setPreference} />
         </Row>
       </EntryGroup>
 

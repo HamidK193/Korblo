@@ -57,6 +57,9 @@ test('signed out: groups Einkauf, App and Hilfe, no group Konto and nothing that
   expect(screen.getByText('Preise sind Beobachtungen, keine garantierten Marktpreise.')).toBeOnTheScreen();
   // Darstellung als Zeile mit Hell/Dunkel darin.
   expect(screen.getAllByRole('tab')).toHaveLength(3);
+  const automatic = screen.getByText('Automatisch');
+  expect(automatic.props.numberOfLines).toBe(1);
+  expect(automatic.props.adjustsFontSizeToFit).toBe(true);
 });
 
 test('„Anmelden“ opens the account page, „Kassenbon scannen“ the receipt scanner, Mitteilungen shows the unread count', async () => {

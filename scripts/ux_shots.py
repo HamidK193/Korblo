@@ -315,6 +315,7 @@ def tour(out: Path) -> list[str]:
     failures += basket_failures
     if not basket_failures:
         failures += basket_strategies(out)
+    failures += check_sign_in_and_theme(out)
     return failures
 
 
@@ -333,6 +334,30 @@ def select_language(out: Path, option: str, title: str, screenshot: str, *, sele
                and wait_for_locale_text(selected_label or option, checked=True))
     shot(out, screenshot if changed else f"{screenshot}-fehler")
     return changed
+
+
+def check_sign_in_and_theme(out: Path) -> list[str]:
+    """Kleines Gerät bei dunkler Systemvorgabe. Keine Zugangsdaten eingeben."""
+    deeplink("konto")
+    if not tap_text("Mit E-Mail fortfahren", wait=12):
+        return ["Anmeldung: E-Mail fehlt"]
+    hide_keyboard()
+    if not tap_text("Mit Passwort anmelden", wait=8):
+        return ["Anmeldung: Passwortoption fehlt"]
+    shot(out, "klein-passwort")
+    if not tap_text("Mit E-Mail-Code anmelden", wait=8) or not wait_for_locale_text("Code per E-Mail senden"):
+        return ["Anmeldung: Wechsel zurück zum E-Mail-Code fehlgeschlagen"]
+    deeplink("profil")
+    for option in ("Dunkel", "Hell", "Automatisch"):
+        for _ in range(5):
+            if ps.find(option, exact=True, lowest=False):
+                break
+            shell("input swipe 540 1500 540 875 400")
+            time.sleep(1)
+        if not tap_text(option, wait=6):
+            return [f"Darstellung: {option} fehlt"]
+        shot(out, f"klein-profil-{option.lower()}")
+    return []
 
 
 def check_language_preview(out: Path) -> list[str]:

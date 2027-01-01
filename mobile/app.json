@@ -46,6 +46,7 @@
         "expo-build-properties",
         {
           "android": {
+            "useDayNightTheme": true,
             "extraProguardRules": "# WorkManager (kam mit react-native-maps, bleibt zur Sicherheit) erzeugt seine Room-Datenbank per Reflection\n# (WorkDatabase -> WorkDatabase_Impl). Ohne diese Regeln stuerzt der Release-Build beim Start ab (Build 5).\n-keep class * extends androidx.room.RoomDatabase { *; }\n-keep class androidx.work.impl.** { *; }\n"
           }
         }
@@ -100,6 +101,7 @@
           "enableRemoteNotifications": false
         }
       ],
+      "./scripts/with-korblo-theme.cjs",
       "expo-localization"
     ],
     "experiments": {

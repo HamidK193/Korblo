@@ -74,10 +74,11 @@ function NativeAppleButton({ onPress }: { onPress: () => void }) {
 // `heading={false}`, wenn die Seite selbst schon „Anmelden“ heißt (Konto), sonst stünde der Titel doppelt da.
 export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: boolean; heading?: boolean }) {
   const { t } = useLanguage();
-  const { available, sendCode, verifyCode } = useFamily();
+  const { available, sendCode, verifyCode, signInWithPassword } = useFamily();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState<'start' | 'email' | 'code'>(emailOnly ? 'email' : 'start');
+  const [password, setPassword] = useState('');
+  const [step, setStep] = useState<'start' | 'email' | 'code' | 'password'>(emailOnly ? 'email' : 'start');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [providers, setProviders] = useState<SocialProvider[]>(['google']);
@@ -162,7 +163,7 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
               setStep('email');
             }} />
         </>
-      ) : step === 'email' ? (
+      ) : step === 'email' || step === 'password' ? (
         <>
           {!emailOnly ? (
             <AppText weight="extrabold" size={18} accessibilityRole="header">
@@ -177,26 +178,72 @@ export function LoginPanel({ emailOnly = false, heading = true }: { emailOnly?: 
             placeholderTextColor={Colors.textSecondary}
             keyboardType="email-address"
             autoCapitalize="none"
+            editable={!busy}
+            autoCorrect={false}
             autoComplete="email"
             textContentType="emailAddress"
             autoFocus={!emailOnly}
             style={inputStyle()}
           />
-          <PrimaryButton
-            label={busy ? t('account.sending') : t('account.sendCode')}
-            disabled={!emailValid || busy}
-            onPress={() =>
-              run(async () => {
-                await sendCode(email);
-                setStep('code');
-              }, t('account.mailFailure'))
-            }
-          />
-          <AppText size={12} color={Colors.textSecondary}>
-            {t('account.passwordless')}
-          </AppText>
+          {step === 'password' ? (
+            <>
+              <AppTextInput
+                accessibilityLabel={t('account.password')}
+                placeholder={t('account.password')}
+                placeholderTextColor={Colors.textSecondary}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoComplete="current-password"
+                textContentType="password"
+                autoCorrect={false}
+                autoCapitalize="none"
+                editable={!busy}
+                style={inputStyle()}
+              />
+              <PrimaryButton
+                label={busy ? t('groups.checking') : t('account.signIn')}
+                disabled={!emailValid || !password || busy}
+                onPress={() => {
+                  setPassword('');
+                  void run(() => signInWithPassword(email.trim(), password), t('account.passwordError'));
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <PrimaryButton
+                label={busy ? t('account.sending') : t('account.sendCode')}
+                disabled={!emailValid || busy}
+                onPress={() =>
+                  run(async () => {
+                    await sendCode(email);
+                    setStep('code');
+                  }, t('account.mailFailure'))
+                }
+              />
+              <AppText size={12} color={Colors.textSecondary}>
+                {t('account.passwordless')}
+              </AppText>
+            </>
+          )}
           {!emailOnly ? (
-            <Pressable onPress={() => { setError(undefined); setStep('start'); }} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => {
+                setPassword('');
+                setError(undefined);
+                setStep(step === 'email' ? 'password' : 'email');
+              }}
+              style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
+              <AppText weight="bold" size={15} color={Colors.primary}>
+                {step === 'email' ? t('account.withPassword') : t('account.withCode')}
+              </AppText>
+            </Pressable>
+          ) : null}
+          {!emailOnly ? (
+            <Pressable disabled={busy} onPress={() => { setPassword(''); setError(undefined); setStep('start'); }} accessibilityRole="button" style={{ alignSelf: 'flex-start', minHeight: TOUCH, justifyContent: 'center' }}>
               <AppText weight="bold" size={14} color={Colors.primary}>
                 {t('account.anotherMethod')}
               </AppText>

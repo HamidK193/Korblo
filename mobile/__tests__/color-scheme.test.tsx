@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Appearance, Pressable, Text } from 'react-native';
 
 import { SchemeCurtain } from '@/components/scheme-curtain';
-import { DarkColors, LightColors, type ColorScheme } from '@/constants/theme';
+import { Colors, DarkColors, LightColors, type ColorScheme } from '@/constants/theme';
 import { ColorSchemeProvider, useThemePreference } from '@/lib/color-scheme';
 
 // Wechsel Hell/Dunkel ohne Flackern: zuerst zeichnet React im neuen Schema, erst danach ziehen
@@ -19,7 +19,7 @@ function Probe({ scheme }: { scheme: ColorScheme }) {
   const { setPreference } = useThemePreference();
   mockEvents.push(`render:${scheme}`);
   return (
-    <Pressable accessibilityRole="button" onPress={() => setPreference('dark')}>
+    <Pressable accessibilityRole="button" onPress={() => setPreference(scheme === 'light' ? 'dark' : 'light')}>
       <Text>{`Schema ${scheme}`}</Text>
     </Pressable>
   );
@@ -48,6 +48,14 @@ test('setPreference(dark) zeichnet zuerst dunkel, danach folgen Appearance und F
   expect(firstDark).toBeGreaterThanOrEqual(0);
   expect(mockEvents.indexOf('appearance:dark')).toBeGreaterThan(firstDark);
   expect(mockEvents.indexOf(`window:${DarkColors.background}`)).toBeGreaterThan(firstDark);
+  expect(Colors.text).toBe(DarkColors.text);
+  mockEvents.length = 0;
+  await fireEvent.press(screen.getByRole('button'));
+  await screen.findByText('Schema light');
+  await waitFor(() => expect(mockEvents).toContain(`window:${LightColors.background}`));
+  expect(mockEvents).toContain('appearance:light');
+  expect(Colors.text).toBe(LightColors.text);
+  expect(Colors.card).toBe(LightColors.card);
 });
 
 describe('Vorhang beim Wechsel', () => {
