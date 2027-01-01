@@ -164,7 +164,7 @@ jobs:
         env:
           PLAY_SANDBOX: ${{ inputs.play_sandbox }}
           PLAY_SANDBOX_FORMAT: ${{ inputs.play_sandbox_format || 'apk' }}
-          EXPO_NO_DOTENV: ${{ inputs.play_sandbox && '1' || '' }}
+          EXPO_NO_DOTENV: ${{ inputs.play_sandbox && '1' || '0' }}
           EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW: ${{ (!inputs.play_sandbox || inputs.play_sandbox_entry == 'app') && inputs.language_preview && !inputs.upload && 'true' || 'false' }}
           EXPO_PUBLIC_SUPABASE_URL: ${{ (!inputs.play_sandbox || inputs.play_sandbox_entry == 'app') && secrets.VITE_SUPABASE_URL || '' }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ (!inputs.play_sandbox || inputs.play_sandbox_entry == 'app') && secrets.VITE_SUPABASE_ANON_KEY || '' }}
