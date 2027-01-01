@@ -164,6 +164,7 @@ private struct PlusAuthFixture: AuthClient {
     let user = AuthUser(id: UUID(), email: "tester@example.org")
 
     func sendEmailCode(to email: String) async throws {}
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser { throw AuthFailure.network }
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { user }
     func signInWithBrowser(_ provider: SocialProvider,

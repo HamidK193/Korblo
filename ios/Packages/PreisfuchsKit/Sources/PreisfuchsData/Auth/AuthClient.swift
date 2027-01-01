@@ -28,6 +28,7 @@ public enum SocialProvider: String, Sendable, CaseIterable {
 
 public protocol AuthClient: Sendable {
     func sendEmailCode(to email: String) async throws
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser
     /// Natives „Mit Apple anmelden“: ID-Token von Apple und der Rohwert der Nonce (Apple bekam ihren SHA-256-Hash).
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser

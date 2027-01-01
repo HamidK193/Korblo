@@ -25,6 +25,7 @@ actor GroupBasketFixture: AuthClient, BasketSyncing, GroupServicing {
     }
 
     func sendEmailCode(to email: String) async throws { throw AuthFailure.network }
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser { throw AuthFailure.network }
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { Self.user }
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { Self.user }
     func signInWithBrowser(

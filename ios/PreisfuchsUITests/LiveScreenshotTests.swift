@@ -309,6 +309,37 @@ final class LiveScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "Live-5-Profil")
     }
 
+    @MainActor
+    func testEmailSignInOptions() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding"]
+        app.launch()
+        let tab = app.tabBars.buttons["Profil"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        tab.tap()
+        let login = app.descendants(matching: .any)["profile.login"].firstMatch
+        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        login.tap()
+        let email = app.buttons["login.withEmail"]
+        if !email.waitForExistence(timeout: 10),
+           app.descendants(matching: .any)["login.unavailable"].firstMatch.exists {
+            throw XCTSkip("Ohne Supabase-Konfiguration ist keine Anmeldung möglich.")
+        }
+        XCTAssertTrue(email.exists)
+        email.tap()
+        let toggle = app.buttons["login.switchMethod"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["login.sendCode"].exists)
+        toggle.tap()
+        XCTAssertTrue(app.secureTextFields["login.password"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["login.passwordSubmit"].isEnabled)
+        XCTAssertFalse(app.buttons["login.sendCode"].exists)
+        attachScreenshot(of: app, named: "Passwort-Anmeldung")
+        toggle.tap()
+        XCTAssertTrue(app.buttons["login.sendCode"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.secureTextFields["login.password"].exists)
+    }
+
     /// Anmeldung mit Apple, Google und E-Mail (hell und dunkel), der E-Mail-Schritt und der Anfang der
     /// Google-Anmeldung im Anmeldefenster des Systems. Ohne Live-Werte zeigt die App „nicht verfügbar“.
     /// Geprüft wird nur, dass die Knöpfe da sind; was Google zeigt, hängt vom Netz ab.

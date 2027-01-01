@@ -525,6 +525,7 @@ private actor GroupTestAuth: AuthClient {
     init(signedIn: Bool) { self.signedIn = signedIn }
 
     func sendEmailCode(to email: String) async throws {}
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser { throw AuthFailure.network }
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { user }
     func signInWithBrowser(

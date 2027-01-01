@@ -23,6 +23,15 @@ struct SupabaseAuthClient: PreisfuchsData.AuthClient {
         }
     }
 
+    func signInWithPassword(email: String, password: String) async throws -> PreisfuchsData.AuthUser {
+        do {
+            let session = try await client.auth.signIn(email: email, password: password)
+            return try signedIn(session.user)
+        } catch {
+            throw map(error)
+        }
+    }
+
     func verifyEmailCode(email: String, code: String) async throws -> PreisfuchsData.AuthUser {
         guard let normalizedEmail = LoginInput.normalizedEmail(email), LoginInput.isValidCode(code) else {
             throw AuthFailure.invalidCode

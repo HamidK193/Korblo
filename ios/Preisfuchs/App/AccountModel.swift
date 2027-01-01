@@ -52,9 +52,16 @@ final class AccountModel {
         }
     }
 
+    func signInWithPassword(email: String, password: String) async -> Bool {
+        guard let address = LoginInput.normalizedEmail(email), !password.isEmpty else { return false }
+        return await signIn(failureMessage: "Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.") { auth in
+            try await auth.signInWithPassword(email: address, password: password)
+        }
+    }
+
     /// Natives „Mit Apple anmelden“ nach dem Systemfenster.
     func signInWithApple(idToken: String, rawNonce: String) async -> Bool {
-        await signIn(with: .apple) { auth in
+        await signIn(failureMessage: SocialProvider.apple.failureMessage) { auth in
             try await auth.signInWithApple(idToken: idToken, rawNonce: rawNonce)
         }
     }
@@ -64,7 +71,7 @@ final class AccountModel {
         _ provider: SocialProvider,
         launch: @escaping @MainActor @Sendable (URL) async throws -> URL
     ) async -> Bool {
-        await signIn(with: provider) { auth in
+        await signIn(failureMessage: provider.failureMessage) { auth in
             try await auth.signInWithBrowser(provider, launch: launch)
         }
     }
@@ -76,7 +83,7 @@ final class AccountModel {
     }
 
     private func signIn(
-        with provider: SocialProvider,
+        failureMessage: String,
         _ action: (any AuthClient) async throws -> AuthUser
     ) async -> Bool {
         guard let auth, !isWorking else { return false }
@@ -91,7 +98,8 @@ final class AccountModel {
             switch error as? AuthFailure {
             case .cancelled?: message = nil
             case .network?: message = AuthFailure.network.userMessage
-            default: message = provider.failureMessage
+            case .rateLimited?: message = AuthFailure.rateLimited.userMessage
+            default: message = failureMessage
             }
             return false
         }

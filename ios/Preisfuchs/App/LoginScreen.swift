@@ -38,6 +38,8 @@ struct LoginScreen: View {
     /// Rohwert der Nonce der laufenden Apple-Anmeldung (Apple bekommt nur den Hash).
     @State private var appleNonce: String?
     @State private var email = ""
+    @State private var usesPassword = false
+    @State private var password = ""
     @State private var code = ""
     @State private var sentTo: String?
     /// Nach „Neuen Code senden“: kurze Bestätigung, bis ein Fehler oder eine andere Adresse kommt.
@@ -56,7 +58,10 @@ struct LoginScreen: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Anmelden")
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { account.clearMessage() }
+        .onDisappear {
+            password = ""
+            account.clearMessage()
+        }
     }
 
     // MARK: Zustände
@@ -101,10 +106,12 @@ struct LoginScreen: View {
                 codeStep(sentTo)
             } else if usesEmail {
                 heading("Mit E-Mail fortfahren")
-                Text("Wir schicken dir einen Code per E-Mail. Ein Passwort brauchst du nicht.")
-                    .korbloText(15, relativeTo: .subheadline)
-                    .lineSpacing(2)
-                    .foregroundStyle(AppColors.inkSecondary)
+                if !usesPassword {
+                    Text("Wir schicken dir einen Code per E-Mail. Ein Passwort brauchst du nicht.")
+                        .korbloText(15, relativeTo: .subheadline)
+                        .lineSpacing(2)
+                        .foregroundStyle(AppColors.inkSecondary)
+                }
                 emailStep
             } else {
                 providerStep
@@ -228,6 +235,48 @@ struct LoginScreen: View {
             .autocorrectionDisabled()
             .accessibilityIdentifier("login.email")
             .profileInput()
+        if usesPassword {
+            SecureField("Passwort", text: $password)
+                .textContentType(.password)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .accessibilityIdentifier("login.password")
+                .profileInput()
+            Button("Anmelden") {
+                let input = password
+                password = ""
+                Task {
+                    if await account.signInWithPassword(email: email, password: input) { dismiss() }
+                }
+            }
+            .buttonStyle(.korbloPrimary)
+            .disabled(LoginInput.normalizedEmail(email) == nil || password.isEmpty)
+            .accessibilityIdentifier("login.passwordSubmit")
+        } else {
+            requestCode
+        }
+        Button {
+            password = ""
+            usesPassword.toggle()
+            account.clearMessage()
+        } label: {
+            if usesPassword { Text("Mit E-Mail-Code anmelden") } else { Text("Mit Passwort anmelden") }
+        }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("login.switchMethod")
+        Button("Andere Anmeldeart wählen") {
+            account.clearMessage()
+            password = ""
+            usesPassword = false
+            usesEmail = false
+        }
+        .buttonStyle(.korbloSecondary)
+        .accessibilityIdentifier("login.otherMethod")
+        privacyLink
+    }
+
+    @ViewBuilder
+    private var requestCode: some View {
         Button("Code senden") {
             guard let normalized = LoginInput.normalizedEmail(email) else { return }
             Task {
@@ -240,13 +289,6 @@ struct LoginScreen: View {
         Text("Mit dem Code meldest du dich an. Ist die E-Mail-Adresse neu, legt Korblo dabei ein Konto an.")
             .korbloText(12, relativeTo: .caption)
             .foregroundStyle(AppColors.inkSecondary)
-        Button("Andere Anmeldeart wählen") {
-            account.clearMessage()
-            usesEmail = false
-        }
-        .buttonStyle(.korbloSecondary)
-        .accessibilityIdentifier("login.otherMethod")
-        privacyLink
     }
 
     @ViewBuilder

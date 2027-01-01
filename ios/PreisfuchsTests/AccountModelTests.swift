@@ -55,9 +55,25 @@ struct AccountModelTests {
     }
 }
 
-@Suite("Anmeldung mit Apple und Google")
+@Suite("Anmeldung mit Apple, Google und Passwort")
 @MainActor
 struct SocialSignInTests {
+    @Test("Anmeldung normalisiert nur die Adresse und prüft das Passwort unverändert")
+    func passwordLogin() async {
+        let auth = SocialTestAuth(outcome: .success)
+        let account = AccountModel(auth: auth)
+        #expect(!(await account.signInWithPassword(email: "invalid", password: "example")))
+        #expect(!(await account.signInWithPassword(email: "test@example.org", password: "")))
+        #expect(!(await account.signInWithPassword(email: "test@example.org", password: "invalid")))
+        #expect(account.user == nil)
+        #expect(account.message == "Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort.")
+        #expect(await account.signInWithPassword(email: " Test@Example.org ", password: " with spaces "))
+        #expect(await auth.calls == ["password:test@example.org"])
+        #expect(account.user == auth.user)
+        #expect(account.message == nil)
+        #expect(!account.isWorking)
+    }
+
     @Test("Apple meldet an und gibt Token und Nonce unverändert weiter")
     func apple() async {
         let auth = SocialTestAuth(outcome: .success)
@@ -135,6 +151,10 @@ private actor SocialTestAuth: AuthClient {
     }
 
     func sendEmailCode(to email: String) async throws {}
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser {
+        guard password == " with spaces " else { throw AuthFailure.unknown("test") }
+        return try finish("password:\(email)")
+    }
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser {
         try finish("apple:\(idToken):\(rawNonce)")
@@ -161,6 +181,7 @@ private actor DeletionTestAuth: AuthClient {
     init(failure: AccountDeletionFailure?) { self.failure = failure }
 
     func sendEmailCode(to email: String) async throws {}
+    func signInWithPassword(email: String, password: String) async throws -> AuthUser { throw AuthFailure.network }
     func verifyEmailCode(email: String, code: String) async throws -> AuthUser { user }
     func signInWithApple(idToken: String, rawNonce: String) async throws -> AuthUser { user }
     func signInWithBrowser(
