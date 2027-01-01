@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { memo, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, useWindowDimensions, View } from 'react-native';
+import { memo } from 'react';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
 import { AppText, DisplayText, Icon, MAX_TEXT_SCALE, MetaTag, ObservedDate, observationText } from '@/components/ui';
@@ -175,35 +175,21 @@ function BasketPlusIcon() {
   );
 }
 
-// Nicht im Korb: Butter mit Korb-Plus, legt ein Stück hinein und ploppt kurz auf (nicht bei „Bewegung reduzieren“).
+// Butter mit Korb-Plus legt ein Stück hinein.
 // Im Korb: Aktion-Rot mit Haken (Menge 1) oder Zahl (ab 2); öffnet die Produktseite mit der Mengenwahl.
 function BasketKnob({ title, quantity, onAdd, onOpen }: { title: string; quantity: number; onAdd: () => void; onOpen: () => void }) {
-  const [scale] = useState(() => new Animated.Value(1));
-  const pop = () => {
-    AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
-      if (reduced) return;
-      Animated.sequence([
-        Animated.timing(scale, { toValue: 1.15, duration: 90, useNativeDriver: true }),
-        Animated.spring(scale, { toValue: 1, friction: 5, tension: 180, useNativeDriver: true }),
-      ]).start();
-    }, () => undefined);
-  };
   const inBasket = quantity > 0;
   return (
-    <Animated.View style={{ position: 'absolute', top: KNOB_SLOP, right: 10, transform: [{ scale }] }}>
+    <View style={{ position: 'absolute', top: KNOB_SLOP, right: 10 }}>
       <Pressable
         testID="product-card-knob"
-        onPress={inBasket ? onOpen : () => {
-          onAdd();
-          pop();
-        }}
+        onPress={inBasket ? onOpen : onAdd}
         hitSlop={KNOB_SLOP}
         accessibilityRole="button"
         accessibilityLabel={inBasket ? `${title}, ${quantity} im Korb, Menge ändern` : `${title} in den Korb legen`}
         style={({ pressed }) => ({
           width: KNOB, height: KNOB, borderRadius: KNOB / 2, alignItems: 'center', justifyContent: 'center',
           backgroundColor: inBasket ? (pressed ? Colors.actionPressed : Colors.action) : (pressed ? Colors.butterSoft : Colors.butter),
-          boxShadow: inBasket ? undefined : '0 2px 6px rgba(45, 27, 61, 0.18)',
         })}>
         {!inBasket ? <BasketPlusIcon /> : quantity === 1 ? (
           <Icon name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={26} color="#FFFFFF" />
@@ -213,7 +199,7 @@ function BasketKnob({ title, quantity, onAdd, onOpen }: { title: string; quantit
           </AppText>
         )}
       </Pressable>
-    </Animated.View>
+    </View>
   );
 }
 

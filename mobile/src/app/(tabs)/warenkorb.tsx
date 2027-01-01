@@ -365,7 +365,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
   const { t } = useLanguage();
   const router = useRouter();
   const { getStore, setPlanChoice } = useAppState();
-  const card = { gap: Spacing.three, paddingVertical: Spacing.four, paddingHorizontal: 18, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
+  const card = { gap: Spacing.three, padding: Spacing.four, borderRadius: Radius.xl, backgroundColor: Colors.butter } as const;
 
   if (loading) {
     return (
@@ -421,7 +421,7 @@ function AnswerCard({ plan, loading, nameOf }: { plan: ListPlan; loading: boolea
           ...option, label: t(option.label),
         }))} value={strategy}
         onChange={(kind) => { if (kind !== 'limited') setPlanChoice({ kind }); }} />
-      <View accessible accessibilityLabel={`${lead}: ${names}, ${t('basket.approx', { price: formatEuro(plan.total) })}, ${coverage}${missing ? `. ${missing}` : ''}${oldest ? `. ${observationText(oldest, t)}` : ''}.`} style={{ gap: 6 }}>
+      <View accessible accessibilityLabel={`${lead}: ${names}, ${t('basket.approx', { price: formatEuro(plan.total) })}, ${coverage}${missing ? `. ${missing}` : ''}${oldest ? `. ${observationText(oldest, t)}` : ''}.`} style={{ gap: Spacing.two }}>
         {plan.pricePerItem && plan.storeIds.length === 1 ? null : <Kicker>{lead}</Kicker>}
         <StoreLine storeIds={plan.storeIds} />
         {/* Summe in eigener Zeile; bei Lücken ist sie nur ein Teil des Korbs. */}

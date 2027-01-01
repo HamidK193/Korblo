@@ -1,26 +1,24 @@
 import { useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useLanguage } from '@/i18n/language';
 
 import { PlusPurchase } from '@/components/plus-purchase';
 import { Group, Page, Row } from '@/components/settings';
-import { AppText, Icon, IconBadge, type IconName } from '@/components/ui';
+import { AppText, Icon, type IconName } from '@/components/ui';
 import { ADS_ENABLED, PLUS_OPEN_PHASE } from '@/constants/app';
-import { Colors, Inset, Radius, Spacing, type ColorName } from '@/constants/theme';
+import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
 import type { TextKey } from '@/i18n/catalog';
 import { usePlayLicenseTestAccess } from '@/lib/play-license-test-access';
-import { PLAY_SALES_CONFIGURED } from '@/lib/plus-purchases';
 import { plusCardText, plusUntilText } from '@/lib/plus';
 import { useFamily } from '@/state/family-state';
 import { usePlus } from '@/state/plus-state';
 
 // „Werbefrei“ nur, solange es überhaupt Anzeigen gibt (ADS_ENABLED); sonst wäre es ein leeres Versprechen.
-const BENEFITS: { label: TextKey; text: TextKey; icon: IconName; tint: ColorName }[] = [
-  ...(ADS_ENABLED ? [{ label: 'plus.adFree', text: 'plus.adFreeHelp', icon: { ios: 'nosign', android: 'block', web: 'block' }, tint: 'tintOrange' } as const] : []),
-  { label: 'plus.unlimitedAlarms', text: 'plus.threeFree', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' }, tint: 'tintRed' },
-  { label: 'plus.family', text: 'plus.liveSharing', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' }, tint: 'tintBlue' },
-  { label: 'plus.history', text: 'plus.eightWeeksHelp', icon: { ios: 'chart.xyaxis.line', android: 'show_chart', web: 'show_chart' }, tint: 'tintGreen' },
+const BENEFITS: { label: TextKey; text: TextKey; icon: IconName }[] = [
+  ...(ADS_ENABLED ? [{ label: 'plus.adFree', text: 'plus.adFreeHelp', icon: { ios: 'nosign', android: 'block', web: 'block' } } as const] : []),
+  { label: 'plus.unlimitedAlarms', text: 'plus.threeFree', icon: { ios: 'bell.fill', android: 'notifications', web: 'notifications' } },
+  { label: 'plus.family', text: 'plus.liveSharing', icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' } },
 ];
 
 // Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
@@ -31,11 +29,8 @@ const COMPARISON: [TextKey, CellValue, CellValue][] = [
   ['plus.people', '2', 'plus.upToSix'],
   ['plus.groups', '1', 'plus.upToThree'],
   ['plus.shared', '1', 'plus.unlimited'],
-  ['plus.activity', '–', '✓'],
   ['alerts.list', '3', 'plus.unlimited'],
-  ['product.history', 'plus.eightWeeks', 'plus.twelveMonths'],
   ['plus.split', '2', '3'],
-  ['plus.savings', 'plus.month', 'plus.detailed'],
   ...(ADS_ENABLED ? [['plus.adFree', '–', '✓'] as [TextKey, CellValue, CellValue]] : []),
 ];
 
@@ -73,26 +68,13 @@ export default function PlusScreen() {
   const duration = until ? t('plus.expires', { date: until }) : t(plus.source === 'testphase' ? 'plus.untilFurtherNotice' : 'plus.indefinite');
   const freeAccess = plus.source === 'freigabe' || plus.source === 'testphase';
   const openPhaseSignedOut = PLUS_OPEN_PHASE && !signedIn;
-  const badge = plus.active ? t('plus.activeBadge') : PLUS_OPEN_PHASE ? t('plus.trialBadge')
-    : PLAY_SALES_CONFIGURED ? null : t('plus.soonBadge');
 
   // Normale Seite: Titel und Zurück setzt der Stack (_layout.tsx).
   return (
     <Page>
-      <View style={{ alignItems: 'center', gap: Spacing.two }}>
-        <IconBadge name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} size={72} />
-        {badge ? (
-          <View style={{ backgroundColor: Colors.action, borderRadius: Radius.pill, paddingHorizontal: Inset.pillH, paddingVertical: Inset.pillV }}>
-            <AppText weight="bold" size={11} color="#FFFFFF">{badge}</AppText>
-          </View>
-        ) : null}
-        <AppText weight="extrabold" size={30}>
-          Korblo Plus
-        </AppText>
-        <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-          {plusCardText(plus, signedIn, PLUS_OPEN_PHASE, t)}
-        </AppText>
-      </View>
+      <AppText size={15} color={Colors.textSecondary}>
+        {plusCardText(plus, signedIn, PLUS_OPEN_PHASE, t)}
+      </AppText>
 
       {plus.active ? (
         <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
@@ -117,15 +99,15 @@ export default function PlusScreen() {
       <PlusPurchase userId={session?.user.id} />
       {playLicenseTestAccess === 'allowed' ? (
         <Group>
-          <Row label="Play-Kaufprüfung" subtitle="Plus-Monatsabo mit Google-Testzahlung prüfen"
+          <Row label="Play-Kaufprüfung" subtitle="Monats- und Jahresabo mit Google-Testzahlung prüfen"
             onPress={() => router.push('/plus-kaufpruefung')} last />
         </Group>
       ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         {BENEFITS.map((benefit) => (
-          <View key={benefit.label} style={{ width: '48.5%', backgroundColor: `${Colors[benefit.tint]}14`, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
-            <Icon name={benefit.icon} size={22} color={Colors[benefit.tint]} />
+          <View key={benefit.label} style={{ flexBasis: '47%', flexGrow: 1, backgroundColor: Colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: Colors.border, borderRadius: Radius.large, padding: Inset.card, gap: Spacing.two }}>
+            <Icon name={benefit.icon} size={18} color={Colors.textSecondary} />
             <AppText weight="bold" size={15}>
               {t(benefit.label)}
             </AppText>
@@ -145,7 +127,7 @@ export default function PlusScreen() {
             {t('plus.free')}
           </AppText>
           <AppText weight="bold" size={12} color={Colors.primary} style={{ flex: 1, textAlign: 'center' }}>
-            PLUS
+            Plus
           </AppText>
         </View>
         {COMPARISON.map(([feature, free, plus]) => (

@@ -181,12 +181,9 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
       ) : null}
 
       {limitReached ? (
-        <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card, gap: 4 }}>
+        <View style={{ backgroundColor: Colors.primarySoft, borderRadius: Radius.large, padding: Inset.card }}>
           <AppText weight="bold" size={14} color={Colors.primaryDark}>
             {t('alerts.localLimit', { count: FREE_ALARM_LIMIT, limit: FREE_ALARM_LIMIT })}
-          </AppText>
-          <AppText size={13} color={Colors.primaryDark}>
-            {t('alerts.plusSoon')}
           </AppText>
         </View>
       ) : null}
@@ -224,13 +221,13 @@ export function LocalAlarmSheet({ id, accountHint }: { id: string; accountHint: 
             {t('alerts.delete')}
           </AppText>
         </Pressable>
-      ) : (
+      ) : !limitReached ? (
         <SupportingText>
           {plus.active
             ? t('alerts.unlimited')
             : t('alerts.localUsage', { count: usedOther, limit: FREE_ALARM_LIMIT })}
         </SupportingText>
-      )}
+      ) : null}
       {accountHint ? (
         <Pressable onPress={() => router.replace('/konto')} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
           <AppText size={12} weight="bold" color={Colors.primary} style={{ textAlign: 'center' }}>

@@ -1,7 +1,7 @@
 import './red/native-mocks';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { AccessibilityInfo, Animated, Dimensions, StyleSheet } from 'react-native';
+import { Animated, Dimensions, StyleSheet } from 'react-native';
 
 import { CARD_TOP, ProductCard } from '@/components/product-card';
 import { SearchResultRow } from '@/components/search-result-row';
@@ -192,25 +192,16 @@ test('the knob adds one pack; afterwards it shows a check, from 2 the quantity, 
   }
 });
 
-test('the knob pops briefly when adding, but not with „Bewegung reduzieren“', async () => {
+test('adding from a product card leaves the corner button in place without an animation', async () => {
   const sequence = jest.spyOn(Animated, 'sequence');
-  const reduced = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
   try {
-    reduced.mockResolvedValue(false);
-    const card = await render(<ProductCard product={sixPack} width={153} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
-    expect(sequence).toHaveBeenCalledTimes(1);
-    await card.unmount();
-
-    sequence.mockClear();
-    reduced.mockResolvedValue(true);
     await render(<ProductCard product={sixPack} width={153} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' }));
-    expect(mockState.addToCart).toHaveBeenCalledWith(sixPack.id);
+    const knob = screen.getByRole('button', { name: 'TEST Mineralwasser in den Korb legen' });
+    expect(flat(knob).boxShadow).toBeUndefined();
+    await fireEvent.press(knob);
     expect(sequence).not.toHaveBeenCalled();
   } finally {
     sequence.mockRestore();
-    reduced.mockRestore();
   }
 });
 

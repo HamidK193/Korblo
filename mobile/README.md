@@ -77,8 +77,8 @@ Der Kaufpfad bleibt standardmäßig deaktiviert. Er braucht einen nativen Androi
 `EXPO_PUBLIC_PLUS_PURCHASES_ENABLED=true`, einen öffentlichen Android-Schlüssel in
 `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` und die serverseitige Freigabe `plus_purchase_enabled() = true`.
 Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Mit SDK-Schlüssel bleiben
-Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Die offene Gratis-Testphase
-behält Vorrang. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
+Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Den Plus-Zugang bestätigt der
+Server mit `my_plus()`. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
 
 RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die automatisch verlängernden
 Play-Basispläne `plus:monat` und `plus:jahr`. In Google Play gehört zu jedem Basisplan das von Play auf
