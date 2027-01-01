@@ -442,7 +442,7 @@ künstlichem Zeitdruck, mit versteckter Schließen-Taste.
 | # | Quelle | Ab wann | Bemerkung |
 |---|---|---|---|
 | 1 | **Korblo Plus** | Launch | siehe oben |
-| 2 | **Native Anzeigen** („Anzeige“) | Launch | Google AdMob, höchstens 1 pro Seite, nie in Korb, Einkaufsmodus, Marktvergleich, Alarmen, Onboarding |
+| 2 | **Native Anzeigen** („Anzeige“) | nach dem Start | Eine [Direktanzeige](#technik) unter „Angebote“ ist vorbereitet. AdMob ist eine spätere Option. |
 | 3 | **Partnerlinks** („Partnerlink“) | nicht geplant (09.12.2026) | „Online bestellen“ bei Online-Supermärkten und Drogerien über Awin, Adcell und Amazon PartnerNet |
 | 4 | **Lokale Werbepartner** | einige tausend Nutzer | selbstständige Edeka-/Rewe-Kaufleute, Getränkemärkte, Bioläden, Bäckereien; Anzeige nur in deren Umkreis |
 | 5 | **Händler-Prospekte** („Partner“) | ca. 50.000 aktive Nutzer/Monat | Händler zahlen für die Platzierung ihres Wochenprospekts unter „Angebote“ (kaufDA-Modell) |
@@ -519,10 +519,17 @@ Die Modellrechnung mit den Tarifen vom 29.12.2026 steht im „Fahrplan bis zur e
   Adressen stehen nur in der Datenbank, nie im Repository.
 - **Liste senden:** Tabelle `list_snapshots` (Code, Artikel, erstellt am, läuft nach 30 Tagen
   ab), öffentliche Seite `korblo.de/l/<code>` ohne Anmeldung, keine Namen der Absender.
-- **Anzeigen:** Komponente `AdSlot(placement)`, per `app_config` ein- und ausschaltbar,
-  Plus-Gruppen sehen keine Slots. Einwilligung über ein TCF-2.2-konformes CMP (Googles UMP),
-  auf iOS zusätzlich App Tracking Transparency. Ohne Einwilligung nur nicht personalisierte
-  Anzeigen.
+- **Direktanzeigen auf iPhone und Android (01.01.2027).** Nur unter „Angebote“ kann bei mindestens
+  zehn gefilterten Treffern genau eine separate Karte „Anzeige“ nach dem achten Produkt erscheinen.
+  Sie verändert weder Trefferzahl noch Rangfolge. Zugelassen sind bestätigte Gäste und Konten,
+  für die weder persönliches Plus noch Gruppen-Plus aktiv ist. Bei ungeklärtem Status oder
+  Abruffehlern bleibt die Karte verborgen. „Anzeige melden“ öffnet eine E-Mail mit Kampagnenkennung.
+  Die Apps verwenden dafür weder AdMob noch ein Tracking-SDK. Die Produktionskonfiguration ist leer
+  (`OfferFeedCampaign.booked` auf iOS, `CAMPAIGN` auf Android). Eine gebuchte Kampagne muss mit
+  Laufzeit eingebunden und in einer geprüften neuen App-Version veröffentlicht werden.
+- **Späterer Netzwerkplan.** Vor einem möglichen Einsatz von AdMob die Steuerung über `app_config`,
+  die Einwilligung etwa über Google UMP und die Datenschutzangaben beider Stores prüfen.
+  Auf iOS bei Tracking zusätzlich App Tracking Transparency berücksichtigen.
 - **Partnerlinks:** Link-Vorlagen mit Partner-ID in `app_config`, Klicks ohne Personenbezug
   zählen.
 - **Preise anzeigen:** Bruttopreis aus dem Store mit Abrechnungszeitraum, etwa „0,99 € pro Monat“ oder

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bei mindestens zehn Treffern ist unter „Angebote“ auf iPhone und Android ein Platz für eine
+  Direktanzeige nach dem achten Produkt vorgesehen. Derzeit ist keine Kampagne eingebunden.
 - Die offene Plus-Gratisphase für angemeldete Konten wurde am 30. Dezember 2026 beendet.
 - Android 0.0.47 (Build 52) ist im bestehenden internen Google-Play-Test verfügbar. Die App hat
   den Hinweis auf die offene Gratisphase entfernt. Der Play-Testkaufknopf zeigt den vom Store

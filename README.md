@@ -54,6 +54,8 @@ hängt von den beobachteten Angeboten ab.
 [Alltagseinkauf und Drogerien](docs/ALLTAGSEINKAUF.md)
 Gespeicherte Körbe lassen sich für einen neuen Einkauf kopieren.
 Angebote haben einen rötlich getönten Preisbereich mit gut sichtbarem Rabatt beim Preis.
+Für iPhone und Android ist eine separate [Direktanzeige](docs/MONETARISIERUNG.md#technik)
+unter „Angebote“ vorbereitet. Derzeit ist keine Kampagne eingebunden.
 Hinweise, Beschreibungen und Statusmeldungen folgen auch in aufgeklappten Produktdetails
 denselben Schriftrollen wie in Suche, Angeboten, Korb und Profil.
 Freigegebene Packshots gehören zur genauen GTIN oder zum einzelnen Katalogartikel.

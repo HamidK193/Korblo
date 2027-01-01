@@ -1,5 +1,11 @@
 # Memory
 
+## Direktanzeige unter „Angebote“ (01.01.2027)
+
+- Die Testanzeige lässt sich nur in der Entwicklung einschalten. Eine echte Kampagne braucht
+  eine neue App-Version. Persönliches Plus, Gruppen-Plus oder ungeklärter Status schließen die
+  Anzeige aus. [Technische Voraussetzungen](docs/MONETARISIERUNG.md#technik)
+
 ## Plus-Einrichtung und Testverteilung (30.–31.12.2026)
 
 - Apple und Google Play enthalten die deutschen Abo-Entwürfe mit 0,99 € im Monat, 9,99 € im Jahr und
