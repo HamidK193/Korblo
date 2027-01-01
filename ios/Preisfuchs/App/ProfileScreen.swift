@@ -207,7 +207,7 @@ struct ProfileScreen: View {
     private var helpGroup: some View {
         KorbloGroup("Hilfe") {
             Button { showsTutorial = true } label: {
-                KorbloRow("Einführung ansehen", systemImage: "sparkles", tint: AppColors.tintRed, chevron: true)
+                KorbloRow("Einführung ansehen", systemImage: "book", tint: AppColors.tintRed, chevron: true)
             }
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("profile.tutorial")
@@ -376,12 +376,12 @@ private struct ProfilePlusCard: View {
     private var title: String {
         if purchase.showsOpenPhase { return language.text("Plus ist gerade für alle frei") }
         if purchase.status?.active == true { return language.text("Plus ist für dein Konto aktiv.") }
-        return language.text("Mehr sparen mit Plus")
+        return language.text("Gemeinsam einkaufen")
     }
 
     private var subtitle: String {
         purchase.showsOpenPhase ? language.text("Für jedes angemeldete Konto, ohne Abo und ohne Kosten.")
-            : language.text("Ohne Werbung, ein Abo für deine ganze Familie oder WG.")
+            : language.text("Bis zu 6 Personen pro Gruppe und unbegrenzt viele Preisalarme.")
     }
 
     var body: some View {
@@ -395,29 +395,25 @@ private struct ProfilePlusCard: View {
     private var card: some View {
         HStack(alignment: .center, spacing: Metrics.Space.three) {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
-                Text(badge.uppercased(with: language.locale))
-                    .tracking(0.4)
-                    .korbloText(11, .bold, relativeTo: .caption2)
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, Metrics.Inset.pillH)
-                    .padding(.vertical, Metrics.Inset.pillV)
-                    .background(Color.white.opacity(0.2), in: Capsule())
+                Text(badge)
+                    .korbloText(13, .semibold, relativeTo: .footnote)
+                    .foregroundStyle(AppColors.accent)
                 Text(title)
                     .korbloText(.sectionTitle)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(AppColors.ink)
                 Text(subtitle)
                     .korbloText(.body)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(AppColors.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.white)
+                .foregroundStyle(AppColors.chevron)
                 .accessibilityHidden(true)
         }
         .multilineTextAlignment(.leading)
-        .padding(Metrics.Inset.banner)
-        .background(AppColors.action, in: RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
+        .padding(Metrics.Inset.card)
+        .korbloSurface(radius: Metrics.Radius.large)
         .contentShape(RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
     }
 }

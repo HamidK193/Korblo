@@ -76,9 +76,8 @@ struct Kicker: View {
     @Environment(\.appLanguage) private var language
 
     var body: some View {
-        Text(language.text(text).uppercased(with: language.locale))
-            .tracking(1)
-            .korbloText(12, .heavy, relativeTo: .caption)
+        Text(language.text(text))
+            .korbloText(13, .semibold, relativeTo: .footnote)
             .foregroundStyle(AppColors.inkSecondary)
             .accessibilityAddTraits(.isHeader)
     }
@@ -464,9 +463,8 @@ struct KorbloGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             if let title {
-                Text(language.text(title).uppercased(with: language.locale))
-                    .tracking(0.4)
-                    .korbloText(13, .bold, relativeTo: .footnote)
+                Text(language.text(title))
+                    .korbloText(13, .semibold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                     .padding(.horizontal, Metrics.Space.one)
                     .accessibilityAddTraits(.isHeader)

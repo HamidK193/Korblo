@@ -67,8 +67,7 @@ struct ListAnswerCard: View {
             }
             actions
         }
-        .padding(.vertical, Metrics.Inset.card)
-        .padding(.horizontal, 18)
+        .padding(Metrics.Inset.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .korbloSurface(radius: Metrics.Radius.xl, fill: AppColors.butter)
     }
@@ -138,12 +137,12 @@ struct ListAnswerCard: View {
     }
 
     private var storeLine: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Metrics.Space.two) {
             if plan.storeIDs.count == 1, let storeID = plan.storeIDs.first {
                 StoreBadge(retailer: storeID, size: 40)
             }
             Text(plan.storeNames)
-                .korbloText(17, .heavy, relativeTo: .headline)
+                .korbloText(17, .semibold, relativeTo: .headline)
                 .foregroundStyle(AppColors.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -151,7 +150,7 @@ struct ListAnswerCard: View {
 
     /// Summe groß in Fredoka; darunter bei Lücken „Teilsumme (…)“ und klein nur das Datum (AGENTS.md).
     private func totalColumn(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
+        VStack(alignment: alignment, spacing: Metrics.Space.one) {
             HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.one) {
                 Text("ca.")
                     .korbloText(13, .bold, relativeTo: .footnote)

@@ -51,7 +51,7 @@ struct ProductCornerButton: View {
                 .background(isInBasket ? AppColors.action : AppColors.butter, in: Circle())
                 .shadow(color: Color.black.opacity(0.18), radius: 4, x: 0, y: 2)
                 .contentShape(Circle())
-                .scaleEffect(popped ? 1.15 : 1)
+                .scaleEffect(popped ? 1.06 : 1)
         }
         .buttonStyle(.plain)
         .disabled(!model.canEditActiveBasket)
@@ -62,7 +62,7 @@ struct ProductCornerButton: View {
             popPending = false
             withAnimation(.easeOut(duration: 0.1)) { popped = true }
             try? await Task.sleep(for: .milliseconds(110))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { popped = false }
+            withAnimation(.easeOut(duration: 0.16)) { popped = false }
         }
         .accessibilityLabel(Self.accessibilityLabel(for: product, quantity: isInBasket ? quantity : nil))
         .accessibilityIdentifier("product.basket.\(product.id)")

@@ -14450,6 +14450,142 @@
           }
         }
       }
+    },
+    "Mit deinem Konto anmelden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabınla giriş yap"
+          }
+        }
+      }
+    },
+    "Mit Plus kannst du größere Gruppen bilden, mehr Körbe gemeinsam bearbeiten und unbegrenzt Preisalarme einrichten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Plus you can create larger groups, edit more baskets together and set unlimited price alerts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus ile daha büyük gruplar oluşturabilir, daha fazla sepeti birlikte düzenleyebilir ve sınırsız fiyat alarmı kurabilirsin."
+          }
+        }
+      }
+    },
+    "3 Gruppen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 groups"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 grup"
+          }
+        }
+      }
+    },
+    "Statt einer Gruppe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instead of one group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir grup yerine"
+          }
+        }
+      }
+    },
+    "Unbegrenzt statt einem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited instead of one"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tane yerine sınırsız"
+          }
+        }
+      }
+    },
+    "Bis zu 6 Personen pro Gruppe und unbegrenzt viele Preisalarme.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to 6 people per group and unlimited price alerts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup başına 6 kişiye kadar ve sınırsız fiyat alarmı."
+          }
+        }
+      }
+    },
+    "Wie funktioniert Korblo Plus?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How does Korblo Plus work?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korblo Plus nasıl çalışır?"
+          }
+        }
+      }
+    },
+    "Preisvergleich, Korb und Preise melden sind kostenlos. Unter Profil → Korblo Plus siehst du die Funktionen und nach der Anmeldung den Plus-Status deines Kontos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing prices, using your basket and reporting prices are free. Go to Profile → Korblo Plus to see the features. Sign in to check your account’s Plus status."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat karşılaştırma, sepet kullanımı ve fiyat bildirme ücretsizdir. Profil → Korblo Plus bölümünde özellikleri görebilir, giriş yapınca hesabının Plus durumunu kontrol edebilirsin."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

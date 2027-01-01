@@ -22,9 +22,6 @@ struct PlusScreen: View {
         Row(feature: "Gruppen (Familie, WG)", free: "1", plus: "bis 3"),
         Row(feature: "Live geteilte \(Wording.baskets)", free: "1", plus: "unbegrenzt"),
         Row(feature: "Preisalarme", free: "3", plus: "unbegrenzt"),
-        Row(feature: "Preisverlauf", free: "8 Wochen", plus: "12 Monate"),
-        Row(feature: "Aufteilen auf Märkte", free: "2", plus: "3"),
-        Row(feature: "Werbefrei", free: "–", plus: "✓"),
     ]
 
     private static func spoken(_ value: String) -> String {
@@ -60,16 +57,17 @@ struct PlusScreen: View {
                         .korbloText(.body)
                 }
             }
-            if purchase.storeConfigured { storeActions }
+            if purchase.storeConfigured {
+                storeActions
+            } else if purchase.activeAccount == nil, purchase.account.isAvailable {
+                NavigationLink { LoginScreen(account: purchase.account, purpose: .account) } label: {
+                    Text("Mit deinem Konto anmelden")
+                }
+                .buttonStyle(.korbloSecondary)
+                .accessibilityIdentifier("plus.account")
+            }
             benefits
             comparisonTable
-            if !purchase.storeConfigured {
-                Text("Plus kann man in der App noch nicht kaufen. Sobald es losgeht, steht es hier.")
-                    .korbloText(12, relativeTo: .caption)
-                    .foregroundStyle(AppColors.inkSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
         }
         .navigationTitle("Korblo Plus")
         .navigationBarTitleDisplayMode(.inline)
@@ -82,13 +80,12 @@ struct PlusScreen: View {
 
     private var hero: some View {
         VStack(spacing: Metrics.Space.two) {
-            IconBadge(systemImage: "sparkles", size: 72)
-            if !purchase.storeConfigured { KorbloPill("Bald verfügbar", tone: .action) }
+            IconBadge(systemImage: "person.3", size: 56)
             Text("Korblo Plus")
                 .korbloDisplay(30, bold: true, relativeTo: .largeTitle)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Mehr sparen, ohne Werbung – ein Abo für deine ganze Familie oder WG.")
+            Text("Mit Plus kannst du größere Gruppen bilden, mehr Körbe gemeinsam bearbeiten und unbegrenzt Preisalarme einrichten.")
                 .korbloText(15, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.inkSecondary)
         }
@@ -189,27 +186,27 @@ struct PlusScreen: View {
 
     // MARK: Vorteile
 
-    /// Vier Kacheln wie in der Android-App; die Werte stehen genauso in der Tabelle darunter.
+    /// Nur Vorteile anzeigen, die für freigeschaltete Konten verfügbar sind.
     private var benefits: some View {
         VStack(spacing: Metrics.Space.two) {
             HStack(alignment: .top, spacing: Metrics.Space.two) {
-                benefit("Werbefrei", "Keine Anzeigen in der App", "nosign", AppColors.tintOrange)
-                benefit("Unbegrenzte Alarme", "Statt 3 kostenlosen", "bell.fill", AppColors.tintRed)
+                benefit("3 Gruppen", "Statt einer Gruppe", "person.2.fill")
+                benefit("Unbegrenzte Alarme", "Statt 3 kostenlosen", "bell.fill")
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: Metrics.Space.two) {
-                benefit("Familie bis 6", "Statt 2 Personen pro Gruppe", "person.3.fill", AppColors.tintBlue)
-                benefit("12 Monate Verlauf", "Statt 8 Wochen", "chart.xyaxis.line", AppColors.tintGreen)
+                benefit("Familie bis 6", "Statt 2 Personen pro Gruppe", "person.3.fill")
+                benefit("Gemeinsame Körbe", "Unbegrenzt statt einem", "basket.fill")
             }
             .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func benefit(_ title: String, _ text: String, _ systemImage: String, _ tint: Color) -> some View {
+    private func benefit(_ title: String, _ text: String, _ systemImage: String) -> some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(tint)
+                .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityHidden(true)
             Text(LocalizedStringKey(title))
                 .korbloText(15, .bold, relativeTo: .subheadline)
@@ -220,7 +217,7 @@ struct PlusScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Metrics.Inset.card)
-        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
+        .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -244,13 +241,13 @@ struct PlusScreen: View {
 
     private var comparisonHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-            Text("FUNKTION")
+            Text("Funktion")
                 .foregroundStyle(AppColors.inkSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("KOSTENLOS")
+            Text("Kostenlos")
                 .foregroundStyle(AppColors.inkSecondary)
                 .frame(width: freeWidth)
-            Text("PLUS")
+            Text("Plus")
                 .foregroundStyle(AppColors.accent)
                 .frame(width: plusWidth)
         }

@@ -58,8 +58,8 @@ struct HelpScreen: View {
                      answer: "Für manche Ketten liegen noch keine Preise vor. Unter Profil → Meine Märkte siehst du, welche Märkte im Vergleich sind, und wählst deine aus."),
         HelpQuestion(id: 2, question: "Wie funktioniert der Marktvergleich?",
                      answer: "Korblo addiert je Markt die beobachteten Preise der Artikel im Tab „\(Wording.basket)“. Fehlende Artikel werden nicht eingerechnet, sondern angezeigt. Decken zwei Märkte zusammen alles ab, zeigt Korblo auch diese Aufteilung."),
-        HelpQuestion(id: 3, question: "Was kostet Korblo Plus?",
-                     answer: "Preisvergleich, Korb und Preise melden sind kostenlos. Unter Profil → Korblo Plus siehst du die Testphase und den Preis verfügbarer Abos."),
+        HelpQuestion(id: 3, question: "Wie funktioniert Korblo Plus?",
+                     answer: "Preisvergleich, Korb und Preise melden sind kostenlos. Unter Profil → Korblo Plus siehst du die Funktionen und nach der Anmeldung den Plus-Status deines Kontos."),
         HelpQuestion(id: 4, question: "Wie lösche ich meine Daten?",
                      answer: "Mit Konto: Profil → Konto → Konto löschen. Ohne Konto liegen deine Daten nur auf diesem Gerät."),
     ]

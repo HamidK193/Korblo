@@ -5,8 +5,7 @@ import UserNotifications
 
 /// Vorbereitet (docs/PREISALARME.md, „Push“): APNs-Gerätetoken an `register_push_token` mit `apns`.
 /// Fragt erst nach dem ersten angelegten Preisalarm nach Mitteilungen, nie beim Start.
-/// Solange die App ohne `aps-environment`-Berechtigung gebaut wird, liefert iOS keinen Token
-/// (`didFail`), und hier passiert nichts weiter. Der Versand über APNs ist auf dem Server noch nicht gebaut.
+/// Ohne `aps-environment` und eingerichteten Serverversand bleiben ausschließlich lokale Hinweise aktiv.
 @MainActor
 final class PushRegistration {
     static let shared = PushRegistration()
@@ -64,7 +63,9 @@ final class PushRegistration {
     }
 
     private func registerWithAPNs() {
+        #if KORBLO_PUSH_ENABLED
         UIApplication.shared.registerForRemoteNotifications()
+        #endif
     }
 
     private func sendToken() async {
@@ -78,6 +79,7 @@ final class PushRegistration {
     }
 }
 
+#if KORBLO_PUSH_ENABLED
 /// Nimmt den APNs-Token vom System entgegen (SwiftUI-App ohne eigenes AppDelegate sonst).
 final class KorbloAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
@@ -90,3 +92,4 @@ final class KorbloAppDelegate: NSObject, UIApplicationDelegate {
         PushRegistration.shared.didFail(error)
     }
 }
+#endif

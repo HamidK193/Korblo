@@ -309,6 +309,68 @@ final class LiveScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "Live-5-Profil")
     }
 
+    /// Echte Angebotskarten, denselben Korb und das geöffnete Teilen-Blatt aufnehmen.
+    /// Keine Anmeldung, kein Versand und keine Testprodukte.
+    @MainActor
+    func testStoreScreens() {
+        executionTimeAllowance = 1200
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 30))
+        setPostalCode("70173", in: app)
+        settle(6)
+        app.tabBars.buttons["Angebote"].tap()
+        showTiles(in: app, timeout: 60)
+        let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.open."))
+        guard cards.firstMatch.waitForExistence(timeout: 45) else {
+            XCTFail("Keine Produkte aus dem aktuellen Angebotskatalog.")
+            return
+        }
+        settle(6)
+        attachScreenshot(of: app, named: "01-Angebote")
+        for _ in 0..<2 { fillBasket(in: app) }
+        app.tabBars.buttons["Korb"].tap()
+        let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 30))
+        settle(3)
+        XCTAssertTrue(summary.label.contains("Artikeln mit Preis") || summary.label.contains("Teilsumme"), summary.label)
+        attachScreenshot(of: app, named: "02-Korb")
+        let share = app.buttons["list.share"]
+        XCTAssertTrue(share.waitForExistence(timeout: 8))
+        share.tap()
+        let together = app.buttons["share.together"]
+        XCTAssertTrue(together.waitForExistence(timeout: 10))
+        XCTAssertTrue(together.label.contains("Gemeinsam bearbeiten"))
+        XCTAssertTrue(app.buttons["share.copy"].firstMatch.label.contains("Als Kopie senden"))
+        settle(1)
+        attachScreenshot(of: app, named: "03-Korb-teilen")
+    }
+
+    @MainActor
+    func testPublicProfileWithoutPurchases() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        let tab = app.tabBars.buttons["Profil"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 30))
+        tab.tap()
+        let plus = app.buttons["profile.plus"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["profile.language"].exists)
+        attachScreenshot(of: app, named: "Kontrolle-Profil")
+        plus.tap()
+        XCTAssertTrue(app.buttons["plus.account"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["Bald verfügbar"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["plus.openPhase"].firstMatch.exists)
+        for id in ["plus.restore", "plus.manage", "plus.buy.plus_monat", "plus.buy.plus_jahr"] {
+            XCTAssertFalse(app.buttons[id].exists)
+        }
+        attachScreenshot(of: app, named: "Kontrolle-Plus")
+    }
+
     @MainActor
     func testEmailSignInOptions() throws {
         let app = XCUIApplication()

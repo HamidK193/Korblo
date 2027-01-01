@@ -135,6 +135,27 @@ struct PlusModelTests {
         #expect(await server.refreshes == 0)
     }
 
+    @Test func freeReleaseLoadsPersonalGrantAndEndDateWithoutStore() async {
+        let account = AccountModel(auth: PlusAuthFixture())
+        let server = PlusServerFixture()
+        let end = Date(timeIntervalSince1970: 1_900_000_000)
+        await server.grant(until: end)
+        let model = PlusModel(account: account, server: server, store: nil)
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        model.accountChanged()
+        await model.refreshAccount(loadOffers: true)
+        #expect(model.status == PlusStatus(active: true, source: "freigabe", until: end))
+        #expect(!model.showsOpenPhase)
+        #expect(!model.storeConfigured)
+        #expect(!model.canBuy)
+        #expect(model.offers.isEmpty)
+        await model.restore()
+        #expect(await server.refreshes == 0)
+        await account.signOut()
+        model.accountChanged()
+        #expect(model.status == nil)
+    }
+
     @Test func refreshUsesMatchingAccountTokenAndExistingServerContract() async throws {
         let account = UUID()
         let config = try #require(AppConfig(info: ["PFSupabaseHost": "example.org", "PFSupabaseAnonKey": "public-fixture"]))
@@ -179,15 +200,18 @@ private actor PlusServerFixture: PlusStatusServing {
     private var subscribed = false
     private var salesEnabled = true
     private var freePhase = false
+    private var grantUntil: Date?
 
     func verifySession(for accountID: UUID) async throws {}
     func purchaseEnabled(for accountID: UUID) async throws -> Bool { salesEnabled }
     func confirmSubscription() { subscribed = true }
     func pauseSales() { salesEnabled = false }
     func openFreePhase() { freePhase = true }
+    func grant(until end: Date) { grantUntil = end }
 
     func status(for accountID: UUID, refresh: Bool) async throws -> PlusStatus {
         if refresh { refreshes += 1 }
+        if let grantUntil { return PlusStatus(active: true, source: "freigabe", until: grantUntil) }
         if subscribed { return PlusStatus(active: true, source: "abo", until: nil) }
         return refresh || freePhase ? PlusStatus(active: true, source: "testphase", until: nil)
             : PlusStatus(active: false, source: nil, until: nil)

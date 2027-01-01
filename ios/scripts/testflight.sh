@@ -79,6 +79,9 @@ grep -q "BEGIN PRIVATE KEY" "$work/asc.p8" || { echo "ASC_KEY_P8_BASE64 ist kein
 
 xcodebuild -version
 command -v xcodegen >/dev/null || brew install xcodegen
+if [ "$PF_LANGUAGE_PREVIEW" = NO ]; then
+  python3 scripts/prepare_store_languages.py
+fi
 xcodegen generate --spec project.yml
 
 # Zertifikat und App-Store-Profil über die App-Store-Connect-API (keine Geräte nötig).
@@ -125,11 +128,15 @@ plist="$app/Info.plist"
 fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
 test -d "$app" || fail "Korblo.app fehlt im Archiv"
 test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
-bash scripts/check_usage_descriptions.sh "$app"
-if [ "$PF_LANGUAGE_PREVIEW" = YES ]; then
-  [ "$(plutil -extract PFLanguagePreviewEnabled raw -o - "$plist")" = YES ] \
-    || fail "Sprachvorschau ist im signierten Archiv nicht aktiv"
-  echo "Signiertes Archiv geprüft: Sprachvorschau aktiv."
+bash scripts/check_usage_descriptions.sh "$app" "$PF_LANGUAGE_PREVIEW"
+[ "$(plutil -extract CFBundleIdentifier raw -o - "$plist")" = "$PF_BUNDLE_ID" ] || fail "Bundle-ID weicht ab"
+[ "$(plutil -extract CFBundleShortVersionString raw -o - "$plist")" = "$PF_VERSION" ] || fail "Version weicht ab"
+[ "$(plutil -extract CFBundleVersion raw -o - "$plist")" = "$PF_BUILD_NUMBER" ] || fail "Buildnummer weicht ab"
+[ "$(plutil -extract PFLanguagePreviewEnabled raw -o - "$plist")" = "$PF_LANGUAGE_PREVIEW" ] || fail "Sprachvorschau weicht ab"
+[ "$(plutil -extract NSPrivacyTracking raw -o - "$app/PrivacyInfo.xcprivacy")" = false ] || fail "Unerwartetes Tracking"
+if [[ "$PF_PLUS_SANDBOX_PREVIEW" == NO && "$PF_PLUS_PRODUCTION" == NO ]]; then
+  [ -z "$(plutil -extract PFRevenueCatAppleKey raw -o - "$plist")" ] || fail "Unerwarteter Kauf-Schlüssel"
+  echo "Archiv ohne Käufe und ohne Tracking bestätigt."
 fi
 [ "$(plutil -extract PFPlusPurchaseEnabled raw -o - "$plist")" = "$PF_PLUS_PRODUCTION" ] \
   || fail "Regulärer Plus-Kauf entspricht nicht der gewählten Konfiguration"
@@ -146,7 +153,7 @@ codesign --display --entitlements - --xml "$app" > "$work/app-entitlements.plist
 security cms -D -i "$app/embedded.mobileprovision" > "$work/archive-profile.plist" \
   || fail "Eingebettetes App-Store-Profil nicht lesbar"
 python3 - "$work/app-entitlements.plist" "$work/archive-profile.plist" <<'PYPROFILE' \
-  || fail "Associated Domains fehlt in der Signatur oder im App-Store-Profil"
+  || fail "Associated Domains oder Apple-Anmeldung in der Signatur oder im App-Store-Profil prüfen"
 import plistlib, sys
 
 app_file, profile_file = sys.argv[1:]
@@ -164,7 +171,11 @@ signed = isinstance(claimed, list) and domain in claimed
 permitted = isinstance(allowed, list) and (domain in allowed or "*" in allowed)
 print(f"App-Signatur für {domain}: {'bestätigt' if signed else 'fehlt'} (Typ: {type(claimed).__name__}).")
 print(f"App-Store-Profil für {domain}: {'bestätigt' if permitted else 'fehlt'} (Typ: {type(allowed).__name__}).")
-sys.exit(0 if signed and permitted else 1)
+apple = "com.apple.developer.applesignin"
+grant = profile.get("Entitlements", {}).get(apple, [])
+apple_ok = "Default" in app.get(apple, []) and ("Default" in grant or "*" in grant)
+print("Apple-Anmeldung in Signatur und Profil:", "bestätigt" if apple_ok else "fehlt")
+sys.exit(0 if signed and permitted and apple_ok else 1)
 PYPROFILE
 echo "Associated Domains bestätigt: App-Signatur und App-Store-Profil erlauben applinks:korblo.de."
 [ "$(plutil -extract ITSAppUsesNonExemptEncryption raw -o - "$plist")" = "false" ] \

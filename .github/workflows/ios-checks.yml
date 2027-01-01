@@ -9,6 +9,10 @@ on:
         description: "Sprachvorschau beim Test einschalten"
         type: boolean
         default: false
+      store_screenshots:
+        description: "Store-Bilder auf iPhone 17 Pro und Pro Max mit echten Katalogdaten prüfen"
+        type: boolean
+        default: false
       ui_tests:
         description: "Nur diese UI-Tests, mit Komma getrennt (z. B. LiveScreenshotTests/testLiveLogin); leer = alle"
         type: string
@@ -209,16 +213,20 @@ jobs:
           if-no-files-found: ignore
 
   app-ui-tests:
-    name: iOS UI-Tests (nicht blockierend)
+    name: iOS UI-Tests ${{ matrix.store_device || '(nicht blockierend)' }}
     needs: app-macos
+    strategy:
+      fail-fast: false
+      matrix:
+        store_device: ${{ fromJSON(inputs.store_screenshots && '["iPhone 17 Pro", "iPhone 17 Pro Max"]' || '[""]') }}
     runs-on: xcode-27
     # Der Lauf mit echten Daten allein braucht bis zu 20 Minuten (13.12.2026). Die Tests selbst haben eine eigene
     # Grenze (Schritt unten), damit Bilder und Ergebnisse auch nach einem hängenden Test noch hochgeladen werden.
     timeout-minutes: 80
-    continue-on-error: true
+    continue-on-error: ${{ !inputs.store_screenshots }}
     env:
       XCODE_APP: /Applications/Xcode_27.2.app
-      SIM_PREFERRED: ${{ inputs.simulator || 'iPhone 17' }}
+      SIM_PREFERRED: ${{ matrix.store_device || inputs.simulator || 'iPhone 17' }}
       LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
     defaults:
       run:
@@ -241,6 +249,10 @@ jobs:
 
       - name: Install tools
         run: brew install xcodegen
+
+      - name: Prepare German store languages
+        if: inputs.store_screenshots && !inputs.language_preview
+        run: python3 scripts/prepare_store_languages.py
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
@@ -310,9 +322,14 @@ jobs:
       # Website und im Store-Build. Alle anderen UI-Tests starten mit `--demo-data` und bleiben davon unberührt.
       - name: Live data for screenshots
         env:
+          STORE_IMAGES: ${{ inputs.store_screenshots }}
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
+          if [[ "$STORE_IMAGES" = true && ( "$LANGUAGE_PREVIEW" != NO || -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ) ]]; then
+            echo "::error::Store-Aufnahmen erfordern echte Daten und deaktivierte Sprachvorschau."
+            exit 1
+          fi
           host="${SUPABASE_URL#https://}"
           host="${host%/}"
           if [ -n "$host" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
@@ -330,6 +347,7 @@ jobs:
       - name: Run UI tests (simulator, unsigned)
         timeout-minutes: 68
         env:
+          STORE_IMAGES: ${{ inputs.store_screenshots }}
           UI_TESTS: ${{ inputs.ui_tests }}
         run: |
           set -o pipefail
@@ -344,6 +362,10 @@ jobs:
               esac
               selection+=("-only-testing:PreisfuchsUITests/$test")
             done
+          fi
+          if [ "$STORE_IMAGES" != true ]; then
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testPublicProfileWithoutPurchases")
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreScreens")
           fi
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")
@@ -406,7 +428,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-screenshots
+          name: ios-screenshots${{ inputs.store_screenshots && format('-{0}', matrix.store_device) || '' }}
           path: ios/Screenshots
           retention-days: 7
           if-no-files-found: ignore
@@ -415,7 +437,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-ui-test-results
+          name: ios-ui-test-results${{ inputs.store_screenshots && format('-{0}', matrix.store_device) || '' }}
           path: |
             ios/UITestResults.xcresult
             ios/xcodebuild-ui.log

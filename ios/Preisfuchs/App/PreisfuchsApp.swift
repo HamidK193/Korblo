@@ -3,8 +3,9 @@ import SwiftUI
 
 @main
 struct PreisfuchsApp: App {
-    /// Nur für den APNs-Token der Preisalarme (vorbereitet, `PushRegistration`).
+    #if KORBLO_PUSH_ENABLED
     @UIApplicationDelegateAdaptor(KorbloAppDelegate.self) private var appDelegate
+    #endif
     @State private var model: PriceListModel
     @AppStorage(LanguagePreference.storageKey) private var languagePreference = LanguagePreference.system
 

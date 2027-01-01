@@ -78,7 +78,7 @@ struct CatalogHitCard: View {
             HStack(alignment: .center, spacing: Metrics.Space.three) {
                 ProductImage(url: nil, category: "Sonstiges", size: 56,
                              tile: ProductTileText(brand: hit.brandName, name: hit.name, packageSize: nil))
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Metrics.Space.one) {
                     Text(hit.name)
                         .korbloText(15, .bold, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.ink)
@@ -115,7 +115,7 @@ struct BasicResultCard: View {
             HStack(alignment: .center, spacing: Metrics.Space.three) {
                 ProductImage(url: BasicProduct.imageURL(for: summary.basicType),
                              category: BasicProduct.category(for: summary.basicType), size: 56)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Metrics.Space.one) {
                     Text(summary.basicName)
                         .korbloText(15, .bold, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.ink)
@@ -150,7 +150,7 @@ struct BasicResultCard: View {
     }
 
     private var marketLine: some View {
-        HStack(alignment: .center, spacing: 6) {
+        HStack(alignment: .center, spacing: Metrics.Space.two) {
             Text(figures.marketCount == 1 ? "1 Markt" : "\(figures.marketCount) Märkte")
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
