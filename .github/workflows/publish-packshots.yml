@@ -28,6 +28,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      index_only:
+        description: Nur Bildkennzeichen im Suchindex nachführen
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +59,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -69,4 +75,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: python backend/jobs/publish_packshots.py
+          INDEX_ONLY: ${{ inputs.index_only }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$INDEX_ONLY" == true ]]; then
+            python backend/jobs/studio_publish.py --index-only
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" == "$(git rev-parse HEAD^)" &&
+                  "$(git diff --name-only HEAD^ HEAD)" == data/eigene_bilder.json ]]; then
+            python backend/jobs/studio_publish.py
+          else
+            python backend/jobs/publish_packshots.py
+          fi
