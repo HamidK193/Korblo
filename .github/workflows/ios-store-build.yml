@@ -1,0 +1,46 @@
+name: iOS Store 1.0.1 (20)
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Nur Status oder Build 20 im manuellen Entwurf zuordnen"
+        required: true
+        type: choice
+        default: status
+        options:
+          - status
+          - attach
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korblo-ios-store-1-0-1
+  cancel-in-progress: false
+
+jobs:
+  store:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'HamidK193/Korblo' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.run_attempt == '1' &&
+      (inputs.operation == 'status' || inputs.operation == 'attach')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test release restrictions offline
+        run: python3 ios/scripts/test_store_build.py
+      - name: Check manual iPhone draft
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          STORE_OPERATION: ${{ inputs.operation }}
+        run: python3 ios/scripts/store_build.py
