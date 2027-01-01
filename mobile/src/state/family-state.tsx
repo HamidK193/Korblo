@@ -59,6 +59,7 @@ type FamilyState = {
   sharedLists: SharedList[];
   // Grenzen je Gruppe (my_household_limits); leer, solange unbekannt oder ohne die Server-Funktion.
   limits: Record<string, HouseholdLimit>;
+  confirmedGroupsWithoutPlus: boolean;
   // Gruppenliste ohne Plus, die nicht die Live-Liste ist: nur lesen.
   isReadOnly: (list: Pick<ShoppingList, 'shared'>) => boolean;
   loading: boolean;
@@ -100,6 +101,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   }, [updateCloudState]);
   const updateCloud = useCallback((change: Parameters<typeof updateCloudState>[0]) => updateCloudRef.current(change), []);
   const [session, setSession] = useState<Session | null>(null);
+  const authSession = useRef<Session | null>(null);
   const signedInUser = useRef<string | undefined>(undefined);
   // true, sobald feststeht, ob jemand angemeldet ist.
   const [authReady, setAuthReady] = useState(!supabase);
@@ -112,6 +114,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<Record<string, SyncStatus>>({});
   const [itemMeta, setItemMeta] = useState<Record<string, ItemMeta>>({});
   const [limits, setLimits] = useState<{ userId?: string; value: Record<string, HouseholdLimit> }>({ value: {} });
+  const [groupsWithoutPlusFor, setGroupsWithoutPlusFor] = useState<Session>();
+  const groupLoads = useRef({ started: 0, applied: 0 });
   // Erhöht sich nach Fehlern bzw. beim Wechsel in den Vordergrund: erneut versuchen.
   const [retryTick, setRetryTick] = useState(0);
   const listsRef = useRef(lists);
@@ -175,6 +179,11 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       if (event === 'SIGNED_OUT') releasePurchaseAccount();
+      if (authSession.current !== next) {
+        groupLoads.current.started++;
+        setGroupsWithoutPlusFor(undefined);
+      }
+      authSession.current = next;
       signedInUser.current = next?.user.id;
       setSession(next);
       setAuthReady(true);
@@ -318,24 +327,31 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     reconcileRef.current = reconcile;
   }, [reconcile]);
 
-  const groupLoads = useRef({ started: 0, applied: 0 });
   const refresh = useCallback(async () => {
-    if (!supabase || !userId) return;
+    if (!supabase || !session || session !== authSession.current) return;
     const loadId = ++groupLoads.current.started;
+    setGroupsWithoutPlusFor(undefined);
     const [groups, shared] = await Promise.all([loadHouseholds(), loadSharedLists()]);
     // Ein älterer Start-/Live-Abgleich darf den Stand nach einem Beitritt nicht überschreiben.
-    if (loadId < groupLoads.current.applied) return;
+    if (session !== authSession.current || loadId < groupLoads.current.applied) return;
     groupLoads.current.applied = loadId;
     remoteIds.current = new Set(shared.map((list) => list.id));
     setHouseholds(groups.households);
     setMembers(groups.members);
     setSharedLists(shared);
-    setLoadedFor(userId);
-    void loadHouseholdLimits().then((value) => {
-      if (value && loadId === groupLoads.current.applied) setLimits({ userId, value });
+    setLoadedFor(session.user.id);
+    void loadHouseholdLimits(session.access_token).then((result) => {
+      if (!result || session !== authSession.current || loadId !== groupLoads.current.applied) return;
+      setLimits({ userId: session.user.id, value: result.value });
+      const visibleGroups = groups.households.filter((household) => household.kind !== 'privat');
+      if (RNAppState.currentState === 'active' && loadId === groupLoads.current.started && result.allWithoutPlus
+        && visibleGroups.length === Object.keys(result.value).length
+        && visibleGroups.every(({ id }) => result.value[id]?.plus === false)) {
+        setGroupsWithoutPlusFor(session);
+      }
     });
     await reconcile(shared);
-  }, [userId, reconcile]);
+  }, [session, reconcile]);
 
   // Persönlichen Haushalt holen (einmal je Anmeldung; bei Fehler später erneut).
   useEffect(() => {
@@ -384,6 +400,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       .subscribe();
     // Im Vordergrund: alles neu laden und Liegengebliebenes senden.
     const appState = RNAppState.addEventListener('change', (state) => {
+      groupLoads.current.started++;
+      setGroupsWithoutPlusFor(undefined);
       if (state === 'active') setRetryTick((tick) => tick + 1);
     });
     return () => {
@@ -545,6 +563,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     members: current ? members.filter((member) => groupIds.has(member.householdId)) : [],
     sharedLists: current ? sharedLists.filter((list) => groupIds.has(list.householdId)) : [],
     limits: currentLimits,
+    confirmedGroupsWithoutPlus: authReady && session !== null && groupsWithoutPlusFor === session,
     isReadOnly: (list) => Boolean(list.shared && isReadOnlyList(currentLimits[list.shared.householdId], list.shared.listId)),
     loading: Boolean(userId) && loadedFor !== userId,
     personalHouseholdId: personalId,

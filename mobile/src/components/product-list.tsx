@@ -22,6 +22,7 @@ type Cell =
   | { key: string; type: 'row'; entry: ListEntry }
   | { key: string; type: 'heading' }
   | { key: string; type: 'after-preview'; content: ReactElement }
+  | { key: string; type: 'offer-ad'; content: ReactElement }
   | { key: string; type: 'more'; group: ListGroup; hidden: number };
 
 // Gruppen der Suche (UX v3, docs/UX_V3_EINFACH.md „Suche“): Artikel mit Preis in deinen Märkten und solche mit Preis
@@ -42,7 +43,7 @@ export const UNPRICED_HEADING = 'Weitere Artikel ohne Preis in deinen Märkten';
 // Zellen der virtualisierten Liste. Kacheln stehen paarweise in einer Zelle (zwei Spalten), damit die Artikel
 // ohne Preis in den gewählten Märkten darunter als ganze Zeilen mit Überschrift folgen können und trotzdem
 // virtualisiert bleiben.
-export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout, groups?: ListGroups): Cell[] {
+export function listCells(items: readonly ListEntry[], unpriced: readonly ListEntry[], layout: ResultLayout, groups?: ListGroups, offerAd?: ReactElement): Cell[] {
   const rows = (entries: readonly ListEntry[]): Cell[] => entries.map((entry) => ({ key: `row:${entry.product.id}`, type: 'row', entry }));
   if (groups) {
     const firstGroup = items.length ? 'items' : 'unpriced';
@@ -61,13 +62,17 @@ export function listCells(items: readonly ListEntry[], unpriced: readonly ListEn
     const heading: Cell[] = items.length && unpriced.length ? [{ key: 'heading', type: 'heading' }] : [];
     return [...part('items', items, groups.more), ...heading, ...part('unpriced', unpriced, groups.more)];
   }
-  if (layout === 'list') return rows([...items, ...unpriced]);
-  const cells: Cell[] = [];
-  for (let index = 0; index < items.length; index += 2) {
-    const entries = items.slice(index, index + 2);
-    cells.push({ key: `tiles:${entries.map((entry) => entry.product.id).join('|')}`, type: 'tiles', entries });
+  const cells = layout === 'list' ? rows(items) : [];
+  if (layout === 'grid') {
+    for (let index = 0; index < items.length; index += 2) {
+      const entries = items.slice(index, index + 2);
+      cells.push({ key: `tiles:${entries.map((entry) => entry.product.id).join('|')}`, type: 'tiles', entries });
+    }
+    if (items.length && unpriced.length) cells.push({ key: 'heading', type: 'heading' });
   }
-  if (items.length && unpriced.length) cells.push({ key: 'heading', type: 'heading' });
+  if (offerAd && items.length >= 10) {
+    cells.splice(layout === 'list' ? 8 : 4, 0, { key: 'offer-ad', type: 'offer-ad', content: offerAd });
+  }
   return [...cells, ...rows(unpriced)];
 }
 
@@ -92,16 +97,18 @@ type Props = {
   comparableFor?: (product: Product) => ComparableBasic | undefined;
   // Nur Suche: Gruppen mit „Mehr zeigen“ (immer als Liste).
   groups?: ListGroups;
+  // Nur Angebote: vollbreite Anzeige nach dem achten Produkt.
+  offerAd?: ReactElement;
 };
 
 // Lange Listen der Suche, Angebote, Kategorie und Markt als FlatList: nur sichtbare Zellen werden gezeichnet.
-export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups, showSearchKind, onRefresh, refreshing }: Props) {
+export function ProductList({ items, unpriced = [], layout, header, footer, empty, onEndReached, hideChain, storeIds, onOpen, comparableFor, groups, offerAd, showSearchKind, onRefresh, refreshing }: Props) {
   const { width } = useWindowDimensions();
   const tileWidth = Math.floor((Math.min(width, 700) - PAGE * 2 - Spacing.three) / 2);
-  const cells = listCells(items, unpriced, layout, groups);
+  const cells = listCells(items, unpriced, layout, groups, offerAd);
   const renderItem = ({ item }: { item: Cell }) => {
     if (item.type === 'heading') return <Kicker style={{ marginTop: Spacing.two }}>{UNPRICED_HEADING}</Kicker>;
-    if (item.type === 'after-preview') return item.content;
+    if (item.type === 'after-preview' || item.type === 'offer-ad') return item.content;
     if (item.type === 'more') {
       return <SecondaryButton label={item.hidden > 0 ? `Mehr zeigen (${item.hidden})` : 'Mehr zeigen'} onPress={() => groups?.onMore(item.group)} />;
     }

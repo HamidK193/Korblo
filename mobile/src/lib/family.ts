@@ -126,12 +126,18 @@ export function removalsOnly(base: { lines: CartLine[]; checked: string[] }, cur
 }
 
 // Grenzen laden; fehlt die Funktion (Migration nicht eingespielt) oder scheitert es: undefined.
-export async function loadHouseholdLimits(): Promise<Record<string, HouseholdLimit> | undefined> {
+export async function loadHouseholdLimits(accessToken: string): Promise<{
+  value: Record<string, HouseholdLimit>;
+  allWithoutPlus: boolean;
+} | undefined> {
   if (!supabase) return undefined;
   try {
-    const { data, error } = await supabase.rpc('my_household_limits');
+    const { data, error } = await supabase.rpc('my_household_limits').setHeader('Authorization', `Bearer ${accessToken}`);
     if (error) return undefined;
-    return parseHouseholdLimits(data);
+    const value = parseHouseholdLimits(data);
+    const allWithoutPlus = Array.isArray(data) && data.length === Object.keys(value).length
+      && data.every((row) => typeof row?.household_id === 'string' && row.household_id.length > 0 && row.plus === false);
+    return { value, allWithoutPlus };
   } catch {
     return undefined;
   }

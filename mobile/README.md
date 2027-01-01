@@ -164,3 +164,16 @@ Der Android-UX-Lauf prüft ohne Zugangsdaten den Wechsel zwischen Code und Passw
 Bei dunklem Android-System erscheinen zusätzlich Profilaufnahmen mit „Dunkel“, „Hell“
 und „Automatisch“. Auf Geräten mit herstellerspezifischer Farbkorrektur den Kontrast
 der Wortmarke auf der Startseite und die drei Profiloptionen zusätzlich kontrollieren.
+
+## Direktanzeige in Android-Angeboten prüfen
+
+`EXPO_PUBLIC_ENABLE_OFFER_AD_PREVIEW=true npx expo start` zeigt im Android-Entwicklungsmodus
+eine gekennzeichnete **Testanzeige**. Öffne Angebote mit mindestens zehn geladenen Treffern
+als bestätigter Gast oder mit einem bestätigten Konto ohne persönliches und Gruppen-Plus.
+Die Karte steht in der Liste nach Produkt 8 und im Raster nach der vierten Zeile.
+
+Für eine freigegebene Direktbuchung liegt die einzige Produktionskampagne in
+`src/lib/offer-ad.ts`. Sie ist standardmäßig leer. Ein Eintrag braucht `enabled`,
+eine stabile ID aus Buchstaben, Ziffern, Bindestrichen oder Unterstrichen, Anbieter, Text
+und zwei UTC-Zeitpunkte im ISO-Format, etwa `2027-01-01T10:00:00Z`. Der Start ist inklusive,
+das Ende exklusiv. Der Meldebutton öffnet den Korblo-Support mit der Kampagnen-ID im Betreff.

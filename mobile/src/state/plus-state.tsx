@@ -1,57 +1,59 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState as RNAppState } from 'react-native';
 
 import { loadPlusStatus, NO_PLUS, type PlusStatus } from '@/lib/plus';
 import { useFamily } from '@/state/family-state';
 
-type PlusState = PlusStatus & { refresh: () => Promise<void> };
+type PlusState = PlusStatus & { confirmedNoPlus: boolean; refresh: () => Promise<void> };
+type CheckedStatus = { session: Session | null; value: PlusStatus; confirmedNoPlus: boolean };
+const noRefresh = async () => {};
 
 const PlusContext = createContext<PlusState | null>(null);
 
-// Lädt den Plus-Status nach jeder Anmeldung und beim Wechsel in den Vordergrund.
-// Abgemeldet oder bei Fehlern gilt: kein Plus (Grenzen wie kostenlos).
+// Die App nutzt weiter den zuletzt bekannten Plus-Status. Anzeigen brauchen eine aktuelle Bestätigung.
 export function PlusProvider({ children }: { children: ReactNode }) {
-  const { session } = useFamily();
+  const { authReady, session } = useFamily();
   const userId = session?.user.id;
-  const [status, setStatus] = useState<{ userId?: string; value: PlusStatus }>({ value: NO_PLUS });
-
-  const refresh = useCallback(async () => {
-    if (!userId) return;
-    try {
-      const value = await loadPlusStatus();
-      setStatus({ userId, value });
-    } catch {
-      // Letzten bekannten Stand behalten; beim nächsten Vordergrund erneut versuchen.
-    }
-  }, [userId]);
+  const [status, setStatus] = useState<CheckedStatus>();
+  const refreshRef = useRef(noRefresh);
+  const refresh = useCallback(() => refreshRef.current(), []);
 
   useEffect(() => {
-    if (!userId) return;
-    let cancelled = false;
-    const load = () => {
-      loadPlusStatus()
-        .then((value) => {
-          if (!cancelled) setStatus({ userId, value });
-        })
-        .catch(() => {
-          // Letzten bekannten Stand behalten; beim nächsten Vordergrund erneut versuchen.
-        });
+    if (!authReady) return;
+    const lookup = { active: true, request: 0, foreground: RNAppState.currentState === 'active' };
+    const load = async () => {
+      const current = ++lookup.request;
+      setStatus((previous) => ({
+        session,
+        value: previous?.session?.user.id === userId ? previous?.value ?? NO_PLUS : NO_PLUS,
+        confirmedNoPlus: false,
+      }));
+      // Bei einem Fehler bleibt nur der zuletzt bekannte Plus-Status erhalten.
+      const checked = await loadPlusStatus(session).catch(() => undefined);
+      if (!checked || !lookup.active || current !== lookup.request) return;
+      setStatus({ session, ...checked, confirmedNoPlus: lookup.foreground && checked.confirmedNoPlus });
     };
-    load();
+    refreshRef.current = load;
+    void load();
     const subscription = RNAppState.addEventListener('change', (next) => {
-      if (next === 'active') load();
+      lookup.foreground = next === 'active';
+      if (lookup.foreground) void load();
+      else setStatus((previous) => previous?.confirmedNoPlus ? { ...previous, confirmedNoPlus: false } : previous);
     });
     return () => {
-      cancelled = true;
+      lookup.active = false;
+      refreshRef.current = noRefresh;
       subscription.remove();
     };
-  }, [userId]);
+  }, [authReady, session, userId]);
 
-  const value = userId && status.userId === userId ? status.value : NO_PLUS;
-  return <PlusContext.Provider value={{ ...value, refresh }}>{children}</PlusContext.Provider>;
+  const value = userId && status?.session?.user.id === userId ? status.value : NO_PLUS;
+  const confirmedNoPlus = authReady && status?.session === session && status.confirmedNoPlus;
+  return <PlusContext.Provider value={{ ...value, confirmedNoPlus, refresh }}>{children}</PlusContext.Provider>;
 }
 
 // Ohne Provider (z. B. in Tests einzelner Screens): kein Plus.
 export function usePlus(): PlusState {
-  return useContext(PlusContext) ?? { ...NO_PLUS, refresh: async () => {} };
+  return useContext(PlusContext) ?? { ...NO_PLUS, confirmedNoPlus: false, refresh: noRefresh };
 }

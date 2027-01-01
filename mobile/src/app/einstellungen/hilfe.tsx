@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Group, Page, Row } from '@/components/settings';
 import { AppText, Icon } from '@/components/ui';
-import { CONTACT_EMAIL } from '@/constants/app';
 import { Colors, Inset, Spacing } from '@/constants/theme';
 import { WEBSITE_LINKS } from '@/data/legal';
 import { useLanguage } from '@/i18n/language';
 import { openLink } from '@/lib/open-link';
+import { openSupportMail } from '@/lib/support';
 
 const FAQ = ['prices', 'stores', 'comparison', 'plus', 'delete'] as const;
 
@@ -15,9 +15,6 @@ const FAQ = ['prices', 'stores', 'comparison', 'plus', 'delete'] as const;
 export default function HelpScreen() {
   const { t } = useLanguage();
   const [open, setOpen] = useState<(typeof FAQ)[number] | undefined>(FAQ[0]);
-  const openMail = (url: string) => {
-    void Linking.openURL(url).catch(() => Alert.alert(t('help.noMail'), t('help.writeUs', { email: CONTACT_EMAIL })));
-  };
 
   return (
     <Page>
@@ -56,13 +53,13 @@ export default function HelpScreen() {
           icon={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }}
           tint={Colors.tintRed}
           label={t('help.feedback')}
-          onPress={() => openMail(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('help.mailSubject'))}`)}
+          onPress={() => openSupportMail(t, t('help.mailSubject'))}
         />
         <Row
           icon={{ ios: 'envelope.fill', android: 'mail', web: 'mail' }}
           tint={Colors.tintTeal}
           label={t('help.email')}
-          onPress={() => openMail(`mailto:${CONTACT_EMAIL}`)}
+          onPress={() => openSupportMail(t)}
         />
         <Row
           icon={{ ios: 'questionmark.circle.fill', android: 'help', web: 'help' }}

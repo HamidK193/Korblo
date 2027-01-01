@@ -1,3 +1,5 @@
+import type { Session } from '@supabase/supabase-js';
+
 import { translate, type Translate } from '@/i18n/catalog';
 import { PLUS_OPEN_PHASE } from '@/constants/app';
 import { supabase } from '@/lib/supabase';
@@ -21,11 +23,20 @@ export function parsePlusStatus(value: unknown): PlusStatus {
   return { active: true, source, until };
 }
 
-export async function loadPlusStatus(): Promise<PlusStatus> {
-  if (!supabase) return NO_PLUS;
-  const { data, error } = await supabase.rpc('my_plus');
+export async function loadPlusStatus(session: Session | null): Promise<{ value: PlusStatus; confirmedNoPlus: boolean }> {
+  if (!supabase) return { value: NO_PLUS, confirmedNoPlus: false };
+  if (!session) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    return { value: NO_PLUS, confirmedNoPlus: data.session === null };
+  }
+  // Die Antwort gehört zu genau dem Token, mit dem diese Prüfung gestartet wurde.
+  const { data, error } = await supabase.rpc('my_plus').setHeader('Authorization', `Bearer ${session.access_token}`);
   if (error) throw error;
-  return parsePlusStatus(data);
+  const value = parsePlusStatus(data);
+  const confirmedNoPlus = !session.user.is_anonymous && Boolean(session.access_token)
+    && data?.active === false && data.source === null && data.until === null;
+  return { value, confirmedNoPlus };
 }
 
 // „bis 31.12.26“ bzw. null für unbefristet.

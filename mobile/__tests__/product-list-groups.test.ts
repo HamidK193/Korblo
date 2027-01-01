@@ -40,3 +40,18 @@ test('a suggestion row follows the first six results only once, also when the fi
   ]);
   expect(shape(listCells([], many('b', 2), 'list', withSuggestions()))).toEqual(['b0', 'b1', 'after-preview']);
 });
+
+test.each(['list', 'grid'] as const)('inserts one full-width ad between products 8 and 9 in %s', (layout) => {
+  const ad = createElement(Fragment);
+  const rendered = (items: ListEntry[]) => listCells(items, [], layout, undefined, ad).flatMap((cell) => {
+    if (cell.type === 'offer-ad') return ['ad'];
+    if (cell.type === 'row') return [cell.entry.product.id];
+    if (cell.type === 'tiles') return cell.entries.map(({ product }) => product.id);
+    return [];
+  });
+  const items = many('p', 11);
+  expect(rendered(items)).toEqual(['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'ad', 'p8', 'p9', 'p10']);
+  expect(rendered(items.slice(1))).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'ad', 'p9', 'p10']);
+  expect(rendered(items.slice(2))).toEqual(items.slice(2).map(({ product }) => product.id));
+  expect(listCells(items, [], layout).some(({ type }) => type === 'offer-ad')).toBe(false);
+});

@@ -5,6 +5,7 @@ import { categoryLabel, sortLabel } from '@/i18n/catalog-labels';
 import { useLanguage } from '@/i18n/language';
 
 import { FilterSheet } from '@/components/filter-sheet';
+import { OfferAdCard } from '@/components/offer-ad-card';
 import { ProductList } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
 import { ListState, OfflineBanner } from '@/components/system-states';
@@ -12,6 +13,7 @@ import { ContentTitle, SupportingText } from '@/components/ui';
 import { Colors, PAGE, Spacing } from '@/constants/theme';
 import type { StoreId } from '@/data/stores';
 import { useAndroidInsets } from '@/lib/android-insets';
+import { useOfferAd } from '@/lib/offer-ad';
 import { offerCategories, offerListing } from '@/lib/offers';
 import { openStartGate } from '@/lib/start-gate';
 import { useResultLayout } from '@/lib/result-layout';
@@ -34,6 +36,7 @@ const LABELS: FilterLabels = {
 export default function OffersScreen() {
   const { language, t } = useLanguage();
   const { activeStoreIds, priceData, nearby, reloadPrices } = useAppState();
+  const ad = useOfferAd(priceData);
   useEffect(() => openStartGate(), []);
   const top = useAndroidInsets().top;
   const [layout, setLayout] = useResultLayout();
@@ -68,6 +71,7 @@ export default function OffersScreen() {
         items={offers.map(({ product, deal }) => ({ product, storeId: deal.storeId }))}
         layout={layout}
         storeIds={storeIds}
+        offerAd={ad ? <OfferAdCard ad={ad} /> : undefined}
         header={<OfflineBanner loadingText={t('offers.loading')} />}
         onRefresh={reloadPrices}
         refreshing={priceData.reloading && !loadingFirstPrices}

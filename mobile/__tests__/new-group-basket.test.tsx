@@ -1,11 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import NewGroupBasketScreen from '@/app/gruppenkorb/[id]';
 import { AppText } from '@/components/ui';
-import type { Household, SharedList } from '@/lib/family';
+import type { Household, SharedList, loadHouseholdLimits } from '@/lib/family';
 import { FamilyProvider, useFamily } from '@/state/family-state';
 
 const mockGroups: Household[] = [
@@ -13,6 +14,7 @@ const mockGroups: Household[] = [
   { id: 'b', name: 'Gruppe Süd', kind: 'freunde', emoji: '🐝' },
 ];
 let mockRemote: SharedList[];
+const mockGroupLimits = jest.fn<ReturnType<typeof loadHouseholdLimits>, []>();
 const mockCreateList = jest.fn();
 const requestId = 'c0d293e9-01a0-4c79-be71-e7d51a633bd1';
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => 'c0d293e9-01a0-4c79-be71-e7d51a633bd1') }));
@@ -51,7 +53,7 @@ jest.mock('@/lib/family', () => ({
   ...jest.requireActual('@/lib/family'),
   loadHouseholds: async () => ({ households: mockGroups, members: [] }),
   loadSharedLists: async () => mockRemote,
-  loadHouseholdLimits: async () => ({}),
+  loadHouseholdLimits: () => mockGroupLimits(),
   ensurePersonalHousehold: async () => 'personal-id',
   createSharedList: (householdId: string, name: string, emoji: string, id: string) => mockCreateSharedList(householdId, name, emoji, id),
 }));
@@ -80,8 +82,59 @@ function TestForm() {
 }
 
 beforeEach(() => {
+  Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true, writable: true });
   jest.clearAllMocks();
+  mockGroupLimits.mockReset().mockResolvedValue(undefined);
   mockRemote = [{ id: 'existing-id', householdId: 'a', name: 'Wochenkorb', emoji: '🛒' }];
+});
+afterEach(() => jest.restoreAllMocks());
+
+test('confirms ad access only after a complete group refresh without Plus', async () => {
+  const listeners: ((state: AppStateStatus) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((kind, listener) => {
+    if (kind === 'change') listeners.push(listener as (state: AppStateStatus) => void);
+    return { remove: jest.fn() };
+  });
+  const enter = (state: AppStateStatus) => {
+    AppState.currentState = state;
+    listeners.forEach((listener) => listener(state));
+  };
+  const value = Object.fromEntries(mockGroups.map(({ id }) => [id, {
+    householdId: id, plus: false, members: 1, memberLimit: 2, lists: 1, listLimit: 1, liveListId: null,
+  }]));
+  mockGroupLimits.mockResolvedValue({ value, allWithoutPlus: true });
+  const { result } = await renderHook(useFamily, { wrapper: FamilyProvider });
+  await waitFor(() => expect(result.current.confirmedGroupsWithoutPlus).toBe(true));
+
+  let finish!: (value: Awaited<ReturnType<typeof loadHouseholdLimits>>) => void;
+  mockGroupLimits.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+
+  const plus = { ...value, a: { ...value.a, plus: true } };
+  mockGroupLimits.mockResolvedValueOnce({ value: plus, allWithoutPlus: false });
+  await act(async () => { await result.current.refresh(); });
+  await act(async () => { finish({ value, allWithoutPlus: true }); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+
+  mockGroupLimits.mockResolvedValueOnce({ value: { a: value.a }, allWithoutPlus: true });
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+
+  mockGroupLimits.mockResolvedValueOnce(undefined);
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+
+  await act(async () => { await result.current.refresh(); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(true);
+
+  await act(async () => { enter('background'); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+  mockGroupLimits.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  await act(async () => { enter('active'); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
+  await act(async () => { finish({ value: plus, allWithoutPlus: false }); });
+  expect(result.current.confirmedGroupsWithoutPlus).toBe(false);
 });
 
 test('creates and activates a basket directly for the empty group, and refresh keeps it there', async () => {
