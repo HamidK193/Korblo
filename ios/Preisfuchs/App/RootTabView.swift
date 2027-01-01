@@ -86,7 +86,7 @@ struct RootTabView: View {
             if scenePhase == .active {
                 if resumesOfferFeedAd {
                     resumesOfferFeedAd = false
-                    if OfferFeedCampaign.booked?.isActive(at: .now) == true {
+                    if OfferFeedCampaign.booked?.canStillRun(at: .now) == true {
                         model.plus.refreshOfferFeedAdStatus()
                     }
                 }

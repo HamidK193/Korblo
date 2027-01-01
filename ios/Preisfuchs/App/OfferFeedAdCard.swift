@@ -18,11 +18,15 @@ struct OfferFeedCampaign: Sendable {
     // Nach Freigabe mit den geprüften Kampagnendaten belegen. Ohne Buchung bleibt der Platz leer.
     static let booked: Self? = nil
 
-    func isActive(at date: Date) -> Bool {
+    func canStillRun(at date: Date) -> Bool {
         !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !advertiser.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && startsAt <= date && date < endsAt
+            && startsAt < endsAt && date < endsAt
+    }
+
+    func isActive(at date: Date) -> Bool {
+        startsAt <= date && canStillRun(at: date)
     }
 }
 

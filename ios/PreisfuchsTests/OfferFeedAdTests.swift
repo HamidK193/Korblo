@@ -17,10 +17,12 @@ struct OfferFeedAdTests {
         let end = start.addingTimeInterval(60)
         let campaign = OfferFeedCampaign(id: "test-id", advertiser: "Test", message: "Vorschau",
                                          startsAt: start, endsAt: end)
+        #expect(campaign.canStillRun(at: start.addingTimeInterval(-1)))
         #expect(!campaign.isActive(at: start.addingTimeInterval(-1)))
         #expect(campaign.isActive(at: start))
         #expect(campaign.isActive(at: end.addingTimeInterval(-1)))
         #expect(!campaign.isActive(at: end))
+        #expect(!campaign.canStillRun(at: end))
         let incomplete = OfferFeedCampaign(id: "test-id", advertiser: "  ", message: "Vorschau",
                                            startsAt: start, endsAt: end)
         #expect(!incomplete.isActive(at: start))
