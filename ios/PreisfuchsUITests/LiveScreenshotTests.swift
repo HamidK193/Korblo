@@ -312,10 +312,17 @@ final class LiveScreenshotTests: XCTestCase {
     @MainActor
     func testEmailSignInOptions() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--skip-intro", "--skip-onboarding"]
+        // Live-Anmeldung mit derselben deutschen Ausgangssprache wie die Navigationstests.
+        // Die Sprachvorschau folgt sonst der Sprache des Simulators oder der letzten Auswahl.
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "-korblo.language", "de",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
-        let tab = app.tabBars.buttons["Profil"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        let tab = app.tabBars.buttons["person"]
+        guard tab.waitForExistence(timeout: 20) else {
+            XCTFail("Der Profil-Tab fehlt.")
+            return
+        }
+        XCTAssertEqual(tab.label, "Profil")
         tab.tap()
         let login = app.descendants(matching: .any)["profile.login"].firstMatch
         XCTAssertTrue(login.waitForExistence(timeout: 10))
