@@ -1,12 +1,19 @@
 import SwiftUI
+import UIKit
 
 /// Eine direkt gebuchte Kampagne. Termine als absolute Zeitpunkte mit explizitem UTC-Offset konfigurieren.
 struct OfferFeedCampaign: Sendable {
+    struct Artwork: Sendable {
+        let assetName: String
+        let accessibilityLabel: String
+    }
+
     let id: String
     let advertiser: String
     let message: String
     let startsAt: Date
     let endsAt: Date
+    var artwork: Artwork? = nil
 
     // Nach Freigabe mit den geprüften Kampagnendaten belegen. Ohne Buchung bleibt der Platz leer.
     static let booked: Self? = nil
@@ -52,6 +59,15 @@ struct OfferFeedAdCard: View {
                 .accessibilityIdentifier("offers.ad.label")
             switch ad {
             case .campaign(let campaign):
+                if let artwork = campaign.artwork,
+                   !artwork.accessibilityLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   let image = UIImage(named: artwork.assetName) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: 160)
+                        .accessibilityLabel(Text(verbatim: artwork.accessibilityLabel))
+                }
                 Text(verbatim: campaign.advertiser)
                     .korbloText(.label)
                 Text(verbatim: campaign.message)
@@ -68,7 +84,6 @@ struct OfferFeedAdCard: View {
             if let report = ad.reportURL(subject: language.text("Anzeige melden")) {
                 Link("Anzeige melden", destination: report)
                     .buttonStyle(.korbloSecondaryCompact)
-                    .frame(minHeight: Metrics.touch)
                     .accessibilityIdentifier("offers.ad.report")
             }
         }

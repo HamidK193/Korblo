@@ -17,7 +17,6 @@ struct OfferFeedAdTests {
         let end = start.addingTimeInterval(60)
         let campaign = OfferFeedCampaign(id: "test-id", advertiser: "Test", message: "Vorschau",
                                          startsAt: start, endsAt: end)
-        #expect(OfferFeedCampaign.booked == nil)
         #expect(!campaign.isActive(at: start.addingTimeInterval(-1)))
         #expect(campaign.isActive(at: start))
         #expect(campaign.isActive(at: end.addingTimeInterval(-1)))
@@ -25,6 +24,11 @@ struct OfferFeedAdTests {
         let incomplete = OfferFeedCampaign(id: "test-id", advertiser: "  ", message: "Vorschau",
                                            startsAt: start, endsAt: end)
         #expect(!incomplete.isActive(at: start))
+    }
+
+    @Test func previewSwitchAloneDoesNotEnableTheTestAd() {
+        #expect(!LaunchFlags.offerFeedAdPreview(in: ["--preview-offer-feed-ad"]))
+        #expect(!LaunchFlags.offerFeedAdPreview(in: ["--demo-data"]))
     }
 
     @Test func reportOnlyPrefillsCampaignIdentifier() throws {

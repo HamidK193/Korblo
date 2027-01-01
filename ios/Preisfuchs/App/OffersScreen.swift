@@ -148,14 +148,20 @@ struct OffersScreen: View {
                     .accessibilityIdentifier("offers.markets.reset")
             }
         } else {
-            let deals = listing.deals
             (listing.products.count == 1 ? Text("1 Angebot") : Text("\(listing.products.count) Angebote"))
                 .korbloText(.label)
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("offers.count")
-            ProductResults(model: model, products: listing.products, layout: layout,
-                           observation: { product in deals[product.id] ?? OfferSort.deal(for: product) },
-                           inlineOfferAd: inlineOfferAd)
+            if let campaign = OfferFeedCampaign.booked {
+                let now = Date.now
+                let boundaries = [campaign.startsAt, campaign.endsAt].filter { $0 > now }.sorted()
+                TimelineView(.explicit([now] + boundaries)) { _ in
+                    productResults(listing, ad: activeAd(campaign))
+                }
+            } else {
+                let preview = model.origin == .demo && LaunchFlags.offerFeedAdPreview()
+                productResults(listing, ad: preview ? .preview : nil)
+            }
             Text("Die Angebote können inzwischen beendet sein.")
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
@@ -163,9 +169,14 @@ struct OffersScreen: View {
         }
     }
 
-    private var inlineOfferAd: OfferFeedAd? {
-        if model.origin == .demo, LaunchFlags.offerFeedAdPreview() { return .preview }
-        guard let campaign = OfferFeedCampaign.booked, campaign.isActive(at: .now), scenePhase == .active,
+    private func productResults(_ listing: OfferListing, ad: OfferFeedAd?) -> ProductResults {
+        ProductResults(model: model, products: listing.products, layout: layout,
+                       observation: { product in listing.deals[product.id] ?? OfferSort.deal(for: product) },
+                       inlineOfferAd: ad)
+    }
+
+    private func activeAd(_ campaign: OfferFeedCampaign) -> OfferFeedAd? {
+        guard campaign.isActive(at: .now), scenePhase == .active,
               model.origin == .live, model.loadedAt != nil, model.errorMessage == nil,
               model.basketSyncMessage == nil, model.plus.allowsOfferFeedAd, model.groups.allowsOfferFeedAd
         else { return nil }

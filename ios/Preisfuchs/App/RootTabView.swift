@@ -11,6 +11,7 @@ struct RootTabView: View {
     @Bindable var model: PriceListModel
     @Environment(\.appLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
+    @State private var resumesOfferFeedAd = false
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
@@ -75,9 +76,20 @@ struct RootTabView: View {
             await model.loadStartPage()
         }
         .onChange(of: scenePhase) {
+            if OfferFeedCampaign.booked != nil, scenePhase == .background {
+                resumesOfferFeedAd = true
+                model.plus.invalidateOfferFeedAdStatus()
+                model.groups.invalidateOfferFeedAd()
+            }
             // Auch nach Erlaubnis-Dialogen und Kontrollzentrum: neu laden nur bei Daten älter als 30 Minuten
             // (`refreshIfStale`); Ziehen zum Aktualisieren lädt jederzeit.
             if scenePhase == .active {
+                if resumesOfferFeedAd {
+                    resumesOfferFeedAd = false
+                    if OfferFeedCampaign.booked?.isActive(at: .now) == true {
+                        model.plus.refreshOfferFeedAdStatus()
+                    }
+                }
                 model.checkPriceAlarms()
                 Task { await model.refreshIfStale() }
                 Task { await model.syncPriceAlarms() }

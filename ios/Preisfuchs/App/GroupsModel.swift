@@ -29,23 +29,17 @@ final class GroupsModel {
     }
 
     func refresh() async throws {
-        groupRequest += 1
+        invalidateOfferFeedAd()
         let request = groupRequest
         let revision = account.sessionRevision
-        do {
-            let next = try await requireService().overview()
-            overview = next
-            isLoaded = true
-            if request == groupRequest, revision == account.sessionRevision {
-                let ids = Set(next.households.map(\.id))
-                let verified = ids == Set(next.limits.keys)
-                    && next.limits.values.allSatisfy { $0.reportedPlus == false }
-                verifiedFreeGroupsRevision = verified ? revision : nil
-            }
-        } catch {
-            if request == groupRequest { verifiedFreeGroupsRevision = nil }
-            throw error
-        }
+        let next = try await requireService().overview()
+        guard request == groupRequest, revision == account.sessionRevision else { return }
+        overview = next
+        isLoaded = true
+        let ids = Set(next.households.map(\.id))
+        let verified = ids == Set(next.limits.keys)
+            && next.limits.values.allSatisfy { $0.reportedPlus == false }
+        verifiedFreeGroupsRevision = verified ? revision : nil
     }
 
     /// Nach dem Abmelden: nichts aus dem alten Konto stehen lassen.
@@ -109,7 +103,7 @@ final class GroupsModel {
         return service
     }
 
-    private func invalidateOfferFeedAd() {
+    func invalidateOfferFeedAd() {
         groupRequest += 1
         verifiedFreeGroupsRevision = nil
     }

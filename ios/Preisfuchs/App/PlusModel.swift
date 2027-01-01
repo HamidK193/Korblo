@@ -19,6 +19,7 @@ final class PlusModel {
     private var shownAccount: UUID?
     private var needsAccountUpdate = false
     private var needsOffers = false
+    private var needsOfferFeedAdRefresh = false
     private(set) var status: PlusStatus?
     private(set) var salesEnabled = false
     private(set) var offers: [PlusOffer] = []
@@ -27,6 +28,7 @@ final class PlusModel {
     private(set) var isWorking = false
     /// Für den Angebotsfeed zählt nur ein erfolgreicher Statusabruf in derselben Kontositzung.
     private var verifiedStatusRevision: Int?
+    private var offerFeedAdGeneration = 0
 
     var storeConfigured: Bool { store != nil && server != nil }
     var isSandboxPreview: Bool { verifySandbox != nil }
@@ -64,7 +66,7 @@ final class PlusModel {
     func accountChanged() {
         guard shownAccount != activeAccount else { return }
         shownAccount = activeAccount
-        verifiedStatusRevision = nil
+        invalidateOfferFeedAdStatus()
         status = nil
         salesEnabled = false
         offers = []
@@ -75,13 +77,28 @@ final class PlusModel {
         if !isWorking { Task { await refreshAccount() } }
     }
 
+    func invalidateOfferFeedAdStatus() {
+        offerFeedAdGeneration += 1
+        needsOfferFeedAdRefresh = false
+        verifiedStatusRevision = nil
+    }
+
+    func refreshOfferFeedAdStatus() {
+        guard activeAccount != nil, server != nil else { return }
+        invalidateOfferFeedAdStatus()
+        needsOfferFeedAdRefresh = true
+        if !isWorking { Task { await refreshAccount() } }
+    }
+
     func refreshAccount(loadOffers: Bool = false) async {
         needsOffers = needsOffers || loadOffers
         guard !isWorking, let server else { return }
         let loadOffers = needsOffers
         needsOffers = false
+        needsOfferFeedAdRefresh = false
         let id = activeAccount
         let revision = account.sessionRevision
+        let adGeneration = offerFeedAdGeneration
         let resetStore = needsAccountUpdate
         needsAccountUpdate = false
         isWorking = true
@@ -93,7 +110,7 @@ final class PlusModel {
             let current = try await server.status(for: id, refresh: false)
             guard activeAccount == id else { return }
             status = current
-            verifiedStatusRevision = revision
+            if adGeneration == offerFeedAdGeneration { verifiedStatusRevision = revision }
             if !isSandboxPreview, current.confirmsSubscription {
                 defaults.removeObject(forKey: pendingKey(id))
                 if confirmation == .pending { confirmation = .confirmed }
@@ -200,13 +217,14 @@ final class PlusModel {
 
     private func confirm(id: UUID, server: any PlusStatusServing) async {
         let revision = account.sessionRevision
+        let adGeneration = offerFeedAdGeneration
         confirmation = .checking
         verifiedStatusRevision = nil
         do {
             let verified = try await server.status(for: id, refresh: true)
             guard activeAccount == id else { return }
             status = verified
-            verifiedStatusRevision = revision
+            if adGeneration == offerFeedAdGeneration { verifiedStatusRevision = revision }
             if verified.confirmsSubscription { defaults.removeObject(forKey: pendingKey(id)) }
             confirmation = verified.confirmsSubscription ? .confirmed : result == .nothingToRestore ? .idle : .pending
         } catch {
@@ -217,7 +235,7 @@ final class PlusModel {
 
     private func finishOperation() {
         isWorking = false
-        if needsAccountUpdate || needsOffers { Task { await refreshAccount() } }
+        if needsAccountUpdate || needsOffers || needsOfferFeedAdRefresh { Task { await refreshAccount() } }
     }
 
     private func pendingKey(_ id: UUID) -> String { "korblo.plus.confirmation.\(id.uuidString.lowercased())" }
