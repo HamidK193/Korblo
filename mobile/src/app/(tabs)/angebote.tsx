@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { categoryLabel, sortLabel } from '@/i18n/catalog-labels';
+import { useLanguage } from '@/i18n/language';
+
 import { FilterSheet } from '@/components/filter-sheet';
 import { ProductList } from '@/components/product-list';
 import { ResultBar } from '@/components/result-bar';
@@ -15,7 +18,6 @@ import { useResultLayout } from '@/lib/result-layout';
 import {
   activeFilterChips, DEFAULT_OFFER_SORT, OFFER_SORTS, withoutFilter, withoutFilters, type FilterLabels, type OfferListSort,
 } from '@/lib/search-filters';
-import { offerCountText } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
 
 type OfferFilters = { sort: OfferListSort; categoryId?: string; storeIds?: StoreId[] };
@@ -30,6 +32,7 @@ const LABELS: FilterLabels = {
 // Tab „Angebote“: Titel fest oben, darunter eine kompakte Zeile mit Anzahl, Märkte-Pille (klappt erst beim
 // Tippen auf), „Filter (n)“ mit Sortierung und Kategorie und dem Umschalter Kacheln ↔ Liste.
 export default function OffersScreen() {
+  const { language, t } = useLanguage();
   const { activeStoreIds, priceData, nearby, reloadPrices } = useAppState();
   useEffect(() => openStartGate(), []);
   const top = useAndroidInsets().top;
@@ -49,13 +52,13 @@ export default function OffersScreen() {
   const effective: OfferFilters = { ...filters, categoryId, storeIds: picked?.length ? picked : undefined };
   const chips = activeFilterChips(effective, LABELS);
   const failed = priceData.kind === 'offline' || (priceData.kind === 'cached' && !priceData.background);
-  const countText = !offers.length && (priceData.reloading || failed) ? undefined : offerCountText(offers.length);
+  const countText = !offers.length && (priceData.reloading || failed) ? undefined : t(offers.length === 1 ? 'offers.one' : 'offers.count', { count: offers.length.toLocaleString(language) });
   const narrowed = Boolean(effective.storeIds || categoryId);
 
   return (
     <View style={{ flex: 1, paddingTop: top, backgroundColor: Colors.background }}>
       <View style={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.one, gap: Spacing.two }}>
-        <ContentTitle kind="screenTitle">Angebote</ContentTitle>
+        <ContentTitle kind="screenTitle">{t('tabs.offers')}</ContentTitle>
         <ResultBar count={countText} filterCount={chips.length} onOpenFilter={() => setSheet('filter')} layout={layout} onLayoutChange={setLayout}
           markets={{ storeIds: effective.storeIds, onPress: () => setSheet('markets') }}
           chips={chips} onRemove={(key) => setFilters(withoutFilter(filters, key, DEFAULTS))}
@@ -65,28 +68,28 @@ export default function OffersScreen() {
         items={offers.map(({ product, deal }) => ({ product, storeId: deal.storeId }))}
         layout={layout}
         storeIds={storeIds}
-        header={<OfflineBanner loadingText="Angebote werden geladen …" />}
+        header={<OfflineBanner loadingText={t('offers.loading')} />}
         onRefresh={reloadPrices}
         refreshing={priceData.reloading && !loadingFirstPrices}
         empty={priceData.reloading || failed ? null : narrowed ? (
-          <ListState status="empty" title="Keine Angebote bei dieser Auswahl" text="In diesen Märkten liegen gerade keine Angebotsbeobachtungen vor."
-            onRetry={() => setFilters({ sort: filters.sort })} actionLabel="Alle Märkte zeigen" />
+          <ListState status="empty" title={t('offers.emptySelection')} text={t('offers.emptySelectionHelp')}
+            onRetry={() => setFilters({ sort: filters.sort })} actionLabel={t('offers.showStores')} />
         ) : (
-          <ListState status="empty" title="Keine Angebotsbeobachtungen" text="Gerade liegen keine Angebote in deinen Märkten vor."
-            onRetry={reloadPrices} actionLabel="Erneut laden" />
+          <ListState status="empty" title={t('offers.empty')} text={t('offers.emptyHelp')}
+            onRetry={reloadPrices} actionLabel={t('common.reload')} />
         )}
         footer={offers.length ? (
-          <SupportingText>Preise sind Beobachtungen und können je Filiale abweichen.</SupportingText>
+          <SupportingText>{t('price.branch')}</SupportingText>
         ) : null}
       />
-      <FilterSheet visible={sheet === 'markets'} onClose={() => setSheet(undefined)} title="Märkte" resultLabel={countText}
+      <FilterSheet visible={sheet === 'markets'} onClose={() => setSheet(undefined)} title={t('filter.markets')} resultLabel={countText}
         canReset={Boolean(effective.storeIds)} onReset={() => setFilters({ ...filters, storeIds: undefined })}
         markets={{ value: effective.storeIds, onChange: (ids) => setFilters({ ...filters, storeIds: ids }) }} />
       <FilterSheet visible={sheet === 'filter'} onClose={() => setSheet(undefined)} resultLabel={countText}
         canReset={chips.length > 0} onReset={() => setFilters(withoutFilters(effective, DEFAULTS, LABELS))}
-        sort={{ options: OFFER_SORTS, value: filters.sort, onChange: (sort) => setFilters({ ...filters, sort }) }}
+        sort={{ options: OFFER_SORTS.map((option) => ({ ...option, label: sortLabel(option.key, option.label, t) ?? option.label })), value: filters.sort, onChange: (sort) => setFilters({ ...filters, sort }) }}
         category={{
-          options: categoryCounts.map(({ category, count }) => ({ id: category.id, label: category.label, count })),
+          options: categoryCounts.map(({ category, count }) => ({ id: category.id, label: categoryLabel(category.id, category.label, language), count })),
           value: categoryId,
           onChange: (id) => setFilters({ ...filters, categoryId: id }),
         }} />

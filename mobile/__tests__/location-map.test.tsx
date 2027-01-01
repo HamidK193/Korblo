@@ -35,7 +35,10 @@ jest.mock('@/lib/osm', () => ({ findNearbyStores: (...args: unknown[]) => mockFi
 jest.mock('@/lib/supabase', () => ({ supabase: null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), back: jest.fn() };
+  return { router, useRouter: () => router };
+});
 jest.mock('expo-image', () => ({ Image: () => null }));
 // eslint-disable-next-line import/first
 import LocationScreen from '@/app/einstellungen/standort';

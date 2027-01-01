@@ -9,7 +9,6 @@ import { groupReceiptLines, wordsFromMlKit, type MlKitResult } from '@/lib/recei
 
 export type ReceiptOcrAvailability = 'available' | 'expo_go' | 'web';
 
-export const RECEIPT_OCR_UNAVAILABLE_MESSAGE = 'Kassenbon-Scan geht in der installierten App';
 
 export function receiptOcrAvailability(): ReceiptOcrAvailability {
   if (Platform.OS === 'web') return 'web';

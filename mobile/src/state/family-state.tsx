@@ -39,6 +39,7 @@ import {
   type Member,
   type SharedList,
 } from '@/lib/family';
+import { releasePurchaseAccount } from '@/lib/plus-purchases';
 import { supabase } from '@/lib/supabase';
 import { isUntouchedSeed, useAppState, type ShoppingList } from '@/state/app-state';
 
@@ -171,7 +172,8 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'SIGNED_OUT') releasePurchaseAccount();
       signedInUser.current = next?.user.id;
       setSession(next);
       setAuthReady(true);

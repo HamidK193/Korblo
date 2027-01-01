@@ -70,3 +70,79 @@ neu anstoßen und nach der Verifizierung mit `adb shell pm get-app-links de.korb
 Mit einem Testlink aus einer Testgruppe den Start bei geschlossener und laufender App,
 den Beitritt nach Anmeldung, ein bestehendes Mitglied und einen abgelaufenen Link prüfen.
 `https://korblo.de/app/` und ältere Einladungen unter diesem Pfad öffnen weiterhin die Website.
+
+## Android Plus vorbereiten
+
+Der Kaufpfad bleibt standardmäßig deaktiviert. Er braucht einen nativen Android-Build,
+`EXPO_PUBLIC_PLUS_PURCHASES_ENABLED=true`, einen öffentlichen Android-Schlüssel in
+`EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` und die serverseitige Freigabe `plus_purchase_enabled() = true`.
+Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Mit SDK-Schlüssel bleiben
+Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Die offene Gratis-Testphase
+behält Vorrang. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
+
+RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die automatisch verlängernden
+Play-Basispläne `plus:monat` und `plus:jahr`. In Google Play gehört zu jedem Basisplan das von Play auf
+Neukundenberechtigung geprüfte Angebot `test14`. Die App bietet es an, wenn Google Play es für das Konto
+liefert und unmittelbar nach 14 kostenlosen Tagen der reguläre Basispreis beginnt. Sonst verwendet sie
+den verfügbaren regulären Basisplan. Sie zeigt den lokalisierten Store-Preis und übergibt genau die
+angezeigte Option an Google Play. Zum deutschen Start gelten 0,99 € pro Monat und 9,99 € pro Jahr.
+
+RevenueCat verwendet die kanonische Supabase-UUID. Für das Projekt muss Restore Behavior
+„Keep with original App User ID“ gelten. Die App sendet zur Bestätigung ein leeres JSON-Objekt an
+`POST /functions/v1/plus-refresh` mit dem verifizierten Benutzer-JWT. Die Funktion prüft die
+RevenueCat-Kontozuordnung serverseitig und gibt das `my_plus()`-JSON zurück. Die App erkennt ein
+Produktionsabo erst an `active: true` und `source: "abo"`. Sandbox-Käufe und ein ausstehender
+Abgleich begründen keine Produktionsberechtigung. Der Knopf für einen erneuten Abgleich ruft nur
+die Edge-Funktion auf. Store-Einrichtung, Webhook und Freigabe erfolgen separat.
+
+### Google-Play-Lizenztest
+
+Für die vollständige Korblo-App `android-build.yml` mit `play_sandbox=true`, `play_sandbox_format=aab`,
+`play_sandbox_entry=app` und `upload=false` starten. Das signierte Bundle ist nach der Prüfung mit
+`android-play-upload.yml` für den internen Play-Test geeignet. Die fertig installierte App öffnet die
+Kaufprobe unter **Profil → Korblo Plus → Play-Kaufprüfung**. Der Zugang prüft die bestätigte Korblo-E-Mail
+gegen `ANDROID_PLAY_SANDBOX_TESTER_EMAIL_SHA256`. Der Betreiber hinterlegt dort den kleingeschriebenen
+SHA-256-Hexwert der normalisierten Google-Play-Lizenztester-Adresse. Im normalen Korblo-Verkauf bleibt
+die Freigabe aus. Die Probe wertet den Sandbox-Beleg selbst aus und vergibt keinen Zugang über `my_plus()`.
+
+Die Voreinstellung `play_sandbox_entry=standalone` erzeugt weiter ein eigenständiges, verschlüsseltes
+Testpaket mit der Paket-ID `de.korblo.app`. `play_sandbox_certificate` erwartet ein öffentliches
+RSA-Empfängerzertifikat im PEM-Format, als Base64 kodiert. Das Artefakt
+`korblo-android-play-sandbox-<Buildnummer>` enthält das verschlüsselte Paket. Die Entschlüsselung verwendet
+das passende, lokal gehaltene Schlüsselpaar.
+
+- `play_sandbox_format=apk` erstellt `app-release.apk.cms` für die Direktinstallation auf einem Testgerät
+  mit Google Play. Das APK trägt eine Debug-Signatur.
+- `play_sandbox_format=aab` erstellt `app-release.aab.cms` mit Korblos Upload-Signatur. Das entschlüsselte
+  Bundle ist für einen geschlossenen Play-Test mit den Lizenztestkonten bestimmt. Der Upload erfolgt
+  über die Play Console. Das Testgerät installiert oder aktualisiert Korblo anschließend über Google Play.
+
+- `ANDROID_PLAY_SANDBOX_RC_SDK_KEY` enthält den öffentlichen Google-Play-SDK-Schlüssel für das
+  in RevenueCat verbundene Android-Produkt.
+- Die Kaufprüfung verwendet das Monatsangebot `plus:monat` / `test14` aus `standard`. Die Kunden-ID
+  lautet `korblo-play-sandbox-<Run-ID>`. Die eigenständige Kaufprobe öffnet den Test direkt beim Start.
+- Google Play muss das ausgewählte Google-Konto als Lizenztester kennen und beim Kauf die
+  Test-Zahlungsart „always approves“ anbieten. Nach dem Testkauf zeigt die App die Plus-Berechtigung
+  und den Sandbox-Status der synthetischen Kunden-ID.
+
+[Google zur Lizenzprüfung](https://developer.android.com/google/play/billing/test)
+
+## Sprachvorschau DE/EN/TR
+
+`EXPO_PUBLIC_ENABLE_LANGUAGE_PREVIEW=true` zeigt **Profil → Sprache**. Der Android-Workflow setzt
+den Schalter nur im uploadfreien Kandidatenlauf mit `language_preview=true`. System, Deutsch,
+English und Türkçe sind pro Installation gespeichert. Korb, Suche und Eingabefelder bleiben beim
+Sprachwechsel im bestehenden Navigator. Türkische Überschriften nutzen die Systemschrift.
+
+Die Vorschau umfasst Tab-Namen, Einführung und Standortabfrage, zentrale Such- und Angebotszustände,
+den Korbkopf und die Korbübersicht, Gruppen und Einladungen, Anmeldung, Konto, Profil und Hilfe.
+Dazu kommen Korbplanung und Einkaufsmodus bis zum Abschluss, Kategorie- und Marktansichten,
+Produktdetails, Preisalarme im Konto und auf dem Gerät, die Mitteilungseinstellungen, die
+Plus-Übersicht und der Belegscan einschließlich Prüfung und bekannter Serverfehler.
+
+Deutsch ist noch in Startdetails, einzelnen Kartenhinweisen, in Teilen der Korbfreigabe sowie
+in Scanner, Preismeldung und Korrektur sichtbar. Gespeicherte Meldungen im Eingang und die Texte
+von Push-Mitteilungen können weiterhin Deutsch enthalten. Unterkategorien,
+Produkttypen, Einheiten und Suchaliase brauchen den gemeinsamen Katalogabgleich. Artikelbezeichnungen,
+Zutaten, OCR-Text und offizielle Rechtstexte erscheinen in ihrer jeweiligen Originalsprache.
+Preise, Beobachtungsdatum, PLZ, Suchzeichenfolge und selbst vergebene Namen behalten ihre Formate.

@@ -1,9 +1,11 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { PlusRequiredNote } from '@/components/plus-required';
-import { AlertStatus, PAUSED_TEXT } from '@/components/price-alert-status';
+import { AlertStatus } from '@/components/price-alert-status';
 import { Group, Page, Row, SecondaryButton } from '@/components/settings';
 import { EmptyState } from '@/components/system-states';
 import { AppText, Icon, ObservedDate, Pill } from '@/components/ui';
@@ -12,7 +14,7 @@ import { getProduct } from '@/data/products';
 import { loadBasicSummaries } from '@/lib/basics';
 import type { InboxItem } from '@/lib/inbox';
 import { observedDateText } from '@/lib/observed-date';
-import { ALERT_ERROR_TEXT, FREE_PRICE_ALERTS, isBasicAlertItem, referenceSuffix, type PriceAlert } from '@/lib/price-alerts';
+import { alertPriceAtStore, FREE_PRICE_ALERTS, isBasicAlertItem, referenceSuffix, type PriceAlert } from '@/lib/price-alerts';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
 import { offerUndo } from '@/lib/undo';
@@ -20,9 +22,8 @@ import { useAppState, type PriceAlarm } from '@/state/app-state';
 import { usePlus } from '@/state/plus-state';
 import { useAlertsInbox, usePriceAlerts } from '@/state/price-alerts-state';
 
-const EMPTY_ALARMS = 'Noch keine Preisalarme. Tippe auf einer Produktseite auf „Preisalarm“.';
 
-function openItem(item: InboxItem) {
+function openItem(router: ReturnType<typeof useRouter>, item: InboxItem) {
   if (item.kind === 'alarm' && item.productId) {
     router.push({ pathname: '/produkt/[id]', params: { id: item.productId } });
   } else {
@@ -30,7 +31,7 @@ function openItem(item: InboxItem) {
   }
 }
 
-function openProduct(id: string) {
+function openProduct(router: ReturnType<typeof useRouter>, id: string) {
   router.push({ pathname: '/produkt/[id]', params: { id } });
 }
 
@@ -69,6 +70,7 @@ function useReferenceSuffixes(alerts: PriceAlert[]): (itemId: string) => string 
 
 // Eintrag im Eingang; „Entfernen“ daneben geht ohne langes Drücken, auch mit TalkBack.
 function InboxEntry({ item, onOpen, onDismiss }: { item: InboxItem; onOpen: () => void; onDismiss: () => void }) {
+  const { t } = useLanguage();
   return (
     <View
       style={{
@@ -84,8 +86,8 @@ function InboxEntry({ item, onOpen, onDismiss }: { item: InboxItem; onOpen: () =
         onPress={onOpen}
         onLongPress={onDismiss}
         accessibilityRole="button"
-        accessibilityLabel={[item.read ? undefined : 'Ungelesen', item.title, item.text, `Stand ${observedDateText(item.date)}`].filter(Boolean).join(', ')}
-        accessibilityActions={[{ name: 'activate' }, { name: 'delete', label: 'Entfernen' }]}
+        accessibilityLabel={[item.read ? undefined : t('notifications.unread'), item.title, item.text, t('notifications.dateLabel', { date: observedDateText(item.date) })].filter(Boolean).join(', ')}
+        accessibilityActions={[{ name: 'activate' }, { name: 'delete', label: t('notifications.dismiss') }]}
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'delete') onDismiss();
           else onOpen();
@@ -124,14 +126,14 @@ function InboxEntry({ item, onOpen, onDismiss }: { item: InboxItem; onOpen: () =
             {item.text}
           </AppText>
           <AppText size={11} color={Colors.textSecondary}>
-            Stand: {observedDateText(item.date)}
+            {t('notifications.date', { date: observedDateText(item.date) })}
           </AppText>
         </View>
       </Pressable>
       <Pressable
         onPress={onDismiss}
         accessibilityRole="button"
-        accessibilityLabel={`${item.title} entfernen`}
+        accessibilityLabel={t('notifications.dismissNamed', { name: item.title })}
         style={({ pressed }) => ({ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? Colors.tile : 'transparent' })}>
         <Icon name={{ ios: 'xmark', android: 'close', web: 'close' }} size={16} color={Colors.textSecondary} />
       </Pressable>
@@ -140,11 +142,12 @@ function InboxEntry({ item, onOpen, onDismiss }: { item: InboxItem; onOpen: () =
 }
 
 function DeleteButton({ name, onPress }: { name: string; onPress: () => void }) {
+  const { t } = useLanguage();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Preisalarm für ${name} löschen`}
+      accessibilityLabel={t('alerts.deleteNamed', { name })}
       style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={{ ios: 'trash', android: 'delete', web: 'delete' }} size={18} color={Colors.textSecondary} />
     </Pressable>
@@ -152,6 +155,8 @@ function DeleteButton({ name, onPress }: { name: string; onPress: () => void }) 
 }
 
 function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fresh: boolean; suffix: string; onDelete: () => void }) {
+  const router = useRouter();
+  const { t } = useLanguage();
   const hit = alert.matchPrice !== undefined && !alert.paused;
   return (
     <View
@@ -165,28 +170,26 @@ function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fres
       }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two }}>
         <Pressable
-          onPress={() => openProduct(alert.itemId)}
+          onPress={() => openProduct(router, alert.itemId)}
           accessibilityRole="button"
-          accessibilityHint="Öffnet den Artikel"
+          accessibilityHint={t('alerts.opensArticle')}
           style={{ flex: 1, minHeight: TOUCH, justifyContent: 'center', gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
             <AppText weight="extrabold" size={16} style={{ flexShrink: 1 }}>
               {alert.itemName}
             </AppText>
-            {fresh ? <Pill tone="orange" label="Neu" /> : null}
+            {fresh ? <Pill tone="orange" label={t('notifications.new')} /> : null}
           </View>
           {alert.bestPrice !== undefined ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
               <AppText size={13} color={Colors.textSecondary} style={{ flexShrink: 1 }}>
-                Heute ab {formatEuro(alert.bestPrice)}
-                {suffix}
-                {alert.bestRetailer ? ` bei ${alert.bestRetailer}` : ''}
+                {t('alerts.todayFrom', { price: alertPriceAtStore(t, alert.bestPrice, suffix, alert.bestRetailer) })}
               </AppText>
               {alert.bestObservedAt ? <ObservedDate observation={{ observedAt: alert.bestObservedAt, demo: false }} /> : null}
             </View>
           ) : (
             <AppText size={13} color={Colors.textSecondary}>
-              Gerade kein aktueller Preis
+              {t('alerts.currentNone')}
             </AppText>
           )}
         </Pressable>
@@ -199,18 +202,20 @@ function AlertCard({ alert, fresh, suffix, onDelete }: { alert: PriceAlert; fres
 
 // Preisalarme ohne Konto: nur auf diesem Gerät (app-state), ohne Anmelde-Sperre.
 function LocalAlarms() {
+  const router = useRouter();
+  const { t } = useLanguage();
   const { alarms, removeAlarm, saveAlarm, priceData } = useAppState();
   const rows = localAlarmRows(alarms, priceData);
   // Ohne Rückfrage, danach 5 Sekunden „Rückgängig“ (Regel 13.12.2026).
   const remove = (alarm: PriceAlarm) => {
     removeAlarm(alarm.productId);
-    offerUndo({ text: 'Preisalarm gelöscht', undo: () => saveAlarm(alarm) });
+    offerUndo({ text: t('alerts.deleted'), undo: () => saveAlarm(alarm) });
   };
   return (
     <>
       {rows.length === 0 ? (
         <AppText size={14} color={Colors.textSecondary}>
-          {EMPTY_ALARMS}
+          {t('alerts.none')}
         </AppText>
       ) : (
         <Group>
@@ -218,8 +223,8 @@ function LocalAlarms() {
             <Row
               key={alarm.productId}
               label={name}
-              subtitle={`Wunschpreis ${formatEuro(alarm.targetPrice)}`}
-              onPress={() => openProduct(alarm.productId)}
+              subtitle={t('alerts.target', { price: formatEuro(alarm.targetPrice) })}
+              onPress={() => openProduct(router, alarm.productId)}
               right={<DeleteButton name={name} onPress={() => remove(alarm)} />}
               last={index === rows.length - 1}
             />
@@ -227,7 +232,7 @@ function LocalAlarms() {
         </Group>
       )}
       <AppText size={12} color={Colors.textSecondary}>
-        Ohne Konto gelten Preisalarme nur auf diesem Gerät.
+        {t('alerts.deviceOnly')}
       </AppText>
     </>
   );
@@ -236,6 +241,7 @@ function LocalAlarms() {
 // Preisalarme im Konto mit heutigem Bestpreis, Ziel und Treffer. Beim Öffnen gelten neue Treffer
 // als gesehen; „Neu“ bleibt für diesen Besuch stehen.
 function AccountAlarms() {
+  const { t } = useLanguage();
   const { alerts, status, refresh, removeWithUndo, markSeen } = usePriceAlerts();
   const plus = usePlus();
   // Lokale Alarme, die nicht ins Konto passten (z. B. über der kostenlosen Grenze).
@@ -260,9 +266,9 @@ function AccountAlarms() {
     return (
       <View style={{ gap: Spacing.two }}>
         <AppText size={14} color={Colors.textSecondary}>
-          Preisalarme nicht geladen. Keine Verbindung.
+          {t('alerts.loadFailed')}
         </AppText>
-        <SecondaryButton label="Erneut versuchen" onPress={() => void refresh()} />
+        <SecondaryButton label={t('common.retry')} onPress={() => void refresh()} />
       </View>
     );
   }
@@ -274,7 +280,7 @@ function AccountAlarms() {
     <>
       {alerts.length === 0 ? (
         <AppText size={14} color={Colors.textSecondary}>
-          {EMPTY_ALARMS}
+          {t('alerts.none')}
         </AppText>
       ) : (
         <View style={{ gap: Spacing.three }}>
@@ -285,13 +291,13 @@ function AccountAlarms() {
       )}
       {localAlarms.length ? (
         <AppText size={12} color={Colors.textSecondary}>
-          {localAlarms.length === 1 ? '1 weiterer Preisalarm ist' : `${localAlarms.length} weitere Preisalarme sind`} nur auf diesem Gerät gespeichert.
+          {t(localAlarms.length === 1 ? 'alerts.extraOne' : 'alerts.extraMany', { count: localAlarms.length })}
         </AppText>
       ) : null}
       {paused ? (
-        <PlusRequiredNote text={PAUSED_TEXT} />
+        <PlusRequiredNote text={t('alerts.pausedHelp')} />
       ) : !plus.active && alerts.length >= FREE_PRICE_ALERTS ? (
-        <PlusRequiredNote text={ALERT_ERROR_TEXT.plus_required} />
+        <PlusRequiredNote text={t('alerts.error.plus_required')} />
       ) : null}
     </>
   );
@@ -300,17 +306,19 @@ function AccountAlarms() {
 // „Mitteilungen“: Eingang (erreichte Wunschpreise, Wochenangebote), die eigenen Preisalarme und der
 // Weg zu den Einstellungen – ein Ort für alles, was Korblo meldet. /alarme leitet hierher.
 export default function NotificationsScreen() {
+  const router = useRouter();
+  const { t } = useLanguage();
   const { inbox, unreadCount, markRead, dismiss } = useAlertsInbox();
   const { available, signedIn } = usePriceAlerts();
 
   return (
     <Page contentStyle={{ gap: Spacing.three }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TOUCH }}>
-        <SectionTitle>Neu</SectionTitle>
+        <SectionTitle>{t('notifications.new')}</SectionTitle>
         {unreadCount > 0 ? (
           <Pressable onPress={() => markRead(inbox.map((item) => item.id))} accessibilityRole="button" style={{ minHeight: TOUCH, justifyContent: 'center' }}>
             <AppText weight="bold" size={13} color={Colors.primary}>
-              Alle als gelesen markieren
+              {t('notifications.readAll')}
             </AppText>
           </Pressable>
         ) : null}
@@ -319,8 +327,8 @@ export default function NotificationsScreen() {
       {inbox.length === 0 ? (
         <EmptyState
           icon={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
-          title="Keine neuen Mitteilungen"
-          text="Hier erscheinen erreichte Wunschpreise und neue Angebote in deinen Märkten."
+          title={t('notifications.empty')}
+          text={t('notifications.emptyHelp')}
           style={{ paddingVertical: Spacing.four }}
         />
       ) : null}
@@ -331,14 +339,14 @@ export default function NotificationsScreen() {
           item={item}
           onOpen={() => {
             markRead([item.id]);
-            openItem(item);
+            openItem(router, item);
           }}
           onDismiss={() => dismiss(item.id)}
         />
       ))}
 
       <View style={{ height: Spacing.three }} />
-      <SectionTitle>Deine Preisalarme</SectionTitle>
+      <SectionTitle>{t('alerts.yours')}</SectionTitle>
       {available && signedIn ? <AccountAlarms /> : <LocalAlarms />}
 
       <View style={{ height: Spacing.three }} />
@@ -346,7 +354,7 @@ export default function NotificationsScreen() {
         <Row
           icon={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}
           tint={Colors.tintGray}
-          label="Mitteilungen einstellen"
+          label={t('notifications.settings')}
           onPress={() => router.push('/einstellungen/mitteilungen')}
           last
         />

@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { pastel, type PastelName } from '@/components/category-icon';
 import { AppText, Icon } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -26,19 +28,20 @@ export function openShareSheet(listId: string, together = false) {
 // „Gemeinsam mit Anna“ mit kleinen Initialen-Kreisen, nur bei Körben in einer Gruppe (nicht bei eigenen
 // Körben im Konto). `surface`: Grund unter den Kreisen, damit sich überlappende Kreise sauber trennen.
 export function SharedWith({ list, surface = Colors.background }: { list: Pick<ShoppingList, 'shared'>; surface?: string }) {
+  const { t } = useLanguage();
   const { households, members, session, personalHouseholdId } = useFamily();
   const householdId = list.shared?.householdId;
   if (!householdId || listRoute(list, personalHouseholdId) !== 'group') return null;
   const household = households.find((item) => item.id === householdId);
   const others = members.filter((member) => member.householdId === householdId && member.userId !== session?.user.id);
-  const text = sharedWithText(others.map((member) => member.displayName), household);
+  const text = sharedWithText(others.map((member) => member.displayName), household, t);
   return (
     <Pressable
       // Führt zur Gruppe (Mitglieder, einladen); ohne bekannte Gruppe ist die Zeile nur Text.
       onPress={household ? () => router.push({ pathname: '/familie/[id]', params: { id: household.id } }) : undefined}
       accessibilityRole={household ? 'button' : 'text'}
       accessibilityLabel={text}
-      accessibilityHint={household ? 'Öffnet die Gruppe' : undefined}
+      accessibilityHint={household ? t('groups.open') : undefined}
       hitSlop={(TOUCH - 32) / 2}
       style={({ pressed }) => ({ minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, alignSelf: 'flex-start', opacity: pressed ? 0.7 : 1 })}>
       <View style={{ flexDirection: 'row' }}>
@@ -62,17 +65,18 @@ export function SharedWith({ list, surface = Colors.background }: { list: Pick<S
 
 // Knopf „Teilen“ im Korb-Kopf: Personen-Symbol und Wort, neben „…“.
 export function ShareButton({ onPress }: { onPress: () => void }) {
+  const { t } = useLanguage();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel="Korb teilen"
+      accessibilityLabel={t('basket.share')}
       style={({ pressed }) => ({
         minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 14, paddingRight: 16,
         borderRadius: Radius.pill, backgroundColor: pressed ? Colors.butterSoft : Colors.card,
       })}>
       <Icon name={{ ios: 'person.2.fill', android: 'group', web: 'group' }} size={20} />
-      <AppText weight="extrabold" size={15}>Teilen</AppText>
+      <AppText weight="extrabold" size={15}>{t('basket.shareAction')}</AppText>
     </Pressable>
   );
 }

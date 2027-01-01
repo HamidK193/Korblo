@@ -1,9 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as StoreReview from 'expo-store-review';
 import { Alert, type AlertButton, StyleSheet } from 'react-native';
 
 import type { Product } from '@/data/products';
+import { LANGUAGE_STORAGE_KEY, LanguageProvider } from '@/i18n/language';
 import { planForList, type ListPlan } from '@/lib/list-plan';
 import { hasPendingReview, takePendingReview } from '@/lib/review-prompt';
 
@@ -67,6 +69,17 @@ test('shopping mode: title like the basket button, one progress line, no second 
   expect(screen.getByText('1 von 3 erledigt · ca. 2,29 €')).toBeOnTheScreen();
   expect(screen.getByLabelText('Fortschritt')).toHaveAccessibilityValue({ min: 0, max: 3, now: 1 });
   expect(screen.queryByText(/Teilsumme/)).toBeNull();
+});
+
+test('English shopping mode checks the same item and retains German prices and store names', async () => {
+  await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, 'en');
+  await render(<LanguageProvider enabled><ShoppingModeScreen /></LanguageProvider>);
+  expect(await screen.findByText('1 of 3 done · approx. 2,29 €')).toBeOnTheScreen();
+  expect(mockScreenOptions.at(-1)?.title).toBe('Shop at Rewe');
+  expect(screen.getByText('Cooking & baking')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('checkbox', { name: /Bananen/ }));
+  expect(mockState.toggleChecked).toHaveBeenCalledWith('c');
+  expect(screen.getByRole('button', { name: 'Finish shopping · 1 done' })).toBeOnTheScreen();
 });
 
 // Durchgang 13.12.2026: Fehlen Preise, ist „ca. 1,79 €“ nur ein Teil des Korbs; dann steht darunter dieselbe

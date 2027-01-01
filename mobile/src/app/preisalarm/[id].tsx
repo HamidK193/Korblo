@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { PlusRequiredNote } from '@/components/plus-required';
 import { ProductImage } from '@/components/product-image';
 import { inputStyle, PrimaryButton } from '@/components/settings';
@@ -14,8 +16,8 @@ import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { getProduct, type Product } from '@/data/products';
 import { useBasicOffers } from '@/lib/basket-prices';
 import {
-  ALERT_ERROR_TEXT,
   alertErrorKind,
+  alertPriceAtStore,
   FREE_PRICE_ALERTS,
   isAlertItemId,
   isBasicAlertItem,
@@ -129,6 +131,7 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
   estimate?: PriceEstimate;
   suffix: string;
 }) {
+  const { t } = useLanguage();
   const { alerts, create, update, removeWithUndo } = usePriceAlerts();
   const plus = usePlus();
   // „Günstiger als heute“: beim neuen Alarm der heutige Bestpreis, beim gespeicherten der vom Anlegen.
@@ -168,7 +171,7 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
 
   return (
     <>
-      <SheetHeader title={existing ? 'Preisalarm aktiv' : 'Preisalarm setzen'} />
+      <SheetHeader title={existing ? t('alerts.active') : t('alerts.set')} />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.three }}>
         {product ? <ProductImage product={product} style={{ width: 56, height: 56 }} thumbnail /> : null}
@@ -177,33 +180,33 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
           {today ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: Spacing.two }}>
               <SupportingText style={{ flexShrink: 1 }}>
-                Ab {formatEuro(today.price)}{suffix}{'retailer' in today && today.retailer ? ` bei ${today.retailer}` : ''}
+                {t('price.from', { price: alertPriceAtStore(t, today.price, suffix, 'retailer' in today ? today.retailer : undefined) })}
               </SupportingText>
               <ObservedDate observation={{ observedAt: today.observedAt, demo: false }} />
             </View>
           ) : (
-            <SupportingText>Noch kein Preis beobachtet</SupportingText>
+            <SupportingText>{t('price.unobserved')}</SupportingText>
           )}
         </View>
       </View>
 
       {existing ? <AlertStatus alert={existing} suffix={suffix} /> : null}
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="Wann melden?" style={{ gap: Spacing.two }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('alerts.when')} style={{ gap: Spacing.two }}>
         <Choice
           selected={mode === 'cheaper'}
           disabled={baseline === undefined}
-          label={baseline !== undefined ? `Melden, wenn es günstiger wird als heute (ab ${formatEuro(baseline)}${suffix})` : 'Melden, wenn es günstiger wird als heute'}
-          detail={baseline === undefined ? ALERT_ERROR_TEXT.no_price : undefined}
+          label={baseline !== undefined ? t('alerts.cheaperWithPrice', { price: formatEuro(baseline) + suffix }) : t('alerts.cheaper')}
+          detail={baseline === undefined ? t('alerts.error.no_price') : undefined}
           onPress={() => setMode('cheaper')}
         />
-        <Choice selected={mode === 'target'} label="Wunschpreis angeben" detail={`Melden, sobald ein Preis höchstens so hoch ist${suffix ? ` (${suffix.trim()})` : ''}`} onPress={() => setMode('target')} />
+        <Choice selected={mode === 'target'} label={t('alerts.enterTarget')} detail={t('alerts.targetHelp', { suffix: suffix ? ` (${suffix.trim()})` : '' })} onPress={() => setMode('target')} />
       </View>
 
       {mode === 'target' ? (
         <View style={{ gap: Spacing.two }}>
           <AppText weight="bold" size={13} color={Colors.textSecondary}>
-            {`WUNSCHPREIS IN €${suffix.toUpperCase()}`}
+            {t('alerts.targetHeading', { suffix: suffix.toUpperCase() })}
           </AppText>
           <AppTextInput
             value={text}
@@ -211,10 +214,10 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
               setText(value);
               if (error === 'input') setError(undefined);
             }}
-            placeholder="z. B. 1,49"
+            placeholder={t('alerts.example')}
             placeholderTextColor={Colors.textSecondary}
             keyboardType="decimal-pad"
-            accessibilityLabel={`Wunschpreis in Euro${suffix}`}
+            accessibilityLabel={t('alerts.targetLabel', { suffix })}
             maxLength={8}
             style={inputStyle()}
           />
@@ -222,16 +225,16 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
       ) : null}
 
       {error === 'plus_required' || limitReached ? (
-        <PlusRequiredNote text={ALERT_ERROR_TEXT.plus_required} />
+        <PlusRequiredNote text={t('alerts.error.plus_required')} />
       ) : error ? (
         <SupportingText color={Colors.danger} accessibilityLiveRegion="polite">
-          {error === 'input' ? 'Bitte gib einen Wunschpreis ein, z. B. 1,49.' : ALERT_ERROR_TEXT[error]}
+          {error === 'input' ? t('alerts.invalid') : t(`alerts.error.${error}`)}
         </SupportingText>
       ) : null}
-      {error === 'not_authenticated' ? <PrimaryButton label="Anmelden" onPress={() => router.replace('/konto')} /> : null}
+      {error === 'not_authenticated' ? <PrimaryButton label={t('account.signIn')} onPress={() => router.replace('/konto')} /> : null}
 
       <PrimaryButton
-        label={busy ? 'Bitte warten …' : existing ? 'Wunschpreis speichern' : 'Alarm speichern'}
+        label={busy ? t('common.working') : existing ? t('alerts.saveTarget') : t('alerts.save')}
         disabled={busy || limitReached}
         onPress={save}
       />
@@ -240,18 +243,18 @@ function AlertForm({ itemId, name, product, existing, estimate, suffix }: {
         // Ohne Rückfrage; danach 5 Sekunden „Rückgängig“ unten auf der Seite darunter (lib/undo.ts).
         <Pressable onPress={() => { removeWithUndo(existing.id); router.back(); }} disabled={busy} accessibilityRole="button" style={{ alignItems: 'center', minHeight: TOUCH, justifyContent: 'center' }}>
           <AppText weight="bold" size={14} color={Colors.danger}>
-            Alarm löschen
+            {t('alerts.delete')}
           </AppText>
         </Pressable>
       ) : (
         <SupportingText>
           {plus.active
-            ? 'Mit Korblo Plus: unbegrenzt viele Preisalarme'
-            : `${Math.min(alerts.length, FREE_PRICE_ALERTS)} von ${FREE_PRICE_ALERTS} kostenlosen Preisalarmen genutzt – mit Plus unbegrenzt`}
+            ? t('alerts.unlimited')
+            : t('alerts.freeUsage', { count: Math.min(alerts.length, FREE_PRICE_ALERTS), limit: FREE_PRICE_ALERTS })}
         </SupportingText>
       )}
 
-      <SupportingText>Korblo prüft täglich Preise in ganz Deutschland. App-Preise und persönliche Coupons zählen hier nicht.</SupportingText>
+      <SupportingText>{t('alerts.daily')}</SupportingText>
     </>
   );
 }

@@ -6,16 +6,29 @@ import { supabase } from '@/lib/supabase';
 import { withPriceOnly } from '@/lib/unpriced';
 import { useAppState } from '@/state/app-state';
 
-type SearchResult = {
+type SearchIdentity = {
   query: string;
   category?: string;
   pricedOnly: boolean;
+  fallbackToUnpriced: boolean;
+};
+
+type SearchResult = SearchIdentity & {
+  includesUnpriced: boolean;
   items: Product[];
   hasMore: boolean;
   received: boolean;
   loading: boolean;
   error: boolean;
 };
+
+function matchesSearch(result: SearchResult | undefined, identity: SearchIdentity): result is SearchResult {
+  if (!result || result.query !== identity.query || result.category !== identity.category
+    || result.pricedOnly !== identity.pricedOnly) return false;
+  // Ein neuer Preisfilter kann vorhandene Preistreffer sofort weiterverwenden.
+  return result.fallbackToUnpriced === identity.fallbackToUnpriced
+    || (result.received && !result.includesUnpriced && result.items.length > 0);
+}
 
 const hasLivePrice = (product: Product) => product.prices.some((price) => !price.demo);
 
@@ -36,14 +49,14 @@ function catalogFor(_version: unknown): Product[] {
 
 // `enabled`: Katalog-Abfrage beim Server erlaubt. Die Suche fragt nur mit Suchwort (nie den ganzen Katalog
 // ohne Suchwort); die lokalen Treffer mit Preis stehen immer bereit.
-// `pricedOnly`: Artikel ohne Preis weglassen (Suche und Kategorie, Betreiberentscheidung 14.12.2026): Der Server
-// liefert dann nur Artikel mit Preis (catalog_page.only_priced), die lokalen Treffer werden ebenso gefiltert. Die
-// Zuordnung beim Kassenbon sucht weiter im ganzen Katalog.
+// `pricedOnly` beginnt mit Artikeln mit Preis. Nur die Textsuche darf bei einer leeren Preisseite
+// mit `fallbackToUnpriced` auch Artikel ohne Preis laden. Kategorieseiten bleiben bei Preisen,
+// die Zuordnung beim Kassenbon sucht wie bisher direkt den ganzen Katalog.
 export function useCatalogSearch(
   query: string,
   category?: string,
-  { enabled = true, pricedOnly = false, preferServerOrder = false }: {
-    enabled?: boolean; pricedOnly?: boolean; preferServerOrder?: boolean;
+  { enabled = true, pricedOnly = false, preferServerOrder = false, fallbackToUnpriced = false }: {
+    enabled?: boolean; pricedOnly?: boolean; preferServerOrder?: boolean; fallbackToUnpriced?: boolean;
   } = {},
 ) {
   const { priceData } = useAppState();
@@ -58,33 +71,44 @@ export function useCatalogSearch(
   useEffect(() => {
     if (!server) return;
     const controller = new AbortController();
-    const identity = { query, category, pricedOnly };
-    const matches = (previous?: SearchResult) =>
-      previous?.query === query && previous.category === category && previous.pricedOnly === pricedOnly;
+    const identity = { query, category, pricedOnly, fallbackToUnpriced };
+    const matches = (previous?: SearchResult) => matchesSearch(previous, identity);
     let next: CatalogCursor | undefined;
     let busy = false;
+    let requestPriced = pricedOnly;
+
+    const requestPage = (cursor: CatalogCursor | undefined) =>
+      loadCatalogPage(query, category, cursor, controller.signal, { onlyPriced: requestPriced }).catch(() => null);
 
     const fetchPage = async (cursor?: CatalogCursor) => {
       if (busy || controller.signal.aborted) return;
       busy = true;
       setRemote((previous) => ({
-        ...identity, items: matches(previous) ? previous?.items ?? [] : [],
-        hasMore: Boolean(cursor), received: matches(previous) && Boolean(previous?.received), loading: true, error: false,
+        ...identity, items: matches(previous) ? previous.items : [],
+        includesUnpriced: matches(previous) ? previous.includesUnpriced : !pricedOnly,
+        hasMore: Boolean(cursor), received: matches(previous) && previous.received, loading: true, error: false,
       }));
-      const page = await loadCatalogPage(query, category, cursor, controller.signal, { onlyPriced: pricedOnly }).catch(() => null);
+      let page = await requestPage(cursor);
+      if (!controller.signal.aborted && fallbackToUnpriced && requestPriced && !cursor && page && !page.next && !page.items.length) {
+        requestPriced = false;
+        page = await requestPage(undefined);
+      }
       busy = false;
       if (controller.signal.aborted) return;
       if (!page) {
         setRemote((previous) => ({
-          ...identity, items: matches(previous) ? previous?.items ?? [] : [],
-          hasMore: Boolean(cursor), received: matches(previous) && Boolean(previous?.received), loading: false, error: true,
+          ...identity, items: matches(previous) ? previous.items : [],
+          includesUnpriced: matches(previous) ? previous.includesUnpriced : !pricedOnly,
+          hasMore: Boolean(cursor), received: matches(previous) && previous.received, loading: false, error: true,
         }));
         return;
       }
-      next = page.next;
-      rememberCatalogProducts(page.items);
+      const { items, next: nextCursor } = page;
+      next = nextCursor;
+      rememberCatalogProducts(items);
       setRemote((previous) => ({
-        ...identity, items: mergeCatalogItems(cursor ? previous?.items ?? [] : [], page.items),
+        ...identity, items: mergeCatalogItems(cursor && matches(previous) ? previous.items : [], items),
+        includesUnpriced: !requestPriced,
         hasMore: Boolean(next), received: true, loading: false, error: false,
       }));
     };
@@ -97,9 +121,10 @@ export function useCatalogSearch(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [server, query, category, loadedAt, attempt, pricedOnly]);
+  }, [server, query, category, loadedAt, attempt, pricedOnly, fallbackToUnpriced]);
 
-  const result = server && remote && remote.query === query && remote.category === category && remote.pricedOnly === pricedOnly ? remote : undefined;
+  const result = server && matchesSearch(remote, { query, category, pricedOnly, fallbackToUnpriced }) ? remote : undefined;
+  const includesUnpriced = !pricedOnly || result?.includesUnpriced === true;
   // Für Textsuche sind die gelieferten Katalogseiten maßgeblich, auch eine leere erste Seite.
   // Beim Nachladen und bei einem Fehler danach bleiben die bereits gelieferten Seiten sichtbar.
   const usesServerOrder = preferServerOrder && Boolean(query.trim()) && Boolean(result?.received);
@@ -110,7 +135,8 @@ export function useCatalogSearch(
     return pricedThenCatalog(local, result?.items ?? []);
   }, [usesServerOrder, result, priceData, query, category, configured]);
   return {
-    items: pricedOnly ? withPriceOnly(items) : items,
+    items: includesUnpriced ? items : withPriceOnly(items),
+    includesUnpriced,
     server,
     usesServerOrder,
     loading: server && (!result || result.loading),

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Alert, Share } from 'react-native';
 
 import { Group, Page, Row } from '@/components/settings';
@@ -10,6 +10,7 @@ import { useAppState } from '@/state/app-state';
 // Rechtliches: die Dokumente und deine Daten (Export, Löschen) an einem Ort. Das Konto löschst du im
 // Profil unter „Konto“; /einstellungen/datenschutz leitet hierher.
 export default function LegalScreen() {
+  const router = useRouter();
   const state = useAppState();
   const { resetAllData } = state;
 

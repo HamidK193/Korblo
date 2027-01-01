@@ -2,6 +2,8 @@ import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { LoginPanel } from '@/components/login-panel';
 import { PlusRequiredNote } from '@/components/plus-required';
 import { Page, PrimaryButton, SecondaryButton } from '@/components/settings';
@@ -13,6 +15,7 @@ import { clearInvitation, currentInvitation, INVALID_INVITATION, useInvitation }
 import { useFamily } from '@/state/family-state';
 
 export default function InvitationScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const invitation = useInvitation();
   const navigation = useNavigation();
@@ -60,27 +63,27 @@ export default function InvitationScreen() {
   return (
     <Page keyboardShouldPersistTaps="handled">
       {!invitation?.code ? (
-        <AppText accessibilityLiveRegion="polite">{INVALID_INVITATION}</AppText>
+        <AppText accessibilityLiveRegion="polite">{t('groups.invalidCode')}</AppText>
       ) : !available ? (
-        <AppText>Einladungen sind in dieser Version nicht verfügbar.</AppText>
+        <AppText>{t('groups.invitesUnavailable')}</AppText>
       ) : !authReady ? (
-        <ActivityIndicator color={Colors.primary} accessibilityLabel="Anmeldung wird geprüft" />
+        <ActivityIndicator color={Colors.primary} accessibilityLabel={t('groups.checkingLogin')} />
       ) : !userId ? (
         <>
-          <AppText>Melde dich an, um der Gruppe beizutreten.</AppText>
+          <AppText>{t('groups.signInToJoin')}</AppText>
           <LoginPanel heading={false} />
         </>
       ) : error ? (
         <>
-          {error === PLUS_REQUIRED_TEXT ? <PlusRequiredNote text={error} /> : <AppText accessibilityLiveRegion="polite">{error}</AppText>}
+          {error === PLUS_REQUIRED_TEXT ? <PlusRequiredNote text={error} /> : <AppText accessibilityLiveRegion="polite">{error === INVALID_INVITATION ? t('groups.invalidCode') : error}</AppText>}
           {error !== INVALID_INVITATION && error !== PLUS_REQUIRED_TEXT ? (
-            <PrimaryButton label="Erneut versuchen" onPress={() => setFailure(undefined)} />
+            <PrimaryButton label={t('common.retry')} onPress={() => setFailure(undefined)} />
           ) : null}
         </>
       ) : (
-        <ActivityIndicator color={Colors.primary} accessibilityLabel="Einladung wird angenommen" />
+        <ActivityIndicator color={Colors.primary} accessibilityLabel={t('groups.accepting')} />
       )}
-      <SecondaryButton label="Schließen" onPress={close} />
+      <SecondaryButton label={t('common.close')} onPress={close} />
     </Page>
   );
 }

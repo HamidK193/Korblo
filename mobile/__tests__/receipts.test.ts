@@ -1,4 +1,5 @@
 import type { Branch } from '@/data/stores';
+import { translate, type Translate } from '@/i18n/catalog';
 import {
   chainForRetailerId, detectNetto, initialReceiptChoice, nearestNettoBranches, NETTO_CHAIN, previewReceipt,
   preselectedCandidate, purchaseDateProblem, parseReceiptDate, RECEIPT_RETAILER_IDS, receiptErrorMessage,
@@ -38,6 +39,18 @@ test('error codes map to friendly German texts', () => {
   expect(receiptErrorMessage(400, 'invalid_field:items.2')).toBe('Bitte prüfe Position 2.');
   expect(receiptErrorMessage(400, 'invalid_field:lines')).toMatch(/kein lesbarer Bontext/);
   expect(receiptErrorMessage(500, 'boom')).toMatch(/später/);
+});
+
+test('receipt error and date validation use the app language while the RPC contract stays German-market', async () => {
+  const t: Translate = (key, values) => translate('tr', key, values);
+  const today = new Date(2026, 11, 9);
+  expect(purchaseDateProblem(parseReceiptDate('09.12.2026'), today, t)).toBeUndefined();
+  expect(purchaseDateProblem(parseReceiptDate('10.12.2026'), today, t)).toBe('Satın alma tarihi gelecekte olamaz.');
+
+  const fetchMock = jest.fn(async (_url: string, _init: RequestInit) => response(400, { message: 'invalid_field:items.3.unit_price' }));
+  const result = await previewReceipt(['Butter 1,79 A'], null, session, { t, fetch: fetchMock as never, url: 'https://x.supabase.co', anonKey: 'anon' });
+  expect(result).toEqual({ status: 'error', message: '3. kalemi kontrol et (Fiyat).' });
+  expect(JSON.parse(String(fetchMock.mock.calls[0][1].body))).toEqual({ p_lines: ['Butter 1,79 A'], p_retailer_id: null });
 });
 
 test('best candidate is preselected only when it is an alias or scores at least 0.6', () => {

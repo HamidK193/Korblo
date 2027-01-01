@@ -31,6 +31,9 @@ on:
       mode:
         type: string
         default: screenshots
+      language_preview:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -88,7 +91,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 scripts/${{ inputs.mode == 'tour' && 'app_tour' || (inputs.mode == 'ux' || inputs.mode == 'basket') && 'ux_shots' || 'play_screenshots' }}.py build/universal.apk shots ${{ inputs.mode == 'basket' && '--basket-only' || '' }}
+          script: python3 scripts/${{ inputs.mode == 'tour' && 'app_tour' || (inputs.mode == 'ux' || inputs.mode == 'basket') && 'ux_shots' || 'play_screenshots' }}.py build/universal.apk shots ${{ inputs.mode == 'basket' && '--basket-only' || '' }} ${{ inputs.language_preview && '--language-preview' || '' }}
 
       - name: Upload screenshots
         if: always()

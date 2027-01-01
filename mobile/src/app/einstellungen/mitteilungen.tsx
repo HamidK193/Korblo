@@ -6,9 +6,12 @@ import { requestNotificationPermission, useNotificationPermission } from '@/lib/
 import { useAppState } from '@/state/app-state';
 import { usePriceAlerts } from '@/state/price-alerts-state';
 
+import { useLanguage } from '@/i18n/language';
+
 // Nur Schalter mit Wirkung: Preisalarme (Mitteilung aufs Handy), Wochenangebote (Eingang) und Nachtruhe.
 // „Preisänderungen im Korb“ und der Wochentag sind entfallen; die Felder bleiben im gespeicherten Zustand.
 export default function NotificationSettingsScreen() {
+  const { t } = useLanguage();
   const { notifications, updateNotifications, alarms } = useAppState();
   const { alerts } = usePriceAlerts();
   const [permission, setPermission] = useNotificationPermission();
@@ -20,15 +23,15 @@ export default function NotificationSettingsScreen() {
   return (
     <Page>
       <AppText size={14} color={Colors.textSecondary}>
-        Korblo prüft Preisalarme beim Öffnen der App, nicht im Hintergrund.
+        {t('notifications.foreground')}
       </AppText>
 
-      <Group title="Mitteilungen">
+      <Group title={t('profile.notifications')}>
         <ToggleRow
           icon={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
           tint={Colors.tintRed}
-          label="Preisalarme"
-          subtitle="Wenn ein Wunschpreis erreicht ist"
+          label={t('alerts.list')}
+          subtitle={t('notifications.targetReached')}
           value={notifications.priceAlerts}
           onValueChange={(value) => {
             updateNotifications({ priceAlerts: value });
@@ -38,8 +41,8 @@ export default function NotificationSettingsScreen() {
         <ToggleRow
           icon={{ ios: 'newspaper.fill', android: 'newspaper', web: 'newspaper' }}
           tint={Colors.tintBlue}
-          label="Neue Wochenangebote"
-          subtitle="Neue Angebote deiner Märkte im Eingang"
+          label={t('notifications.weekly')}
+          subtitle={t('notifications.weeklyHelp')}
           value={notifications.weeklyOffers}
           onValueChange={(value) => updateNotifications({ weeklyOffers: value })}
           last
@@ -48,12 +51,12 @@ export default function NotificationSettingsScreen() {
 
       {notifications.priceAlerts && hasAlarm ? <NotificationPermissionHint permission={permission} onRequest={askPermission} /> : null}
 
-      <Group title="Ruhezeiten" footer="Zwischen 22:00 und 07:00 Uhr bleibt dein Handy still.">
+      <Group title={t('notifications.quiet')} footer={t('notifications.quietHelp')}>
         <ToggleRow
           icon={{ ios: 'moon.fill', android: 'bedtime', web: 'bedtime' }}
           tint={Colors.tintViolet}
-          label="Nachtruhe"
-          subtitle="22:00 – 07:00 Uhr"
+          label={t('notifications.night')}
+          subtitle={t('notifications.hours')}
           value={notifications.quietHours}
           onValueChange={(value) => updateNotifications({ quietHours: value })}
           last

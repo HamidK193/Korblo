@@ -2,6 +2,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { groupKindLabel } from '@/i18n/catalog-labels';
+import { useLanguage } from '@/i18n/language';
+
 import { GroupInvite } from '@/components/group-invite';
 import { groupBasketLimit, NewGroupBasketRow } from '@/components/new-group-basket-row';
 import { PlusRequiredNote } from '@/components/plus-required';
@@ -14,7 +17,6 @@ import {
   isGroupFull,
   isPlusRequiredError,
   isReadOnlyList,
-  KIND_LABELS,
   memberLimitText,
   PLUS_MEMBER_LIMIT,
   READ_ONLY_LIST_TEXT,
@@ -24,6 +26,7 @@ import { useFamily } from '@/state/family-state';
 
 // Gruppe: Mitglieder, Einladen, gemeinsame Listen, Verlassen.
 export default function GroupScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { households, members, sharedLists, limits, session, personalHouseholdId, leaveGroup, shareListWithGroup, openSharedList } = useFamily();
@@ -39,7 +42,7 @@ export default function GroupScreen() {
   if (!household) {
     return (
       <Page>
-        <AppText>Diese Gruppe gibt es nicht mehr oder du bist kein Mitglied.</AppText>
+        <AppText>{t('groups.noMembership')}</AppText>
       </Page>
     );
   }
@@ -91,10 +94,10 @@ export default function GroupScreen() {
     <Page>
       <Stack.Screen options={{ title: `${household.emoji} ${household.name}` }} />
       <AppText size={14} color={Colors.textSecondary}>
-        {KIND_LABELS[household.kind]} · {limit ? memberLimitText({ ...limit, members: groupMembers.length }) : `bis zu ${PLUS_MEMBER_LIMIT} Personen`}
+        {groupKindLabel(household.kind, t)} · {limit ? memberLimitText({ ...limit, members: groupMembers.length }, t) : `bis zu ${PLUS_MEMBER_LIMIT} Personen`}
       </AppText>
 
-      <Group title="Gemeinsame Körbe" footer={listLimitText}>
+      <Group title={t('basket.shared')} footer={listLimitText}>
         {groupLists.map((list) => {
           const local = lists.find((item) => item.shared?.listId === list.id);
           const readOnly = isReadOnlyList(limit, list.id);
@@ -102,7 +105,7 @@ export default function GroupScreen() {
             <Row
               key={list.id}
               label={`${list.emoji} ${list.name}`}
-              subtitle={[local ? `${local.lines.length} Artikel` : 'Noch nicht auf diesem Gerät', readOnly ? READ_ONLY_LIST_TEXT : undefined].filter(Boolean).join(' · ')}
+              subtitle={[local ? `${local.lines.length} Artikel` : t('basket.remote'), readOnly ? READ_ONLY_LIST_TEXT : undefined].filter(Boolean).join(' · ')}
               onPress={() =>
                 run(async () => {
                   await openSharedList(list);
@@ -112,7 +115,7 @@ export default function GroupScreen() {
             />
           );
         })}
-        <NewGroupBasketRow group={household} limit={limit} count={groupLists.length} label="Neuer gemeinsamer Korb" disabled={busy} />
+        <NewGroupBasketRow group={household} limit={limit} count={groupLists.length} label={t('basket.newShared')} disabled={busy} />
         <Row
           icon={{ ios: 'plus', android: 'add', web: 'add' }}
           label="Eigenen Korb teilen"

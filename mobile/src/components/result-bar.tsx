@@ -1,5 +1,7 @@
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { FilterChip } from '@/components/filter-chip';
 import { Icon, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -24,9 +26,9 @@ type Props = {
 };
 
 const FILTER: IconName = { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' };
-const LAYOUTS: { value: ResultLayout; label: string; icon: IconName }[] = [
-  { value: 'grid', label: 'Kacheln', icon: { ios: 'square.grid.2x2', android: 'grid_view', web: 'grid_view' } },
-  { value: 'list', label: 'Liste', icon: { ios: 'list.bullet', android: 'view_list', web: 'view_list' } },
+const LAYOUTS: { value: ResultLayout; label: 'filter.tiles' | 'filter.list'; icon: IconName }[] = [
+  { value: 'grid', label: 'filter.tiles', icon: { ios: 'square.grid.2x2', android: 'grid_view', web: 'grid_view' } },
+  { value: 'list', label: 'filter.list', icon: { ios: 'list.bullet', android: 'view_list', web: 'view_list' } },
 ];
 
 // Ab dieser Systemschrift (oder auf schmalen Geräten) passen Märkte, Filter und Umschalter nicht mehr in eine Zeile.
@@ -40,6 +42,7 @@ export function stackedResultBar({ fontScale, width }: { fontScale: number; widt
 // darunter, damit alles in eine Zeile passt. Bei großer Schrift zwei Zeilen: oben Märkte und Filter, darunter
 // Anzahl und Umschalter.
 export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutChange, markets, chips = [], onRemove, onClearAll }: Props) {
+  const { t } = useLanguage();
   const stacked = stackedResultBar(useWindowDimensions());
   const marketText = marketsLabel(markets?.storeIds);
   const countText = count ? (
@@ -48,8 +51,8 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
     </SupportingText>
   ) : null;
   const filter = (
-    <FilterChip label="Filter" icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
-      accessibilityLabel={filterCount ? `Filter, ${filterCount} gesetzt` : 'Filter'} />
+    <FilterChip label={t('filter.title')} icon={FILTER} count={filterCount} selected={filterCount > 0} onPress={onOpenFilter}
+      accessibilityLabel={filterCount ? t('filter.active', { count: filterCount }) : t('filter.title')} />
   );
   return (
     <View style={{ gap: Spacing.two }}>
@@ -57,7 +60,7 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
         <>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
             <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
-              accessibilityLabel={`Märkte: ${marketText}`} />
+              accessibilityLabel={t('filter.marketsValue', { value: marketText })} />
             {filter}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
@@ -68,7 +71,7 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
       ) : markets ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
           <FilterChip label={marketText} caret selected={Boolean(markets.storeIds?.length)} onPress={markets.onPress}
-            accessibilityLabel={`Märkte: ${marketText}`} />
+            accessibilityLabel={t('filter.marketsValue', { value: marketText })} />
           {filter}
           <View style={{ marginLeft: 'auto' }}>
             <LayoutSwitch layout={layout} onChange={onLayoutChange} />
@@ -93,7 +96,7 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
           ))}
           <Pressable onPress={onClearAll} accessibilityRole="button"
             style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: Spacing.two, opacity: pressed ? 0.7 : 1 })}>
-            <SupportingText weight="bold" color={Colors.primary} style={{ textDecorationLine: 'underline' }}>Alle löschen</SupportingText>
+            <SupportingText weight="bold" color={Colors.primary} style={{ textDecorationLine: 'underline' }}>{t('filter.clearAll')}</SupportingText>
           </Pressable>
         </ScrollView>
       ) : null}
@@ -103,13 +106,14 @@ export function ResultBar({ count, filterCount, onOpenFilter, layout, onLayoutCh
 
 // Umschalter Kacheln ↔ Liste (zwei Symbole, je 48 dp).
 function LayoutSwitch({ layout, onChange }: { layout: ResultLayout; onChange: (layout: ResultLayout) => void }) {
+  const { t } = useLanguage();
   return (
     <View style={{ flexDirection: 'row', borderRadius: Radius.pill, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card, overflow: 'hidden' }}>
       {LAYOUTS.map((option) => {
         const selected = layout === option.value;
         return (
           <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="button"
-            accessibilityLabel={option.label} accessibilityState={{ selected }}
+            accessibilityLabel={t(option.label)} accessibilityState={{ selected }}
             style={({ pressed }) => ({
               width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center',
               backgroundColor: pressed ? Colors.butterSoft : selected ? Colors.butter : 'transparent',

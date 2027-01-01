@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
 
+import { useLanguage } from '@/i18n/language';
+
 import { Row } from '@/components/settings';
 import type { Household, HouseholdLimit } from '@/lib/family';
 
@@ -15,15 +17,16 @@ export function groupBasketLimit(limit: HouseholdLimit | undefined, visibleCount
   };
 }
 
-export function NewGroupBasketRow({ group, limit, count, label = 'Neuer Korb', disabled }: {
+export function NewGroupBasketRow({ group, limit, count, label, disabled }: {
   group: Household; limit?: HouseholdLimit; count: number; label?: string; disabled?: boolean;
 }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const { full, fullText } = groupBasketLimit(limit, count);
   return (
     <Row
       icon={{ ios: 'plus', android: 'add', web: 'add' }}
-      label={label}
+      label={label ?? t('basket.new')}
       subtitle={full ? `${group.name} · ${fullText}` : group.name}
       state={{ disabled: disabled || (full && Boolean(limit?.plus)) }}
       onPress={() => {

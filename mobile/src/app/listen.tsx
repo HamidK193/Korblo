@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { GroupInvite } from '@/components/group-invite';
 import { groupBasketLimit, NewGroupBasketRow } from '@/components/new-group-basket-row';
 import { Group, Row, SecondaryButton } from '@/components/settings';
@@ -14,9 +16,8 @@ import { sharedWithText, type Household } from '@/lib/family';
 import { useAppState, type ShoppingList } from '@/state/app-state';
 import { useFamily } from '@/state/family-state';
 
-const articleCount = (count: number) => `${count} Artikel`;
-
 export default function ListsScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { lists, activeListId, setActiveList, copyForShopping } = useAppState();
   const { session, households, members, sharedLists, limits, isReadOnly, personalHouseholdId, openSharedList } = useFamily();
@@ -33,7 +34,7 @@ export default function ListsScreen() {
 
   const row = (list: ShoppingList, detail?: string) => (
     <BasketRow key={list.id} basket={list} active={list.id === activeListId}
-      detail={[articleCount(list.lines.length), detail].filter(Boolean).join(' · ')}
+      detail={[t(list.lines.length === 1 ? 'common.item' : 'common.items', { count: list.lines.length }), detail].filter(Boolean).join(' · ')}
       onEdit={() => router.push({ pathname: '/liste-bearbeiten', params: { id: list.id } })}
       onSelect={() => {
         setActiveList(list.id);
@@ -55,12 +56,12 @@ export default function ListsScreen() {
     return (
       <Group key={group.id} footer={groupBasketLimit(limits[group.id], total).text}>
         <Row icon={{ ios: 'person.2', android: 'group', web: 'group' }}
-          label={`${group.emoji} ${group.name}`} subtitle={`${groupMembers.length} ${groupMembers.length === 1 ? 'Mitglied' : 'Mitglieder'} · ${total} ${total === 1 ? 'gemeinsamer Korb' : 'gemeinsame Körbe'}`}
+          label={`${group.emoji} ${group.name}`} subtitle={`${t(groupMembers.length === 1 ? 'groups.member' : 'groups.members', { count: groupMembers.length })} · ${t(total === 1 ? 'basket.sharedOne' : 'basket.sharedMany', { count: total })}`}
           onPress={() => router.push({ pathname: '/familie/[id]', params: { id: group.id } })} />
         {linked.map((list) => row(list,
-          [group.name, names.length ? sharedWithText(names) : undefined, isReadOnly(list) ? 'Nur lesen' : undefined].filter(Boolean).join(' · ')))}
+          [group.name, names.length ? sharedWithText(names, group, t) : undefined, isReadOnly(list) ? 'Nur lesen' : undefined].filter(Boolean).join(' · ')))}
         {remoteOnly.map((shared) => (
-          <BasketRow key={shared.id} basket={shared} detail={`Noch nicht auf diesem Gerät · ${group.name}`}
+          <BasketRow key={shared.id} basket={shared} detail={`${t('basket.remote')} · ${group.name}`}
             onSelect={() => void openSharedList(shared).then(() => router.dismissTo('/warenkorb'))} />
         ))}
         <NewGroupBasketRow group={group} limit={limits[group.id]} count={total} />
@@ -71,20 +72,20 @@ export default function ListsScreen() {
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, paddingBottom: Spacing.six }}>
-      <SheetHeader title="Körbe verwalten" />
-      <Group title="Eigene Körbe" footer={session ? undefined : 'Eigene Körbe bleiben auf diesem Gerät.'}>
-        <Row label="Neuer Korb" icon={{ ios: 'plus', android: 'add', web: 'add' }}
+      <SheetHeader title={t('profile.baskets')} />
+      <Group title={t('basket.own')} footer={session ? undefined : t('basket.local')}>
+        <Row label={t('basket.new')} icon={{ ios: 'plus', android: 'add', web: 'add' }}
           last={!own.length} onPress={() => router.push('/liste-bearbeiten')} />
         {own.map((list) => row(list))}
       </Group>
 
-      <Kicker>GEMEINSAME KÖRBE</Kicker>
+      <Kicker>{t('basket.shared').toUpperCase()}</Kicker>
       {groups.map(groupCard)}
       {otherShared.length ? <Group>{otherShared.map((list) => row(list, 'Geteilter Korb'))}</Group> : null}
       {!groups.length ? (
-        <SecondaryButton label="Gemeinsam einkaufen" onPress={() => openShareSheet(activeListId)} />
+        <SecondaryButton label={t('intro.togetherTitle')} onPress={() => openShareSheet(activeListId)} />
       ) : null}
-      <SecondaryButton label="Einladungscode eingeben" onPress={() => router.push('/familie/beitreten')} />
+      <SecondaryButton label={t('groups.manualCode')} onPress={() => router.push('/familie/beitreten')} />
     </SheetScroll>
   );
 }
@@ -97,11 +98,12 @@ function BasketRow({ basket, active = false, detail, onSelect, onEdit, onCopy }:
   onEdit?: () => void;
   onCopy?: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <View style={{ paddingHorizontal: Inset.row, borderTopWidth: 1, borderTopColor: Colors.border,
       backgroundColor: active ? Colors.primarySoft : Colors.card }}>
       <Pressable onPress={onSelect} accessibilityRole="button" accessibilityState={{ selected: active }}
-        accessibilityHint="Öffnet diesen Korb"
+        accessibilityHint={t('basket.openHint')}
         style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two }}>
         <AppText size={22} accessibilityElementsHidden importantForAccessibility="no">{basket.emoji}</AppText>
         <View style={{ flex: 1 }}>
@@ -114,16 +116,16 @@ function BasketRow({ basket, active = false, detail, onSelect, onEdit, onCopy }:
       {onEdit || onCopy ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
           {onEdit ? (
-            <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${basket.name} bearbeiten`}
+            <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('basket.edit', { name: basket.name })}
               style={{ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'flex-start', justifyContent: 'center' }}>
               <Icon name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} color={Colors.textSecondary} />
             </Pressable>
           ) : null}
           {onCopy ? (
-            <Pressable onPress={onCopy} accessibilityRole="button" accessibilityLabel={`Für Einkauf kopieren, ${basket.name}`}
-              accessibilityHint="Öffnet eine Kopie mit denselben Artikeln und Mengen"
+            <Pressable onPress={onCopy} accessibilityRole="button" accessibilityLabel={t('basket.copyShopping', { name: basket.name })}
+              accessibilityHint={t('basket.copyHint')}
               style={{ minHeight: TOUCH, alignSelf: 'flex-start', justifyContent: 'center' }}>
-              <AppText weight="bold" size={13} color={Colors.primary}>Für Einkauf kopieren</AppText>
+              <AppText weight="bold" size={13} color={Colors.primary}>{t('basket.copy')}</AppText>
             </Pressable>
           ) : null}
         </View>

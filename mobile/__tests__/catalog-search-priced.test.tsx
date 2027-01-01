@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Product } from '@/data/products';
 import { loadCatalogPage } from '@/lib/catalog';
@@ -18,8 +18,7 @@ const next = { name: 'Zitronenlimo z', articleId: 'z' };
 
 beforeEach(() => loadPage.mockReset());
 
-// Betreiberentscheidung 14.12.2026: Suche und Kategorie ohne Artikel ohne Preis. Der Server filtert
-// (catalog_page.only_priced), auch beim Blättern; was trotzdem ohne Preis ankommt, fällt in der App weg.
+// Bei fester Preis-Ansicht bleibt der Preisfilter auch beim Blättern aktiv.
 test('pricedOnly asks the server for priced articles only, also for the next page', async () => {
   loadPage.mockResolvedValue({ items: [item('a', false), item('b', true)], next });
   const { result } = await renderHook(() => useCatalogSearch('Zitronenlimo', undefined, { pricedOnly: true }));
@@ -43,4 +42,42 @@ test('without pricedOnly the whole catalog is asked and all articles stay', asyn
   expect(loadPage).toHaveBeenLastCalledWith('Zitronenlimo', undefined, undefined, expect.anything(), { onlyPriced: false });
   expect(result.current.items.map((product) => product.id)).toEqual(['a', 'c']);
   expect(result.current.hasMore).toBe(true);
+});
+
+test('pagination after the automatic fallback keeps the category, term and wider catalogue', async () => {
+  loadPage.mockResolvedValueOnce({ items: [] }).mockResolvedValueOnce({ items: [item('a', false)], next });
+  const { result } = await renderHook(() => useCatalogSearch('paper towels', 'drogerie-haushalt', {
+    pricedOnly: true, fallbackToUnpriced: true, preferServerOrder: true,
+  }));
+  await waitFor(() => expect(result.current.includesUnpriced).toBe(true));
+  expect(result.current.items.map((product) => product.id)).toEqual(['a']);
+  expect(loadPage).toHaveBeenNthCalledWith(1, 'paper towels', 'drogerie-haushalt', undefined, expect.anything(), { onlyPriced: true });
+  expect(loadPage).toHaveBeenNthCalledWith(2, 'paper towels', 'drogerie-haushalt', undefined, expect.anything(), { onlyPriced: false });
+
+  loadPage.mockResolvedValue({ items: [item('b', false)] });
+  await act(() => result.current.loadMore());
+  await waitFor(() => expect(result.current.items.map((product) => product.id)).toEqual(['a', 'b']));
+  expect(loadPage).toHaveBeenNthCalledWith(3, 'paper towels', 'drogerie-haushalt', next, expect.anything(), { onlyPriced: false });
+});
+
+test('a late response from the previous wider catalogue cannot replace a new search', async () => {
+  let finishOldResponse: (value: Awaited<ReturnType<typeof loadCatalogPage>>) => void = () => undefined;
+  const oldResponse = new Promise<Awaited<ReturnType<typeof loadCatalogPage>>>((resolve) => {
+    finishOldResponse = resolve;
+  });
+  loadPage.mockImplementation(async (query, _category, _cursor, _signal, options) => {
+    if (query === 'Klopapier') return options?.onlyPriced ? { items: [] } : oldResponse;
+    return { items: [item('neu', true)] };
+  });
+  const { result, rerender } = await renderHook(({ query }) => useCatalogSearch(query, undefined, {
+    pricedOnly: true, fallbackToUnpriced: true, preferServerOrder: true,
+  }), { initialProps: { query: 'Klopapier' } });
+  await waitFor(() => expect(loadPage).toHaveBeenCalledTimes(2));
+  const oldSignal = loadPage.mock.calls[1][3];
+  await rerender({ query: 'Müllbeutel' });
+  await waitFor(() => expect(result.current.items.map((product) => product.id)).toEqual(['neu']));
+  await act(async () => finishOldResponse({ items: [item('alt', false)] }));
+  expect(oldSignal?.aborted).toBe(true);
+  expect(result.current.includesUnpriced).toBe(false);
+  expect(result.current.items.map((product) => product.id)).toEqual(['neu']);
 });

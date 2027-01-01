@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { openAppSettings, PrimaryButton, RadiusPicker, SecondaryButton } from '@/components/settings';
 import { AppText, AppTextInput, Icon, IconBadge } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing } from '@/constants/theme';
@@ -33,6 +35,7 @@ export const APPROXIMATE_HINT = 'nur ungefähr, nie genau';
 // statt SafeAreaView, damit das erste Bild nicht nachträglich springt.
 // `onSaved`: nach dem Speichern von Standort und Märkten (Onboarding geht dann zu „Märkte“).
 export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSaved }: { edges?: Edge[]; onSaved?: () => void }) {
+  const { t } = useLanguage();
   const { setLocation } = useAppState();
   const insets = useSafeAreaInsets();
   const safeArea = {
@@ -55,14 +58,14 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
     try {
       const nearby = await findNearbyStores(coords, radiusKm);
       if (nearby.stores.length === 0) {
-        setMessage(`Im Umkreis von ${radiusKm} km wurden keine Märkte gefunden. Vergrößere den Radius.`);
+        setMessage(t('location.missing', { radius: radiusKm }));
         return;
       }
       const named = found.plz || found.city ? found : placeFromBranches(nearby.branches);
       setLocation({ street: '', plz: named.plz, city: named.city, radiusKm, ...coords }, nearby);
       onSaved?.();
     } catch {
-      setMessage('Die Märkte konnten nicht geladen werden. Prüfe deine Internetverbindung.');
+      setMessage(t('location.error'));
     } finally {
       setBusy(undefined);
     }
@@ -74,7 +77,7 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
     const found = await findPlace(place).catch(() => undefined);
     if (!found) {
       setBusy(undefined);
-      setMessage('Diese PLZ bzw. dieser Ort wurde nicht gefunden. Prüfe die Eingabe und deine Internetverbindung.');
+      setMessage(t('location.notFound'));
       return;
     }
     await searchAndSave(found, found);
@@ -93,8 +96,8 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
     setDenied(result.status === 'denied');
     setMessage(
       result.status === 'denied'
-        ? 'Kein Problem – gib einfach deine PLZ oder deinen Ort ein. Die Freigabe kannst du später in den Einstellungen deines Handys erteilen.'
-        : 'Dein Standort ist gerade nicht verfügbar. Gib deine PLZ oder deinen Ort ein.',
+        ? t('location.denied')
+        : t('location.unavailable'),
     );
   };
 
@@ -104,12 +107,12 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.five, gap: Spacing.four }}>
           <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={80} />
           <AppText weight="extrabold" size={24} style={{ textAlign: 'center' }}>
-            {busy === 'locating' ? 'Standort wird bestimmt …' : 'Suche Märkte in deiner Nähe …'}
+            {busy === 'locating' ? t('location.locating') : t('location.searching')}
           </AppText>
           <AppText size={15} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
             {busy === 'locating'
-              ? 'Korblo nutzt nur deinen ungefähren Standort, um die Supermärkte in deiner Nähe zu finden.'
-              : 'Einen Moment, wir laden die Filialen aus OpenStreetMap.'}
+              ? t('location.locatingNote')
+              : t('location.osm')}
           </AppText>
           <ActivityIndicator color={Colors.primary} size="large" />
         </View>
@@ -124,10 +127,10 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
           <View style={{ alignItems: 'center', gap: Spacing.three, marginTop: Spacing.four }}>
             <IconBadge name={{ ios: 'mappin.circle', android: 'location_on', web: 'location_on' }} size={72} />
             <AppText weight="extrabold" size={26} style={{ textAlign: 'center' }}>
-              Wo kaufst du ein?
+              {t('location.title')}
             </AppText>
             <AppText size={14} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-              {message ?? 'Gib deine PLZ oder deinen Ort ein. Korblo zeigt dir die Supermärkte im Umkreis.'}
+              {message ?? t('location.enter')}
             </AppText>
           </View>
 
@@ -137,33 +140,31 @@ export function LocationSetup({ edges = ['top', 'right', 'bottom', 'left'], onSa
             onSubmitEditing={() => (isSearchablePlace(place) ? void submitPlace() : undefined)}
             returnKeyType="search"
             autoComplete="postal-code"
-            accessibilityLabel="PLZ oder Ort"
-            placeholder="PLZ oder Ort, z. B. 70173"
+            accessibilityLabel={t('location.postcode')}
+            placeholder={t('location.example')}
             placeholderTextColor={Colors.textSecondary}
             style={placeInputStyle()}
           />
 
           <AppText weight="bold" size={13} color={Colors.textSecondary}>
-            UMKREIS
+            {t('location.radius')}
           </AppText>
           <RadiusPicker value={radiusKm} onChange={setRadiusKm} />
 
-          <PrimaryButton label="Märkte suchen" disabled={!isSearchablePlace(place)} onPress={submitPlace} />
+          <PrimaryButton label={t('location.find')} disabled={!isSearchablePlace(place)} onPress={submitPlace} />
           {/* Name wie auf Website und iPhone (Betreiber 13.12.2026); darunter klein, dass nur der ungefähre Standort zählt. */}
           <View style={{ gap: Spacing.one }}>
-            <SecondaryButton label="Meinen Standort verwenden" onPress={useApproximateLocation} />
+            <SecondaryButton label={t('location.use')} onPress={useApproximateLocation} />
             <AppText size={12} color={Colors.textSecondary} style={{ textAlign: 'center' }}>
-              {APPROXIMATE_HINT}
+              {t('location.approximate')}
             </AppText>
           </View>
-          {denied ? <SecondaryButton label="Einstellungen öffnen" onPress={openAppSettings} /> : null}
+          {denied ? <SecondaryButton label={t('location.settings')} onPress={openAppSettings} /> : null}
 
           <View style={{ flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' }}>
             <Icon name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} size={13} color={Colors.textSecondary} />
             <AppText size={12} color={Colors.textSecondary} style={{ flex: 1 }}>
-              PLZ oder Ort rechnet der Ortungsdienst deines Geräts in Koordinaten um (ersatzweise der Korblo-Server).
-              Für die Marktsuche gehen Koordinaten und Suchradius an den Korblo-Server (ersatzweise an OpenStreetMap).
-              In deinem Konto wird nichts davon gespeichert.
+              {t('location.privacy')}
             </AppText>
           </View>
         </ScrollView>

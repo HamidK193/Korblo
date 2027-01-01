@@ -5,6 +5,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { CategoryIcon, categoryTint } from '@/components/category-icon';
 import { activeColorScheme, Colors, FontWeights, LightColors, Radius } from '@/constants/theme';
 import type { Product } from '@/data/products';
+import { useLanguage } from '@/i18n/language';
 import { useKiBasicImage } from '@/lib/ki-basic-images';
 import { neutralImageId } from '@/lib/neutral-image';
 import { tileLines } from '@/lib/product-title';
@@ -27,6 +28,7 @@ type Props = {
 // Standardprodukte (Basics-Typen) ohne Marke zeigen das freigegebene KI-Bild ihres Typs, wie auf den Basics-Karten
 // (nur aus der Datenbank, src/lib/ki-basic-images.ts); mit Marke nie (neutralImageId).
 export function ProductImage({ product, style, thumbnail, iconSize = 24, fit, onImageError }: Props) {
+  const { t } = useLanguage();
   const ki = useKiBasicImage(neutralImageId(product));
   const [failed, setFailed] = useState<unknown>();
   const kiSource = ki ? (thumbnail ? ki.thumb : ki.source) : undefined;
@@ -38,9 +40,9 @@ export function ProductImage({ product, style, thumbnail, iconSize = 24, fit, on
       {photo ? (
         <Image source={uri} style={{ flex: 1 }} contentFit={fit ?? (product.imageKind === 'produce' && !kiSource ? 'cover' : 'contain')}
           contentPosition="center" cachePolicy="memory-disk" onError={() => { setFailed(uri); onImageError?.(); }}
-          accessibilityLabel={product.imageAi || ki ? 'KI-Bild der Packung' : undefined} />
+          accessibilityLabel={product.imageAi || ki ? t('product.imageAi') : undefined} />
       ) : (
-        <View accessibilityLabel="Kein Produktbild verfügbar" accessibilityRole="image"
+        <View accessibilityLabel={t('product.noImage')} accessibilityRole="image"
           style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: categoryTint(product.categoryId, { surface: true }) }}>
           {product.name && iconSize >= 40 ? (
             <TextTile product={{ ...product, name: product.name }} large={iconSize >= 70} />

@@ -12,6 +12,7 @@ export const APP_VERSION = `${Constants.expoConfig?.version ?? '0.0.1'} (Testver
 // keine Werbe- oder Analyse-Werkzeuge; vor dem Einschalten Einwilligung und Datenschutz anpassen.
 export const ADS_ENABLED = false;
 
+export const PLUS_PURCHASES_ENABLED = process.env.EXPO_PUBLIC_PLUS_PURCHASES_ENABLED === 'true';
 // Die offene Gratisphase endete am 30.12.2026. Über den Zugang eines Kontos entscheidet my_plus().
 export const PLUS_OPEN_PHASE = false;
 

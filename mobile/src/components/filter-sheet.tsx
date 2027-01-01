@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { Group, PrimaryButton, ToggleRow } from '@/components/settings';
 import { SheetHeader } from '@/components/sheet-header';
 import { AppText, Icon, StoreBadge, SupportingText, type IconName } from '@/components/ui';
@@ -34,12 +36,14 @@ const CHECK: IconName = { ios: 'checkmark', android: 'check', web: 'check' };
 
 // Filter als Blatt unten (höchstens 85 % hoch), gleiche Namen und Regeln wie im Web und auf dem iPhone
 // (docs/SUCHE.md, „Filter, Sortierung und Umkreis“). Tippen daneben oder „Zurück“ schließt es.
-export function FilterSheet<S extends string>({ visible, onClose, title = 'Filter', resultLabel, canReset, onReset, markets, sort, category, properties }: Props<S>) {
+export function FilterSheet<S extends string>({ visible, onClose, title: customTitle, resultLabel, canReset, onReset, markets, sort, category, properties }: Props<S>) {
+  const { t } = useLanguage();
+  const title = customTitle ?? t('filter.title');
   const bottom = useSafeAreaInsets().bottom;
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={`${title} schließen`}
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('filter.close', { title })}
           style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
         <View style={{
           maxHeight: '85%', backgroundColor: Colors.background, borderTopLeftRadius: Radius.panel, borderTopRightRadius: Radius.panel,
@@ -53,7 +57,7 @@ export function FilterSheet<S extends string>({ visible, onClose, title = 'Filte
           <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.four, gap: Spacing.five }}>
             {markets ? <MarketsSection {...markets} /> : null}
             {sort ? (
-              <Group title="Sortierung">
+              <Group title={t('filter.sort')}>
                 {sort.options.map((option, index) => (
                   <OptionRow key={option.key} label={option.label} hint={option.hint} checked={sort.value === option.key}
                     first={index === 0} onPress={() => sort.onChange(option.key)} />
@@ -62,7 +66,7 @@ export function FilterSheet<S extends string>({ visible, onClose, title = 'Filte
             ) : null}
             {category ? <CategorySection {...category} /> : null}
             {properties?.length ? (
-              <Group title="Eigenschaften">
+              <Group title={t('filter.properties')}>
                 {properties.map((property, index) => (
                   <ToggleRow key={property.key} label={property.label} subtitle={property.hint} value={property.value}
                     onValueChange={property.onChange} last={index === properties.length - 1} />
@@ -72,10 +76,10 @@ export function FilterSheet<S extends string>({ visible, onClose, title = 'Filte
           </ScrollView>
 
           <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.three, borderTopWidth: 1, borderTopColor: Colors.border }}>
-            <PrimaryButton label={resultLabel ? `${resultLabel} zeigen` : 'Anwenden'} onPress={onClose} />
+            <PrimaryButton label={resultLabel ? t('filter.show', { result: resultLabel }) : t('filter.apply')} onPress={onClose} />
             <Pressable onPress={onReset} disabled={!canReset} accessibilityRole="button" accessibilityState={{ disabled: !canReset }}
               style={{ minHeight: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <AppText weight="bold" size={14} color={canReset ? Colors.primary : Colors.textSecondary}>Zurücksetzen</AppText>
+              <AppText weight="bold" size={14} color={canReset ? Colors.primary : Colors.textSecondary}>{t('filter.reset')}</AppText>
             </Pressable>
           </View>
         </View>
@@ -104,6 +108,7 @@ function OptionRow({ label, hint, checked, first, onPress }: { label: string; hi
 // Märkte wie auf dem iPhone: oben „Alle Märkte“, darunter immer die Märkte mit Häkchen. Ein Tipp auf einen Markt
 // wählt ihn und lässt „Alle Märkte“ damit von selbst aus; ohne Auswahl oder mit allen gilt wieder „Alle Märkte“.
 function MarketsSection({ value, onChange }: { value: readonly StoreId[] | undefined; onChange: (storeIds: StoreId[] | undefined) => void }) {
+  const { t } = useLanguage();
   const { stores, activeStoreIds } = useAppState();
   const active = stores.filter((store) => activeStoreIds.includes(store.id));
   const chosen = value?.length ? value : [];
@@ -112,8 +117,8 @@ function MarketsSection({ value, onChange }: { value: readonly StoreId[] | undef
     onChange(next.length && next.length < activeStoreIds.length ? next : undefined);
   };
   return (
-    <Group title="Märkte">
-      <OptionRow label="Alle Märkte" checked={!chosen.length} first onPress={() => onChange(undefined)} />
+    <Group title={t('filter.markets')}>
+      <OptionRow label={t('filter.allMarkets')} checked={!chosen.length} first onPress={() => onChange(undefined)} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: Spacing.two, borderTopWidth: 1, borderTopColor: Colors.border }}>
         {active.map((store) => {
           const checked = chosen.includes(store.id);
@@ -140,25 +145,26 @@ function MarketsSection({ value, onChange }: { value: readonly StoreId[] | undef
 
 // Kategorie: eine Zeile „Kategorie: Alle ›“, die beim Tippen die Gänge aufklappt.
 function CategorySection({ options, value, onChange }: { options: readonly CategoryOption[]; value: string | undefined; onChange: (id: string | undefined) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const current = options.find((option) => option.id === value)?.label ?? 'Alle';
+  const current = options.find((option) => option.id === value)?.label ?? t('common.all');
   const choose = (id: string | undefined) => {
     onChange(id);
     setOpen(false);
   };
   return (
-    <Group title="Kategorie">
+    <Group title={t('filter.category')}>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }}
         style={({ pressed }) => ({
           flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Inset.card, minHeight: TOUCH + 4,
           backgroundColor: pressed ? Colors.tile : Colors.card,
         })}>
-        <AppText weight="semibold" size={15} style={{ flex: 1 }}>{`Kategorie: ${current}`}</AppText>
+        <AppText weight="semibold" size={15} style={{ flex: 1 }}>{t('filter.categoryValue', { value: current })}</AppText>
         <Icon name={open
           ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' }
           : { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={16} color={Colors.chevron} />
       </Pressable>
-      {open ? [{ id: undefined, label: 'Alle' }, ...options].map((option) => (
+      {open ? [{ id: undefined, label: t('common.all') }, ...options].map((option) => (
         <OptionRow key={option.id ?? 'alle'} label={'count' in option && option.count !== undefined ? `${option.label} · ${option.count}` : option.label}
           checked={value === option.id} first={false} onPress={() => choose(option.id)} />
       )) : null}

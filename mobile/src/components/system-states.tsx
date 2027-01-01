@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/settings';
 import { AppText, ContentTitle, Icon, IconBadge, SupportingText, type IconName } from '@/components/ui';
 import { Colors, Inset, Radius, Spacing, TOUCH } from '@/constants/theme';
+import { translate, type Translate } from '@/i18n/catalog';
+import { useLanguage } from '@/i18n/language';
 import { isLargeFont } from '@/lib/font-scale';
 import { formatDate } from '@/lib/pricing';
 import { observedDateText } from '@/lib/observed-date';
@@ -22,12 +24,13 @@ type ListStateProps = {
 
 // A common loading, empty or offline treatment for catalog and list screens.
 export function ListState({ status, title, text, loadedAt, onRetry, actionLabel, children, compact }: ListStateProps) {
+  const { t } = useLanguage();
   if (status === 'loading') {
     return (
-      <View accessibilityLabel="Produkte werden geladen" accessibilityRole="progressbar" style={{ flexDirection: 'row', gap: Spacing.three, paddingHorizontal: compact ? Spacing.four : 0 }}>
+      <View accessibilityLabel={t('state.loadingProducts')} accessibilityRole="progressbar" style={{ flexDirection: 'row', gap: Spacing.three, paddingHorizontal: compact ? Spacing.four : 0 }}>
         {[0, 1].map((item) => (
           <View key={item} style={{ flex: 1, maxWidth: compact ? 148 : undefined, gap: Spacing.two }}>
-            <View accessibilityLabel="Produktbild-Platzhalter" accessibilityRole="image" style={{ aspectRatio: 1, borderRadius: Radius.large, backgroundColor: Colors.tile }} />
+            <View accessibilityLabel={t('state.imagePlaceholder')} accessibilityRole="image" style={{ aspectRatio: 1, borderRadius: Radius.large, backgroundColor: Colors.tile }} />
             <View style={{ height: 12, width: '72%', borderRadius: Radius.pill, backgroundColor: Colors.tile }} />
             <View style={{ height: 10, width: '48%', borderRadius: Radius.pill, backgroundColor: Colors.tile }} />
           </View>
@@ -37,20 +40,20 @@ export function ListState({ status, title, text, loadedAt, onRetry, actionLabel,
   }
 
   if (status === 'offline') {
-    const dated = loadedAt ? `Datenstand: ${formatDate(loadedAt.slice(0, 10))}.` : undefined;
-    const offlineText = [text ?? 'Keine Verbindung. Du siehst zuletzt gespeicherte Daten.', dated].filter(Boolean).join(' ');
+    const dated = loadedAt ? t('state.timestamp', { date: formatDate(loadedAt.slice(0, 10)) }) : undefined;
+    const offlineText = [text ?? t('state.cached'), dated].filter(Boolean).join(' ');
     return (
-      <EmptyState title={title ?? 'Gerade offline'} text={offlineText} icon={{ ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' }} style={compact ? { paddingVertical: Spacing.two } : undefined}>
+      <EmptyState title={title ?? t('state.offline')} text={offlineText} icon={{ ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' }} style={compact ? { paddingVertical: Spacing.two } : undefined}>
         {children}
-        {onRetry ? <ListStateAction label={actionLabel ?? 'Erneut versuchen'} onPress={onRetry} /> : null}
+        {onRetry ? <ListStateAction label={actionLabel ?? t('common.retry')} onPress={onRetry} /> : null}
       </EmptyState>
     );
   }
 
   return (
-    <EmptyState title={title ?? 'Noch keine Produkte'} text={text ?? 'Hier gibt es noch nichts zu sehen.'} style={compact ? { paddingVertical: Spacing.two } : undefined}>
+    <EmptyState title={title ?? t('state.empty')} text={text ?? t('state.emptyHelp')} style={compact ? { paddingVertical: Spacing.two } : undefined}>
       {children}
-      {onRetry ? <ListStateAction label={actionLabel ?? 'Anderen Begriff versuchen'} onPress={onRetry} /> : null}
+      {onRetry ? <ListStateAction label={actionLabel ?? t('state.otherTerm')} onPress={onRetry} /> : null}
     </EmptyState>
   );
 }
@@ -92,6 +95,7 @@ export function EmptyState({
 
 // Ganzer Bildschirm bei einem unerwarteten Fehler.
 export function ErrorState({ onRetry, detail }: { onRetry: () => void; detail?: string }) {
+  const { t } = useLanguage();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.five }}>
       <EmptyState
@@ -99,7 +103,7 @@ export function ErrorState({ onRetry, detail }: { onRetry: () => void; detail?: 
         text="Lade die Ansicht erneut."
         icon={{ ios: 'exclamationmark.triangle', android: 'warning', web: 'warning' }}>
         <View style={{ alignSelf: 'stretch', marginTop: Spacing.three }}>
-          <PrimaryButton label="Erneut versuchen" onPress={onRetry} />
+          <PrimaryButton label={t('common.retry')} onPress={onRetry} />
         </View>
         {detail ? (
           <AppText size={12} color={Colors.textSecondary} selectable style={{ textAlign: 'center', marginTop: Spacing.three }}>
@@ -115,7 +119,7 @@ type HintLayer = { text: string; icon?: IconName; spinner?: boolean; retry?: boo
 
 // Welche Lage die Daten-Hinweiskarte zeigt; null bei frischen Live-Daten (und beim Nachladen im
 // Hintergrund, solange gespeicherte Preise sichtbar sind).
-export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
+export function dataHintLayer(priceData: PriceDataStatus, t: Translate = (key, values) => translate('de', key, values)): HintLayer | null {
   const offlineIcon: IconName = { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' };
   switch (priceData.kind) {
     case 'live':
@@ -124,27 +128,28 @@ export function dataHintLayer(priceData: PriceDataStatus): HintLayer | null {
       if (priceData.background) return null;
       return {
         text: priceData.loadedAt
-          ? `Preise konnten nicht aktualisiert werden. Zuletzt geladen am ${observedDateText(priceData.loadedAt.slice(0, 10))}.`
-          : 'Preise konnten nicht aktualisiert werden. Du siehst zuletzt gespeicherte Preise.',
+          ? t('state.updateDate', { date: observedDateText(priceData.loadedAt.slice(0, 10)) })
+          : t('state.updateCached'),
         icon: offlineIcon,
         retry: true,
       };
     case 'offline':
-      return { text: 'Preise konnten nicht geladen werden. Du siehst Beispielpreise (Demo).', icon: offlineIcon, retry: true, warn: true };
+      return { text: t('state.offlineDemo'), icon: offlineIcon, retry: true, warn: true };
     case 'demo':
       return priceData.reloading && !priceData.loadedAt
-        ? { text: 'Preise werden geladen …', spinner: true }
-        : { text: 'Demo-Daten: Beispielpreise, keine Marktpreise.', icon: { ios: 'info.circle', android: 'info', web: 'info' } };
+        ? { text: t('basket.loadPrices'), spinner: true }
+        : { text: t('state.demo'), icon: { ios: 'info.circle', android: 'info', web: 'info' } };
   }
 }
 
 // Die eine Daten-Hinweiskarte für alle Seiten: Preise laden, ohne Verbindung (mit Stand vom Datum oder
 // nur Beispielpreisen) oder Demo-Daten. Bei frischen Live-Daten zeigt sie nichts.
 export function OfflineBanner({ style, loadingText }: { style?: ViewStyle; loadingText?: string }) {
+  const { t } = useLanguage();
   const { priceData, reloadPrices } = useAppState();
   const { fontScale, width } = useWindowDimensions();
   const stacked = width < 360 || isLargeFont(fontScale);
-  const layer = dataHintLayer(priceData);
+  const layer = dataHintLayer(priceData, t);
   if (!layer) {
     return null;
   }
@@ -186,7 +191,7 @@ export function OfflineBanner({ style, loadingText }: { style?: ViewStyle; loadi
               alignSelf: stacked ? 'flex-start' : undefined, opacity: pressed ? 0.7 : 1,
             })}>
             <SupportingText weight="bold" color={Colors.primary}>
-              Erneut laden
+              {t('common.reload')}
             </SupportingText>
           </Pressable>
         )

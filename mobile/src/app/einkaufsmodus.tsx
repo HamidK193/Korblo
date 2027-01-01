@@ -3,10 +3,13 @@ import { Stack, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { ProductImage } from '@/components/product-image';
 import { AppText, CheckCircle, DisplayText, Kicker, observationText, ObservedDate, StoreBadge } from '@/components/ui';
 import { Colors, PAGE, Radius, Spacing, TOUCH } from '@/constants/theme';
 import { categories, type Product } from '@/data/products';
+import { categoryLabel } from '@/i18n/catalog-labels';
 import { itemsByStore, partialTotalLabel, storeStep, type PlanItem } from '@/lib/list-plan';
 import { formatEuro } from '@/lib/pricing';
 import { productTitle } from '@/lib/product-title';
@@ -17,17 +20,18 @@ type Line = { item: PlanItem; product: Product };
 
 // Eine große Abhak-Zeile; Preis und Summe kommen aus dem Einkaufsplan (wie in der Liste).
 function ShoppingRow({ item, product }: Line) {
+  const { t } = useLanguage();
   const { checked, toggleChecked } = useAppState();
   const isChecked = checked.includes(product.id);
   const title = productTitle(product);
   const observation = item.observation;
-  const detail = observation ? observation.offerName : 'Hier kein Preis bekannt';
+  const detail = observation ? observation.offerName : t('basket.noPriceHere');
   return (
     <Pressable
       onPress={() => toggleChecked(product.id)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: isChecked }}
-      accessibilityLabel={`${item.quantity} × ${title}, ${product.packageSize}.${detail ? ` ${detail}` : ''}${observation ? `, ${formatEuro(item.lineTotal ?? 0)}, ${observationText(observation)}` : ''}`}
+      accessibilityLabel={`${item.quantity} × ${title}, ${product.packageSize}.${detail ? ` ${detail}` : ''}${observation ? `, ${formatEuro(item.lineTotal ?? 0)}, ${observationText(observation, t)}` : ''}`}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, paddingVertical: 8, paddingLeft: 8, paddingRight: 14,
         borderRadius: Radius.row, backgroundColor: pressed ? Colors.butterSoft : Colors.card,
@@ -62,6 +66,7 @@ function ShoppingRow({ item, product }: Line) {
 
 // Artikel eines Markts nach Kategorie (Gang).
 function ByCategory({ lines }: { lines: Line[] }) {
+  const { language, t } = useLanguage();
   const groups = categories
     .map((category) => ({ category, items: lines.filter(({ product }) => product.categoryId === category.id) }))
     .filter((group) => group.items.length > 0);
@@ -70,13 +75,13 @@ function ByCategory({ lines }: { lines: Line[] }) {
     <>
       {groups.map(({ category, items }) => (
         <View key={category.id} style={{ gap: Spacing.two }}>
-          <Kicker style={{ marginTop: Spacing.one }}>{category.label}</Kicker>
+          <Kicker style={{ marginTop: Spacing.one }}>{categoryLabel(category.id, category.label, language)}</Kicker>
           {items.map((line) => <ShoppingRow key={line.product.id} {...line} />)}
         </View>
       ))}
       {rest.length ? (
         <View style={{ gap: Spacing.two }}>
-          <Kicker style={{ marginTop: Spacing.one }}>Sonstiges</Kicker>
+          <Kicker style={{ marginTop: Spacing.one }}>{t('shop.other')}</Kicker>
           {rest.map((line) => <ShoppingRow key={line.product.id} {...line} />)}
         </View>
       ) : null}
@@ -87,6 +92,7 @@ function ByCategory({ lines }: { lines: Line[] }) {
 // Einkaufen im Markt: derselbe Plan wie in der Liste. Bei mehreren Märkten stehen die Artikel
 // nach Laden getrennt („Zuerst Lidl“, „Dann Rewe“, „Zuletzt Edeka“), darin nach Gang. Der Bildschirm bleibt an.
 export default function ShoppingModeScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   useKeepAwake();
   const { checked, finishShopping, clearList, getStore } = useAppState();
@@ -102,7 +108,7 @@ export default function ShoppingModeScreen() {
     : undefined;
   const withoutPrice = sections ? lines.filter(({ item }) => !item.storeId) : [];
   // Titel wie der Knopf im Korb („Einkaufen bei Rewe“), keine zweite große Überschrift.
-  const title = plan?.mode === 'split' ? `Einkaufen in ${plan.storeIds.length} Märkten` : names ? `Einkaufen bei ${names}` : 'Einkaufen';
+  const title = plan?.mode === 'split' ? t('basket.shopSplit', { count: plan.storeIds.length }) : names ? t('basket.shopAt', { names }) : t('basket.shop');
   const total = lines.length;
 
   const finish = (removeAll: boolean) => {
@@ -121,21 +127,21 @@ export default function ShoppingModeScreen() {
       finish(false);
       return;
     }
-    Alert.alert('Einkauf abschließen?', `${done} von ${total} Artikeln erledigt.`, [
-      { text: 'Nur erledigte entfernen', onPress: () => finish(false) },
-      { text: `Alle ${total} Artikel entfernen`, style: 'destructive', onPress: () => finish(true) },
-      { text: 'Abbrechen', style: 'cancel' },
+    Alert.alert(t('shop.finishConfirm'), t('shop.finishedCount', { count: done, total }), [
+      { text: t('shop.removeChecked'), onPress: () => finish(false) },
+      { text: t('shop.removeAll', { count: total }), style: 'destructive', onPress: () => finish(true) },
+      { text: t('common.cancel'), style: 'cancel' },
     ]);
   };
 
   // Während die Preise des Korbs laden, nicht „0 von 0 erledigt“ zeigen.
   if (!plan && loading) {
     return (
-      <View accessibilityRole="progressbar" accessibilityLabel="Korb wird geladen"
+      <View accessibilityRole="progressbar" accessibilityLabel={t('shop.loadingLabel')}
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three, backgroundColor: Colors.background }}>
         <Stack.Screen options={{ title, headerLargeTitle: false }} />
         <ActivityIndicator color={Colors.primary} />
-        <AppText size={14} color={Colors.textSecondary}>Korb wird geladen …</AppText>
+        <AppText size={14} color={Colors.textSecondary}>{t('shop.loading')}</AppText>
       </View>
     );
   }
@@ -146,17 +152,17 @@ export default function ShoppingModeScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: PAGE, paddingTop: Spacing.three, paddingBottom: Spacing.five, gap: 12 }}>
         <View style={{ gap: 2 }}>
           <AppText size={14} weight="bold" color={Colors.textSecondary}>
-            {done} von {total} erledigt{plan?.storeIds.length ? ` · ca. ${formatEuro(plan.total)}` : ''}
+            {t('shop.progressText', { count: done, total })}{plan?.storeIds.length ? ` · ${t('basket.approx', { price: formatEuro(plan.total) })}` : ''}
           </AppText>
           {/* Fehlen Preise, ist die Summe nur ein Teil des Korbs: gleiche Beschriftung wie im Korb. */}
-          {plan?.storeIds.length && partialTotalLabel(plan) ? (
-            <AppText size={12} weight="bold" color={Colors.warningText}>{partialTotalLabel(plan)}</AppText>
+          {plan?.storeIds.length && partialTotalLabel(plan, t) ? (
+            <AppText size={12} weight="bold" color={Colors.warningText}>{partialTotalLabel(plan, t)}</AppText>
           ) : null}
         </View>
 
         <View
           accessibilityRole="progressbar"
-          accessibilityLabel="Fortschritt"
+          accessibilityLabel={t('shop.progress')}
           accessibilityValue={{ min: 0, max: total, now: done }}
           style={{ height: 8, borderRadius: 4, backgroundColor: Colors.divider, overflow: 'hidden', marginBottom: Spacing.one }}>
           <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: 4, backgroundColor: Colors.greenFill }} />
@@ -172,10 +178,10 @@ export default function ShoppingModeScreen() {
                 <StoreBadge storeId={storeId} size="large" />
                 <View style={{ flex: 1 }}>
                     <AppText weight="extrabold" size={17}>
-                      {all.length > 1 ? `${storeStep(index, all.length)} ` : ''}{getStore(storeId).name}
+                      {all.length > 1 ? `${storeStep(index, all.length, t)} ` : ''}{getStore(storeId).name}
                     </AppText>
                   <AppText size={12}>
-                    {storeLines.length} Artikel · ca. {formatEuro(sum)}{open === 0 && storeLines.length ? ' · erledigt' : ''}
+                    {t(storeLines.length === 1 ? 'common.item' : 'common.items', { count: storeLines.length })} · {t('basket.approx', { price: formatEuro(sum) })}{open === 0 && storeLines.length ? ` · ${t('shop.checked')}` : ''}
                   </AppText>
                 </View>
               </View>
@@ -186,16 +192,16 @@ export default function ShoppingModeScreen() {
 
         {withoutPrice.length ? (
           <View style={{ gap: Spacing.two, marginTop: Spacing.three }}>
-            <AppText accessibilityRole="header" weight="extrabold" size={17}>Ohne Preis</AppText>
+            <AppText accessibilityRole="header" weight="extrabold" size={17}>{t('basket.priceUnknown')}</AppText>
             <ByCategory lines={withoutPrice} />
           </View>
         ) : null}
 
         <AppText size={11} color={Colors.textSecondary} style={{ marginTop: Spacing.two }}>
           {demo
-            ? 'Geschätzte Summe aus beobachteten Preisen, teils Demo-Daten.'
-            : 'Geschätzte Summe aus Preisbeobachtungen mit dem angegebenen Datum.'}{' '}
-          Im Markt kann der Preis abweichen.
+            ? t('shop.estimatedDemo')
+            : t('shop.estimated')}{' '}
+          {t('shop.priceMayVary')}
         </AppText>
       </ScrollView>
 
@@ -213,7 +219,7 @@ export default function ShoppingModeScreen() {
               backgroundColor: pressed ? Colors.actionPressed : Colors.action,
             })}>
             <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ textAlign: 'center' }}>
-              {done > 0 ? `Einkauf abschließen · ${done} erledigt` : 'Einkauf beenden'}
+              {done > 0 ? t('shop.finish', { count: done }) : t('shop.end')}
             </AppText>
           </Pressable>
         </View>

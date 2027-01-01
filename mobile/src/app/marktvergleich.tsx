@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useLanguage } from '@/i18n/language';
+
 import { SecondaryButton } from '@/components/settings';
 import { SheetScroll } from '@/components/sheet';
 import { AppText, Icon, Kicker, StoreBadge } from '@/components/ui';
@@ -37,13 +39,14 @@ function Choice({ selected, label, hint, onPress, children }: {
 // getrennt, Aufteilung auf zwei Märkte nur, wenn sie alles abdeckt, auf drei nur mit Plus (Regel 6a in
 // docs/LISTE_PLAN.md; ohne Plus nur ein leiser Hinweis). Antippen wählt den Markt.
 export default function ComparisonSheet() {
+  const { t } = useLanguage();
   const { getStore, setPlanChoice, cart } = useAppState();
   const { plan, products } = useListPlan();
 
   if (!plan || !cart.length) {
     return (
       <SheetScroll contentContainerStyle={{ padding: Spacing.four }}>
-        <AppText size={15} color={Colors.textSecondary}>Dein Korb ist leer. Füge Artikel hinzu, um Märkte zu vergleichen.</AppText>
+        <AppText size={15} color={Colors.textSecondary}>{t('compare.empty')}</AppText>
       </SheetScroll>
     );
   }
@@ -51,7 +54,7 @@ export default function ComparisonSheet() {
   const nameOf = (id: string) => {
     const product = products.find((item) => item.id === id);
     // Noch nicht geladene Artikel nie mit ihrer internen Kennung nennen.
-    return product ? productTitle(product) : '1 Artikel';
+    return product ? productTitle(product) : t('common.item', { count: 1 });
   };
   const choose = (choice: PlanChoice) => {
     // Bei einer ausdrücklich gewählten Filiale darf der Plan auch bei Preislücken nicht aufteilen.
@@ -66,15 +69,15 @@ export default function ComparisonSheet() {
     const store = getStore(option.storeId);
     const missing = option.missingProductIds;
     const meta = option.complete
-      ? [distance(store), selected(option.storeId) ? 'gewählt' : undefined].filter(Boolean).join(' · ')
-      : `${option.availableCount} von ${cart.length} · ${missing.length === 1 ? `${nameOf(missing[0])} fehlt` : `${missing.length} Artikel fehlen`}`;
+      ? [distance(store), selected(option.storeId) ? t('compare.chosen') : undefined].filter(Boolean).join(' · ')
+      : `${t('compare.count', { count: option.availableCount, total: cart.length })} · ${missing.length === 1 ? t('basket.missingNamed', { name: nameOf(missing[0]) }) : t('basket.missingMany', { count: missing.length })}`;
     const amount = formatEuro(option.total);
     return (
       <Choice
         key={option.storeId}
         selected={selected(option.storeId)}
-        label={`${store.name}, ${option.complete ? amount : `ohne fehlende Artikel ${amount}`}. ${meta}`}
-        hint="Wählt diesen Markt für deinen Korb"
+        label={`${store.name}, ${option.complete ? amount : t('compare.excludesMissing', { price: amount })}. ${meta}`}
+        hint={t('compare.selectHint')}
         onPress={() => choose({ kind: 'store', storeId: option.storeId })}>
         <StoreBadge storeId={option.storeId} size="large" />
         <View style={{ flex: 1 }}>
@@ -83,7 +86,7 @@ export default function ComparisonSheet() {
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <AppText weight="extrabold" size={17} color={option.complete ? Colors.text : Colors.textSecondary}>{amount}</AppText>
-          {option.complete ? null : <AppText size={11} color={Colors.textSecondary}>unvollständig</AppText>}
+          {option.complete ? null : <AppText size={11} color={Colors.textSecondary}>{t('compare.incomplete')}</AppText>}
         </View>
       </Choice>
     );
@@ -93,37 +96,37 @@ export default function ComparisonSheet() {
   const three = plan.three;
   const teaser = plan.threeTeaser;
   const teaserText = teaser
-    ? `Mit Plus: auf drei Märkte aufteilen, ${teaser.extraSaving > 0.004 ? `${formatEuro(teaser.extraSaving)} günstiger` : 'dann hat jeder Artikel einen Preis'}`
+    ? t('compare.plusReason', { reason: teaser.extraSaving > 0.004 ? t('compare.plusSaving', { price: formatEuro(teaser.extraSaving) }) : t('compare.plusCoverage') })
     : undefined;
   const routeStore = plan.storeIds[0] ? getStore(plan.storeIds[0]) : undefined;
 
   return (
     <SheetScroll contentContainerStyle={{ padding: Spacing.four, gap: 10, paddingBottom: Spacing.six }}>
-      <AppText weight="extrabold" size={22} accessibilityRole="header">Wo ist dein Korb am günstigsten?</AppText>
+      <AppText weight="extrabold" size={22} accessibilityRole="header">{t('compare.heading')}</AppText>
 
       {plan.completeMarkets.length ? (
         <>
-          <Kicker style={{ marginTop: Spacing.two }}>Alle Artikel da</Kicker>
+          <Kicker style={{ marginTop: Spacing.two }}>{t('compare.all')}</Kicker>
           {plan.completeMarkets.map(marketRow)}
         </>
       ) : (
-        <AppText size={14} color={Colors.textSecondary}>Kein Markt hat Preise für alle deine Artikel.</AppText>
+        <AppText size={14} color={Colors.textSecondary}>{t('compare.noComplete')}</AppText>
       )}
 
       {plan.partialMarkets.length ? (
         <>
-          <Kicker style={{ marginTop: Spacing.two }}>Nicht alles da</Kicker>
+          <Kicker style={{ marginTop: Spacing.two }}>{t('compare.partial')}</Kicker>
           {plan.partialMarkets.map(marketRow)}
         </>
       ) : null}
 
       {split ? (
         <>
-          <Kicker style={{ marginTop: Spacing.two }}>Auf zwei Märkte aufteilen</Kicker>
+          <Kicker style={{ marginTop: Spacing.two }}>{t('compare.splitTwo')}</Kicker>
           <Choice
             selected={plan.choice.kind === 'split'}
-            label={`${split.storeIds.map((id) => getStore(id).name).join(' und ')}, ${formatEuro(split.total)}`}
-            hint="Teilt deinen Einkauf auf diese zwei Märkte auf"
+            label={`${split.storeIds.map((id) => getStore(id).name).join(` ${t('compare.and')} `)}, ${formatEuro(split.total)}`}
+            hint={t('compare.splitTwoHint')}
             onPress={() => choose({ kind: 'split' })}>
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {split.storeIds.map((id) => <StoreBadge key={id} storeId={id} />)}
@@ -131,7 +134,7 @@ export default function ComparisonSheet() {
             <View style={{ flex: 1 }}>
               <AppText weight="extrabold" size={15}>{split.storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
               <AppText size={12} color={Colors.green} weight="bold">
-                {split.saving > 0.004 ? `${formatEuro(split.saving)} günstiger, dafür zwei Wege` : 'Alle Artikel in zwei Märkten'}
+                {split.saving > 0.004 ? t('compare.splitTwoSavings', { price: formatEuro(split.saving) }) : t('compare.splitTwoAll')}
               </AppText>
             </View>
             <AppText weight="extrabold" size={17}>{formatEuro(split.total)}</AppText>
@@ -141,11 +144,11 @@ export default function ComparisonSheet() {
 
       {three ? (
         <>
-          <Kicker style={{ marginTop: Spacing.two }}>Auf drei Märkte aufteilen</Kicker>
+          <Kicker style={{ marginTop: Spacing.two }}>{t('compare.splitThree')}</Kicker>
           <Choice
             selected={plan.choice.kind === 'split3'}
             label={`${three.storeIds.map((id) => getStore(id).name).join(', ')}, ${formatEuro(three.total)}`}
-            hint="Teilt deinen Einkauf auf diese drei Märkte auf"
+            hint={t('compare.splitThreeHint')}
             onPress={() => choose({ kind: 'split3' })}>
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {three.storeIds.map((id) => <StoreBadge key={id} storeId={id} />)}
@@ -153,7 +156,7 @@ export default function ComparisonSheet() {
             <View style={{ flex: 1 }}>
               <AppText weight="extrabold" size={15}>{three.storeIds.map((id) => getStore(id).name).join(' + ')}</AppText>
               <AppText size={12} color={Colors.green} weight="bold">
-                {three.extraSaving > 0.004 ? `${formatEuro(three.extraSaving)} günstiger als zwei Märkte, dafür drei Wege` : 'Alle Artikel in drei Märkten'}
+                {three.extraSaving > 0.004 ? t('compare.splitThreeSavings', { price: formatEuro(three.extraSaving) }) : t('compare.splitThreeAll')}
               </AppText>
             </View>
             <AppText weight="extrabold" size={17}>{formatEuro(three.total)}</AppText>
@@ -165,19 +168,19 @@ export default function ComparisonSheet() {
         <Pressable
           onPress={() => router.push('/plus')}
           accessibilityRole="button"
-          accessibilityHint="Öffnet Korblo Plus"
+          accessibilityHint={t('compare.opensPlus')}
           style={({ pressed }) => ({ minHeight: TOUCH, justifyContent: 'center', marginTop: Spacing.one, opacity: pressed ? 0.7 : 1 })}>
           <AppText weight="bold" size={13} color={Colors.textSecondary}>{teaserText} ›</AppText>
         </Pressable>
       ) : null}
 
       {routeStore ? (
-        <SecondaryButton label={`Route zu ${routeStore.name}`} onPress={() => openRoute(routeStore)} style={{ marginTop: Spacing.three }} />
+        <SecondaryButton label={t('compare.routeTo', { store: routeStore.name })} onPress={() => openRoute(routeStore)} style={{ marginTop: Spacing.three }} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'flex-start', minHeight: TOUCH, paddingTop: Spacing.two }}>
         <Icon name={{ ios: 'info.circle', android: 'info', web: 'info' }} size={14} color={Colors.textSecondary} />
         <AppText size={11} color={Colors.textSecondary} style={{ flex: 1 }}>
-          Summen sind Schätzungen aus Preisbeobachtungen. Bei unvollständigen Märkten fehlen Artikel in der Summe.
+          {t('compare.estimate')}
         </AppText>
       </View>
     </SheetScroll>

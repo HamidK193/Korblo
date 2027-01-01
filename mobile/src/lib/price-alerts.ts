@@ -1,3 +1,4 @@
+import { translate, type Translate } from '@/i18n/catalog';
 import { formatReferenceAmount } from '@/lib/basics';
 import { formatEuro } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -97,10 +98,15 @@ export function referenceSuffix(reference?: { amount: number; unit: string }): s
 }
 
 // „Wunschpreis 1,49 €“ bzw. „günstiger als 1,59 € je 250 g“.
-export function alertGoalText(alert: Pick<PriceAlert, 'maxPrice' | 'baselinePrice'>, suffix = ''): string {
-  if (alert.maxPrice !== undefined) return `Wunschpreis ${formatEuro(alert.maxPrice)}${suffix}`;
-  if (alert.baselinePrice !== undefined) return `günstiger als ${formatEuro(alert.baselinePrice)}${suffix}`;
-  return 'Wunschpreis fehlt';
+export function alertGoalText(alert: Pick<PriceAlert, 'maxPrice' | 'baselinePrice'>, suffix = '', t: Translate = (key, values) => translate('de', key, values)): string {
+  if (alert.maxPrice !== undefined) return t('alerts.target', { price: formatEuro(alert.maxPrice) + suffix });
+  if (alert.baselinePrice !== undefined) return t('alerts.below', { price: formatEuro(alert.baselinePrice) + suffix });
+  return t('alerts.noTarget');
+}
+
+export function alertPriceAtStore(t: Translate, amount: number, suffix: string, store?: string): string {
+  const price = formatEuro(amount) + suffix;
+  return store ? t('price.atStore', { price, store }) : price;
 }
 
 // Heutiger Bestpreis vor dem Anlegen, wie ihn der Server rechnet (ganz Deutschland, ohne App-Preise):
@@ -121,15 +127,6 @@ export function todayBestEstimate(
 
 export type AlertErrorKind = 'plus_required' | 'no_price' | 'duplicate' | 'not_authenticated' | 'network' | 'unknown';
 
-export const ALERT_ERROR_TEXT: Record<AlertErrorKind, string> = {
-  plus_required: 'Kostenlos sind 3 Preisalarme. Mit Korblo Plus unbegrenzt.',
-  no_price: 'Für diesen Artikel gibt es noch keinen Preis. Gib einen Wunschpreis an.',
-  duplicate: 'Für diesen Artikel hast du schon einen Alarm.',
-  not_authenticated: 'Bitte melde dich an, um Preisalarme zu nutzen.',
-  network: 'Keine Verbindung. Versuch es gleich noch einmal.',
-  unknown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
-};
-
 export function alertErrorKind(error: unknown): AlertErrorKind {
   const raw = error as { message?: unknown; code?: unknown; details?: unknown } | null | undefined;
   const message = `${error instanceof Error ? error.message : String(raw?.message ?? error ?? '')} ${String(raw?.details ?? '')}`;
@@ -142,7 +139,7 @@ export function alertErrorKind(error: unknown): AlertErrorKind {
 }
 
 export function alertErrorText(error: unknown): string {
-  return ALERT_ERROR_TEXT[alertErrorKind(error)];
+  return translate('de', `alerts.error.${alertErrorKind(error)}`);
 }
 
 // „Gelesen“: seen_at muss nach matched_at liegen. Geht die Uhr des Handys nach, gilt der späteste

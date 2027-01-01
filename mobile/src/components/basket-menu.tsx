@@ -1,6 +1,8 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLanguage } from '@/i18n/language';
+
 import { SheetHeader } from '@/components/sheet-header';
 import { AppText, Icon, type IconName } from '@/components/ui';
 import { Colors, Radius, Spacing, TOUCH } from '@/constants/theme';
@@ -12,19 +14,20 @@ export type BasketMenuItem = { label: string; icon: IconName; onPress: () => voi
 export function BasketMenu({ visible, onClose, groups }: {
   visible: boolean; onClose: () => void; groups: readonly (readonly BasketMenuItem[])[];
 }) {
+  const { t } = useLanguage();
   const bottom = useSafeAreaInsets().bottom;
   const shown = groups.filter((group) => group.length > 0);
   return (
     <Modal visible={visible} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Menü schließen"
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('basket.closeMenu')}
           style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
         <View style={{
           backgroundColor: Colors.background, borderTopLeftRadius: Radius.panel, borderTopRightRadius: Radius.panel,
           paddingHorizontal: Spacing.four, paddingBottom: bottom + Spacing.three,
         }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginTop: Spacing.two, backgroundColor: Colors.checkRing }} />
-          <SheetHeader title="Korb" onClose={onClose} />
+          <SheetHeader title={t('tabs.basket')} onClose={onClose} />
           {shown.map((group, index) => (
             <View key={group[0].label} style={index > 0 ? { borderTopWidth: 1, borderTopColor: Colors.border, marginTop: Spacing.one, paddingTop: Spacing.one } : undefined}>
               {group.map((item) => (

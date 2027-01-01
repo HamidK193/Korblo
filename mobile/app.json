@@ -99,7 +99,8 @@
           "color": "#C2341D",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
