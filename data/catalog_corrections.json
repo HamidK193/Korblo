@@ -2,6 +2,16 @@
   "version": 1,
   "corrections": [
     {
+      "source": "Open Prices",
+      "source_product_ref": "4316268686273",
+      "action": "replace",
+      "reason": "Kornmühle Müsliriegel Dunkle Schokolade ohne Zuckerzusatz. Die Packung zeigt acht Stück mit insgesamt 200 g. Bon 146082 vom 20.11.2026 bestätigt 200 g.",
+      "reviewed_at": "2027-01-01T16:25:46+00:00",
+      "evidence_url": "https://prices.openfoodfacts.org/prices/365385",
+      "before": {"package_text": "8 x 50 g = 200 g"},
+      "after": {"package_text": "8 × 25 g"}
+    },
+    {
       "source": "Open Food Facts",
       "source_product_ref": "4006888000565",
       "action": "replace",

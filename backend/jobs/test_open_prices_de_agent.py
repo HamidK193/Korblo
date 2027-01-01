@@ -64,6 +64,29 @@ class PackageAndCategoryTests(unittest.TestCase):
 
 
 class BuildRecordsTests(unittest.TestCase):
+    def test_reviewed_pack_applies_to_new_prices_without_changing_the_source(self) -> None:
+        product = {"source": "off", "product_name": "Kornmühle Müsliriegel",
+                   "quantity": "8 x 50 g = 200 g", "product_quantity": 400, "product_quantity_unit": "g"}
+        new_price = item(id=999999, product_code="4316268686273", product=product, price=1.49,
+                         price_is_discounted=False, price_without_discount=None)
+        original = deepcopy(new_price)
+        record = build_records(new_price, {}, None, TODAY)
+        self.assertEqual(new_price, original)
+        self.assertEqual(record["product"]["package_size"], "8 × 25 g")
+        package = record["article"]["package"]
+        self.assertEqual((package["count"], package["amount"], package["unit"]), (8, "25", "g"))
+        self.assertEqual(Decimal(package["total"]), 200)
+        obs = record["observation"]
+        self.assertEqual((obs["unit_price"], obs["unit"]), ("7.45", "kg"))
+
+    def test_reviewed_pack_requires_matching_gtin_and_original_quantity(self) -> None:
+        other = build_records(item(product={"quantity": "8 x 50 g = 200 g"}), {}, None, TODAY)
+        self.assertEqual(other["product"]["package_size"], "8 x 50 g = 200 g")
+        changed = build_records(item(product_code="4316268686273", product={"quantity": "8 x 50 g"}),
+                                {}, None, TODAY)
+        self.assertEqual(changed["product"]["package_size"], "8 × 50 g")
+        self.assertEqual(Decimal(changed["article"]["package"]["total"]), 400)
+
     def test_verified_german_observation_is_published_with_source(self) -> None:
         records = build_records(item(), {}, FakeChecker("no_match"), TODAY)
         obs = records["observation"]

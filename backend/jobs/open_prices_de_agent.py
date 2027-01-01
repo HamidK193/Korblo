@@ -27,7 +27,7 @@ from agent_common import (
     USER_AGENT, Terminated, drop_missing_columns, close_stale_runs, finish_update_run, install_sigterm_handler, is_dry_run,
     is_valid_gtin, load_dotenv, require_client, start_update_run,
 )
-from catalog_identity import parse_package, stable_id
+from catalog_identity import load_corrections, parse_package, stable_id
 from category_taxonomy import classify, extra_categories
 from product_names import clean_product_name, family_key
 from product_types import match_type
@@ -39,6 +39,13 @@ from price_checks import correction_counts, sanitize_observation
 
 SOURCE = "Open Prices"
 RUN_SOURCE = "Open Prices DE"
+# Match the reviewed source label too, so a later pack change is not overwritten.
+PACKAGE_CORRECTIONS = {
+    (gtin, entry["before"]["package_text"]): entry["after"]["package_text"]
+    for (source, gtin), entry in load_corrections().items()
+    if source == SOURCE and entry["action"] == "replace"
+    and entry["before"].get("package_text") and entry["after"].get("package_text")
+}
 OPEN_PRICES_URL = os.getenv("OPEN_PRICES_BASE_URL", "https://prices.openfoodfacts.org").rstrip("/") + "/api/v1/prices"
 FIRST_RUN_DAYS = int(os.getenv("OPEN_PRICES_FIRST_RUN_DAYS", "60"))
 PAGE_LIMIT = int(os.getenv("OPEN_PRICES_PAGE_LIMIT", "400"))
@@ -109,6 +116,9 @@ def build_records(item: dict[str, Any], stores: dict[str, dict], checker: Kaufda
     display_name = shown.name if shown else ""
     source_brand, brand = brand, (shown.brand if shown else brand)
     category = classification.category
+    corrected = PACKAGE_CORRECTIONS.get((gtin, (product.get("quantity") or "").strip()))
+    if corrected:
+        product = {**product, "quantity": corrected}
     package = package_for(product)
     reasons = []
     if product.get("source") != "off" or not name:
