@@ -8764,6 +8764,11 @@
       "article_id": "4063d42b-7c03-5637-bdbf-bc2cf4345ffa",
       "run": "studio-20270101-1227",
       "model": "imagegen"
+    },
+    "eigen_05208d057d165075916033a0758633ab": {
+      "article_id": "05208d05-7d16-5075-9160-33a0758633ab",
+      "run": "studio-20270101-1233",
+      "model": "imagegen"
     }
   }
 }
