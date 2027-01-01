@@ -36,13 +36,49 @@ struct PlusModelTests {
         await model.buy(store.offer)
         #expect(model.result == .purchaseComplete)
         #expect(model.confirmation == .pending)
+        #expect(!model.allowsOfferFeedAd)
         #expect(model.status?.source == "testphase")
         await server.confirmSubscription()
         await model.retryConfirmation()
         #expect(model.confirmation == .confirmed)
         #expect(model.status?.confirmsSubscription == true)
+        #expect(!model.allowsOfferFeedAd)
         #expect(store.purchases == 1)
         #expect(store.boundID == account.user?.id)
+    }
+
+    @Test func offerFeedOnlyAllowsConfirmedGuest() async {
+        let account = AccountModel(auth: PlusAuthFixture(initialState: .guest))
+        let model = PlusModel(account: account, server: nil, store: nil)
+        #expect(!model.allowsOfferFeedAd)
+        await account.observe()
+        #expect(model.allowsOfferFeedAd)
+        account.requireLogin()
+        #expect(!model.allowsOfferFeedAd)
+    }
+
+    @Test func offerFeedNeedsSuccessfulFreeStatusInTheCurrentSession() async {
+        let account = AccountModel(auth: PlusAuthFixture())
+        let server = PlusServerFixture()
+        let model = PlusModel(account: account, server: server, store: nil)
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        #expect(!model.allowsOfferFeedAd)
+        model.accountChanged()
+        await model.refreshAccount()
+        #expect(model.allowsOfferFeedAd)
+        await server.grant(until: .distantFuture)
+        await model.refreshAccount()
+        #expect(!model.allowsOfferFeedAd)
+        await server.clearGrant()
+        await model.refreshAccount()
+        #expect(model.allowsOfferFeedAd)
+        await server.rejectStatus()
+        await model.refreshAccount()
+        #expect(model.status?.active == false)
+        #expect(!model.allowsOfferFeedAd)
+        account.requireLogin()
+        _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
+        #expect(!model.allowsOfferFeedAd)
     }
 
     @Test func accountChangeDuringPurchaseDiscardsServerRefresh() async {
@@ -183,6 +219,7 @@ struct PlusModelTests {
 
 private struct PlusAuthFixture: AuthClient {
     let user = AuthUser(id: UUID(), email: "tester@example.org")
+    var initialState: AccountSessionState? = nil
 
     func sendEmailCode(to email: String) async throws {}
     func signInWithPassword(email: String, password: String) async throws -> AuthUser { throw AuthFailure.network }
@@ -192,7 +229,12 @@ private struct PlusAuthFixture: AuthClient {
                            launch: @escaping @MainActor @Sendable (URL) async throws -> URL) async throws -> AuthUser { user }
     func signOut() async throws {}
     func deleteAccount() async throws {}
-    func authStateStream() -> AsyncStream<AuthUser?> { AsyncStream { $0.finish() } }
+    func authStateStream() -> AsyncStream<AccountSessionState> {
+        AsyncStream { stream in
+            if let initialState { stream.yield(initialState) }
+            stream.finish()
+        }
+    }
 }
 
 private actor PlusServerFixture: PlusStatusServing {
@@ -201,6 +243,7 @@ private actor PlusServerFixture: PlusStatusServing {
     private var salesEnabled = true
     private var freePhase = false
     private var grantUntil: Date?
+    private var rejectsStatus = false
 
     func verifySession(for accountID: UUID) async throws {}
     func purchaseEnabled(for accountID: UUID) async throws -> Bool { salesEnabled }
@@ -208,8 +251,11 @@ private actor PlusServerFixture: PlusStatusServing {
     func pauseSales() { salesEnabled = false }
     func openFreePhase() { freePhase = true }
     func grant(until end: Date) { grantUntil = end }
+    func clearGrant() { grantUntil = nil }
+    func rejectStatus() { rejectsStatus = true }
 
     func status(for accountID: UUID, refresh: Bool) async throws -> PlusStatus {
+        if rejectsStatus { throw URLError(.notConnectedToInternet) }
         if refresh { refreshes += 1 }
         if let grantUntil { return PlusStatus(active: true, source: "freigabe", until: grantUntil) }
         if subscribed { return PlusStatus(active: true, source: "abo", until: nil) }

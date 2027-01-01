@@ -82,9 +82,9 @@ private struct FeedbackTestAuth: AuthClient {
     ) async throws -> AuthUser { user }
     func signOut() async throws {}
     func deleteAccount() async throws {}
-    func authStateStream() -> AsyncStream<AuthUser?> {
+    func authStateStream() -> AsyncStream<AccountSessionState> {
         AsyncStream { continuation in
-            continuation.yield(user)
+            continuation.yield(.signedIn(user))
             continuation.finish()
         }
     }

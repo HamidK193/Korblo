@@ -1582,6 +1582,40 @@
         }
       }
     },
+    "Anzeige": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklam"
+          }
+        }
+      }
+    },
+    "Anzeige melden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report ad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamı bildir"
+          }
+        }
+      }
+    },
     "Artikel": {
       "extractionState": "manual",
       "localizations": {
@@ -3108,6 +3142,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alarm, hedef fiyatına eşit veya daha düşük fiyatları bildirir."
+          }
+        }
+      }
+    },
+    "Der Anbieter hat diesen Platz direkt bei Korblo gebucht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The advertiser booked this space directly with Korblo."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklamveren bu alanı doğrudan Korblo üzerinden ayırdı."
           }
         }
       }
@@ -11510,6 +11561,23 @@
         }
       }
     },
+    "Testanzeige": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test ad"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test reklamı"
+          }
+        }
+      }
+    },
     "Testphase bis %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -11897,6 +11965,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fişten"
+          }
+        }
+      }
+    },
+    "Vorschau eines Anzeigenplatzes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview of an ad space"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reklam alanı önizlemesi"
           }
         }
       }

@@ -205,7 +205,7 @@ final class PriceListModel {
         }
         plus = PlusModel(account: account, server: environment.plusStatus, store: plusStore,
                          defaults: defaults, verifySandbox: verifySandbox)
-        groups = GroupsModel(service: environment.groups)
+        groups = GroupsModel(service: environment.groups, account: account)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
         priceAlerts = PriceAlertsModel(service: environment.priceAlerts,

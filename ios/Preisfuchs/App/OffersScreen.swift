@@ -12,6 +12,7 @@ struct OffersScreen: View {
     @State private var markets: Set<String> = []
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.appLanguage) private var language
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let all = model.offerProducts
@@ -153,12 +154,22 @@ struct OffersScreen: View {
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("offers.count")
             ProductResults(model: model, products: listing.products, layout: layout,
-                           observation: { product in deals[product.id] ?? OfferSort.deal(for: product) })
+                           observation: { product in deals[product.id] ?? OfferSort.deal(for: product) },
+                           inlineOfferAd: inlineOfferAd)
             Text("Die Angebote können inzwischen beendet sein.")
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var inlineOfferAd: OfferFeedAd? {
+        if model.origin == .demo, LaunchFlags.offerFeedAdPreview() { return .preview }
+        guard let campaign = OfferFeedCampaign.booked, campaign.isActive(at: .now), scenePhase == .active,
+              model.origin == .live, model.loadedAt != nil, model.errorMessage == nil,
+              model.basketSyncMessage == nil, model.plus.allowsOfferFeedAd, model.groups.allowsOfferFeedAd
+        else { return nil }
+        return .campaign(campaign)
     }
 }
 

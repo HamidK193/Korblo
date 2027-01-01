@@ -7,6 +7,9 @@ import PreisfuchsData
 final class AccountModel {
     private let auth: (any AuthClient)?
     private(set) var user: AuthUser?
+    // Ein leeres Konto vor der Erstsitzung oder nach einem Sitzungsfehler ist kein bestätigter Gast.
+    private(set) var hasResolvedSession = false
+    private(set) var sessionRevision = 0
     private(set) var isWorking = false
     private(set) var message: String?
     /// Confirmation after the account was deleted; shown instead of an error.
@@ -17,10 +20,20 @@ final class AccountModel {
 
     func observe() async {
         guard let auth else { return }
-        for await user in auth.authStateStream() {
+        for await state in auth.authStateStream() {
             guard !Task.isCancelled else { return }
-            self.user = user
+            switch state {
+            case .guest: applySession(nil)
+            case .signedIn(let user): applySession(user)
+            case .unknown: invalidateSession()
+            }
         }
+    }
+
+    private func applySession(_ user: AuthUser?) {
+        if !hasResolvedSession || self.user?.id != user?.id { sessionRevision += 1 }
+        self.user = user
+        hasResolvedSession = true
     }
 
     func sendCode(to email: String) async -> Bool {
@@ -44,7 +57,7 @@ final class AccountModel {
         message = nil
         defer { isWorking = false }
         do {
-            user = try await auth.verifyEmailCode(email: email, code: code)
+            applySession(try await auth.verifyEmailCode(email: email, code: code))
             return true
         } catch {
             message = (error as? AuthFailure ?? .network).userMessage
@@ -92,7 +105,7 @@ final class AccountModel {
         notice = nil
         defer { isWorking = false }
         do {
-            user = try await action(auth)
+            applySession(try await action(auth))
             return true
         } catch {
             switch error as? AuthFailure {
@@ -110,8 +123,14 @@ final class AccountModel {
         message = nil
     }
 
-    func requireLogin() {
+    private func invalidateSession() {
+        if hasResolvedSession { sessionRevision += 1 }
+        hasResolvedSession = false
         user = nil
+    }
+
+    func requireLogin() {
+        invalidateSession()
         message = PriceReportFailure.loginRequired.userMessage
     }
 
@@ -121,7 +140,7 @@ final class AccountModel {
         defer { isWorking = false }
         do {
             try await auth.signOut()
-            user = nil
+            applySession(nil)
             message = nil
         } catch {
             message = (error as? AuthFailure ?? .network).userMessage
@@ -138,7 +157,7 @@ final class AccountModel {
         defer { isWorking = false }
         do {
             try await auth.deleteAccount()
-            user = nil
+            applySession(nil)
             notice = "Dein Konto wurde gelöscht."
             return true
         } catch is CancellationError {

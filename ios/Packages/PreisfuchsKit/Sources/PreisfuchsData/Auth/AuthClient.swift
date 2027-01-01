@@ -10,6 +10,12 @@ public struct AuthUser: Sendable, Equatable {
     }
 }
 
+public enum AccountSessionState: Sendable {
+    case guest
+    case signedIn(AuthUser)
+    case unknown
+}
+
 /// Anmeldung über Dritte (Supabase Auth). Reihenfolge auf dem Anmeldebildschirm: Apple, Google, E-Mail.
 public enum SocialProvider: String, Sendable, CaseIterable {
     case apple
@@ -41,7 +47,7 @@ public protocol AuthClient: Sendable {
     func signOut() async throws
     /// Deletes the signed-in account on the server, then ends the local session.
     func deleteAccount() async throws
-    func authStateStream() -> AsyncStream<AuthUser?>
+    func authStateStream() -> AsyncStream<AccountSessionState>
 }
 
 public enum AuthFailure: Error, Equatable, Sendable {

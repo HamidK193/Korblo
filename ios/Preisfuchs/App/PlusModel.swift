@@ -25,6 +25,8 @@ final class PlusModel {
     private(set) var result: Result?
     private(set) var confirmation = Confirmation.idle
     private(set) var isWorking = false
+    /// Für den Angebotsfeed zählt nur ein erfolgreicher Statusabruf in derselben Kontositzung.
+    private var verifiedStatusRevision: Int?
 
     var storeConfigured: Bool { store != nil && server != nil }
     var isSandboxPreview: Bool { verifySandbox != nil }
@@ -40,6 +42,14 @@ final class PlusModel {
         return status?.active == false
     }
     var activeAccount: UUID? { account.user?.id }
+    var allowsOfferFeedAd: Bool {
+        guard account.hasResolvedSession, !account.isWorking, !isSandboxPreview else { return false }
+        guard let activeAccount else { return true }
+        return shownAccount == activeAccount && !isWorking
+            && verifiedStatusRevision == account.sessionRevision
+            && confirmation != .pending && confirmation != .checking && result != .storePending
+            && status == PlusStatus(active: false, source: nil, until: nil)
+    }
 
     init(account: AccountModel, server: (any PlusStatusServing)?, store: (any PlusPurchasing)?,
          defaults: UserDefaults = .standard, verifySandbox: (@MainActor () async -> Bool)? = nil) {
@@ -54,6 +64,7 @@ final class PlusModel {
     func accountChanged() {
         guard shownAccount != activeAccount else { return }
         shownAccount = activeAccount
+        verifiedStatusRevision = nil
         status = nil
         salesEnabled = false
         offers = []
@@ -70,9 +81,11 @@ final class PlusModel {
         let loadOffers = needsOffers
         needsOffers = false
         let id = activeAccount
+        let revision = account.sessionRevision
         let resetStore = needsAccountUpdate
         needsAccountUpdate = false
         isWorking = true
+        verifiedStatusRevision = nil
         defer { finishOperation() }
         if resetStore { try? await store?.signOut() }
         guard let id, activeAccount == id else { return }
@@ -80,6 +93,7 @@ final class PlusModel {
             let current = try await server.status(for: id, refresh: false)
             guard activeAccount == id else { return }
             status = current
+            verifiedStatusRevision = revision
             if !isSandboxPreview, current.confirmsSubscription {
                 defaults.removeObject(forKey: pendingKey(id))
                 if confirmation == .pending { confirmation = .confirmed }
@@ -185,11 +199,14 @@ final class PlusModel {
     }
 
     private func confirm(id: UUID, server: any PlusStatusServing) async {
+        let revision = account.sessionRevision
         confirmation = .checking
+        verifiedStatusRevision = nil
         do {
             let verified = try await server.status(for: id, refresh: true)
             guard activeAccount == id else { return }
             status = verified
+            verifiedStatusRevision = revision
             if verified.confirmsSubscription { defaults.removeObject(forKey: pendingKey(id)) }
             confirmation = verified.confirmsSubscription ? .confirmed : result == .nothingToRestore ? .idle : .pending
         } catch {

@@ -97,13 +97,21 @@ struct SupabaseAuthClient: PreisfuchsData.AuthClient {
         try? await client.auth.signOut(scope: .local)
     }
 
-    func authStateStream() -> AsyncStream<PreisfuchsData.AuthUser?> {
+    func authStateStream() -> AsyncStream<AccountSessionState> {
         let changes = client.auth.authStateChanges
         return AsyncStream { continuation in
             let task = Task {
-                for await (_, session) in changes {
-                    continuation.yield(session.flatMap { Self.appUser($0.user) })
+                for await (event, session) in changes {
+                    if let session, let user = Self.appUser(session.user) {
+                        continuation.yield(.signedIn(user))
+                    } else if session?.user.isAnonymous == true
+                                || (session == nil && (event == .initialSession || event == .signedOut)) {
+                        continuation.yield(.guest)
+                    } else {
+                        continuation.yield(.unknown)
+                    }
                 }
+                continuation.finish()
             }
             continuation.onTermination = { @Sendable _ in task.cancel() }
         }

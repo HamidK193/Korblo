@@ -41,15 +41,27 @@ struct ProductResults: View {
     let layout: ResultLayout
     /// Welche Beobachtung Kachel und Zeile zeigen (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
+    var inlineOfferAd: OfferFeedAd? = nil
+
+    private var productAfterAd: String? {
+        guard inlineOfferAd != nil else { return nil }
+        return OfferFeedAd.nextProduct(in: products)?.id
+    }
 
     var body: some View {
         switch layout {
         case .tiles:
-            ProductGrid(model: model, products: products, observation: observation)
+            ProductGrid(model: model, products: products, observation: observation,
+                        inlineOfferAd: inlineOfferAd, productAfterAd: productAfterAd)
         case .list:
             LazyVStack(spacing: Metrics.Space.three) {
                 ForEach(products) { product in
-                    ProductListRow(model: model, product: product, observation: observation?(product))
+                    VStack(spacing: Metrics.Space.three) {
+                        if let inlineOfferAd, product.id == productAfterAd {
+                            OfferFeedAdCard(ad: inlineOfferAd)
+                        }
+                        ProductListRow(model: model, product: product, observation: observation?(product))
+                    }
                 }
             }
         }

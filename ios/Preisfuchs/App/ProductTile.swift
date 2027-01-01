@@ -233,6 +233,8 @@ struct ProductGrid: View {
     let products: [GroceryProduct]
     /// Welche Beobachtung die Karte zeigt (z. B. `{ OfferSort.deal(for: $0) }`); ohne Angabe der günstigste Preis.
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
+    var inlineOfferAd: OfferFeedAd? = nil
+    var productAfterAd: String? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var columns: Int { dynamicTypeSize.prefersStackedLayout ? 1 : 2 }
@@ -242,16 +244,21 @@ struct ProductGrid: View {
         LazyVStack(spacing: Metrics.Space.three) {
             ForEach(Array(stride(from: 0, to: products.count, by: perRow)), id: \.self) { start in
                 let row = products[start..<min(start + perRow, products.count)]
-                HStack(alignment: .top, spacing: Metrics.Space.three) {
-                    ForEach(row) { product in
-                        ProductTile(model: model, product: product, width: nil, observation: observation?(product))
+                VStack(spacing: Metrics.Space.three) {
+                    if let inlineOfferAd, let productAfterAd, row.first?.id == productAfterAd {
+                        OfferFeedAdCard(ad: inlineOfferAd)
                     }
-                    // Die letzte Karte bleibt halb breit, wenn ihr die Nachbarin fehlt.
-                    ForEach(row.count..<perRow, id: \.self) { _ in
-                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                    HStack(alignment: .top, spacing: Metrics.Space.three) {
+                        ForEach(row) { product in
+                            ProductTile(model: model, product: product, width: nil, observation: observation?(product))
+                        }
+                        // Die letzte Karte bleibt halb breit, wenn ihr die Nachbarin fehlt.
+                        ForEach(row.count..<perRow, id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                        }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

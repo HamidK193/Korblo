@@ -168,7 +168,7 @@ private actor SocialTestAuth: AuthClient {
     }
     func signOut() async throws {}
     func deleteAccount() async throws {}
-    nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
+    nonisolated func authStateStream() -> AsyncStream<AccountSessionState> {
         AsyncStream { $0.finish() }
     }
 }
@@ -195,10 +195,10 @@ private actor DeletionTestAuth: AuthClient {
         if let failure { throw failure }
     }
 
-    nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
+    nonisolated func authStateStream() -> AsyncStream<AccountSessionState> {
         let user = self.user
         return AsyncStream { continuation in
-            continuation.yield(user)
+            continuation.yield(.signedIn(user))
             continuation.finish()
         }
     }

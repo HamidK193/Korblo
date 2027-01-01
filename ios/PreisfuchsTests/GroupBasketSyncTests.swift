@@ -9,6 +9,32 @@ import Testing
 @Suite("Gemeinsame Körbe: Abgleich und Teilen")
 @MainActor
 struct GroupBasketSyncTests {
+    @Test func offerFeedRequiresCompleteGroupStatusAndBlocksPlusGroups() async throws {
+        let setup = try await Setup(groups: [family], lists: [])
+        let groups = setup.model.groups
+        #expect(!groups.allowsOfferFeedAd)
+        try await groups.refresh()
+        #expect(!groups.allowsOfferFeedAd)
+
+        func limit(plus: Bool) -> HouseholdLimit {
+            HouseholdLimit(householdID: family.id, plus: plus, members: 2, memberLimit: 2,
+                           lists: 1, listLimit: 1, liveListID: groupList)
+        }
+        await setup.groups.setLimit(limit(plus: false))
+        try await groups.refresh()
+        #expect(groups.allowsOfferFeedAd)
+        await setup.groups.setLimit(limit(plus: true))
+        try await groups.refresh()
+        #expect(!groups.allowsOfferFeedAd)
+        await setup.groups.setLimit(limit(plus: false))
+        try await groups.refresh()
+        #expect(groups.allowsOfferFeedAd)
+
+        await setup.groups.rejectOverview()
+        await #expect(throws: GroupFailure.network) { try await groups.refresh() }
+        #expect(!groups.allowsOfferFeedAd)
+    }
+
     @Test("Gruppenkorb erscheint, lässt sich nutzen, gleicht Menge, Haken und Entfernen ab und zeigt „von Anna“")
     func groupBasketSyncs() async throws {
         let setup = try await Setup(groups: [family], lists: [AccountBasket(id: groupList, householdID: family.id, name: "WG-Korb")])
@@ -463,6 +489,7 @@ private actor FakeGroups: GroupServicing {
     private var inviteGroup: Household?
     private var joinFailure: GroupFailure?
     private var dropsNextJoinResponse = false
+    private var rejectsOverview = false
 
     func loseJoinResponse() { dropsNextJoinResponse = true }
     func offerInvite(to group: Household) { inviteGroup = group }
@@ -473,7 +500,13 @@ private actor FakeGroups: GroupServicing {
         current = overview
     }
 
-    func overview() async throws -> GroupOverview { current }
+    func setLimit(_ limit: HouseholdLimit) { current.limits[limit.householdID] = limit }
+    func rejectOverview() { rejectsOverview = true }
+
+    func overview() async throws -> GroupOverview {
+        if rejectsOverview { throw GroupFailure.network }
+        return current
+    }
 
     func createGroup(name: String, displayName: String) async throws -> UUID {
         let id = UUID()
@@ -535,10 +568,10 @@ private actor GroupTestAuth: AuthClient {
     func signOut() async throws {}
     func deleteAccount() async throws {}
 
-    nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
+    nonisolated func authStateStream() -> AsyncStream<AccountSessionState> {
         let user = signedIn ? self.user : nil
         return AsyncStream { continuation in
-            continuation.yield(user)
+            continuation.yield(user.map(AccountSessionState.signedIn) ?? .guest)
             continuation.finish()
         }
     }

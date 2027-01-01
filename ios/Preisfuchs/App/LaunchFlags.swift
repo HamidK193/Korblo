@@ -14,6 +14,7 @@ import Foundation
 /// - `--no-price-snapshot`: ohne den gespeicherten Preisstand vom letzten Start (Messung der Ladezeit).
 /// - `--measure-start`: zeigt auf Start, nach wie vielen Sekunden die erste Reihe mit Bildern stand.
 /// - `--reset-share-hint`: Hinweis-Karte „Zusammen einkaufen?“ im Korb wieder zeigen (löscht „geschlossen“).
+/// - `--preview-offer-feed-ad`: nur im Debug-Build mit Beispieldaten, zeigt die Testanzeige im Angebotsfeed.
 enum LaunchFlags {
     static let arguments: [String] = ProcessInfo.processInfo.arguments
 
@@ -26,6 +27,14 @@ enum LaunchFlags {
     static var noPriceSnapshot: Bool { arguments.contains("--no-price-snapshot") }
     static var measureStart: Bool { arguments.contains("--measure-start") }
     static var resetShareHint: Bool { arguments.contains("--reset-share-hint") }
+
+    static func offerFeedAdPreview(in arguments: [String] = LaunchFlags.arguments) -> Bool {
+        #if DEBUG
+        arguments.contains("--demo-data") && arguments.contains("--preview-offer-feed-ad")
+        #else
+        false
+        #endif
+    }
 
     static var appearance: AppearancePreference? {
         value(of: "--appearance", in: arguments).flatMap(AppearancePreference.init(rawValue:))

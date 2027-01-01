@@ -17,9 +17,9 @@ actor GroupBasketFixture: AuthClient, BasketSyncing, GroupServicing {
         ]
     }
 
-    nonisolated func authStateStream() -> AsyncStream<AuthUser?> {
+    nonisolated func authStateStream() -> AsyncStream<AccountSessionState> {
         AsyncStream { stream in
-            stream.yield(Self.user)
+            stream.yield(.signedIn(Self.user))
             stream.finish()
         }
     }

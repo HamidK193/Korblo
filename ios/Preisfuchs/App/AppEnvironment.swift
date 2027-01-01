@@ -42,6 +42,11 @@ struct AppEnvironment: Sendable {
         info: [String: Any] = Bundle.main.infoDictionary ?? [:],
         arguments: [String] = ProcessInfo.processInfo.arguments
     ) -> AppEnvironment {
+        #if DEBUG
+        if LaunchFlags.offerFeedAdPreview(in: arguments) {
+            return AppEnvironment(origin: .demo, prices: OfferFeedPreviewPrices(), auth: nil)
+        }
+        #endif
         if arguments.contains("--demo-data") { return .demo }
         guard let config = AppConfig(info: info) else { return .demo }
         return .live(config: config, plusAppleKey: PlusPurchaseConfiguration.appleKey(info: info),

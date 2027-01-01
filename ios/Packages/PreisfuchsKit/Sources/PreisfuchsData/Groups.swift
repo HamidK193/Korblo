@@ -57,7 +57,8 @@ public struct HouseholdMember: Decodable, Equatable, Sendable {
 /// älteste Korb (`liveListID`) bleibt änderbar.
 public struct HouseholdLimit: Decodable, Equatable, Sendable {
     public let householdID: UUID
-    public let plus: Bool
+    public let reportedPlus: Bool?
+    public var plus: Bool { reportedPlus ?? false }
     public let members: Int
     public let memberLimit: Int
     public let lists: Int
@@ -67,7 +68,7 @@ public struct HouseholdLimit: Decodable, Equatable, Sendable {
     public init(householdID: UUID, plus: Bool, members: Int, memberLimit: Int, lists: Int, listLimit: Int?,
                 liveListID: UUID?) {
         self.householdID = householdID
-        self.plus = plus
+        self.reportedPlus = plus
         self.members = members
         self.memberLimit = memberLimit
         self.lists = lists
@@ -83,7 +84,7 @@ public struct HouseholdLimit: Decodable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         householdID = try values.decode(UUID.self, forKey: .householdID)
-        plus = try values.decodeIfPresent(Bool.self, forKey: .plus) ?? false
+        reportedPlus = try values.decodeIfPresent(Bool.self, forKey: .plus)
         // bigint kommt als Zahl, zur Sicherheit auch als Text.
         func count(_ key: CodingKeys) throws -> Int? {
             try values.decodeIfPresent(FlexibleNumber.self, forKey: key).map { NSDecimalNumber(decimal: $0.value).intValue }
