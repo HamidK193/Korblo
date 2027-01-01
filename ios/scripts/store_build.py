@@ -48,13 +48,19 @@ def inspect(api):
     require(v["releaseType"] == "MANUAL", "Keine manuelle Veröffentlichung.")
     print("de.korblo.app iOS 1.0.1 PREPARE_FOR_SUBMISSION MANUAL")
 
-    build = single(read(api, "/builds", **{
+    rows = read(api, "/builds", **{
         "filter[app]": APP, "filter[preReleaseVersion.version]": VERSION,
         "filter[preReleaseVersion.platform]": "IOS", "filter[version]": BUILD,
+        "filter[processingState]": "PROCESSING,FAILED,INVALID,VALID",
         "fields[builds]": "version,processingState,expired,usesNonExemptEncryption,buildAudienceType",
-    }), "builds")
+    })
+    require(rows, "Apple listet Build 20 für iOS 1.0.1 noch nicht.")
+    build = single(rows, "builds")
     b = build["attributes"]
     require(b["version"] == BUILD, "Falscher Build.")
+    state = b["processingState"]
+    if state in ("PROCESSING", "FAILED", "INVALID"):
+        raise Stop(f"Build 20 Bearbeitungsstatus {state}.")
     require(b["processingState"] == "VALID", "Build ist noch nicht VALID.")
     require(b["expired"] is False, "Build abgelaufen oder Ablauf unklar.")
     require(b["buildAudienceType"] == "APP_STORE_ELIGIBLE", "Kein freigabefähiger Store-Build.")

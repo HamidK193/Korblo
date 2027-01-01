@@ -28,6 +28,7 @@ class Fixture:
             assert params["filter[app]"] == APP and params["filter[version]"] == "20"
             assert params["filter[preReleaseVersion.version]"] == "1.0.1"
             assert params["filter[preReleaseVersion.platform]"] == "IOS"
+            assert params["filter[processingState]"] == "PROCESSING,FAILED,INVALID,VALID"
             return 200, {"data": [{"type": "builds", "id": "candidate", "attributes": self.build}] * self.copies}
         assert path == "/appStoreVersions/draft/relationships/build"
         if method == "GET":
@@ -83,6 +84,14 @@ class StoreBuildTests(unittest.TestCase):
         with self.assertRaises(Stop):
             run(api, "attach")
         self.assertEqual(len(api.writes), 1)
+
+    def test_processing_builds_are_never_attached(self):
+        for state in ("PROCESSING", "FAILED", "INVALID"):
+            api = Fixture()
+            api.build["processingState"] = state
+            with self.assertRaisesRegex(Stop, f"Bearbeitungsstatus {state}"):
+                run(api, "attach")
+            self.assertFalse(api.writes)
 
 
 if __name__ == "__main__":
