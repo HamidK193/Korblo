@@ -59,14 +59,14 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
   );
   if (loading) {
     return (
-      <div className="plan-card plan-best answer-card" role="status">
+      <div className="plan-card answer-card" role="status">
         <strong className="answer-loading"><Loader2 size={18} aria-hidden="true" /> Preise werden geladen …</strong>
       </div>
     );
   }
   if (!plan.storeIds.length) {
     return (
-      <div className="plan-card plan-best answer-card">
+      <div className="plan-card answer-card">
         {purchaseModes}
         <p className="note">Für deine Artikel liegen in deinen Märkten noch keine Preisbeobachtungen vor.</p>
         {action?.onClick ? <button className="button button-primary button-block" type="button" onClick={action.onClick}>{action.label}</button> : null}
@@ -99,7 +99,7 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
   const dates = plan.items.flatMap((item) => (item.observation ? [item.observation.observedAt] : []));
 
   return (
-    <div className="plan-card plan-best answer-card">
+    <div className="plan-card answer-card">
       {purchaseModes}
       <p className="kicker">{lead}</p>
       <div className="answer-main">
@@ -113,7 +113,10 @@ export function AnswerCard({ plan, loading, action, onChoose, onOpenPlus, compac
           </span>
         </span>
         <span className="answer-total">
-          <span className="plan-total"><small>{plan.complete ? "ca." : "Teilsumme ca."}</small> {formatEuro(plan.total)}</span>
+          <span className="plan-total">
+            <small>{plan.complete ? "ca." : "Teilsumme ca."}</small>{" "}
+            <span>{formatEuro(plan.total)}</span>
+          </span>
           <ObservedRange values={dates} />
         </span>
       </div>

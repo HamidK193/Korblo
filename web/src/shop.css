@@ -521,9 +521,9 @@ button.chain-chip:hover { border-color: var(--ink); }
 .p-card-corner.is-in:hover { background: var(--primary-dark); }
 .p-card-corner:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .p-card-corner-count { font-size: 17px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-/* Aufploppen nach dem Hinzufügen; bei „Bewegung reduzieren“ schaltet die Regel unten alle Animationen ab. */
-.p-card-corner.is-popping { animation: corner-pop .26s cubic-bezier(.2, .8, .3, 1); }
-@keyframes corner-pop { 40% { transform: scale(1.16); } }
+/* Kurze Rückmeldung nach dem Hinzufügen, ohne die benachbarte Karte zu überdecken. */
+.p-card-corner.is-popping { animation: corner-pop .18s ease-out; }
+@keyframes corner-pop { 40% { transform: scale(1.04); } }
 /* Reihen zum Wischen schneiden auch senkrecht ab: oben Platz für den Fokusring des Eckknopfs. */
 .h-scroller.p-card-rail { padding-top: 6px; }
 .p-card-size { color: var(--muted); font-weight: 600; }
@@ -684,25 +684,25 @@ details.my-markets[open] .my-markets-chevron { transform: rotate(180deg); }
 .basket-line-total { font-family: var(--font-display); font-weight: 600; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .basket-line-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
 .plan-card { display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-large); }
-.plan-best { background: var(--butter); }
 .plan-card .card-meta > span:first-child:not(.obs-date) { white-space: normal; }
 .plan-copy { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: var(--muted); }
 .plan-copy strong { color: var(--ink); font-size: 15px; }
 .plan-total { font-family: var(--font-display); font-weight: 600; font-size: 22px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .trust-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-support); color: var(--muted); line-height: 1.45; }
 /* Antwort-Karte, Tipp, Marktvergleich (docs/LISTE_PLAN.md) */
-.answer-card { gap: 10px; padding: 16px 18px; }
-.answer-modes { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4px; padding: 4px; border-radius: var(--radius-medium); background: var(--butter-soft); }
+.answer-card { gap: 12px; padding: 16px; border: 1px solid var(--border); background: var(--card); }
+.answer-card > .kicker { font-weight: 700; letter-spacing: normal; text-transform: none; }
+.answer-modes { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4px; padding: 4px; border-radius: var(--radius-medium); background: var(--tile); }
 .answer-modes button { min-width: 0; min-height: var(--touch-size); padding: 4px 8px; border: 0; border-radius: calc(var(--radius-medium) - 4px); background: transparent; color: var(--ink); font: inherit; font-size: var(--text-support); font-weight: 800; cursor: pointer; overflow-wrap: anywhere; }
 .answer-modes button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(var(--shadow), .12); }
-.answer-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.answer-main { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); align-items: center; gap: 12px; }
 .answer-market { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
 .answer-market strong { overflow-wrap: anywhere; }
 .answer-logos { display: flex; flex-wrap: wrap; gap: 4px; }
-.answer-card .plan-total { font-size: 26px; }
+.answer-card .plan-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 4px; color: var(--price); font-size: 1.75rem; }
 .plan-total small, .home-basket-total small { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--muted); }
 .answer-total { display: grid; justify-items: end; gap: 2px; }
-.answer-facts { display: grid; gap: 2px; font-size: 13px; }
+.answer-facts { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; }
 .basket-line .card-meta > span:first-child:not(.obs-date) { white-space: normal; }
 .answer-links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; margin-top: -4px; }
 .answer-loading { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 15px; }
