@@ -74,6 +74,36 @@
   color: var(--muted);
 }
 
+.store-test-sections {
+  grid-area: steps;
+}
+
+.store-test-sections > section + section {
+  margin-top: 24px;
+}
+
+.store-test-signup .store-test-steps h3,
+.store-test-signup .store-test-steps .checks {
+  margin-top: 12px;
+}
+
+.store-test-signup .store-test-steps p a {
+  color: var(--accent-text);
+  text-underline-offset: .2em;
+}
+
+.store-test-language {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.store-test-language summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
 .store-test-preview {
   grid-area: preview;
   align-self: center;
@@ -111,5 +141,9 @@
   .wrap.store-test-layout {
     grid-template-areas: "intro" "preview" "steps";
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wrap.store-test-signup {
+    grid-template-areas: "intro" "steps" "preview";
   }
 }
