@@ -6254,6 +6254,36 @@
       "article_id": "be97c640-f145-5297-a2b2-307c11934e1b",
       "run": "studio-20270101-0225",
       "model": "imagegen"
+    },
+    "eigen_3c639860f0c1542cac81947b06a3b7a5": {
+      "article_id": "3c639860-f0c1-542c-ac81-947b06a3b7a5",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
+    },
+    "eigen_b8a5d0bd812358a1b05ea9246d1c4dcd": {
+      "article_id": "b8a5d0bd-8123-58a1-b05e-a9246d1c4dcd",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
+    },
+    "eigen_b9bb589b8a355aec9be21f2e04121026": {
+      "article_id": "b9bb589b-8a35-5aec-9be2-1f2e04121026",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
+    },
+    "eigen_ccd0511f6b525fdda304826bdbe811a5": {
+      "article_id": "ccd0511f-6b52-5fdd-a304-826bdbe811a5",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
+    },
+    "eigen_ec69cb1829245e3ea4100de66d3f9e4b": {
+      "article_id": "ec69cb18-2924-5e3e-a410-0de66d3f9e4b",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
+    },
+    "eigen_f7d842021ce55440bb74e0fee17145c2": {
+      "article_id": "f7d84202-1ce5-5440-bb74-e0fee17145c2",
+      "run": "studio-20270101-0233",
+      "model": "imagegen"
     }
   }
 }
