@@ -8794,6 +8794,11 @@
       "article_id": "b8f799eb-a786-5896-8018-688576055936",
       "run": "studio-20270101-1239",
       "model": "imagegen"
+    },
+    "eigen_90c38d3d331f56a9b9fe8c37db2245f1": {
+      "article_id": "90c38d3d-331f-56a9-b9fe-8c37db2245f1",
+      "run": "studio-20270101-1247",
+      "model": "imagegen"
     }
   }
 }
