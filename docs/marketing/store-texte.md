@@ -45,6 +45,29 @@ Konkurrenznamen im Schlüsselwortfeld (Richtlinie 2.3.7). Quellen in `docs/MARKE
 Ausweichname, falls „Korblo – Lebensmittelpreise“ abgelehnt wird oder schon vergeben ist:
 `Korblo: Preise vergleichen` (26).
 
+### Deutscher iPhone-Start ohne Aboverkauf
+
+Name, Untertitel und Werbetext aus der Tabelle eignen sich für den kostenlosen Start.
+Wenn der App-Name bereits als „Korblo“ festgelegt ist, kann der vorhandene Name bleiben.
+Mit „Korblo – Lebensmittelpreise“ im Titelfeld empfiehlt sich dieses Schlüsselwortfeld ohne
+Wiederholung des Titels (86 Zeichen).
+
+`einkaufsliste,angebote,prospekt,sparen,günstig,discounter,barcode,kassenbon,preisalarm`
+
+Kurzbeschreibung für die Produktseite, Stand 01.01.2027.
+
+```text
+Korblo zeigt dir Wochenangebote großer Supermärkte. Du kannst Produkte suchen, deinen Korb planen und die bekannten Preise vergleichen. Fehlen Preise, zeigt Korblo eine Teilsumme.
+
+Im Einkaufsmodus hakst du Artikel ab. Du kannst deinen Korb als Kopie senden oder ihn mit einem Konto gemeinsam bearbeiten. Angebote ansehen, suchen und den Korb planen geht ohne Konto.
+
+Jeder Preis ist eine Beobachtung mit Datum. In manchen Gegenden gibt es noch wenige Preise aus den Märkten vor Ort.
+
+Fragen und Ideen: support@korblo.de
+```
+
+Der unten stehende Plus-Absatz ist für den späteren Aboverkauf vorgesehen.
+
 ### Beschreibung (max. 4000)
 
 ```text
