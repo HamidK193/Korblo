@@ -7,7 +7,9 @@ extension XCTestCase {
 
     /// Startargumente für Beispieldaten ohne Start-Animation und ohne Einführung.
     static func launchArguments(_ extra: [String] = [], onboarding: Bool = false) -> [String] {
-        ["--demo-data", "--skip-intro"] + (onboarding ? ["--reset-onboarding"] : ["--skip-onboarding"]) + extra
+        let german = extra.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        return ["--demo-data", "--skip-intro"] + german
+            + (onboarding ? ["--reset-onboarding"] : ["--skip-onboarding"]) + extra
     }
 
     /// Startet die App mit Beispieldaten. `onboarding: true` zeigt die Einführung wie beim ersten Start.
@@ -30,8 +32,10 @@ extension XCTestCase {
 
     /// Sucht auf dem Tab „Suche“ nach Milch und öffnet die Produktseite der Beispiel-Milch.
     @MainActor
-    func openMilk(in app: XCUIApplication) {
-        app.tabBars.buttons["Suche"].tap()
+    func openMilk(in app: XCUIApplication, searchTabLabel: String = "Suche") {
+        let searchTab = app.tabBars.buttons[searchTabLabel]
+        XCTAssertTrue(searchTab.waitForExistence(timeout: 10))
+        searchTab.tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()

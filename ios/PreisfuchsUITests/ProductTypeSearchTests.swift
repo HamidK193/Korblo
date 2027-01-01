@@ -84,9 +84,41 @@ final class ProductTypeSearchTests: XCTestCase {
     }
 
     @MainActor
-    private func launchLiveSearch(appearance: String) -> XCUIApplication {
+    func testLiveUnpricedHouseholdArticleEntersBasket() throws {
+        executionTimeAllowance = 180
+        let german = ["-korblo.language", "de", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        let app = launchLiveSearch(appearance: "light", extra: german)
+        // Der Artikel ist über sein öffentliches Katalogprodukt identifizierbar. Der Textpfad
+        // fängt den Treffer auch dann auf, wenn die Preissuche keine Beobachtung hat.
+        let id = "62EF2FF1-C8FD-5AA4-8613-4CC0B5C4DB25"
+        submit("Essity Tempo Taschentücher", in: app)
+        let result = app.buttons["search.article.\(id)"].firstMatch
+        guard result.waitForExistence(timeout: 45) else {
+            XCTFail("Der Preis- oder Katalogabruf für Essity Tempo ist nicht bis zum Artikel gelangt.")
+            return
+        }
+        if app.buttons["search.openCatalog"].exists && !result.label.contains("Noch kein Preis") {
+            throw XCTSkip("Für den Live-Testartikel liegt inzwischen eine Preisbeobachtung vor.")
+        }
+        XCTAssertTrue(result.label.contains("Noch kein Preis"))
+        XCTAssertTrue(app.buttons["search.pricedOnly"].exists)
+        let add = app.buttons["product.basket.\(id)"].firstMatch
+        guard scrollTo(add, in: app, swipes: 3) else {
+            XCTFail("Die Korb-Aktion des Katalogartikels fehlt.")
+            return
+        }
+        if add.value as? String != "Im Korb" { add.tap() }
+        app.tabBars.buttons["Korb"].tap()
+        let basketRow = app.buttons["product.open.\(id)"].firstMatch
+        XCTAssertTrue(scrollTo(basketRow, in: app, swipes: 5))
+        XCTAssertTrue(basketRow.label.contains("Noch keine Preisbeobachtung"))
+        attachScreenshot(of: app, named: "Korb-Tempo-ohne-Preis")
+    }
+
+    @MainActor
+    private func launchLiveSearch(appearance: String, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=\(appearance)"]
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=\(appearance)"] + extra
         app.launch()
         let tab = app.tabBars.buttons["Suche"]
         XCTAssertTrue(tab.waitForExistence(timeout: 20))

@@ -7,6 +7,7 @@ import SwiftUI
 struct PriceAlarmServerForm: View {
     let model: PriceListModel
     let product: GroceryProduct
+    @Environment(\.appLanguage) private var language
     @State private var usesMaxPrice = false
     @State private var maxPriceText = ""
     @State private var preparedFor: UUID?
@@ -46,7 +47,7 @@ struct PriceAlarmServerForm: View {
                     .tint(AppColors.accent)
             } else {
                 if let removedHere {
-                    InlineUndoRow(message: Wording.alertDeletedHere, undoLabel: Wording.restoreAlert(removedHere.itemName),
+                    InlineUndoRow(message: language.text(Wording.alertDeletedHere), undoLabel: language.restoreAlarmLabel(removedHere.itemName),
                                   identifier: "product.alarm.undo") { alerts.undoDelete() }
                 }
                 createRows
@@ -65,7 +66,7 @@ struct PriceAlarmServerForm: View {
     @ViewBuilder
     private var messageRows: some View {
         if let message = alerts.message {
-            Text(message)
+            Text(LocalizedStringKey(message))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.danger)
                 .accessibilityIdentifier("product.alarm.message")
@@ -87,8 +88,8 @@ struct PriceAlarmServerForm: View {
             note(todayBest == nil
                  ? "Für diesen Artikel fehlt ein Preis. Gib einen Wunschpreis an."
                  : "Der Alarm meldet Preise bis zu deinem Wunschpreis.")
-        } else {
-            Label(PriceAlertText.defaultOption(todayBest: todayBest?.price, reference: reference),
+        } else if let todayBest {
+            Label("Melden, wenn es günstiger wird als heute (\(language.alarmFromPrice(todayBest.price, reference: reference)))",
                   systemImage: "arrow.down.circle")
                 .korbloText(.body)
                 .foregroundStyle(AppColors.ink)
@@ -155,7 +156,7 @@ struct PriceAlarmServerForm: View {
             .productField { maxPriceFocused = true }
     }
 
-    private func note(_ text: String) -> some View {
+    private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
@@ -187,6 +188,7 @@ struct PriceAlarmServerForm: View {
 struct PriceAlertBestPriceRow: View {
     let alert: PriceAlert
     let reference: String?
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
@@ -195,7 +197,7 @@ struct PriceAlertBestPriceRow: View {
                     Text("Heutiger Bestpreis")
                         .korbloText(.body)
                         .foregroundStyle(AppColors.inkSecondary)
-                    Text(PriceAlertText.priceAt(PriceAlertText.fromPrice(best, reference: reference), retailer: alert.bestRetailer))
+                    Text(language.alarmPriceAt(language.alarmFromPrice(best, reference: reference), retailer: alert.bestRetailer))
                         .korbloText(.label)
                         .foregroundStyle(AppColors.ink)
                 }
@@ -215,16 +217,18 @@ struct PriceAlertBestPriceRow: View {
 /// Treffer hervorgehoben in Minze: Preis, Markt, Datum der Beobachtung.
 struct PriceAlertMatchRow: View {
     let alert: PriceAlert
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         if let price = alert.matchPrice {
+            let amount = language.alarmPriceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer)
             HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
                 Image(systemName: "bell.badge.fill")
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(alert.unread ? "Neuer Treffer" : "Treffer")
+                    Text(LocalizedStringKey(alert.unread ? "Neuer Treffer" : "Treffer"))
                         .korbloText(.label)
-                    Text(PriceAlertText.priceAt(PriceAlertText.euro(price), retailer: alert.matchRetailer))
+                    Text(amount)
                         .korbloText(16, .heavy, relativeTo: .headline)
                 }
                 Spacer(minLength: 0)
@@ -234,7 +238,8 @@ struct PriceAlertMatchRow: View {
             .padding(Metrics.Inset.compact)
             .background(AppColors.savingsSoft, in: RoundedRectangle(cornerRadius: Metrics.Radius.medium, style: .continuous))
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(PriceAlertText.matchSummary(alert) ?? "Treffer")
+            .accessibilityLabel(alert.matchObservedAt.map { Text("Treffer: \(amount), Stand \(PriceFormatting.date($0))") }
+                                ?? Text("Treffer: \(amount)"))
             .accessibilityIdentifier("alert.match")
         }
     }

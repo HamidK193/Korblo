@@ -8,6 +8,7 @@ import SwiftUI
 struct PriceAlarmSection: View {
     let model: PriceListModel
     let product: GroceryProduct
+    @Environment(\.appLanguage) private var language
     @State private var isExpanded = false
     @State private var target = ""
     @State private var requestingNotifications = false
@@ -27,7 +28,7 @@ struct PriceAlarmSection: View {
     }
 
     /// Titel der Karte je Stand, wie auf der Android-Produktseite.
-    private var title: String {
+    private var titleKey: String {
         if let serverAlert {
             if serverAlert.paused { return "Preisalarm pausiert" }
             return serverAlert.hasMatch ? "Preisalarm: Treffer" : "Preisalarm aktiv"
@@ -38,16 +39,20 @@ struct PriceAlarmSection: View {
 
     private var subtitle: String {
         if let serverAlert {
-            guard let condition = PriceAlertText.condition(serverAlert) else { return "Alarm in deinem Konto" }
-            return (serverAlert.maxPrice == nil ? "Melden bei einem Preis " : "Wunschpreis: ") + condition
+            guard let condition = language.alarmCondition(serverAlert) else { return language.text("Alarm in deinem Konto") }
+            let key = serverAlert.maxPrice == nil ? "Melden bei einem Preis %@" : "Wunschpreis: %@"
+            return language.text(key, fallback: key, condition)
         }
-        if let alarm { return "Zielpreis: höchstens \(PriceFormatting.euro(alarm.targetPrice))" }
-        return model.usesServerAlarms ? "Preissenkung oder Wunschpreis" : "Meldung beim Wunschpreis"
+        if let alarm {
+            return language.text("Zielpreis: höchstens %@", fallback: "Zielpreis: höchstens %@",
+                                 PriceFormatting.euro(alarm.targetPrice))
+        }
+        return language.text(model.usesServerAlarms ? "Preissenkung oder Wunschpreis" : "Meldung beim Wunschpreis")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProductDisclosureHeader(title: title, subtitle: subtitle, systemImage: hasAlarm ? "bell.fill" : "bell",
+            ProductDisclosureHeader(title: language.text(titleKey), subtitle: subtitle, systemImage: hasAlarm ? "bell.fill" : "bell",
                                     identifier: "product.alarm.section", isExpanded: $isExpanded)
             if let match {
                 PriceAlarmBadge(observation: match)
@@ -80,7 +85,7 @@ struct PriceAlarmSection: View {
     private var localContent: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             if let removedAlarm, alarm == nil {
-                InlineUndoRow(message: Wording.alertDeletedHere, undoLabel: Wording.restoreAlert(product.name),
+                InlineUndoRow(message: language.text(Wording.alertDeletedHere), undoLabel: language.restoreAlarmLabel(product.name),
                               identifier: "product.alarm.undo") {
                     self.removedAlarm = nil
                     store.restore(removedAlarm)
@@ -93,7 +98,7 @@ struct PriceAlarmSection: View {
                 savedAlarm(alarm)
             }
             if let message = store.message {
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
                     .accessibilityIdentifier("product.alarm.message")
@@ -124,7 +129,7 @@ struct PriceAlarmSection: View {
                 .accessibilityIdentifier("product.alarm.target")
                 .productField { targetFocused = true }
             note("Korblo prüft den Gerätealarm beim Öffnen der App und beim Laden neuer Preise.")
-            Button(alarm == nil ? "Preisalarm speichern" : "Zielpreis speichern") {
+            Button(LocalizedStringKey(alarm == nil ? "Preisalarm speichern" : "Zielpreis speichern")) {
                 targetFocused = false
                 if store.save(productID: product.id, target: target) { model.checkPriceAlarms() }
             }
@@ -183,7 +188,7 @@ struct PriceAlarmSection: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text)
+        Text(LocalizedStringKey(text))
             .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
     }

@@ -36,7 +36,7 @@ struct GroupBasketCreateScreen: View {
             if isWorking { ProgressView("Korb wird erstellt …") }
             GroupFailureView(failure: failure)
         }
-        .navigationTitle(Wording.newGroupBasket)
+        .navigationTitle(LocalizedStringKey(Wording.newGroupBasket))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isWorking)
         .interactiveDismissDisabled(isWorking)

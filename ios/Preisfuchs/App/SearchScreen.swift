@@ -8,8 +8,10 @@ import SwiftUI
 /// je Gruppe zuerst sechs, dann „Mehr zeigen“.
 struct SearchScreen: View {
     @Bindable var model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @State private var showsFilters = false
     @State private var showsScanner = false
+    @State private var catalogChoice: (term: String, includesUnpriced: Bool)?
     @State private var pager = CatalogPager()
 
     private var term: String {
@@ -19,40 +21,31 @@ struct SearchScreen: View {
     /// Mit Suchwort oder gewählter Kategorie stehen Treffer da, sonst die Startansicht.
     private var showsResults: Bool { !term.isEmpty || model.catalogCategory != nil }
 
-    /// Der Server bestimmt die Texttreffer. Preisfilter und Sortierung gelten danach auf dem Gerät.
-    /// Nach einem Scan kann auch ein Artikel ohne Preis seine Produktseite öffnen.
+    private var canShowFullCatalog: Bool {
+        let filters = model.filters
+        return model.canBrowseCatalog && !term.isEmpty && model.scannedCode != term && !filters.basicsOnly
+            && !filters.offersOnly && !filters.recentOnly && filters.retailers.isEmpty
+    }
+
+    /// Beginnt mit Preisen. Ohne Treffer folgen Katalogartikel, außer bei ausdrücklich gewählter Preissuche.
     private var query: CatalogQuery {
-        CatalogQuery(term: term, category: model.catalogCategory,
-                     enabled: showsResults && model.canBrowseCatalog && !model.filters.basicsOnly,
-                     onlyPriced: model.scannedCode != term)
+        let choice = catalogChoice.flatMap { $0.term == term ? $0.includesUnpriced : nil }
+        let includesUnpriced = canShowFullCatalog && choice == true
+        return CatalogQuery(term: term, category: model.catalogCategory,
+                            enabled: showsResults && model.canBrowseCatalog && !model.filters.basicsOnly,
+                            onlyPriced: model.scannedCode != term && !includesUnpriced,
+                            includesUnpriced: includesUnpriced,
+                            fallbackToUnpriced: canShowFullCatalog && choice == nil)
     }
 
     var body: some View {
         let current = query
         ScrollViewReader { scroll in
-            ScrollView {
-                VStack(alignment: .leading, spacing: Metrics.Space.four) {
-                    DataNotice(model: model)
-                    CatalogFeedback(model: model)
-                    if showsResults {
-                        SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters) { kind in
-                            model.rememberSearch()
-                            model.searchText = kind.searchTerm
-                            model.rememberSearch()
-                            scroll.scrollTo("search.content", anchor: .top)
-                        }
-                    } else {
-                        SearchStart(model: model)
-                    }
-                }
-                .padding(.horizontal, Metrics.page)
-                .padding(.vertical, Metrics.Space.four)
-                .id("search.content")
-            }
-            .scrollDismissesKeyboard(.immediately)
+            ScrollView(.vertical, content: { searchContent(current, scroll: scroll) })
+                .scrollDismissesKeyboard(.immediately)
         }
         .korbloScreen()
-        .navigationTitle(Wording.tabSearch)
+        .navigationTitle(LocalizedStringKey(Wording.tabSearch))
         // Ohne diese Angabe wechselt die Leiste beim Wischen in die große Form: Der Titel verschwindet,
         // das Suchfeld rutscht nach unten (Durchgang 13.12., Bild „2-Suche-…-unten“).
         .navigationBarTitleDisplayMode(.inline)
@@ -72,7 +65,7 @@ struct SearchScreen: View {
             }
         }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Lebensmittel suchen")
+                    prompt: Text(verbatim: language.text("Produkt oder Marke suchen")))
         .searchSuggestions {
             ForEach(pager.loadedQuery == current && pager.hasLoadedPage ? [] : model.searchSuggestions) { product in
                 Button {
@@ -89,11 +82,36 @@ struct SearchScreen: View {
             }
         }
         .onSubmit(of: .search) { model.rememberSearch() }
+        .onChange(of: term) { catalogChoice = nil }
         .task(id: current) { await pager.reload(current, model: model) }
         .refreshable {
             await model.reload()
             await pager.reload(query, model: model)
         }
+    }
+
+    private func searchContent(_ current: CatalogQuery, scroll: ScrollViewProxy) -> some View {
+        let catalogAction: ((Bool) -> Void)? = canShowFullCatalog ? { include in
+            catalogChoice = (term, include)
+        } : nil
+        return VStack(alignment: .leading, spacing: Metrics.Space.four) {
+            DataNotice(model: model)
+            CatalogFeedback(model: model)
+            if showsResults {
+                SearchResults(model: model, pager: pager, query: current, showsFilters: $showsFilters,
+                              chooseCatalog: catalogAction, refine: { (kind: CatalogSearchKind) in
+                    model.rememberSearch()
+                    model.searchText = kind.searchTerm
+                    model.rememberSearch()
+                    scroll.scrollTo("search.content", anchor: .top)
+                })
+            } else {
+                SearchStart(model: model)
+            }
+        }
+        .padding(.horizontal, Metrics.page)
+        .padding(.vertical, Metrics.Space.four)
+        .id("search.content")
     }
 }
 
@@ -103,6 +121,7 @@ struct SearchScreen: View {
 /// Kategorien“ klappt die übrigen auf. Sonst bleibt die Fläche frei (UX v3).
 struct SearchStart: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @State private var showsAllCategories = false
 
     static let recentLimit = 5
@@ -189,12 +208,13 @@ struct SearchStart: View {
             SectionHeader(title: "Kategorien")
             LazyVGrid(columns: columns, spacing: Metrics.Space.two) {
                 ForEach(shown, id: \.self) { category in
+                    let title = CategoryStyle.title(for: category, language: language)
                     NavigationLink {
                         CategoryScreen(model: model, category: category)
                     } label: {
                         VStack(spacing: 6) {
                             CategoryCircle(category: category, size: 44)
-                            Text(category)
+                            Text(title)
                                 .korbloText(12, .semibold, relativeTo: .caption)
                                 .foregroundStyle(AppColors.ink)
                                 .multilineTextAlignment(.center)
@@ -208,7 +228,7 @@ struct SearchStart: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Kategorie \(category)")
+                    .accessibilityLabel("Kategorie \(title)")
                     .accessibilityIdentifier("search.category.\(CategoryStyle.id(for: category))")
                 }
             }
@@ -216,7 +236,7 @@ struct SearchStart: View {
                 Button {
                     withAnimation(.snappy(duration: 0.25)) { showsAllCategories.toggle() }
                 } label: {
-                    Label(showsAllCategories ? "Weniger Kategorien" : "Alle Kategorien",
+                    Label(LocalizedStringKey(showsAllCategories ? "Weniger Kategorien" : "Alle Kategorien"),
                           systemImage: showsAllCategories ? "chevron.up" : "chevron.down")
                         .korbloText(14, .heavy, relativeTo: .subheadline)
                         .foregroundStyle(AppColors.accent)
@@ -261,13 +281,15 @@ private struct SearchListing {
     var count: Int { basicsOnly ? basics.count : products.count + articles.count }
 
     /// „33 Treffer“, mit weiteren Seiten im Katalog „40+ Treffer“, bei „Nur Basics“ „5 Basics“.
-    var countText: String {
-        if basicsOnly { return count == 1 ? "1 Basic" : "\(count) Basics" }
-        return hasMore ? "\(count)+ Treffer" : "\(count) Treffer"
-    }
-
-    var countAccessibilityText: String {
-        hasMore && !basicsOnly ? "Mehr als \(count) Treffer" : countText
+    func countText(in language: AppLanguage, accessibility: Bool = false) -> String {
+        if basicsOnly {
+            return count == 1 ? language.text("1 Basic") : language.text("%lld Basics", fallback: "%lld Basics", count)
+        }
+        if hasMore {
+            let key = accessibility ? "Mehr als %lld Treffer" : "%lld+ Treffer"
+            return language.text(key, fallback: key, count)
+        }
+        return count == 1 ? language.text("1 Treffer") : language.text("%lld Treffer", fallback: "%lld Treffer", count)
     }
 }
 
@@ -275,6 +297,7 @@ struct SearchKindSuggestions: View {
     let afterArticle: UUID
     let kinds: [CatalogSearchKind]
     let refine: (CatalogSearchKind) -> Void
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
@@ -286,8 +309,9 @@ struct SearchKindSuggestions: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Metrics.Space.two) {
                     ForEach(kinds, id: \.rawValue) { kind in
-                        KorbloChip(label: kind.label) { refine(kind) }
-                            .accessibilityHint("Sucht nach \(kind.searchTerm)")
+                        let label = language.text("catalog.kind.\(kind.rawValue)", fallback: kind.label)
+                        KorbloChip(label: label) { refine(kind) }
+                            .accessibilityHint("Sucht nach \(label)")
                             .accessibilityIdentifier("search.kind.\(kind.rawValue)")
                     }
                 }
@@ -303,7 +327,9 @@ private struct SearchResults: View {
     let pager: CatalogPager
     let query: CatalogQuery
     @Binding var showsFilters: Bool
+    let chooseCatalog: ((Bool) -> Void)?
     let refine: (CatalogSearchKind) -> Void
+    @Environment(\.appLanguage) private var language
     /// Gruppen, deren Treffer über die ersten sechs hinaus offen sind; ein neues Suchwort klappt sie wieder zu.
     @State private var expanded: Set<String> = []
 
@@ -315,11 +341,12 @@ private struct SearchResults: View {
         let chips = filterChips
         VStack(alignment: .leading, spacing: Metrics.Space.three) {
             chipRow(chips)
+            catalogToggle(hasResults: found.count > 0)
             if found.count > 0 || (!found.isBusy && !found.catalogFailed && !model.awaitsFirstPrices && model.errorMessage == nil) {
-                Text(found.countText)
+                Text(found.countText(in: language))
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
-                    .accessibilityLabel(found.countAccessibilityText)
+                    .accessibilityLabel(found.countText(in: language, accessibility: true))
                     .accessibilityIdentifier("search.count")
             }
             if found.basicsOnly {
@@ -333,6 +360,10 @@ private struct SearchResults: View {
 
     // MARK: Daten
 
+    private var includesUnpriced: Bool {
+        query.includesUnpriced || (pager.loadedQuery == query && pager.includesUnpriced)
+    }
+
     private var listing: SearchListing {
         if model.filters.basicsOnly {
             // Basics ersetzen die Artikel („Nur Basics“).
@@ -340,7 +371,11 @@ private struct SearchResults: View {
         }
         let isCurrent = pager.loadedQuery == query
         if query.enabled && isCurrent && pager.hasLoadedPage {
-            let articles = model.catalogSearchRows(pager.entries, query: query)
+            var displayQuery = query
+            displayQuery.includesUnpriced = includesUnpriced
+            let rows = model.catalogSearchRows(pager.entries, query: displayQuery)
+            let articles = includesUnpriced && model.filters.sort == .recommended
+                ? UnpricedCatalog.pricedFirst(rows, hasPrice: \.hasPrice) : rows
             return SearchListing(articles: articles, isBusy: pager.isLoading,
                                  hasMore: pager.hasMore, catalogFailed: pager.failed)
         }
@@ -373,22 +408,24 @@ private struct SearchResults: View {
         let filters = model.filters
         var chips: [SearchFilterChip] = []
         if let category = model.catalogCategory {
-            chips.append(SearchFilterChip(id: "category", label: category, selected: true) { model.clearCatalogCategory() })
+            let title = CategoryStyle.title(for: category, language: language)
+            chips.append(SearchFilterChip(id: "category", label: title, selected: true) { model.clearCatalogCategory() })
         }
-        chips.append(SearchFilterChip(id: "offersOnly", label: "Angebote", selected: filters.offersOnly) {
+        chips.append(SearchFilterChip(id: "offersOnly", label: language.text("Angebote"), selected: filters.offersOnly) {
             model.filters.offersOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "organicOnly", label: "Bio", selected: filters.organicOnly) {
+        chips.append(SearchFilterChip(id: "organicOnly", label: language.text("Bio"), selected: filters.organicOnly) {
             model.filters.organicOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "privateLabelOnly", label: "Eigenmarke", selected: filters.privateLabelOnly) {
+        chips.append(SearchFilterChip(id: "privateLabelOnly", label: language.text("Eigenmarke"), selected: filters.privateLabelOnly) {
             model.filters.privateLabelOnly.toggle()
         })
-        chips.append(SearchFilterChip(id: "basicsOnly", label: "Basics", selected: filters.basicsOnly) {
+        chips.append(SearchFilterChip(id: "basicsOnly", label: language.text("Basics"), selected: filters.basicsOnly) {
             model.filters.basicsOnly.toggle()
         })
         if filters.sort != .recommended {
-            chips.append(SearchFilterChip(id: "sort", label: "Sortierung: \(filters.sort.rawValue)", selected: true) {
+            let title = language.text("Sortierung: %@", fallback: "Sortierung: %@", language.text(filters.sort.rawValue))
+            chips.append(SearchFilterChip(id: "sort", label: title, selected: true) {
                 model.filters.sort = .recommended
             })
         }
@@ -402,7 +439,7 @@ private struct SearchResults: View {
             }
         }
         if filters.recentOnly {
-            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle, selected: true) {
+            chips.append(SearchFilterChip(id: "recentOnly", label: FilterSheet.recentTitle(in: language), selected: true) {
                 model.filters.recentOnly = false
             })
         }
@@ -410,6 +447,16 @@ private struct SearchResults: View {
     }
 
     // MARK: Ansicht
+
+    @ViewBuilder
+    private func catalogToggle(hasResults: Bool) -> some View {
+        if let chooseCatalog, includesUnpriced || (hasResults && pager.loadedQuery == query && pager.hasLoadedPage) {
+            let title = includesUnpriced ? "Nur Artikel mit Preis" : "Im Artikelkatalog suchen"
+            Button(LocalizedStringKey(title)) { chooseCatalog(!includesUnpriced) }
+                .buttonStyle(.korbloSecondaryCompact)
+                .accessibilityIdentifier(includesUnpriced ? "search.pricedOnly" : "search.openCatalog")
+        }
+    }
 
     /// Filterzeile direkt unter dem Suchfeld: „Filter“ öffnet das Blatt mit allen Möglichkeiten, die Chips
     /// schalten die häufigsten direkt um.
@@ -423,12 +470,13 @@ private struct SearchResults: View {
                     ResultControlLabel(title: "Filter", systemImage: "slider.horizontal.3", count: active)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(active == 0 ? "Filter" : "Filter, \(active) gesetzt")
+                .accessibilityLabel(active == 0 ? Text("Filter") : Text("Filter, \(active) gesetzt"))
                 .accessibilityIdentifier("search.filter")
                 ForEach(chips) { chip in
-                    KorbloChip(label: chip.label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
+                    let label = chip.label
+                    KorbloChip(label: label, systemImage: chip.selected ? "xmark" : nil, selected: chip.selected,
                                action: chip.toggle)
-                        .accessibilityLabel(chip.selected ? "Filter \(chip.label) entfernen" : "Filter \(chip.label)")
+                        .accessibilityLabel(chip.selected ? Text("Filter \(label) entfernen") : Text("Filter \(label)"))
                         .accessibilityIdentifier("search.filter.\(chip.id)")
                 }
             }
@@ -482,10 +530,16 @@ private struct SearchResults: View {
         if found.count == 0 && !found.hasMore && !found.isBusy && !found.catalogFailed && !model.isLoading
             && !model.awaitsFirstPrices && model.errorMessage == nil {
             let hasFilters = filterChips.contains(where: \.selected)
-            KorbloEmptyState("Keine Treffer",
+            let canBrowse = !includesUnpriced && chooseCatalog != nil
+            KorbloEmptyState(canBrowse ? "Keine Treffer mit Preis" : "Keine Treffer",
                              text: hasFilters ? "Setze die Filter zurück oder versuche einen anderen Begriff."
                                  : "Versuche einen allgemeinen Begriff wie „Milch“ oder „Nudeln“.",
                              systemImage: "magnifyingglass") {
+                if canBrowse, let chooseCatalog {
+                    Button("Im Artikelkatalog suchen") { chooseCatalog(true) }
+                        .buttonStyle(.korbloSecondaryCompact)
+                        .accessibilityIdentifier("search.openCatalog")
+                }
                 if hasFilters {
                     Button("Filter zurücksetzen") {
                         model.filters = CatalogFilters()

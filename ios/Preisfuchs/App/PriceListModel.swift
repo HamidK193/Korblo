@@ -8,6 +8,7 @@ import PreisfuchsDomain
 final class PriceListModel {
     let environment: AppEnvironment
     let account: AccountModel
+    let plus: PlusModel
     let priceAlarms: PriceAlarmStore
     /// Preisalarme im Konto (Server); ohne Dienst (Demo) nicht verfügbar.
     let priceAlerts: PriceAlertsModel
@@ -191,7 +192,19 @@ final class PriceListModel {
             StartPageLoader(retryDelay: startPageRetryDelay) { try await service.startPage($0) }
         }
         serverSearch = ArticleSearchResults(service: searchService ?? articleService)
-        account = AccountModel(auth: environment.auth)
+        let account = AccountModel(auth: environment.auth)
+        self.account = account
+        let verifySandbox: (@MainActor () async -> Bool)?
+        if environment.plusSandboxPreview {
+            verifySandbox = PlusPurchaseConfiguration.isVerifiedSandbox
+        } else {
+            verifySandbox = nil
+        }
+        let plusStore = environment.plusAppleKey.map {
+            RevenueCatPlusStore(apiKey: $0, sandboxPreview: environment.plusSandboxPreview)
+        }
+        plus = PlusModel(account: account, server: environment.plusStatus, store: plusStore,
+                         defaults: defaults, verifySandbox: verifySandbox)
         groups = GroupsModel(service: environment.groups)
         self.defaults = defaults
         priceAlarms = PriceAlarmStore(defaults: defaults, namespace: environment.origin == .demo ? "demo" : "observations")
@@ -466,8 +479,9 @@ final class PriceListModel {
     var localSearchFallback: [GroceryProduct] { filteredLocalProducts }
 
     func catalogSearchRows(_ entries: [CatalogEntry], query: CatalogQuery) -> [CatalogArticle] {
-        let rows = CatalogArticle.rows(entries: query.matchingEntries(entries), products: products, excluding: [])
-        let candidates = scopeKeys == nil ? rows : rows.filter { $0.product.hasCurrentPrice() }
+        let rows = CatalogArticle.rows(entries: query.matchingEntries(entries), products: products, excluding: [],
+                                       includesUnpriced: query.includesUnpriced)
+        let candidates = query.includesUnpriced || scopeKeys == nil ? rows : rows.filter { $0.product.hasCurrentPrice() }
         guard filters != CatalogFilters() else { return candidates }
         let filtered = filters.apply(to: candidates.map(\.product), stores: storeDistances)
         let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.product.id, $0.entry) })
@@ -1257,16 +1271,34 @@ extension PriceListModel {
         let known = Dictionary((before.products + loadedProducts + Array(basicProducts.values)).map {
             (SavedBasket.localProductID($0.id), $0)
         }, uniquingKeysWith: { first, _ in first })
+        let placeholder = "Artikel aus deinem Konto"
+        let summariesByType = Dictionary(basicSummaries.map { ($0.basicType, $0) }, uniquingKeysWith: { first, _ in first })
+        let missingTypes = merged.keys.filter { key in
+            guard BasicProduct.isKnownType(key), summariesByType[key] == nil else { return false }
+            let existing = known[SavedBasket.localProductID(key)]
+            return existing == nil || existing?.name == placeholder
+        }
+        let metadata: [BasicTypeMetadata]
+        if let basicsService, !missingTypes.isEmpty {
+            metadata = (try? await basicsService.basicTypeMetadata(types: missingTypes)) ?? []
+        } else {
+            metadata = []
+        }
+        let metadataByType = Dictionary(metadata.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var resolved = known
         for key in merged.keys {
             let productID = SavedBasket.localProductID(key)
-            if let product = known[productID], product.name != "Artikel aus deinem Konto" { continue }
+            if let product = known[productID], product.name != placeholder { continue }
             try verifyBasketSession(userID)
             if let articleID = UUID(uuidString: key), let articleService,
                let entry = try? await articleService.entry(articleID: articleID) {
                 resolved[productID] = (try? await articleService.loadProduct(for: entry)) ?? entry.product()
-            } else if let summary = basicSummaries.first(where: { $0.basicType == key }) {
+            } else if let summary = summariesByType[key] {
                 resolved[productID] = try? await loadBasicProduct(summary)
+            } else if let type = metadataByType[key] {
+                resolved[productID] = BasicProduct.product(basicType: type.id, basicName: type.name,
+                                                           referenceAmount: type.referenceAmount,
+                                                           referenceUnit: type.referenceUnit, offers: [])
             }
         }
         try verifyBasketSession(userID)
@@ -1276,9 +1308,9 @@ extension PriceListModel {
         var products = current.products.filter { !remoteProductIDs.contains(SavedBasket.localProductID($0.id)) }
         for (key, line) in reconciled {
             let productID = SavedBasket.localProductID(key)
-            let product = current.products.first { $0.id == productID && $0.name != "Artikel aus deinem Konto" }
+            let product = current.products.first { $0.id == productID && $0.name != placeholder }
                 ?? resolved[productID]
-                ?? GroceryProduct(id: productID, name: "Artikel aus deinem Konto", category: "Sonstiges",
+                ?? GroceryProduct(id: productID, name: placeholder, category: "Sonstiges",
                                   packageSize: "", symbolName: "basket", prices: [])
             products.append(product)
             current.progress.quantities[product.id] = line.quantity

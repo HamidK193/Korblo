@@ -6,9 +6,12 @@ import SwiftUI
 struct FilterSheet: View {
     @Bindable var model: PriceListModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
 
     /// „Höchstens 14 Tage alt“ (auch als Chip in der Suche).
-    static let recentTitle = "Höchstens \(CatalogFilters.recentMaxAgeDays) Tage alt"
+    static func recentTitle(in language: AppLanguage) -> String {
+        language.text("Höchstens %lld Tage alt", fallback: "Höchstens %lld Tage alt", CatalogFilters.recentMaxAgeDays)
+    }
     private static let allCategories = "Alle Kategorien"
 
     private let marketColumns = [
@@ -147,13 +150,14 @@ struct FilterSheet: View {
     // MARK: Kategorie
 
     private var categoryGroup: some View {
-        let current = model.catalogCategory ?? Self.allCategories
+        let current = model.catalogCategory.map { CategoryStyle.title(for: $0, language: language) }
+            ?? language.text(Self.allCategories)
         return KorbloGroup("Kategorie") {
             Menu {
                 Picker("Kategorie", selection: categoryBinding) {
-                    Text(Self.allCategories).tag(String?.none)
+                    Text(LocalizedStringKey(Self.allCategories)).tag(String?.none)
                     ForEach(model.categories, id: \.self) { category in
-                        Text(category).tag(String?.some(category))
+                        Text(CategoryStyle.title(for: category, language: language)).tag(String?.some(category))
                     }
                 }
             } label: {
@@ -181,7 +185,7 @@ struct FilterSheet: View {
                       isOn: $model.filters.organicOnly, id: "filter.organicOnly")
             toggleRow("Eigenmarke", hint: "Nur mit Kennzeichnung der Quelle",
                       isOn: $model.filters.privateLabelOnly, id: "filter.privateLabelOnly")
-            toggleRow(Self.recentTitle, hint: "Ältere Beobachtungen zählen nicht",
+            toggleRow(Self.recentTitle(in: language), hint: "Ältere Beobachtungen zählen nicht",
                       isOn: $model.filters.recentOnly, id: "filter.recentOnly", divider: false)
         }
     }
@@ -190,10 +194,10 @@ struct FilterSheet: View {
                            divider: Bool = true) -> some View {
         Toggle(isOn: isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .korbloText(.label)
                     .foregroundStyle(AppColors.ink)
-                Text(hint)
+                Text(LocalizedStringKey(hint))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.inkSecondary)
             }
@@ -216,9 +220,12 @@ struct FilterSheet: View {
     // MARK: Fuß
 
     private var footer: some View {
-        VStack(spacing: Metrics.Space.one) {
+        let count = model.filteredProducts.count
+        let title = count == 1 ? language.text(Self.resultsTitle(count: count))
+            : language.text("%lld Ergebnisse zeigen", fallback: "%lld Ergebnisse zeigen", count)
+        return VStack(spacing: Metrics.Space.one) {
             // „Nur Basics“ zeigt Produkttypen statt Artikel; deren Zahl kennt nur die Suche.
-            Button(model.filters.basicsOnly ? "Basics zeigen" : Self.resultsTitle(count: model.filteredProducts.count)) {
+            Button(model.filters.basicsOnly ? language.text("Basics zeigen") : title) {
                 dismiss()
             }
                 .buttonStyle(.korbloPrimary)

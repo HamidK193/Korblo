@@ -6,6 +6,7 @@ struct BasketManagementSheet: View {
     let model: PriceListModel
     var onOpen: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var showsName = false
     @State private var draft = ""
     @State private var editing: UUID?
@@ -19,7 +20,7 @@ struct BasketManagementSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(Wording.ownBaskets) {
+                Section(LocalizedStringKey(Wording.ownBaskets)) {
                     Button(action: { editName(nil) }) { Label("Neuer Korb", systemImage: "plus") }
                         .accessibilityIdentifier("basket.create")
                         .listRowBackground(AppColors.card)
@@ -29,36 +30,36 @@ struct BasketManagementSheet: View {
                 }
                 ForEach(groups) { group in groupSection(group) }
                 if !unmatchedBaskets.isEmpty {
-                    Section(Wording.sharedBaskets) {
+                    Section(LocalizedStringKey(Wording.sharedBaskets)) {
                         ForEach(unmatchedBaskets) { basket in basketRow(basket) }
                     }
                 }
                 Section {
                     if groups.isEmpty {
-                        Button { showsSharing = true } label: { Label(Wording.groups, systemImage: "person.2") }
+                        Button { showsSharing = true } label: { Label(LocalizedStringKey(Wording.groups), systemImage: "person.2") }
                             .accessibilityIdentifier("basket.shareTogether")
                             .listRowBackground(AppColors.card)
                     }
                     NavigationLink {
                         JoinGroupScreen(model: model, onOpenBasket: { dismiss() })
                     } label: {
-                        Label(Wording.enterInviteCode, systemImage: "ticket")
+                        Label(LocalizedStringKey(Wording.enterInviteCode), systemImage: "ticket")
                     }
                     .accessibilityIdentifier("basket.join")
                     .listRowBackground(AppColors.card)
                 }
                 if let message = model.basketSyncMessage {
-                    Text(message).font(.footnote).foregroundStyle(AppColors.inkSecondary)
+                    Text(LocalizedStringKey(message)).font(.footnote).foregroundStyle(AppColors.inkSecondary)
                 }
             }
             .scrollContentBackground(.hidden)
             .korbloScreen()
-            .navigationTitle(Wording.manageBaskets)
+            .navigationTitle(LocalizedStringKey(Wording.manageBaskets))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
             }
-            .alert(editing == nil ? "Neuer Korb" : "Korb umbenennen", isPresented: $showsName) {
+            .alert(LocalizedStringKey(editing == nil ? "Neuer Korb" : "Korb umbenennen"), isPresented: $showsName) {
                 TextField("Name", text: $draft)
                 Button("Abbrechen", role: .cancel) {}
                 Button("Speichern") {
@@ -155,7 +156,7 @@ struct BasketManagementSheet: View {
     @ViewBuilder
     private func basketActions(_ basket: SavedBasket) -> some View {
         if !basket.products.isEmpty {
-            Button(Wording.copyBasketForShopping) {
+            Button(LocalizedStringKey(Wording.copyBasketForShopping)) {
                 if model.copyBasketForShopping(basket.id) { openActiveBasket() }
             }
             .accessibilityIdentifier("basket.copyForShopping")
@@ -169,20 +170,20 @@ struct BasketManagementSheet: View {
     }
 
     private func detail(_ basket: SavedBasket) -> String {
-        var parts = [Wording.articleCount(basket.products.count)]
+        var parts = [language.itemCount(basket.products.count)]
         if let group = model.sharedGroupID(of: basket) {
-            parts.append(model.groups.overview.group(group)?.name ?? Wording.sharedBasket)
+            parts.append(model.groups.overview.group(group)?.name ?? language.text(Wording.sharedBasket))
             let names = model.partners(of: basket).map(\.displayName)
-            if let together = SharedBasketText.together(names) { parts.append(together) }
-            if basket.link?.readOnly == true { parts.append("Nur lesen") }
+            if let together = language.sharedWith(names) { parts.append(together) }
+            if basket.link?.readOnly == true { parts.append(language.text("Nur lesen")) }
         }
         return parts.joined(separator: " · ")
     }
 
     private func groupDetail(_ group: Household, basketCount: Int) -> String {
         let members = model.groups.overview.members(of: group.id).count
-        let people = members == 1 ? "1 Mitglied" : "\(members) Mitglieder"
-        let baskets = basketCount == 1 ? "1 gemeinsamer Korb" : "\(basketCount) gemeinsame Körbe"
+        let people = language.memberCount(members)
+        let baskets = language.sharedBasketCount(basketCount)
         return "\(people) · \(baskets)"
     }
 

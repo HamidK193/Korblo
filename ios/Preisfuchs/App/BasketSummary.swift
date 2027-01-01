@@ -5,6 +5,7 @@ import SwiftUI
 /// „Einkaufen“ übernimmt denselben Plan samt Summe aus Preisbeobachtungen.
 struct ListAnswerCard: View {
     let plan: ListPlan
+    @Environment(\.appLanguage) private var language
     var canStartShopping = true
     let start: () -> Void
     let choose: (ListPlanChoice) -> Void
@@ -83,7 +84,7 @@ struct ListAnswerCard: View {
 
     private func priceChoice(_ label: String, choice: ListPlanChoice, selected: Bool, id: String) -> some View {
         Button { choose(choice) } label: {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .korbloText(13, .bold, relativeTo: .footnote)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -105,7 +106,7 @@ struct ListAnswerCard: View {
     /// Preise, steht unter der Summe „Teilsumme (…)“, die Zeilen nennen die Lücken.
     private var answer: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Kicker(plan.headline)
+            Kicker(language.planHeadline(plan))
             if plan.storeIDs.count == 1 {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: Metrics.Space.three) {
@@ -156,10 +157,11 @@ struct ListAnswerCard: View {
                     .korbloText(13, .bold, relativeTo: .footnote)
                     .foregroundStyle(AppColors.inkSecondary)
                 Text(PriceFormatting.euro(plan.total))
-                    .font(.displayBold(28))
+                    .korbloDisplay(28, bold: true)
                     .foregroundStyle(AppColors.ink)
             }
-            Text(plan.partialTotalLabel ?? "\(plan.pricedCount) von \(plan.items.count) Artikeln mit Preis")
+            Text(language.partialTotal(plan) ?? language.text("%lld von %lld Artikeln mit Preis",
+                     fallback: "%lld von %lld Artikeln mit Preis", plan.pricedCount, plan.items.count))
                 .korbloText(12, .bold, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
             if let oldestObservation {
@@ -173,7 +175,7 @@ struct ListAnswerCard: View {
     private var noPrices: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.one) {
             Text("Noch keine Preise")
-                .font(.display(21))
+                .korbloDisplay(21)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
             if canStartShopping {
@@ -195,7 +197,7 @@ struct ListAnswerCard: View {
                     Label("Einkaufen", systemImage: "cart")
                 }
                 .buttonStyle(.korbloPrimary)
-                .accessibilityHint("Öffnet den \(Wording.shoppingMode)")
+                .accessibilityHint("Öffnet den Einkaufsmodus")
                 .accessibilityIdentifier("list.startShopping")
             }
             if hasPrices && plan.isChosen {
@@ -264,7 +266,7 @@ private struct AlternativeRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel([alternative.name, note, "ca. \(total)"].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityHint("Wählt diese Alternative für deinen \(Wording.basket)")
+        .accessibilityHint("Wählt diese Alternative für deinen Korb")
         .accessibilityIdentifier("list.alternative.\(alternative.id)")
     }
 }

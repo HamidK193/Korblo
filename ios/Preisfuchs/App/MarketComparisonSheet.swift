@@ -8,11 +8,10 @@ struct MarketComparisonSheet: View {
     let model: PriceListModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.appLanguage) private var language
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
 
-    /// „Wo ist dein Korb am günstigsten?“ – das Wort kommt aus der Wortliste.
-    private var question: String { "Wo ist dein \(Wording.basket) am günstigsten?" }
-    private var chooseHint: String { "Wählt diesen Markt für deinen \(Wording.basket)" }
+    private let chooseHint: LocalizedStringKey = "Wählt diesen Markt für deinen Korb"
 
     var body: some View {
         NavigationStack {
@@ -38,7 +37,7 @@ struct MarketComparisonSheet: View {
     private func content(_ plan: ListPlan) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
-                Text(question)
+                Text("Wo ist dein Korb am günstigsten?")
                     .korbloText(.sectionTitle)
                     .foregroundStyle(AppColors.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -125,13 +124,13 @@ struct MarketComparisonSheet: View {
             MarketComparisonChoice(
                 storeIDs: [market.id],
                 title: market.retailer,
-                pill: cheapest ? "Am günstigsten" : nil,
+                pill: cheapest ? language.text("Am günstigsten") : nil,
                 meta: meta,
                 metaColor: market.isComplete ? AppColors.inkSecondary : AppColors.warning,
                 metaBold: !market.isComplete,
                 amount: PriceFormatting.euro(market.total),
                 amountColor: cheapest ? AppColors.savings : (market.isComplete ? AppColors.ink : AppColors.inkSecondary),
-                amountNote: market.isComplete ? nil : "unvollständig",
+                amountNote: market.isComplete ? nil : language.text("unvollständig"),
                 selected: selected
             )
         }
@@ -143,17 +142,19 @@ struct MarketComparisonSheet: View {
 
     /// Zeile unter dem Namen: „gewählt“ oder bei Lücken „3 von 4 · Butter fehlt“.
     private func metaText(_ market: ListPlan.MarketOption, plan: ListPlan, selected: Bool) -> String? {
-        if market.isComplete { return selected ? "gewählt" : nil }
+        if market.isComplete { return selected ? language.text("gewählt") : nil }
         let missing = market.missingProducts
-        let what = missing.count == 1 ? "\(missing[0].name) fehlt" : "\(missing.count) Artikel fehlen"
-        return "\(market.availableCount) von \(plan.items.count) · \(what)"
+        let what = missing.count == 1 ? language.text("%@ fehlt", fallback: "%@ fehlt", missing[0].name)
+            : language.text("%lld Artikel fehlen", fallback: "%lld Artikel fehlen", missing.count)
+        let available = language.text("%lld von %lld", fallback: "%lld von %lld", market.availableCount, plan.items.count)
+        return "\(available) · \(what)"
     }
 
     private func splitRow(_ split: ListPlan.Split, plan: ListPlan) -> some View {
         let selected = plan.mode == .split
         let saving = split.saving > 0
-            ? "\(PriceFormatting.euro(split.saving)) günstiger, dafür zwei Wege"
-            : "Alle Artikel in zwei Märkten"
+            ? language.text("%@ günstiger, dafür zwei Wege", fallback: "%@ günstiger, dafür zwei Wege", PriceFormatting.euro(split.saving))
+            : language.text("Alle Artikel in zwei Märkten")
         return Button {
             choose(.split)
         } label: {
@@ -266,7 +267,7 @@ private struct MarketComparisonChoice: View {
     private var sums: some View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(amount)
-                .font(.display(18, relativeTo: .headline))
+                .korbloDisplay(18, relativeTo: .headline)
                 .foregroundStyle(amountColor)
             if let amountNote {
                 Text(amountNote)

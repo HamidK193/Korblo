@@ -4,8 +4,8 @@ import PreisfuchsDomain
 import Testing
 @testable import Preisfuchs
 
-/// Artikel ohne Preis stehen vorerst in keiner Liste (Betreiberentscheidung 14.12.2026, docs/APP_ABGLEICH.md
-/// „Artikel ohne Preis“). Korb und Favoriten zeigen sie weiter; ein Scan öffnet ihre Produktseite.
+/// Die Preissuche blendet Artikel ohne Preis aus. Die erweiterte Artikelsuche zeigt sie, und ein Scan
+/// öffnet ihre Produktseite auch aus der Preissuche.
 @Suite("Artikel ohne Preis")
 struct UnpricedListingTests {
     private let priced = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -26,6 +26,67 @@ struct UnpricedListingTests {
         // Was schon als Treffer mit Preis darüber steht, kommt nicht doppelt.
         let below = CatalogArticle.rows(entries: entries, products: [], excluding: [UUID(uuidString: priced)!.uuidString])
         #expect(below.isEmpty)
+    }
+
+    @Test("Der ausdrücklich geöffnete Artikelkatalog behält auch Treffer ohne Preis")
+    func catalogRowsIncludingUnpriced() throws {
+        let entries = try decode([
+            entry(unpriced, name: "Taschentücher", hasPrice: false),
+            entry(priced, name: "Küchenrolle", hasPrice: true),
+            entry(unknown, name: "Handtücher", hasPrice: nil),
+        ])
+        let rows = CatalogArticle.rows(entries: entries, products: [], excluding: [], includesUnpriced: true)
+        #expect(rows.map(\.entry.name) == ["Taschentücher", "Küchenrolle", "Handtücher"])
+        #expect(rows.map(\.hasPrice) == [false, true, false])
+    }
+
+    @Test("Eine leere Preissuche lädt einen echten Katalogartikel und übernimmt seine ID in den Korb")
+    @MainActor
+    func automaticCatalogueFallbackAddsArticleToBasket() async throws {
+        let query = CatalogQuery(term: "Klopapier", category: "Drogerie & Haushalt", enabled: true, fallbackToUnpriced: true)
+        let item = entry(unpriced, name: "Toilettenpapier Recycling", hasPrice: false,
+                         category: "Drogerie & Haushalt", size: "10 Rollen")
+        let fixture = try catalogue(pricedBody: "[]", unpricedBody: "[\(item)]")
+        var requests: [Bool] = []
+        let result = try await query.loadPage(after: nil, withUnpriced: false) { cursor, onlyPriced in
+            requests.append(onlyPriced)
+            return try await fixture.browse(term: query.term, category: query.category, after: cursor, onlyPriced: onlyPriced)
+        }
+        #expect(requests == [true, false])
+        #expect(result.includesUnpriced)
+        var displayQuery = query
+        displayQuery.includesUnpriced = result.includesUnpriced
+        let suite = "catalog-household-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = PriceListModel(environment: .demo, defaults: defaults)
+        let row = try #require(model.catalogSearchRows(result.page.entries, query: displayQuery).first)
+        #expect(row.entry.name == "Toilettenpapier Recycling")
+        #expect(!row.hasPrice)
+        #expect(row.id == UUID(uuidString: unpriced))
+        model.toggleShopping(row.product)
+        #expect(model.shoppingProducts.map(\.id) == [row.id.uuidString])
+        #expect(model.shoppingProducts.first?.prices.isEmpty == true)
+    }
+
+    @Test("Ein Preistreffer und eine ausdrücklich gewählte Preissuche lösen keine weitere Abfrage aus")
+    @MainActor
+    func catalogueFallbackRunsOnlyForAnEmptyPriceSearch() async throws {
+        let item = entry(priced, name: "Zahnpasta Sensitiv", hasPrice: true)
+        let hasPrice = CatalogQuery(term: "Zahnpasta", category: nil, enabled: true, fallbackToUnpriced: true)
+        let chosenPriceOnly = CatalogQuery(term: "Klopapier", category: nil, enabled: true)
+        let barcode = CatalogQuery(term: "4006381333931", category: nil, enabled: true, fallbackToUnpriced: true)
+        for query in [hasPrice, chosenPriceOnly, barcode] {
+            let fixture = try catalogue(pricedBody: query == hasPrice ? "[\(item)]" : "[]", unpricedBody: "[\(item)]")
+            var requests: [Bool] = []
+            let result = try await query.loadPage(after: nil, withUnpriced: false) { cursor, onlyPriced in
+                requests.append(onlyPriced)
+                return try await fixture.browse(term: query.term, category: query.category, after: cursor, onlyPriced: onlyPriced)
+            }
+            #expect(requests == [true])
+            #expect(result.page.entries.count == (query == hasPrice ? 1 : 0))
+            #expect(!result.includesUnpriced)
+        }
     }
 
     @Test("Scan: nur Artikel ohne Preis → der erste öffnet sich; mit einem Treffer mit Preis nicht")
@@ -55,13 +116,25 @@ struct UnpricedListingTests {
 
     // MARK: Hilfen
 
-    private func entry(_ id: String, name: String, hasPrice: Bool?) -> String {
+    private func entry(_ id: String, name: String, hasPrice: Bool?, category: String = "Getränke", size: String = "1 l") -> String {
         let flag = hasPrice.map { #","has_price":\#($0)"# } ?? ""
-        return #"{"article_id":"\#(id)","product_id":"\#(id)","name":"\#(name)","category":"Getränke","package_size":"1 l"\#(flag)}"#
+        return #"{"article_id":"\#(id)","product_id":"\#(id)","name":"\#(name)","category":"\#(category)","package_size":"\#(size)"\#(flag)}"#
     }
 
     private func decode(_ rows: [String]) throws -> [CatalogEntry] {
         try PriceDecoding.makeDecoder().decode([CatalogEntry].self, from: Data("[\(rows.joined(separator: ","))]".utf8))
+    }
+
+    private func catalogue(pricedBody: String, unpricedBody: String) throws -> ArticleSearchService {
+        let config = try #require(AppConfig(info: ["PFSupabaseHost": "example.supabase.co", "PFSupabaseAnonKey": "anon-example"]))
+        return ArticleSearchService(config: config, transport: { request in
+            let data = try #require(request.httpBody)
+            let body = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let priced = body["only_priced"] as? Bool == true
+            let url = try #require(request.url)
+            let response = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            return (Data((priced ? pricedBody : unpricedBody).utf8), response)
+        })
     }
 
     private func product(_ id: String, prices: [PriceObservation]? = nil, validUntil: String? = nil) -> GroceryProduct {

@@ -52,16 +52,33 @@ enum CatalogSearchKind: String {
 }
 
 /// Abfrage an den Katalog: Suchwort, Kategorie und ob der Katalog gerade durchsucht wird.
-/// `onlyPriced`: nur Artikel mit Preis vom Server (`only_priced`); aus nur nach einem Scan, damit ein Artikel ohne
-/// Preis seine Produktseite öffnen kann.
+/// `onlyPriced` beginnt mit Preisen. Die Textsuche kann nach einer leeren Seite den Katalog erweitern.
+/// Der Scan behält seine eigene Produktöffnung.
 struct CatalogQuery: Equatable, Sendable {
     let term: String
     let category: String?
     let enabled: Bool
     var onlyPriced = true
+    var includesUnpriced = false
+    var fallbackToUnpriced = false
 
     private var isGTIN: Bool {
         [8, 12, 13, 14].contains(term.count) && term.utf8.allSatisfy { (48...57).contains($0) }
+    }
+
+    @MainActor
+    func loadPage(
+        after cursor: CatalogCursor?, withUnpriced: Bool,
+        browse: @MainActor (CatalogCursor?, Bool) async throws -> CatalogPage
+    ) async throws -> (page: CatalogPage, includesUnpriced: Bool) {
+        let priced = onlyPriced && !withUnpriced
+        let page = try await browse(cursor, priced)
+        try Task.checkCancellation()
+        guard fallbackToUnpriced, priced, cursor == nil, !term.isEmpty, !isGTIN,
+              page.entries.isEmpty, page.next == nil else { return (page, withUnpriced) }
+        let broader = try await browse(nil, false)
+        try Task.checkCancellation()
+        return (broader, true)
     }
 
     func matchingEntries(_ entries: [CatalogEntry]) -> [CatalogEntry] {
@@ -116,6 +133,7 @@ final class CatalogPager {
     private(set) var isLoading = false
     private(set) var failed = false
     private(set) var hasLoadedPage = false
+    private(set) var includesUnpriced = false
     private var nextPage: CatalogCursor?
     @ObservationIgnored private var generation = UUID()
 
@@ -134,6 +152,7 @@ final class CatalogPager {
         if loadedQuery != query {
             entries = []
             hasLoadedPage = false
+            includesUnpriced = query.includesUnpriced
         }
         loadedQuery = query
         nextPage = nil
@@ -165,15 +184,19 @@ final class CatalogPager {
         defer { if token == generation { isLoading = false } }
         do {
             let cursor = nextPage
-            let page = try await model.browseCatalog(term: query.term, category: query.category, after: cursor,
-                                                     onlyPriced: query.onlyPriced)
-            try Task.checkCancellation()
+            let withUnpriced = cursor == nil ? query.includesUnpriced : includesUnpriced
+            let result = try await query.loadPage(after: cursor, withUnpriced: withUnpriced) { after, onlyPriced in
+                guard token == generation else { throw CancellationError() }
+                return try await model.browseCatalog(term: query.term, category: query.category, after: after,
+                                                     onlyPriced: onlyPriced)
+            }
             guard token == generation else { return }
             if cursor == nil { entries = [] }
             var known = Set(entries.map(\.id))
-            entries += page.entries.filter { known.insert($0.id).inserted }
-            nextPage = page.next
+            entries += result.page.entries.filter { known.insert($0.id).inserted }
+            nextPage = result.page.next
             hasLoadedPage = true
+            includesUnpriced = result.includesUnpriced
         } catch {
             if token == generation && !Task.isCancelled { failed = true }
         }
@@ -189,12 +212,12 @@ struct CatalogArticle: Identifiable {
     /// Hat der Artikel einen öffentlichen Preis (geladen oder laut Katalog)?
     var hasPrice: Bool { !product.prices.isEmpty || entry.hasPrice == true }
 
-    /// Nur Artikel mit Preis, in der Reihenfolge des Servers; Artikel ohne Preis fehlen vorerst
-    /// (Betreiberentscheidung 14.12.2026, Kennzeichen `has_price` aus `catalog_page` oder ein geladener Preis).
-    /// Der Server liefert sie meist schon gar nicht (`only_priced`); nach einem Scan kommen sie und fallen hier weg.
+    /// Artikel in der Reihenfolge des Servers. In der Preissuche muss ein Preis geladen oder durch den
+    /// Katalog bestätigt sein. Die erweiterte Suche führt auch Artikel ohne Preis auf.
     /// Dubletten (gleiches Produkt, gleiche Größe, anderer Barcode) zeigen sich als eine Zeile.
     /// `shown`: Artikel, die schon als Treffer mit Preis darüber stehen.
-    static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>) -> [CatalogArticle] {
+    static func rows(entries: [CatalogEntry], products: [GroceryProduct], excluding shown: Set<String>,
+                     includesUnpriced: Bool = false) -> [CatalogArticle] {
         guard !entries.isEmpty else { return [] }
         let observed = Dictionary(products.map { ($0.id.lowercased(), $0) }, uniquingKeysWith: { first, _ in first })
         let rows: [CatalogArticle] = entries.compactMap { entry -> CatalogArticle? in
@@ -203,7 +226,7 @@ struct CatalogArticle: Identifiable {
             return CatalogArticle(entry: entry, product: entry.product(prices: observed[id.lowercased()]?.prices ?? []))
         }
         let merged = ProductFamilies.mergeDuplicates(rows) { $0.entry.familyInfo(hasPrice: $0.hasPrice) }
-        return merged.filter(\.hasPrice)
+        return includesUnpriced ? merged : merged.filter(\.hasPrice)
     }
 
     /// Nach einem Scan: Findet der Katalog zum Barcode nur Artikel ohne Preis, öffnet sich der erste davon als

@@ -335,7 +335,7 @@ private struct HomeBasicCard: View {
                 .korbloText(13, .heavy, relativeTo: .footnote)
                 .foregroundStyle(AppColors.ink)
             Text(PriceFormatting.euro(figures.price))
-                .font(.display(21))
+                .korbloDisplay(21)
                 .foregroundStyle(AppColors.accent)
                 .fixedSize(horizontal: true, vertical: false)
         }

@@ -2,9 +2,8 @@ import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
 
-/// Tab „Korb“ nach UX v3 (docs/UX_V3_EINFACH.md „Korb“): Überschrift „Korb“ mit dem Knopf „Teilen“ und dem Menü „…“
-/// und „Körbe verwalten“ in einer eigenen Zeile, bei gemeinsamen Körben „Gemeinsam mit …“,
-/// darunter klein der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
+/// Im Kopf stehen der Korbwechsel, „Teilen“ und „…“, bei gemeinsamen Körben auch „Gemeinsam mit …“.
+/// Darunter stehen der Umschalter „Einkauf · Favoriten“ und die gewählte Ansicht.
 /// Wie in der Android-App steht der Kopf auf der Seitenfarbe; die System-Navigationsleiste bleibt ausgeblendet.
 struct ListScreen: View {
     let model: PriceListModel
@@ -14,6 +13,7 @@ struct ListScreen: View {
     @State private var showsMap = false
     @State private var showsBaskets = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
     /// „Rückgängig“ nach „Korb leeren“; bleibt auch im leeren Korb sichtbar.
     @State private var undo: UndoOffer?
     /// Offenes Blatt „Korb teilen“.
@@ -56,7 +56,7 @@ struct ListScreen: View {
         }
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift im Kopf.
-        .navigationTitle(Wording.basket)
+        .navigationTitle(LocalizedStringKey(Wording.basket))
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsReceipt) {
             ReceiptScanScreen(account: model.account, service: model.receiptService,
@@ -97,7 +97,7 @@ struct ListScreen: View {
                     SharedWithLine(names: partners)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Zeigt, mit wem du den \(Wording.basket) teilst")
+                .accessibilityHint("Zeigt, mit wem du den Korb teilst")
             }
             if !model.canEditActiveBasket {
                 Text("Dieser geteilte Korb ist nur lesbar.")
@@ -116,8 +116,9 @@ struct ListScreen: View {
     private var basketPicker: some View {
         let name = model.activeBasket.name
         let context = model.sharedGroupID(of: model.activeBasket).flatMap { id -> String? in
-            guard let group = model.groups.overview.group(id) else { return Wording.sharedBasket }
-            return group.name.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil : "Gruppe \(group.name)"
+            guard let group = model.groups.overview.group(id) else { return language.text(Wording.sharedBasket) }
+            return group.name.localizedCaseInsensitiveCompare(name) == .orderedSame ? nil
+                : language.text("Gruppe %@", fallback: "Gruppe %@", group.name)
         }
         return Button { showsBaskets = true } label: {
             HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
@@ -152,7 +153,7 @@ struct ListScreen: View {
     /// Sichtbarer Knopf „Teilen“ neben „…“ (Punkt 1 der Vorgabe); öffnet das Blatt „Korb teilen“.
     private var shareButton: some View {
         Button { sharing = ShareRequest(basketID: model.activeBasket.id) } label: {
-            Label(Wording.share, systemImage: "person.2.fill")
+            Label(LocalizedStringKey(Wording.share), systemImage: "person.2.fill")
                 .labelStyle(.titleAndIcon)
                 .korbloText(14, .bold, relativeTo: .subheadline)
                 .foregroundStyle(AppColors.ink)
@@ -163,7 +164,7 @@ struct ListScreen: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .accessibilityLabel("\(Wording.basket) teilen")
+        .accessibilityLabel(LocalizedStringKey(Wording.shareBasket))
         .accessibilityIdentifier("list.share")
     }
 
@@ -173,7 +174,7 @@ struct ListScreen: View {
                 Button {
                     if model.copyBasketForShopping(model.activeBasket.id) { selection = .shopping }
                 } label: {
-                    Label(Wording.copyBasketForShopping, systemImage: "plus.square.on.square")
+                    Label(LocalizedStringKey(Wording.copyBasketForShopping), systemImage: "plus.square.on.square")
                 }
                 .accessibilityIdentifier("list.menu.copyForShopping")
             }
@@ -195,9 +196,9 @@ struct ListScreen: View {
             if model.canEditActiveBasket && !model.shoppingProducts.isEmpty {
                 Divider()
                 Button(role: .destructive, action: clearBasket) {
-                    Label(Wording.clearBasket, systemImage: "trash")
+                    Label(LocalizedStringKey(Wording.clearBasket), systemImage: "trash")
                 }
-                .accessibilityHint(Wording.clearBasketHint)
+                .accessibilityHint(LocalizedStringKey(Wording.clearBasketHint))
                 .accessibilityIdentifier("list.clear")
             }
         } label: {
@@ -208,7 +209,7 @@ struct ListScreen: View {
                 .korbloSurface(radius: Metrics.touch / 2)
                 .contentShape(Circle())
         }
-        .accessibilityLabel("Mehr zum \(Wording.basket)")
+        .accessibilityLabel("Mehr zum Korb")
         .accessibilityIdentifier("list.menu")
     }
 

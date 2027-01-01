@@ -29,7 +29,7 @@ struct ResultLayoutToggle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(layout == .tiles ? "Als Liste zeigen" : "Als Kacheln zeigen")
+        .accessibilityLabel(layout == .tiles ? Text("Als Liste zeigen") : Text("Als Kacheln zeigen"))
         .accessibilityIdentifier("results.layout")
     }
 }
@@ -75,7 +75,7 @@ struct ResultControlLabel: View {
                     .font(.system(size: 13, weight: .semibold))
                     .accessibilityHidden(true)
             }
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .korbloText(.label)
                 .lineLimit(dynamicTypeSize.prefersStackedLayout ? nil : 1)
             if let count, count > 0 {

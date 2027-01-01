@@ -5,6 +5,10 @@ name: iOS checks
 on:
   workflow_dispatch:
     inputs:
+      language_preview:
+        description: "Sprachvorschau beim Test einschalten"
+        type: boolean
+        default: false
       ui_tests:
         description: "Nur diese UI-Tests, mit Komma getrennt (z. B. LiveScreenshotTests/testLiveLogin); leer = alle"
         type: string
@@ -58,6 +62,7 @@ jobs:
     env:
       XCODE_APP: /Applications/Xcode_27.2.app # bewusst gepinnt, Image-Default kann wechseln
       SIM_PREFERRED: iPhone 17
+      LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
     defaults:
       run:
         working-directory: ios
@@ -160,10 +165,31 @@ jobs:
             -project Preisfuchs.xcodeproj -scheme Preisfuchs \
             -destination "$SIM_DEST" \
             -only-testing:PreisfuchsTests \
+            -derivedDataPath "$RUNNER_TEMP/ios-checks-build" \
             -clonedSourcePackagesDirPath .spm \
             -resultBundlePath TestResults.xcresult \
+            LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee xcodebuild.log
+
+      - name: Check camera and location texts in the compiled app
+        run: bash scripts/check_usage_descriptions.sh "$RUNNER_TEMP/ios-checks-build/Build/Products/Debug-iphonesimulator/Korblo.app"
+
+      - name: Package unsigned simulator app
+        if: env.LANGUAGE_PREVIEW == 'YES'
+        run: |
+          ditto -c -k --keepParent \
+            "$RUNNER_TEMP/ios-checks-build/Build/Products/Debug-iphonesimulator/Korblo.app" \
+            "$RUNNER_TEMP/Korblo-simulator.zip"
+
+      - name: Upload unsigned simulator app artifact
+        if: env.LANGUAGE_PREVIEW == 'YES'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Korblo-simulator
+          path: ${{ runner.temp }}/Korblo-simulator.zip
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Annotate failures
         if: failure()
@@ -193,6 +219,7 @@ jobs:
     env:
       XCODE_APP: /Applications/Xcode_27.2.app
       SIM_PREFERRED: ${{ inputs.simulator || 'iPhone 17' }}
+      LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
     defaults:
       run:
         working-directory: ios
@@ -318,6 +345,9 @@ jobs:
               selection+=("-only-testing:PreisfuchsUITests/$test")
             done
           fi
+          if [ "$LANGUAGE_PREVIEW" != YES ]; then
+            selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")
+          fi
           xcodebuild test \
             -project Preisfuchs.xcodeproj -scheme Preisfuchs \
             -destination "$SIM_DEST" \
@@ -327,6 +357,7 @@ jobs:
             -maximum-test-execution-time-allowance 1800 \
             -clonedSourcePackagesDirPath .spm \
             -resultBundlePath UITestResults.xcresult \
+            LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             2>&1 | tee xcodebuild-ui.log
 

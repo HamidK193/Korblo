@@ -17,6 +17,8 @@
 #           Betreiberentscheidung 13.12.2026, siehe scripts/marketing_version.py --build-number),
 #           PF_MARKETING_VERSION (z. B. 1.1.0 für einen größeren Sprung; sonst automatisch, siehe
 #           scripts/marketing_version.py: offene Version in App Store Connect, sonst +1 in der letzten Stelle).
+#           PF_LANGUAGE_PREVIEW=YES für den Sprachtest in der bestehenden App-Store-Version.
+#           PF_PLUS_SANDBOX_PREVIEW=YES und REVENUECAT_APPLE_SDK_KEY für die Kaufprobe in TestFlight.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,6 +41,17 @@ fi
 
 PF_BUNDLE_ID="${PF_BUNDLE_ID:-de.korblo.app}"
 PF_BUILD_NUMBER="${PF_BUILD_NUMBER:-}"
+PF_LANGUAGE_PREVIEW="${PF_LANGUAGE_PREVIEW:-NO}"
+PF_PLUS_SANDBOX_PREVIEW="${PF_PLUS_SANDBOX_PREVIEW:-NO}"
+PF_PLUS_PRODUCTION="${PF_PLUS_PRODUCTION:-NO}"
+if [[ "$PF_PLUS_PRODUCTION" == YES && ( "$PF_PLUS_SANDBOX_PREVIEW" == YES || "$PF_LANGUAGE_PREVIEW" == YES ) ]]; then
+  echo "::error::Regulärer Plus-Kauf und Vorschau schließen sich aus." >&2
+  exit 1
+fi
+if [[ ( "$PF_PLUS_SANDBOX_PREVIEW" == YES || "$PF_PLUS_PRODUCTION" == YES ) && ! "${REVENUECAT_APPLE_SDK_KEY:-}" =~ ^appl_[A-Za-z0-9]+$ ]]; then
+  echo "::error::Der öffentliche Apple-SDK-Schlüssel für Plus fehlt oder ist ungültig." >&2
+  exit 1
+fi
 
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/korblo-ios.XXXXXX")"
 trap 'rm -rf "$work"; rm -f Config/Secrets.xcconfig' EXIT
@@ -51,6 +64,10 @@ umask 077
   echo "GOOGLE_REVERSED_CLIENT_ID = ${GOOGLE_REVERSED_CLIENT_ID:-}"
   echo "DEVELOPMENT_TEAM = $APPLE_TEAM_ID"
   echo "PF_BUNDLE_ID = $PF_BUNDLE_ID"
+  if [[ "$PF_PLUS_SANDBOX_PREVIEW" == YES || "$PF_PLUS_PRODUCTION" == YES ]]; then
+    echo "REVENUECAT_APPLE_SDK_KEY = $REVENUECAT_APPLE_SDK_KEY"
+    echo "PLUS_PURCHASE_ENABLED = $PF_PLUS_PRODUCTION"
+  fi
 } > Config/Secrets.xcconfig
 # ASC_KEY_P8_BASE64 darf Base64 oder der Dateiinhalt selbst sein (-----BEGIN PRIVATE KEY----- …),
 # damit man ihn auch im Browser als Secret einfügen kann.
@@ -80,8 +97,12 @@ keychain add-certificates
 export_options="$work/export_options.plist"
 xcode-project use-profiles --project Preisfuchs.xcodeproj --export-options-plist "$export_options"
 
-# Versionsnummer automatisch aus App Store Connect (legt die nächste Version bei Bedarf an).
-PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
+# Vorschauen verwenden eine vorhandene offene App-Store-Version.
+if [ "$PF_LANGUAGE_PREVIEW" = YES ] || [ "$PF_PLUS_SANDBOX_PREVIEW" = YES ]; then
+  PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py --existing-version)"
+else
+  PF_VERSION="$("$work/cm/bin/python" scripts/marketing_version.py)"
+fi
 # Build-Nummer fortlaufend aus App Store Connect (höchste einfache Nummer + 1). Ohne Antwort von Apple bricht
 # der Lauf hier ab; eine Ersatznummer könnte doppelt vergeben werden.
 if [ -z "$PF_BUILD_NUMBER" ]; then
@@ -95,7 +116,8 @@ echo "Version $PF_VERSION ($PF_BUILD_NUMBER)"
 xcodebuild archive -project Preisfuchs.xcodeproj -scheme Preisfuchs \
   -configuration Release -destination "generic/platform=iOS" \
   -archivePath "$work/Preisfuchs.xcarchive" \
-  MARKETING_VERSION="$PF_VERSION" CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER"
+  MARKETING_VERSION="$PF_VERSION" CURRENT_PROJECT_VERSION="$PF_BUILD_NUMBER" \
+  LANGUAGE_PREVIEW_ENABLED="$PF_LANGUAGE_PREVIEW" PLUS_SANDBOX_PREVIEW_ENABLED="$PF_PLUS_SANDBOX_PREVIEW"
 
 # Prüfungen vor dem Upload (Sekunden): nichts Geheimes im Paket, Pflichtangaben für Apple vorhanden.
 app="$work/Preisfuchs.xcarchive/Products/Applications/Korblo.app"
@@ -103,6 +125,21 @@ plist="$app/Info.plist"
 fail() { echo "::error::Vor dem Upload: $*" >&2; exit 1; }
 test -d "$app" || fail "Korblo.app fehlt im Archiv"
 test -f "$app/PrivacyInfo.xcprivacy" || fail "PrivacyInfo.xcprivacy fehlt im App-Paket"
+bash scripts/check_usage_descriptions.sh "$app"
+if [ "$PF_LANGUAGE_PREVIEW" = YES ]; then
+  [ "$(plutil -extract PFLanguagePreviewEnabled raw -o - "$plist")" = YES ] \
+    || fail "Sprachvorschau ist im signierten Archiv nicht aktiv"
+  echo "Signiertes Archiv geprüft: Sprachvorschau aktiv."
+fi
+[ "$(plutil -extract PFPlusPurchaseEnabled raw -o - "$plist")" = "$PF_PLUS_PRODUCTION" ] \
+  || fail "Regulärer Plus-Kauf entspricht nicht der gewählten Konfiguration"
+[ "$(plutil -extract PFPlusSandboxPreviewEnabled raw -o - "$plist")" = "$PF_PLUS_SANDBOX_PREVIEW" ] \
+  || fail "Kaufprobe entspricht nicht der gewählten Konfiguration"
+if [[ "$PF_PLUS_SANDBOX_PREVIEW" == YES || "$PF_PLUS_PRODUCTION" == YES ]]; then
+  [ "$(plutil -extract PFRevenueCatAppleKey raw -o - "$plist")" = "$REVENUECAT_APPLE_SDK_KEY" ] \
+    || fail "Der öffentliche Apple-SDK-Schlüssel fehlt im signierten Archiv"
+  echo "Signiertes Archiv geprüft. Plus-Konfiguration stimmt."
+fi
 # Den App-Eintrag und die zugehörige Freigabe des eingebetteten Profils vor dem Export prüfen.
 codesign --display --entitlements - --xml "$app" > "$work/app-entitlements.plist" 2>/dev/null \
   || fail "Signierte Entitlements nicht lesbar"

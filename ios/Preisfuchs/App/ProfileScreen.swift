@@ -6,6 +6,8 @@ import SwiftUI
 /// danach Gruppen mit farbigen Symbolzeilen (docs/APP_ABGLEICH.md „Profil“). Jeder Eintrag steht nur einmal da.
 struct ProfileScreen: View {
     let model: PriceListModel
+    @Environment(\.appLanguage) private var language
+    @AppStorage(LanguagePreference.storageKey) private var languagePreference = LanguagePreference.system
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
     @AppStorage(LocationPreference.radiusKey) private var radiusKM = LocationPreference.defaultRadiusKM
@@ -38,7 +40,7 @@ struct ProfileScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
-        .navigationTitle(Wording.tabProfile)
+        .navigationTitle(LocalizedStringKey(Wording.tabProfile))
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsLocation) { LocationSheet() }
         .sheet(isPresented: $showsBaskets) { BasketManagementSheet(model: model) }
@@ -58,7 +60,7 @@ struct ProfileScreen: View {
             Button("Konto löschen", role: .destructive) { Task { await model.account.deleteAccount() } }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text(Self.deletionWarning)
+            Text(LocalizedStringKey(Self.deletionWarning))
         }
     }
 
@@ -71,12 +73,12 @@ struct ProfileScreen: View {
     private var shownRadius: Int { Int(LocationPreference.nearestRadius(radiusKM)) }
 
     private var locationDetail: String {
-        postalCode.isEmpty ? "Ganz Deutschland" : "\(postalCode) · \(shownRadius) km"
+        postalCode.isEmpty ? language.text("Ganz Deutschland") : "\(postalCode) · \(shownRadius) km"
     }
 
     private var storesDetail: String {
-        guard let chosen = model.preferredChains else { return "Alle" }
-        return "\(chosen.count) von \(Chains.standard.count)"
+        guard let chosen = model.preferredChains else { return language.text("Alle") }
+        return language.text("%lld von %lld", fallback: "%lld von %lld", chosen.count, Chains.standard.count)
     }
 
     private var unreadCount: Int { model.priceAlerts.unreadCount }
@@ -84,7 +86,8 @@ struct ProfileScreen: View {
     /// „1 Gruppe“, „2 Gruppen“; ohne Konto oder ohne Gruppe nichts.
     private var groupsDetail: String? {
         let count = model.account.user == nil ? 0 : model.groups.households.count
-        return count == 0 ? nil : count == 1 ? "1 Gruppe" : "\(count) Gruppen"
+        if count == 0 { return nil }
+        return count == 1 ? language.text("1 Gruppe") : language.text("%lld Gruppen", fallback: "%lld Gruppen", count)
     }
 
     private var shoppingGroup: some View {
@@ -101,8 +104,8 @@ struct ProfileScreen: View {
             }
             .buttonStyle(.profileRow)
             .accessibilityLabel(postalCode.isEmpty
-                ? "Standort, ganz Deutschland"
-                : "Standort \(postalCode), Umkreis \(shownRadius) Kilometer")
+                ? Text("Standort, ganz Deutschland")
+                : Text("Standort \(postalCode), Umkreis \(shownRadius) Kilometer"))
             .accessibilityHint("Standort und Umkreis ändern")
             .accessibilityIdentifier("location.open")
 
@@ -127,7 +130,7 @@ struct ProfileScreen: View {
                           badge: unreadCount > 0 ? "\(unreadCount)" : nil, chevron: true)
             }
             .buttonStyle(.profileRow)
-            .accessibilityLabel(unreadCount > 0 ? "Mitteilungen, \(unreadCount) ungelesen" : "Mitteilungen")
+            .accessibilityLabel(unreadCount > 0 ? Text("Mitteilungen, \(unreadCount) ungelesen") : Text("Mitteilungen"))
             .accessibilityIdentifier("profile.alerts")
 
             Button { showsReport = true } label: {
@@ -155,6 +158,14 @@ struct ProfileScreen: View {
     private var appGroup: some View {
         KorbloGroup("App") {
             appearanceRow
+            if LanguagePreference.isPreviewEnabled {
+                NavigationLink { LanguageScreen() } label: {
+                    KorbloRow(language.text("profile.language", fallback: "Sprache"), systemImage: "globe",
+                              tint: AppColors.tintBlue, detail: languagePreference.title(in: language), chevron: true)
+                }
+                .buttonStyle(.profileRow)
+                .accessibilityIdentifier("profile.language")
+            }
             NavigationLink { DataSourcesScreen(model: model) } label: {
                 KorbloRow("Datenquellen", systemImage: "chart.bar.doc.horizontal", tint: AppColors.tintGreen,
                           detail: model.origin == .demo ? "Demo" : nil, chevron: true)
@@ -207,7 +218,7 @@ struct ProfileScreen: View {
             .buttonStyle(.profileRow)
             .accessibilityIdentifier("profile.help")
 
-            ShareLink(item: Wording.recommendText) {
+            ShareLink(item: language.text(Wording.recommendText)) {
                 KorbloRow(Wording.recommend, systemImage: "square.and.arrow.up", tint: AppColors.tintGreen)
             }
             .buttonStyle(.profileRow)
@@ -249,7 +260,7 @@ struct ProfileScreen: View {
                     .frame(maxWidth: .infinity)
             }
             if let message = model.account.message {
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.danger)
                     .padding(.horizontal, Metrics.Space.one)
@@ -262,7 +273,8 @@ struct ProfileScreen: View {
 
     private var footer: some View {
         VStack(spacing: Metrics.Space.one) {
-            Text(model.origin == .demo ? "\(ProfileAppInfo.versionLine) · Demo-Daten" : ProfileAppInfo.versionLine)
+            if model.origin == .demo { Text("\(ProfileAppInfo.versionLine) · Demo-Daten") }
+            else { Text(ProfileAppInfo.versionLine) }
         }
         .korbloText(12, relativeTo: .caption)
         .foregroundStyle(AppColors.inkSecondary)
@@ -275,12 +287,13 @@ struct ProfileScreen: View {
 private struct ProfileAccountCard: View {
     let account: AccountModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
 
     private var email: String? { account.user?.email }
 
     private var status: String {
-        guard account.user != nil else { return "Du nutzt Korblo ohne Konto." }
-        return "Angemeldet als \(email ?? "E-Mail-Konto")"
+        guard account.user != nil else { return language.text("Du nutzt Korblo ohne Konto.") }
+        return language.text("Angemeldet als %@", fallback: "Angemeldet als %@", email ?? language.text("E-Mail-Konto"))
     }
 
     /// Erster Buchstabe der E-Mail-Adresse für den Kreis.
@@ -318,7 +331,7 @@ private struct ProfileAccountCard: View {
                 }
             }
             if account.user == nil, let notice = account.notice {
-                Text(notice)
+                Text(LocalizedStringKey(notice))
                     .korbloText(.body)
                     .foregroundStyle(AppColors.savings)
                     .accessibilityIdentifier("profile.notice")
@@ -339,7 +352,7 @@ private struct ProfileAvatar: View {
             Circle().fill(AppColors.soft)
             if let initial {
                 Text(initial)
-                    .font(.custom("Fredoka-Bold", fixedSize: size * 0.44))
+                    .font(.system(size: size * 0.44, weight: .bold, design: .rounded))
                     .foregroundStyle(AppColors.accent)
             } else {
                 Image(systemName: "person.fill")
@@ -355,10 +368,26 @@ private struct ProfileAvatar: View {
 /// Karte „Korblo Plus“ auf der Aktionsfläche; führt zur Plus-Seite. Text und Marke kommen aus `PlusScreen`,
 /// damit Karte und Seite dasselbe sagen.
 private struct ProfilePlusCard: View {
+    @Environment(PlusModel.self) private var purchase
+    @Environment(\.appLanguage) private var language
+
+    private var badge: String { purchase.showsOpenPhase ? language.text("Korblo Plus · Testphase") : "Korblo Plus" }
+
+    private var title: String {
+        if purchase.showsOpenPhase { return language.text("Plus ist gerade für alle frei") }
+        if purchase.status?.active == true { return language.text("Plus ist für dein Konto aktiv.") }
+        return language.text("Mehr sparen mit Plus")
+    }
+
+    private var subtitle: String {
+        purchase.showsOpenPhase ? language.text("Für jedes angemeldete Konto, ohne Abo und ohne Kosten.")
+            : language.text("Ohne Werbung, ein Abo für deine ganze Familie oder WG.")
+    }
+
     var body: some View {
         NavigationLink { PlusScreen() } label: { card }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(PlusScreen.cardBadge): \(PlusScreen.cardTitle). \(PlusScreen.cardText)")
+            .accessibilityLabel(Text(verbatim: "\(badge): \(title). \(subtitle)"))
             .accessibilityHint("Mehr über Plus erfahren")
             .accessibilityIdentifier("profile.plus")
     }
@@ -366,17 +395,17 @@ private struct ProfilePlusCard: View {
     private var card: some View {
         HStack(alignment: .center, spacing: Metrics.Space.three) {
             VStack(alignment: .leading, spacing: Metrics.Space.two) {
-                Text(PlusScreen.cardBadge.uppercased(with: Locale(identifier: "de_DE")))
+                Text(badge.uppercased(with: language.locale))
                     .tracking(0.4)
                     .korbloText(11, .bold, relativeTo: .caption2)
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, Metrics.Inset.pillH)
                     .padding(.vertical, Metrics.Inset.pillV)
                     .background(Color.white.opacity(0.2), in: Capsule())
-                Text(PlusScreen.cardTitle)
+                Text(title)
                     .korbloText(.sectionTitle)
                     .foregroundStyle(Color.white)
-                Text(PlusScreen.cardText)
+                Text(subtitle)
                     .korbloText(.body)
                     .foregroundStyle(Color.white)
             }

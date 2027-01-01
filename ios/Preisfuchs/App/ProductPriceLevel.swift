@@ -22,11 +22,11 @@ enum ProductPriceLevel: Equatable, Sendable {
     }
 
     /// Text der Pille, wie `PriceLevelPill` in der Android-App.
-    var label: String {
+    func label(in language: AppLanguage) -> String {
         switch self {
-        case let .low(percent): "Gerade günstig · \(percent) % unter Ø"
-        case .normal: "Normaler Preis"
-        case let .high(percent): "Gerade teuer · +\(percent) % über Ø"
+        case let .low(percent): language.text("Gerade günstig · %lld %% unter Ø", fallback: "Gerade günstig · %lld %% unter Ø", percent)
+        case .normal: language.text("Normaler Preis")
+        case let .high(percent): language.text("Gerade teuer · +%lld %% über Ø", fallback: "Gerade teuer · +%lld %% über Ø", percent)
         }
     }
 
@@ -40,11 +40,15 @@ enum ProductPriceLevel: Equatable, Sendable {
     }
 
     /// Ausgeschrieben für VoiceOver.
-    var accessibilityText: String {
+    func accessibilityText(in language: AppLanguage) -> String {
         switch self {
-        case let .low(percent): "Gerade günstig, \(percent) Prozent unter dem Durchschnitt"
-        case .normal: "Normaler Preis"
-        case let .high(percent): "Gerade teuer, \(percent) Prozent über dem Durchschnitt"
+        case let .low(percent):
+            let format = "Gerade günstig, %lld Prozent unter dem Durchschnitt"
+            return language.text(format, fallback: format, percent)
+        case .normal: return language.text("Normaler Preis")
+        case let .high(percent):
+            let format = "Gerade teuer, %lld Prozent über dem Durchschnitt"
+            return language.text(format, fallback: format, percent)
         }
     }
 }

@@ -89,7 +89,7 @@ struct ProductFeedbackSheet: View {
         ProductSheetSection {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.product.name)
-                    .font(.display(19))
+                    .korbloDisplay(19)
                     .foregroundStyle(AppColors.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if !model.product.packageSize.isEmpty {

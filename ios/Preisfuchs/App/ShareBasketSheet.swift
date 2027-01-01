@@ -11,6 +11,7 @@ struct ShareBasketSheet: View {
     /// „Jemanden einladen“ aus der Hinweis-Karte: startet „Gemeinsam bearbeiten“ gleich beim Öffnen.
     var startsTogether = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var isWorking = false
     @State private var failure: GroupFailure?
     @State private var choices: [Household] = []
@@ -49,7 +50,7 @@ struct ShareBasketSheet: View {
             }
             .disabled(isWorking)
             .overlay { if isWorking { ProgressView().tint(AppColors.accent) } }
-            .navigationTitle(Wording.shareBasket)
+            .navigationTitle(LocalizedStringKey(Wording.shareBasket))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
@@ -79,7 +80,7 @@ struct ShareBasketSheet: View {
             Text(basket.name)
                 .korbloText(.sectionTitle)
                 .foregroundStyle(AppColors.ink)
-            Text(Wording.articleCount(basket.products.count))
+            Text(language.itemCount(basket.products.count))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
             if let group {
@@ -99,12 +100,12 @@ struct ShareBasketSheet: View {
     private var togetherSection: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             Button { Task { await together(nil) } } label: {
-                Label(group == nil ? Wording.shareTogether : Wording.inviteSomeone, systemImage: "person.2.fill")
+                Label(LocalizedStringKey(group == nil ? Wording.shareTogether : Wording.inviteSomeone), systemImage: "person.2.fill")
             }
             .buttonStyle(.korbloPrimary)
-            .accessibilityHint(Wording.shareTogetherText)
+            .accessibilityHint(LocalizedStringKey(Wording.shareTogetherText))
             .accessibilityIdentifier("share.together")
-            Text(Wording.shareTogetherText)
+            Text(LocalizedStringKey(Wording.shareTogetherText))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -118,8 +119,8 @@ struct ShareBasketSheet: View {
             KorbloGroup("In welche Gruppe?") {
                 ForEach(Array(choices.enumerated()), id: \.element.id) { index, household in
                     Button { Task { await together(household.id) } } label: {
-                        KorbloRow("\(household.emoji) \(household.name)",
-                                  subtitle: "\(model.groups.overview.members(of: household.id).count) Personen",
+                        KorbloRow("\(household.emoji) \(household.name)", verbatimTitle: true,
+                                  subtitle: language.memberCount(model.groups.overview.members(of: household.id).count),
                                   chevron: true, divider: index < choices.count - 1)
                     }
                     .buttonStyle(.profileRow)
@@ -135,20 +136,19 @@ struct ShareBasketSheet: View {
     private var copySection: some View {
         VStack(alignment: .leading, spacing: Metrics.Space.two) {
             if let url = shareURL {
-                ShareLink(item: url, subject: Text(verbatim: "\(Wording.basket) von Korblo"),
-                          message: Text(verbatim: "Mein \(Wording.basket) bei Korblo")) {
-                    Label(Wording.shareCopy, systemImage: "square.and.arrow.up")
+                ShareLink(item: url, subject: Text("Korb von Korblo"), message: Text("Mein Korb bei Korblo")) {
+                    Label(LocalizedStringKey(Wording.shareCopy), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.korbloSecondary)
-                .accessibilityHint(Wording.shareCopyText)
+                .accessibilityHint(LocalizedStringKey(Wording.shareCopyText))
                 .accessibilityIdentifier("share.copy")
             } else {
-                Button {} label: { Label(Wording.shareCopy, systemImage: "square.and.arrow.up") }
+                Button {} label: { Label(LocalizedStringKey(Wording.shareCopy), systemImage: "square.and.arrow.up") }
                     .buttonStyle(.korbloSecondary)
                     .disabled(true)
                     .accessibilityIdentifier("share.copy")
             }
-            Text(shareURL == nil ? "Der \(Wording.basket) ist noch leer." : Wording.shareCopyText)
+            Text(LocalizedStringKey(shareURL == nil ? "Der Korb ist noch leer." : Wording.shareCopyText))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
         }
@@ -189,7 +189,7 @@ struct ShareBasketSheet: View {
                 choices = households
             case let .invite(code, group):
                 choices = []
-                shareInvite(code: code, group: group)
+                shareInvite(code: code, group: group, language: language)
             }
         } catch is CancellationError {
         } catch {

@@ -49,7 +49,7 @@ struct ListItemSheet: View {
             ProductImage(url: product.imageURL, category: product.category, size: 64,
                          tile: ProductTileText(product: product))
             Text(ProductTile.title(for: product))
-                .font(.display(21))
+                .korbloDisplay(21)
                 .foregroundStyle(AppColors.ink)
                 .lineLimit(3)
                 .accessibilityAddTraits(.isHeader)
@@ -79,7 +79,7 @@ struct ListItemSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(PriceFormatting.euro(observation.price))
-                        .font(.display(20, relativeTo: .headline))
+                        .korbloDisplay(20, relativeTo: .headline)
                         .foregroundStyle(AppColors.accent)
                     Text(priceBasis)
                         .korbloText(11, relativeTo: .caption2)
@@ -117,7 +117,7 @@ struct ListItemSheet: View {
                         .korbloText(12, relativeTo: .caption)
                         .foregroundStyle(AppColors.inkSecondary)
                     Text(PriceFormatting.euro(total))
-                        .font(.display(24, relativeTo: .title2))
+                        .korbloDisplay(24, relativeTo: .title2)
                         .foregroundStyle(AppColors.ink)
                 }
                 .fixedSize()

@@ -122,7 +122,7 @@ struct ProductTile: View {
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
             layout {
                 Text(PriceFormatting.euro(best.price))
-                    .font(.display(21))
+                    .korbloDisplay(21)
                     .foregroundStyle(isOffer ? AppColors.offerPrice : AppColors.accent)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)

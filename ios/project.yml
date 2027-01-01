@@ -26,6 +26,9 @@ packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     exactVersion: 2.55.8
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm.git
+    exactVersion: 5.114.0
   PreisfuchsKit:
     path: Packages/PreisfuchsKit
 targets:
@@ -47,11 +50,15 @@ targets:
         CFBundleDisplayName: Korblo
         CFBundleName: Korblo
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de]
+        CFBundleLocalizations: [de, en, tr]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PFSupabaseHost: $(SUPABASE_HOST)
         PFSupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        PFPlusPurchaseEnabled: $(PLUS_PURCHASE_ENABLED)
+        PFPlusSandboxPreviewEnabled: $(PLUS_SANDBOX_PREVIEW_ENABLED)
+        PFRevenueCatAppleKey: $(REVENUECAT_APPLE_SDK_KEY)
+        PFLanguagePreviewEnabled: $(LANGUAGE_PREVIEW_ENABLED)
         # Startbild in der Seitenfarbe (hell/dunkel) statt Weiß/Schwarz: Assets.xcassets/LaunchBackground.
         UILaunchScreen:
           UIColorName: LaunchBackground
@@ -61,7 +68,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Korblo nutzt die Kamera, um Barcodes für die Produktsuche und für deine Preismeldungen sowie Kassenbons zu scannen.
         # „Meinen Standort verwenden“: nur ungefähr und nur einmal je Tipp (Betreiberentscheidung 10.12.2026).
-        NSLocationWhenInUseUsageDescription: Korblo nutzt deinen ungefähren Standort einmalig, um deine Postleitzahl zu bestimmen und Märkte in deiner Nähe zu finden. Apple rechnet ihn in die Postleitzahl um; an Korblo geht nur die Postleitzahl.
+        NSLocationWhenInUseUsageDescription: Korblo nutzt deinen ungefähren Standort einmalig, um deine Postleitzahl zu bestimmen und Märkte in deiner Nähe zu finden. Apple rechnet ihn in die Postleitzahl um. Korblo erhält nur die Postleitzahl.
         NSLocationDefaultAccuracyReduced: true
         LSApplicationCategoryType: public.app-category.shopping
         # Fredoka (SIL OFL 1.1, Resources/Fonts/OFL.txt) für Überschriften und Preise wie in der Android-App.
@@ -85,6 +92,8 @@ targets:
         product: PreisfuchsData
       - package: Supabase
         product: Supabase
+      - package: RevenueCat
+        product: RevenueCat
   PreisfuchsTests:
     type: bundle.unit-test
     platform: iOS

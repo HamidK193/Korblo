@@ -11,6 +11,7 @@ struct OffersScreen: View {
     /// Gewählte Märkte (Kennung wie `PriceObservation.normalizedRetailer`); leer heißt alle.
     @State private var markets: Set<String> = []
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         let all = model.offerProducts
@@ -28,7 +29,7 @@ struct OffersScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.
-        .navigationTitle(Wording.tabOffers)
+        .navigationTitle(LocalizedStringKey(Wording.tabOffers))
         .toolbar(.hidden, for: .navigationBar)
     }
 
@@ -67,7 +68,8 @@ struct OffersScreen: View {
     // MARK: Zeile mit Märkten, Sortierung und Ansicht
 
     private func controls(options: [OfferMarket], chosen: Set<String>) -> some View {
-        let marketTitle = Self.marketTitle(count: chosen.count)
+        let marketTitle = chosen.count <= 1 ? language.text(Self.marketTitle(count: chosen.count))
+            : language.text("%lld Märkte", fallback: "%lld Märkte", chosen.count)
         let stacked = dynamicTypeSize.prefersStackedLayout
         let controlLayout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.Space.two))
@@ -97,13 +99,13 @@ struct OffersScreen: View {
             Menu {
                 Picker("Sortierung", selection: $sort) {
                     ForEach(OfferSort.allCases, id: \.self) { option in
-                        Text(option.rawValue).tag(option)
+                        Text(LocalizedStringKey(option.rawValue)).tag(option)
                     }
                 }
             } label: {
                 ResultControlLabel(title: "Sortierung", showsChevron: true)
             }
-            .accessibilityLabel("Sortierung: \(sort.rawValue)")
+            .accessibilityLabel("Sortierung: \(language.text(sort.rawValue))")
             .accessibilityIdentifier("offers.sort")
 
             if !stacked { Spacer(minLength: 0) }
@@ -146,7 +148,7 @@ struct OffersScreen: View {
             }
         } else {
             let deals = listing.deals
-            Text(listing.products.count == 1 ? "1 Angebot" : "\(listing.products.count) Angebote")
+            (listing.products.count == 1 ? Text("1 Angebot") : Text("\(listing.products.count) Angebote"))
                 .korbloText(.label)
                 .foregroundStyle(AppColors.inkSecondary)
                 .accessibilityIdentifier("offers.count")

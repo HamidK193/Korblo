@@ -46,6 +46,10 @@ public enum BasicProduct {
         return name.isEmpty ? fallback : name
     }
 
+    public static func isKnownType(_ id: String) -> Bool {
+        categorySlugs[id] != nil
+    }
+
     /// Korblo-Kategorie (Name wie in data/categories.json) eines Typs, unbekannte Typen unter „Sonstiges“.
     public static func category(for basicType: String) -> String {
         categorySlugs[basicType].flatMap { categoryNames[$0] } ?? "Sonstiges"

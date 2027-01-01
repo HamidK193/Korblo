@@ -6,6 +6,7 @@ import SwiftUI
 struct ObservedDate: View {
     let observedAt: Date
     var now: Date = .now
+    @Environment(\.appLanguage) private var language
 
     init(observation: PriceObservation, now: Date = .now) {
         self.init(date: observation.observedAt, now: now)
@@ -28,7 +29,7 @@ struct ObservedDate: View {
             .lineLimit(1)
             .fixedSize()
             .foregroundStyle(isStale ? AppColors.warning : AppColors.inkSecondary)
-            .accessibilityLabel("Stand " + PriceFormatting.date(observedAt) + (isStale ? ", möglicherweise veraltet" : ""))
+            .accessibilityLabel(language.observationDate(observedAt, stale: isStale))
     }
 
     /// Sichtbarer Text: nur das Datum („03.12.26“), ohne „Stand:“ oder „Beobachtet am“.
@@ -37,8 +38,26 @@ struct ObservedDate: View {
     }
 
     /// VoiceOver liest das volle Datum und den Hinweis auf alte Beobachtungen.
-    static func accessibilityText(for observation: PriceObservation, now: Date = .now) -> String {
-        "Stand " + PriceFormatting.date(observation.observedAt)
-            + (observation.isStale(at: now) ? ", möglicherweise veraltet" : "")
+    static func accessibilityText(for observation: PriceObservation, now: Date = .now, language: AppLanguage = .de) -> String {
+        language.observationDate(observation.observedAt, stale: observation.isStale(at: now))
+    }
+}
+
+extension AppLanguage {
+    func observationDate(_ date: Date, stale: Bool) -> String {
+        let key = stale ? "Stand %@, möglicherweise veraltet" : "Stand %@"
+        return text(key, fallback: key, PriceFormatting.date(date))
+    }
+
+    func offerConditions(for price: PriceObservation) -> [String] {
+        var conditions: [String] = []
+        if let until = price.validUntil {
+            conditions.append(text("gültig bis %@", fallback: "gültig bis %@", PriceFormatting.date(until)))
+        }
+        if price.isAppDiscount {
+            let key = price.personalized == true ? "Nur mit %@ · personalisiert" : "Nur mit %@"
+            conditions.append(text(key, fallback: key, price.appName ?? text("Händler-App")))
+        }
+        return conditions
     }
 }

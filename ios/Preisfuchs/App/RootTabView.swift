@@ -9,6 +9,7 @@ enum AppTab: String, CaseIterable, Hashable {
 
 struct RootTabView: View {
     @Bindable var model: PriceListModel
+    @Environment(\.appLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system.rawValue
     @AppStorage(LocationPreference.postalCodeKey) private var postalCode = ""
@@ -21,21 +22,21 @@ struct RootTabView: View {
         TabView(selection: $model.selectedTab) {
             NavigationStack { HomeScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label(Wording.tabHome, systemImage: "house") }.tag(AppTab.home)
+                .tabItem { Label(language.text(Wording.tabHome), systemImage: "house") }.tag(AppTab.home)
             NavigationStack { SearchScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label(Wording.tabSearch, systemImage: "magnifyingglass") }.tag(AppTab.search)
+                .tabItem { Label(language.text(Wording.tabSearch), systemImage: "magnifyingglass") }.tag(AppTab.search)
             NavigationStack { OffersScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label(Wording.tabOffers, systemImage: "tag") }.tag(AppTab.offers)
+                .tabItem { Label(language.text(Wording.tabOffers), systemImage: "tag") }.tag(AppTab.offers)
             NavigationStack { ListScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label(Wording.basket, systemImage: "basket") }.tag(AppTab.list)
+                .tabItem { Label(language.text(Wording.basket), systemImage: "basket") }.tag(AppTab.list)
                 // Anzahl verschiedener Artikel im Korb (nicht die Summe der Mengen), wie in der Android-App.
                 .badge(model.shoppingIDs.count)
             NavigationStack { ProfileScreen(model: model) }
                 .korbloTabBar()
-                .tabItem { Label(Wording.tabProfile, systemImage: "person") }.tag(AppTab.profile)
+                .tabItem { Label(language.text(Wording.tabProfile), systemImage: "person") }.tag(AppTab.profile)
                 // Neue Treffer von Preisalarmen (ungelesen, bis „Mitteilungen“ geöffnet wird).
                 .badge(model.priceAlerts.unreadCount)
         }
@@ -56,6 +57,7 @@ struct RootTabView: View {
         .task { await model.loadCatalogCategories() }
         .task { await model.loadBasicSummaries() }
         .task { await model.account.observe() }
+        .onChange(of: model.account.user?.id, initial: true) { model.plus.accountChanged() }
         .task(id: scenePhase == .active ? model.account.user?.id : nil) {
             if scenePhase == .active { await model.observeBasketAccount() }
         }

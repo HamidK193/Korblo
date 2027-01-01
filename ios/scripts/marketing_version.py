@@ -11,6 +11,7 @@ Regel (Betreiberwunsch 11.12.2026: „mit jeder neuen Version automatisch die Ve
 - Untergrenze ist MARKETING_VERSION aus ios/project.yml. Ist die API nicht erreichbar, gilt diese.
 - Liegt die offene Version unter der Untergrenze (1.0 offen, project.yml sagt 1.0.1), wird sie umbenannt statt
   neu angelegt: Apple erlaubt nur eine offene Version, und Texte und Bilder der Store-Seite bleiben so erhalten.
+- --existing-version nutzt ausschließlich vorhandene offene Versionen und ändert keine Store-Metadaten.
 
 Build-Nummer (Betreiberentscheidung 13.12.2026: „Zahlen von 1 ab jetzt steigend“): Mit --build-number gibt
 das Skript die nächste Build-Nummer aus: die höchste einfache Nummer (1 bis 99999) aller Builds der App in App
@@ -148,7 +149,7 @@ def build_number() -> int:
         return 1
 
 
-def main() -> int:
+def main(*, existing_only: bool = False) -> int:
     base = base_version()
     forced = os.environ.get("PF_MARKETING_VERSION", "").strip()
     if forced and not re.fullmatch(r"\d+\.\d+(\.\d+)?", forced):
@@ -157,6 +158,9 @@ def main() -> int:
     try:
         session, app_id, bundle = connect()
         if not app_id:
+            if existing_only:
+                log(f"::error::App {bundle} nicht in App Store Connect gefunden.")
+                return 1
             log(f"App {bundle} nicht in App Store Connect gefunden, nehme {forced or base}.")
             print(forced or base)
             return 0
@@ -168,6 +172,14 @@ def main() -> int:
             for r in rows
         ]
         log("App Store Connect: " + (", ".join(f"{v} ({s})" for v, s in versions) or "noch keine Version"))
+        if existing_only:
+            available = [v for v, state in versions if state and state not in CLOSED
+                         and (not forced or parse(v) == parse(forced))]
+            if not available:
+                log("::error::Keine passende offene App-Store-Version vorhanden.")
+                return 1
+            print(max(available, key=parse))
+            return 0
         version, create = choose(base, versions, forced)
         old = rename_target(version, versions) if create else None
         if old:
@@ -183,6 +195,9 @@ def main() -> int:
             }})
             log(f"Version {version} in App Store Connect angelegt.")
     except Exception as error:  # Netz/API: Build nicht blockieren, Untergrenze nehmen
+        if existing_only:
+            log(f"::error::Offene App-Store-Version nicht überprüfbar ({error}).")
+            return 1
         version = forced or base
         log(f"::warning::Versionsabgleich mit App Store Connect fehlgeschlagen ({error}); nehme {version}.")
     print(version)
@@ -218,4 +233,4 @@ if __name__ == "__main__":
         sys.exit(0)
     if "--build-number" in sys.argv:
         sys.exit(build_number())
-    sys.exit(main())
+    sys.exit(main(existing_only="--existing-version" in sys.argv))

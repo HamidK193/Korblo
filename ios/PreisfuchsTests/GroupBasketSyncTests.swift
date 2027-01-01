@@ -63,6 +63,37 @@ struct GroupBasketSyncTests {
         #expect(model.byline(for: "pasta_500") == nil)
     }
 
+    @Test("Ein Web-Gruppenkorb löst Haushalts-Basics auch ohne Preis auf")
+    func resolvesSharedUnpricedHouseholdTypes() async throws {
+        let setup = try await Setup(groups: [family],
+                                    lists: [AccountBasket(id: groupList, householdID: family.id, name: "Haushalt")],
+                                    basicsService: HouseholdMetadataBasics())
+        let lines = [
+            "toilet_paper_10": BasketLine(quantity: 2, checked: false),
+            "kitchen_towels_4": BasketLine(quantity: 1, checked: true),
+        ]
+        await setup.server.setItems(groupList, lines)
+        let model = setup.model
+        await sync(model)
+
+        let shared = try #require(model.savedBaskets.baskets.first { $0.link?.listID == groupList })
+        model.selectBasket(shared.id)
+        #expect(model.basicSummaries.isEmpty)
+        let toiletPaper = try #require(model.shoppingProducts.first { $0.id == "toilet_paper_10" })
+        let kitchenRolls = try #require(model.shoppingProducts.first { $0.id == "kitchen_towels_4" })
+        #expect(toiletPaper.name == "Toilettenpapier")
+        #expect(toiletPaper.packageSize == "10 Rollen")
+        #expect(kitchenRolls.name == "Küchenrollen")
+        #expect(kitchenRolls.packageSize == "4 Rollen")
+        #expect(BasicProduct.isBasic(toiletPaper))
+        #expect(model.shoppingProducts.allSatisfy { $0.prices.isEmpty })
+        #expect(model.shoppingProgress.quantity(for: toiletPaper.id) == 2)
+        #expect(model.shoppingProgress.isChecked(kitchenRolls.id))
+        await sync(model)
+        #expect(await setup.server.items[groupList] == lines)
+        #expect(model.shoppingProducts.map(\.id).sorted() == [kitchenRolls.id, toiletPaper.id])
+    }
+
     @Test("Eine Gruppe ohne Korb bleibt sichtbar und nutzt dieselbe Gruppeneinladung")
     func emptyGroupCanInvite() async throws {
         let setup = try await Setup(groups: [family], lists: [])
@@ -322,7 +353,7 @@ private struct Setup {
     let groups: FakeGroups
 
     init(groups households: [Household], limits: [UUID: HouseholdLimit] = [:], lists: [AccountBasket],
-         signedIn: Bool = true) async throws {
+         signedIn: Bool = true, basicsService: (any BasicTypesServicing)? = nil) async throws {
         let suite = "group-baskets-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         server = FakeBasketServer(personal: personalHousehold, lists: lists)
@@ -333,9 +364,25 @@ private struct Setup {
         groups = FakeGroups(server: server, overview: GroupOverview(households: households, members: members, limits: limits))
         let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupTestAuth(signedIn: signedIn),
                                          baskets: server, groups: groups)
-        model = PriceListModel(environment: environment, defaults: defaults)
+        model = PriceListModel(environment: environment, defaults: defaults, basicsService: basicsService)
         await model.loadIfNeeded()
         await model.account.observe()
+    }
+}
+
+private struct HouseholdMetadataBasics: BasicTypesServicing {
+    func basicSummaries() async throws -> [BasicSummary] { [] }
+    func basicOffers(type: String) async throws -> [BasicOffer] { [] }
+
+    func basicTypeMetadata(types: [String]) async throws -> [BasicTypeMetadata] {
+        let payload = #"""
+        [
+          {"id":"toilet_paper_10","name":"Toilettenpapier (je 10 Rollen)","reference_amount":10,"reference_unit":"Rollen"},
+          {"id":"kitchen_towels_4","name":"Küchenrollen (je 4 Rollen)","reference_amount":"4","reference_unit":"Rollen"}
+        ]
+        """#
+        return try PriceDecoding.makeDecoder().decode([BasicTypeMetadata].self, from: Data(payload.utf8))
+            .filter { types.contains($0.id) }
     }
 }
 

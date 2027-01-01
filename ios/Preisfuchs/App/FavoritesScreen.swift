@@ -39,7 +39,7 @@ struct FavoritesScreen: View {
         KorbloEmptyState("Noch keine Favoriten",
                          text: "Tippe im Produkt auf das Herz, um es hier zu speichern.",
                          systemImage: "heart") {
-            Button(Wording.findProducts) { model.selectedTab = .search }
+            Button(LocalizedStringKey(Wording.findProducts)) { model.selectedTab = .search }
                 .buttonStyle(.korbloPrimaryCompact)
                 .padding(.top, Metrics.Space.one)
                 .accessibilityIdentifier("favorites.empty.findProducts")
@@ -99,7 +99,7 @@ private struct FavoritesScreenRow: View {
             Button {
                 model.toggleShopping(product)
             } label: {
-                Label(Wording.inBasket, systemImage: "checkmark")
+                Label(LocalizedStringKey(Wording.inBasket), systemImage: "checkmark")
             }
             .buttonStyle(.korbloSecondaryCompact)
             .accessibilityLabel("\(product.name): \(Wording.removeFromBasket)")
@@ -108,7 +108,7 @@ private struct FavoritesScreenRow: View {
             Button {
                 model.toggleShopping(product)
             } label: {
-                Label(Wording.addToBasket, systemImage: "plus")
+                Label(LocalizedStringKey(Wording.addToBasket), systemImage: "plus")
             }
             .buttonStyle(.korbloPrimaryCompact)
             .accessibilityLabel(Wording.addToBasketAction(product.name))

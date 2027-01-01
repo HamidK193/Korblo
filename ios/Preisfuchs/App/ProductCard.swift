@@ -139,7 +139,7 @@ struct BasicResultCard: View {
                 .korbloText(12, relativeTo: .caption)
                 .foregroundStyle(AppColors.inkSecondary)
             Text(PriceFormatting.euro(figures.price))
-                .font(.display(19))
+                .korbloDisplay(19)
                 .foregroundStyle(AppColors.accent)
                 .fixedSize(horizontal: true, vertical: false)
             Text(summary.referenceText(converted: figures.isConverted))
@@ -267,7 +267,7 @@ struct CatalogProductDetail: View {
     private var placeholder: some View {
         VStack(spacing: Metrics.Space.three) {
             Text(selection.name)
-                .font(.display(21))
+                .korbloDisplay(21)
                 .foregroundStyle(AppColors.ink)
                 .accessibilityAddTraits(.isHeader)
             if isLoading {

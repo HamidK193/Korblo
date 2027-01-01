@@ -6,6 +6,7 @@ struct PreisfuchsApp: App {
     /// Nur für den APNs-Token der Preisalarme (vorbereitet, `PushRegistration`).
     @UIApplicationDelegateAdaptor(KorbloAppDelegate.self) private var appDelegate
     @State private var model: PriceListModel
+    @AppStorage(LanguagePreference.storageKey) private var languagePreference = LanguagePreference.system
 
     init() {
         StartTiming.markLaunch()
@@ -32,8 +33,12 @@ struct PreisfuchsApp: App {
 
     var body: some Scene {
         WindowGroup {
+            let language = LanguagePreference.isPreviewEnabled ? languagePreference.resolve() : .de
             // Überschriften stehen in Fredoka, Fließtext in der Systemschrift (kein `.fontDesign(.rounded)`).
             AppRoot(model: model)
+                .environment(model.plus)
+                .environment(\.appLanguage, language)
+                .environment(\.locale, language.locale)
                 .tint(AppColors.accent)
                 // Die Schrift wächst mit der Systemeinstellung, aber nur bis zur größten Standardstufe –
                 // wie die Android-App die Vergrößerung begrenzt, damit Karten und Kopfzeilen lesbar bleiben.

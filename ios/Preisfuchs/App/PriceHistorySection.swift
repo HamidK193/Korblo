@@ -10,6 +10,7 @@ import SwiftUI
 struct PriceHistorySection: View {
     let model: PriceListModel
     let product: GroceryProduct
+    @Environment(\.appLanguage) private var language
     /// Meldet die Preis-Einordnung gegen den Durchschnitt, sobald der Verlauf geladen ist (nil ohne Verlauf).
     var onLevel: ((ProductPriceLevel?) -> Void)? = nil
     @State private var isExpanded = false
@@ -32,7 +33,9 @@ struct PriceHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProductDisclosureHeader(title: "Preisverlauf", subtitle: "Tagesbestpreise der letzten \(PriceHistory.windowDays) Tage",
+            ProductDisclosureHeader(title: language.text("Preisverlauf"),
+                                    subtitle: language.text("Tagesbestpreise der letzten %lld Tage",
+                                                            fallback: "Tagesbestpreise der letzten %lld Tage", PriceHistory.windowDays),
                                     systemImage: "chart.xyaxis.line", identifier: "product.priceHistory",
                                     isExpanded: $isExpanded)
             if isExpanded {
@@ -55,7 +58,7 @@ struct PriceHistorySection: View {
                     .foregroundStyle(AppColors.inkSecondary)
                     .tint(AppColors.accent)
             } else if let errorMessage {
-                note(errorMessage)
+                note(LocalizedStringKey(errorMessage))
                 Button("Erneut laden") { retry += 1 }
                     .buttonStyle(.korbloSecondaryCompact)
                     .accessibilityLabel("Preisverlauf erneut laden")
@@ -67,7 +70,7 @@ struct PriceHistorySection: View {
         .accessibilityIdentifier("product.priceHistory.content")
     }
 
-    private func note(_ text: String) -> some View {
+    private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .korbloText(.body)
             .foregroundStyle(AppColors.inkSecondary)
@@ -96,14 +99,14 @@ struct PriceHistorySection: View {
     private func chart(_ points: [DailyPriceMinimum]) -> some View {
         Chart(points) { point in
             LineMark(
-                x: .value("Beobachtungstag", point.date),
-                y: .value("Niedrigster beobachteter Preis in Euro", NSDecimalNumber(decimal: point.price).doubleValue)
+                x: .value(language.text("Beobachtungstag"), point.date),
+                y: .value(language.text("Niedrigster beobachteter Preis in Euro"), NSDecimalNumber(decimal: point.price).doubleValue)
             )
             .interpolationMethod(.linear)
             .foregroundStyle(AppColors.accent)
             PointMark(
-                x: .value("Beobachtungstag", point.date),
-                y: .value("Niedrigster beobachteter Preis in Euro", NSDecimalNumber(decimal: point.price).doubleValue)
+                x: .value(language.text("Beobachtungstag"), point.date),
+                y: .value(language.text("Niedrigster beobachteter Preis in Euro"), NSDecimalNumber(decimal: point.price).doubleValue)
             )
             .foregroundStyle(AppColors.accent)
             .accessibilityLabel(Text(PriceFormatting.date(point.date)))
@@ -159,7 +162,7 @@ struct PriceHistorySection: View {
 
     private func stat(_ label: String, _ value: Decimal) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .korbloText(.body)
                 .foregroundStyle(AppColors.inkSecondary)
             Text(PriceFormatting.euro(value))

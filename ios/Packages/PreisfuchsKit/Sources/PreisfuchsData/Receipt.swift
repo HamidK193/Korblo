@@ -402,16 +402,26 @@ public enum ReceiptFailure: Error, Equatable, Sendable {
         case "photo_path": return ReceiptFailure.photoRequired.userMessage
         default: break
         }
-        let parts = field.split(separator: ".").map(String.init)
-        if parts.count >= 2, parts[0] == "items", let position = Int(parts[1]) {
-            let labels = ["unit_price": "Preis", "quantity": "Menge", "discount": "Rabatt",
-                          "article_id": "Artikel", "name": "Name"]
-            if parts.count >= 3, let label = labels[parts[2]] {
+        if let (position, label) = itemPosition(for: field) {
+            if let label {
                 return "Bitte prüfe Position \(position) (\(label))."
             }
             return "Bitte prüfe Position \(position)."
         }
         return "Der Bon konnte gerade nicht gesendet werden. Bitte versuche es später."
+    }
+
+    public var invalidItemPosition: (position: Int, label: String?)? {
+        guard case .invalidField(let field) = self else { return nil }
+        return Self.itemPosition(for: field)
+    }
+
+    private static func itemPosition(for field: String) -> (position: Int, label: String?)? {
+        let parts = field.split(separator: ".")
+        guard parts.count >= 2, parts[0] == "items", let position = Int(parts[1]) else { return nil }
+        let labels: [Substring: String] = ["unit_price": "Preis", "quantity": "Menge", "discount": "Rabatt",
+                                           "article_id": "Artikel", "name": "Name"]
+        return (position, parts.count >= 3 ? labels[parts[2]] : nil)
     }
 
     /// PostgREST gibt `raise exception` als `{"message": "..."}` zurück.
