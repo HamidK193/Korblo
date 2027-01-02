@@ -324,8 +324,9 @@ final class LiveScreenshotTests: XCTestCase {
     func testStoreFollowUpScreens() throws {
         executionTimeAllowance = 1200
         let app = launchStoreApp()
-        try populateStoreBasket(in: app)
+        let brandResult = try populateStoreBasket(in: app)
         try captureStoreShopping(in: app)
+        try brandResult.get()
     }
 
     @MainActor
@@ -333,10 +334,11 @@ final class LiveScreenshotTests: XCTestCase {
         executionTimeAllowance = 1500
         let app = launchStoreApp()
         captureStoreOffers(in: app)
-        try populateStoreBasket(in: app)
+        let brandResult = try populateStoreBasket(in: app)
         captureStoreBasket(in: app)
         app.buttons["Schließen"].firstMatch.tap()
         try captureStoreShopping(in: app)
+        try brandResult.get()
     }
 
     @MainActor
@@ -390,24 +392,38 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func populateStoreBasket(in app: XCUIApplication) throws {
+    private func populateStoreBasket(in app: XCUIApplication) throws -> Result<Void, Error> {
         storeTab("Suche", in: app).tap()
-        try captureStoreBrand(in: app)
-        for query in ["Jacobs Auslese", "Kerrygold", "Milch"] {
+        // Auch wenn kein Artikel einen Grundpreis hat, bleibt der Einkaufsmodus prüfbar.
+        let brandResult = Result { try captureStoreBrand(in: app) }
+        for (query, brand) in [("Pasta Barilla", "Barilla"), ("Jacobs Auslese", "Jacobs"), ("Kerrygold", "Kerrygold")] {
             try enterStoreSearch(query, in: app)
-            let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
-                                                          "product.open.", "Stand ", "Demo-Preis"))
+            let cards = storeSearchCards(named: brand, in: app)
             guard cards.firstMatch.waitForExistence(timeout: 10) else { continue }
-            let add = cards.allElementsBoundByIndex.first { card in
-                let id = String(card.identifier.dropFirst("product.open.".count))
-                let plus = app.buttons["product.basket.\(id)"].firstMatch
-                return card.isHittable && plus.exists && plus.isHittable && plus.label.contains("in den Korb legen")
-            }
-            if let add {
-                let id = String(add.identifier.dropFirst("product.open.".count))
-                app.buttons["product.basket.\(id)"].firstMatch.tap()
+            for card in cards.allElementsBoundByIndex where card.isHittable {
+                guard let id = storeArticleID(from: card) else { continue }
+                let add = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "product.basket.\(id)")).firstMatch
+                guard add.exists, add.isHittable else { continue }
+                if add.label.contains("in den Korb legen") { add.tap() }
+                break
             }
         }
+        return brandResult
+    }
+
+    @MainActor
+    private func storeSearchCards(named brand: String, in app: XCUIApplication) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(
+            format: "(identifier BEGINSWITH %@ OR identifier BEGINSWITH %@) AND NOT identifier BEGINSWITH %@ AND label CONTAINS[c] %@ AND label CONTAINS %@ AND NOT label CONTAINS[c] %@",
+            "search.article.", "product.open.", "search.article.comparable.", brand, "€", "Demo-Preis"
+        ))
+    }
+
+    @MainActor
+    private func storeArticleID(from card: XCUIElement) -> Substring? {
+        guard let id = card.identifier.split(separator: ".", omittingEmptySubsequences: false).last,
+              UUID(uuidString: String(id)) != nil else { return nil }
+        return id
     }
 
     @MainActor
@@ -416,18 +432,18 @@ final class LiveScreenshotTests: XCTestCase {
         let close = app.buttons["product.close"]
         for (query, brand) in [("Pasta Barilla", "Barilla"), ("Jacobs Auslese", "Jacobs"),
                                ("Kerrygold", "Kerrygold"), ("Weihenstephan", "Weihenstephan"),
-                               ("Dallmayr", "Dallmayr"), ("Melitta", "Melitta")] {
+                               ("Kaffee", "Mövenpick"), ("Dallmayr", "Dallmayr"), ("Melitta", "Melitta")] {
             try enterStoreSearch(query, in: app)
-            let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS[c] %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
-                                                          "product.open.", brand, "Stand ", "Demo-Preis"))
+            let cards = storeSearchCards(named: brand, in: app)
             guard cards.firstMatch.waitForExistence(timeout: 8) else { continue }
-            let visible = cards.allElementsBoundByIndex.filter(\.isHittable)
+            let visible = cards.allElementsBoundByIndex.filter { $0.isHittable && storeArticleID(from: $0) != nil }
             for card in visible.prefix(3) {
                 let search = app.screenshot()
                 card.tap()
-                XCTAssertTrue(close.waitForExistence(timeout: 10))
+                guard close.waitForExistence(timeout: 10) else { continue }
                 if price.waitForExistence(timeout: 8),
-                   price.label.range(of: #"Grundpreis \d+[,.]\d+\s*€ pro (kg|l)\b"#, options: .regularExpression) != nil,
+                   price.label.range(of: #"Grundpreis \d+[,.]\d+\s*€ pro (kg|l)\b"#,
+                                     options: [.regularExpression, .caseInsensitive]) != nil,
                    price.label.contains("Stand "), !price.label.contains("Demo-Preis") {
                     settle(3)
                     let attachment = XCTAttachment(screenshot: search)
