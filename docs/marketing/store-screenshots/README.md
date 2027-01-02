@@ -8,6 +8,27 @@ Stand 20.12.2026. Die Reihenfolge und Überschriften folgen dem [Koordinationsbe
 | 2 | Deinen Einkauf als Korb vergleichen | [PNG](iphone/02-korb.png) | [PNG](android/02-korb.png) |
 | 3 | Gemeinsam einkaufen | [PNG](iphone/03-gemeinsam.png) | [PNG](android/03-gemeinsam.png) |
 
+## Deutsches iPhone-Primärset für Version 1.0.1 (20)
+
+Am 02.01.2027 mit denselben Headlines, Markenfarben und Rahmen aus `a96152f` vorbereitet.
+Der Auftrag zur Aktualisierung betrifft die eingebetteten App-Ansichten. Die abschließende
+Sichtfreigabe durch den Betreiber steht aus.
+
+NAS-Export `Projekte/Korblo/Exporte/Korblo_iPhone_App-Store_DE_Build-20_1206x2622/`.
+Die Upload-Reihenfolge ist `01-preise.png`, `02-korb.png`, `03-gemeinsam.png`.
+Alle Dateien sind RGB-PNGs ohne Alpha und messen 1206 × 2622 Pixel im Hochformat.
+[Apple-Vorgaben für iPhone Dynamic Island mittel](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
+Die vollständigen App-Ansichten stammen aus `Medien/App-Store-20270101/53186261200/iPhone 17 Pro/`
+und sind im Export proportional skaliert. Der iOS-Quellbaum des Prüflaufs (`b49761b`) stimmt
+mit dem des Builds 20 (`78990fa`) überein. [Aufnahmen](https://github.com/HamidK193/Korblo/actions/runs/53186261200) · [TestFlight-Build](https://github.com/HamidK193/Korblo/actions/runs/53190035914)
+
+Bei 240 und 320 Pixeln Motivbreite wurden Überschriften, Kernaussagen und Aktionen geprüft.
+Die Preise sind Beobachtungen vom 31.12.26. Der Korb zeigt ca. 6,26 € für vier von vier Artikeln
+mit Preis. Das Teilen-Blatt enthält beide Aktionen und keine persönlichen Daten. Das
+schwarze Mowi-„Special Edition“-Pack entspricht der Händlerabbildung für „Mowi Essential
+Räucherlachs“ (100 g, 1,99 €). [EDEKA-Angebotsbeleg](https://www.edeka.de/maerkte/403583/angebote/)
+
 ## Quellen und Sichtprüfung
 
 Die Quellpfade beziehen sich auf `artifacts/koordination-ux/` im Hauptordner. Der Pfad für Android 03 beginnt direkt im Hauptordner. Die App-Aufnahmen bleiben vollständig und werden proportional skaliert. Außen stehen die [Korblo-Wortmarke, Fredoka und die Markenfarben](../../BRANDING.md).
