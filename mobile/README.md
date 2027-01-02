@@ -80,6 +80,12 @@ Expo Go, Web, Demo und Builds ohne natives Kaufmodul überspringen das SDK. Mit 
 Wiederherstellung und Abgleich bei pausiertem Verkauf verfügbar. Den Plus-Zugang bestätigt der
 Server mit `my_plus()`. Die Variablen gehören erst zur Sandbox-Abnahme in einen isolierten Build.
 
+Für die Paywall-Gestaltung im lokalen Expo-Entwicklungsserver `/plus` öffnen. Im abgemeldeten
+Entwicklungsmodus zeigt `?paywallPreview=trial` gekennzeichnete Testtarife mit Probe und
+`?paywallPreview=plans` Testtarife ohne Probe. Beide Vorschauen verwenden die echte Tarifansicht
+mit Beispieldaten und simulieren die Schaltflächen lokal. Die reguläre Ansicht verwendet die
+Store-Angebote des aktuellen Kontos, sobald der Kaufweg freigegeben ist.
+
 RevenueCat erwartet das Offering `standard`, das Entitlement `plus` und die automatisch verlängernden
 Play-Basispläne `plus:monat` und `plus:jahr`. In Google Play gehört zu jedem Basisplan das von Play auf
 Neukundenberechtigung geprüfte Angebot `test14`. Die App bietet es an, wenn Google Play es für das Konto

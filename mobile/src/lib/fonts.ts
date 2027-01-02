@@ -2,6 +2,7 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { isLoaded, loadAsync } from 'expo-font';
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 // Fredoka (SIL OFL 1.1) liegt als Datei im App-Bundle und wird lokal registriert, nicht von
 // Google geladen. Bis sie bereit ist (oder falls das Laden scheitert), bleibt die Systemschrift.
@@ -27,7 +28,8 @@ function start() {
     });
 }
 
-start();
+// Die statische Web-Vorschau lädt die Schriften nach dem Mount im Browser.
+if (Platform.OS !== 'web' || typeof window !== 'undefined') start();
 
 // Für die Startanimation: wartet, bis Fredoka bereit ist, höchstens `timeoutMs` (scheitert nie).
 export function whenDisplayFontReady(timeoutMs: number): Promise<void> {

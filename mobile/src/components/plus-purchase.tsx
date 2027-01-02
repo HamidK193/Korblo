@@ -1,70 +1,105 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Linking, View } from 'react-native';
 
 import { useLanguage } from '@/i18n/language';
 
-import { Group, PrimaryButton, Row, SecondaryButton } from '@/components/settings';
+import { PlusAction, PlusCheckout, PlusTextAction } from '@/components/plus-checkout';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import {
   confirmPlusWithServer, PLAY_SALES_CONFIGURED, purchaseGateOpen, purchasePlus, PURCHASES_AVAILABLE,
   readPlusStore, restorePlus, type PlusPlan, type PlusStoreResult,
 } from '@/lib/plus-purchases';
+import { planKey, selectedPlusPlan } from '@/lib/plus-paywall';
 import { usePlus } from '@/state/plus-state';
 
-type Operation = 'catalog' | 'purchase' | 'restore' | 'sync';
-type Result = 'synced' | 'sandbox' | 'pending' | 'nothing' | 'error' | undefined;
+type Operation = 'purchase' | 'restore' | 'sync';
+type Result = 'synced' | 'sandbox' | 'pending' | 'restorePending' | 'nothing' | 'error' | undefined;
 
 const PLAY_SUBSCRIPTIONS = 'https://play.google.com/store/account/subscriptions?sku=plus&package=de.korblo.app';
 
-export function PlusPurchase({ userId }: { userId?: string }) {
-  // Schlüssel nach Konto: alte Ergebnisse und Einstellungen verschwinden auch beim Kontowechsel.
-  return PURCHASES_AVAILABLE ? <PlayPurchase key={userId ?? 'guest'} userId={userId} /> : null;
-}
+type PurchaseProps = { userId?: string; onLater?: () => void; overview?: ReactNode; openPhase?: boolean };
 
-function PlayPurchase({ userId }: { userId?: string }) {
+export function PlusPurchase({ userId, onLater, overview, openPhase }: PurchaseProps) {
   const { t } = useLanguage();
   const router = useRouter();
+  const { active } = usePlus();
+  // Schlüssel nach Konto: alte Ergebnisse und Einstellungen verschwinden auch beim Kontowechsel.
+  if (PURCHASES_AVAILABLE && userId) return <PlayPurchase key={userId} userId={userId} onLater={onLater} overview={overview} />;
+  const signIn = !userId && (openPhase || PLAY_SALES_CONFIGURED);
+  return (
+    <View style={{ gap: Spacing.two }}>
+      {overview}
+      {signIn ? <PlusAction label={t(openPhase ? 'plus.signIn' : 'purchase.signIn')} onPress={() => router.push('/konto')} /> : null}
+      {!signIn && !active ? <PurchaseHint>{t('purchase.unavailable')}</PurchaseHint> : null}
+      {signIn && onLater ? <PlusTextAction label={t('purchase.later')} onPress={onLater} /> : null}
+      <PlusPolicyLinks />
+    </View>
+  );
+}
+
+function PurchaseHint({ children }: { children: string }) {
+  return <AppText size={14} color={Colors.textSecondary} maxFontSizeMultiplier={0} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{children}</AppText>;
+}
+
+export function PlusPolicyLinks({ manage }: { manage?: () => void }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: Spacing.two }}>
+      {manage ? <PlusTextAction label={t('purchase.manage')} link onPress={manage} /> : null}
+      <PlusTextAction label={t('purchase.terms')} link onPress={() => router.push('/einstellungen/dokument/nutzungsbedingungen')} />
+      <PlusTextAction label={t('purchase.privacy')} link onPress={() => router.push('/einstellungen/dokument/datenschutz')} />
+    </View>
+  );
+}
+
+function PlayPurchase({ userId, onLater, overview }: PurchaseProps & { userId: string }) {
+  const { t } = useLanguage();
   const { refresh, active, source } = usePlus();
-  const [gate, setGate] = useState(false);
-  const [plans, setPlans] = useState<PlusPlan[]>([]);
-  const [selected, setSelected] = useState<PlusPlan>();
-  const [operation, setOperation] = useState<Operation>();
+  const [catalog, setCatalog] = useState<{ query: object; selling: boolean; plans: PlusPlan[] }>();
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const [running, setRunning] = useState<Operation>();
   const [result, setResult] = useState<Result>();
   const [reload, setReload] = useState(0);
   const live = useRef(false);
   const busy = useRef(false);
+  const query = useMemo(() => ({ active, source, reload }), [active, source, reload]);
+  const currentCatalog = catalog?.query === query ? catalog : undefined;
+  const operation = running ?? (currentCatalog ? undefined : 'catalog');
+  const plans = currentCatalog?.plans ?? [];
 
   useEffect(() => {
     live.current = true;
-    if (!userId) return () => { live.current = false; };
     let current = true;
     void purchaseGateOpen(userId).then(async (open) => {
       if (!current) return;
-      const selling = open && !active;
-      setGate(selling);
-      setOperation('catalog');
-      await readPlusStore(userId, selling)
-        .then(({ plans: offers, existing }) => {
-          if (!current) return;
-          setPlans(offers);
-          setSelected(undefined);
-          if (existing === 'production' && source !== 'abo') setResult('pending');
-          if (existing === 'sandbox') setResult('sandbox');
-        })
-        .catch(() => { if (current) setResult('error'); })
-        .finally(() => { if (current) setOperation(undefined); });
+      const selling = open && !query.active;
+      const store = await readPlusStore(userId, selling).catch(() => undefined);
+      if (!current) return;
+      setCatalog({ query, selling, plans: store?.plans ?? [] });
+      setResult((previous) => {
+        if (previous === 'pending' || previous === 'restorePending' || previous === 'sandbox' || previous === 'synced') return previous;
+        if (!store) return 'error';
+        if (store.existing === 'production' && query.source !== 'abo') return 'pending';
+        if (store.existing === 'sandbox') return 'sandbox';
+        return previous === 'error' ? undefined : previous;
+      });
     });
     return () => {
       current = false;
       live.current = false;
     };
-  }, [active, reload, source, userId]);
+  }, [query, userId]);
 
+  const pending = result === 'pending' || result === 'restorePending';
+  const confirmed = active && source === 'abo';
+  const shownResult = confirmed && pending ? 'synced' : result;
+  const canPurchase = currentCatalog?.selling && !active && !pending && result !== 'sandbox' && result !== 'synced';
+  const selected = canPurchase ? selectedPlusPlan(plans, selectedKey) : undefined;
 
   const sync = async (stored: PlusStoreResult) => {
-    if (!userId) return;
     const status = await confirmPlusWithServer(userId);
     if (!live.current) return;
     await refresh();
@@ -74,12 +109,12 @@ function PlayPurchase({ userId }: { userId?: string }) {
     else setResult(stored === 'none' ? 'nothing' : 'pending');
   };
 
-  const run = (kind: 'purchase' | 'restore' | 'sync') => {
-    if (!userId || busy.current) return;
+  const run = (kind: Operation) => {
+    if (busy.current || operation || (kind === 'purchase' && !selected)) return;
     busy.current = true;
-    setOperation(kind);
+    setRunning(kind);
     let completed = kind === 'sync';
-    let stored: PlusStoreResult = 'production';
+    let stored: PlusStoreResult = result === 'restorePending' ? 'none' : 'production';
     const action = async () => {
       if (kind !== 'sync') {
         if (kind === 'purchase') {
@@ -98,55 +133,34 @@ function PlayPurchase({ userId }: { userId?: string }) {
     };
     void action().catch((error: unknown) => {
       if (!live.current || (error as { userCancelled?: boolean } | null)?.userCancelled) return;
-      setResult(stored === 'sandbox' ? 'sandbox' : completed ? 'pending' : 'error');
+      if (!completed) setResult('error');
+      else if (stored === 'sandbox') setResult('sandbox');
+      else setResult(stored === 'none' ? 'restorePending' : 'pending');
     }).finally(() => {
       busy.current = false;
-      if (live.current) setOperation(undefined);
+      if (live.current) setRunning(undefined);
     });
   };
 
-  if (!userId) return PLAY_SALES_CONFIGURED ? (
-    <PrimaryButton label={t('purchase.signIn')} onPress={() => router.push('/konto')} />
-  ) : null;
-
-  const shownResult = active && source === 'abo' && result === 'pending' ? 'synced' : result;
-  const canPurchase = gate && !active && shownResult !== 'pending' && result !== 'sandbox' && result !== 'synced';
-  const notice = shownResult ? t(`purchase.${shownResult}`) : undefined;
-
   return (
     <View style={{ gap: Spacing.two }}>
-      {canPurchase && plans.length ? (
-        <Group title={t('purchase.plan')} accessibilityRole="radiogroup">
-          {plans.map((plan) => {
-            const price = t(plan.period === 'year' ? 'purchase.yearPrice' : 'purchase.monthPrice', { price: plan.price });
-            return (
-              <Row key={plan.option.storeProductId} role="radio" state={{ checked: selected === plan, disabled: Boolean(operation) }}
-                label={price} subtitle={plan.hasTrial ? t('purchase.trialThen', { price }) : t('purchase.renewal')}
-                onPress={() => setSelected(plan)} />
-            );
-          })}
-        </Group>
+      {selected ? <PlusCheckout plans={plans} selected={selected} disabled={Boolean(operation)} onSelect={(plan) => setSelectedKey(planKey(plan))} onPurchase={() => run('purchase')} /> : overview}
+      {shownResult ? <PurchaseHint>{t(`purchase.${shownResult}`)}</PurchaseHint> : null}
+      {operation ? <PurchaseHint>{t('groups.checking')}</PurchaseHint> : null}
+      {!active && !selected && !operation && !shownResult ? <PurchaseHint>{t('purchase.unavailable')}</PurchaseHint> : null}
+      {pending && !confirmed ? (
+        <PlusAction label={t('purchase.checkAgain')} disabled={Boolean(operation)} onPress={() => run('sync')} />
       ) : null}
-      {canPurchase && plans.length ? (
-        <PrimaryButton label={t('purchase.subscribe')} disabled={!selected || Boolean(operation)} onPress={() => run('purchase')} />
-      ) : null}
-      {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
-      {operation ? <AppText accessibilityLiveRegion="polite">{t('groups.checking')}</AppText> : null}
-      {shownResult === 'pending' ? (
-        <PrimaryButton label={t('purchase.checkAgain')} disabled={Boolean(operation)} onPress={() => run('sync')} />
-      ) : null}
-      {shownResult !== 'pending' ? (
-        <SecondaryButton label={t('purchase.restore')} onPress={() => { if (!operation) run('restore'); }} />
+      {selected && onLater ? <PlusTextAction label={t('purchase.later')} onPress={onLater} /> : null}
+      {!pending || confirmed ? (
+        <PlusTextAction label={t('purchase.restore')} disabled={Boolean(operation)} onPress={() => run('restore')} />
       ) : null}
       {canPurchase && !plans.length && !operation ? (
-        <SecondaryButton label={t('purchase.retryPlans')} onPress={() => setReload((count) => count + 1)} />
+        <PlusTextAction label={t('purchase.retryPlans')} onPress={() => setReload((count) => count + 1)} />
       ) : null}
-      <AppText size={13} color={Colors.textSecondary}>{t('purchase.cancellation')}</AppText>
-      <Row label={t('purchase.manage')} onPress={() => {
+      <PlusPolicyLinks manage={() => {
         void Linking.openURL(PLAY_SUBSCRIPTIONS).catch(() => Alert.alert(t('purchase.manage'), t('purchase.cancellation')));
       }} />
-      <Row label={t('purchase.terms')} onPress={() => router.push('/einstellungen/dokument/nutzungsbedingungen')} />
-      <Row label={t('purchase.privacy')} onPress={() => router.push('/einstellungen/dokument/datenschutz')} />
     </View>
   );
 }
