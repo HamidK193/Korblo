@@ -28,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-checks-${{ github.ref }}-${{ inputs.simulator }}
+  group: ios-checks-${{ github.ref }}-${{ inputs.simulator }}-${{ inputs.ui_tests }}
   cancel-in-progress: true
 
 jobs:
