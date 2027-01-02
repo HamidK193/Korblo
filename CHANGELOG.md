@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Korblo Plus hat auf iPhone, Android und im Web ein gemeinsames Korbmotiv. Die Apps zeigen
+  verfügbare Monats- und Jahrestarife zur Auswahl. Gibt es nur für einen Tarif eine Probezeit,
+  steht der Hinweis direkt bei diesem Tarif. Im Web lässt sich der Leistungsvergleich aufklappen.
 - Bei mindestens zehn Treffern ist unter „Angebote“ auf iPhone und Android ein Platz für eine
   Direktanzeige nach dem achten Produkt vorgesehen. Derzeit ist keine Kampagne eingebunden.
 - Die offene Plus-Gratisphase für angemeldete Konten wurde am 30. Dezember 2026 beendet.

@@ -30,6 +30,10 @@ Für die Store-Abos in Deutschland sind 0,99 € im Monat und 9,99 € im Jahr v
 Neukunden erhalten 14 Tage Probe. Danach läuft das Abo bei ausbleibender fristgerechter Kündigung
 kostenpflichtig weiter. [Plus-Tarife](https://korblo.de/#preise)
 
+Die [Plus-Seite der Web-App](https://korblo.de/app/#plus) zeigt den Leistungsvergleich, die
+geplanten Tarife und den eigenen Plus-Status. Nach der Verkaufsfreigabe lässt sich das Abo
+auf dem iPhone und auf Android abschließen.
+
 Der erste kostenlose Ansatz kombiniert:
 
 - lokale Demo-Daten für die iOS-App

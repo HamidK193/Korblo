@@ -1,5 +1,14 @@
 # Memory
 
+## Plus-Ansicht (02.01.2027)
+
+- Auf iPhone und Android ist der Jahrestarif vorausgewählt, sofern der Store ihn anbietet.
+  Preis und Probezeit richten sich nach dem jeweils verfügbaren Angebot für das Konto.
+  Erst der Kaufbutton öffnet den Store-Dialog.
+- Die Web-App zeigt den Kontostatus und die geplanten Tarife ohne Kaufmöglichkeit.
+  Die Verkaufsfreigaben und der bei Apple eingereichte Build 20 bleiben unverändert.
+  Die Verteilung der neuen App-Ansicht und die Kaufprüfung am Gerät stehen aus.
+
 ## Direktanzeige unter „Angebote“ (01.01.2027)
 
 - Die Testanzeige lässt sich nur in der Entwicklung einschalten. Eine echte Kampagne braucht
