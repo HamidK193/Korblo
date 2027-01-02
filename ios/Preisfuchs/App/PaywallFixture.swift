@@ -14,6 +14,10 @@ struct PaywallStatusFixture: PlusStatusServing {
 
 @MainActor
 final class PaywallStoreFixture: PlusPurchasing {
+    let trialTerm: PlusOffer.Term
+
+    init(trialTerm: PlusOffer.Term) { self.trialTerm = trialTerm }
+
     func signIn(as id: UUID) async throws {}
     func signOut() async throws {}
 
@@ -23,9 +27,9 @@ final class PaywallStoreFixture: PlusPurchasing {
         let annual = Decimal(string: "9.99")!
         return [
             PlusOffer(term: .month, price: monthly.formatted(.currency(code: "EUR").locale(locale)),
-                      hasTrial: false, amount: monthly, currencyCode: "EUR"),
+                      hasTrial: trialTerm == .month, amount: monthly, currencyCode: "EUR"),
             PlusOffer(term: .year, price: annual.formatted(.currency(code: "EUR").locale(locale)),
-                      hasTrial: true, amount: annual, currencyCode: "EUR"),
+                      hasTrial: trialTerm == .year, amount: annual, currencyCode: "EUR"),
         ]
     }
 
