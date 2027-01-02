@@ -34,6 +34,19 @@ struct PlusModelTests {
         #expect(PlusOffer.selected(in: [], preferring: .year) == nil)
     }
 
+    @Test func onlyHighlightsATrialWhenTheOtherTermHasNone() {
+        let year = PlusOffer(term: .year, price: "annual", hasTrial: false)
+        let yearWithTrial = PlusOffer(term: .year, price: "annual", hasTrial: true)
+        let month = PlusOffer(term: .month, price: "monthly", hasTrial: false)
+        let monthWithTrial = PlusOffer(term: .month, price: "monthly", hasTrial: true)
+        #expect(monthWithTrial.showsTrialLabel(in: [year, monthWithTrial]))
+        #expect(yearWithTrial.showsTrialLabel(in: [yearWithTrial, month]))
+        #expect(!year.showsTrialLabel(in: [year, monthWithTrial]))
+        #expect(!monthWithTrial.showsTrialLabel(in: [yearWithTrial, monthWithTrial]))
+        #expect(!monthWithTrial.showsTrialLabel(in: [monthWithTrial]))
+        #expect(!month.showsTrialLabel(in: [year, month]))
+    }
+
     @Test func comparesStoreAmountsInTheSameCurrencyOnly() {
         let year = PlusOffer(term: .year, price: "annual", hasTrial: true, amount: 10, currencyCode: "EUR")
         let month = PlusOffer(term: .month, price: "monthly", hasTrial: false, amount: 1, currencyCode: "EUR")

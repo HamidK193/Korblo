@@ -237,6 +237,11 @@ struct PlusScreen: View {
                     .korbloText(12, relativeTo: .caption)
                     .foregroundStyle(AppColors.inkSecondary)
             }
+            if offer.showsTrialLabel(in: purchase.offers) {
+                Text("14 Tage gratis")
+                    .korbloText(12, .semibold, relativeTo: .caption)
+                    .foregroundStyle(AppColors.savings)
+            }
         }
         .foregroundStyle(AppColors.ink)
     }

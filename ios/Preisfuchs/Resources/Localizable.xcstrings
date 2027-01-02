@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "14 Tage gratis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 days free"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 gün ücretsiz"
+          }
+        }
+      }
+    },
     "Gemeinsam einkaufen mit Korblo Plus": {
       "extractionState": "manual",
       "localizations": {

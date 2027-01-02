@@ -79,6 +79,10 @@ struct PlusOffer: Identifiable, Equatable {
     static func selected(in offers: [Self], preferring term: Term?) -> Self? {
         offers.first { $0.term == term } ?? offers.first { $0.term == .year } ?? offers.first
     }
+
+    func showsTrialLabel(in offers: [Self]) -> Bool {
+        hasTrial && offers.contains { $0.term != term && !$0.hasTrial }
+    }
 }
 
 @MainActor
