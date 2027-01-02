@@ -225,9 +225,9 @@ struct ProductRail: View {
     }
 }
 
-/// Raster aus Produktkarten in zwei Spalten (Angebote, Suche und Kategorie in der Kachel-Ansicht). Über jeder Karte
+/// Raster aus Produktkarten mit einer, zwei oder vier Spalten (Angebote, Suche und Kategorie in der Kachel-Ansicht). Über jeder Karte
 /// steht Platz für ihren Eckknopf; zwischen Kartenfuß und dem Knopf der Karte darunter bleiben 12 pt. Jede Reihe ist
-/// ein eigener Stapel, damit beide Karten gleich hoch sind (ein `LazyVGrid` lässt jede Karte bei ihrer Höhe).
+/// ein eigener Stapel, damit alle Karten gleich hoch sind (ein `LazyVGrid` lässt jede Karte bei ihrer Höhe).
 struct ProductGrid: View {
     let model: PriceListModel
     let products: [GroceryProduct]
@@ -235,7 +235,17 @@ struct ProductGrid: View {
     var observation: ((GroceryProduct) -> PriceObservation?)? = nil
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var columns: Int { dynamicTypeSize.prefersStackedLayout ? 1 : 2 }
+    @ScaledMetric(relativeTo: .subheadline) private var minimumTileWidth: CGFloat = 164
+    @State private var gridWidth: CGFloat = 0
+
+    // Die verfügbare Breite ändert sich auch beim Verkleinern eines iPad-Fensters.
+    // Bei 1, 2 und 4 Spalten endet nach dem achten Artikel jeweils eine Reihe.
+    private var columns: Int {
+        if dynamicTypeSize.prefersStackedLayout { return 1 }
+        if gridWidth >= 4 * minimumTileWidth + 3 * Metrics.Space.three { return 4 }
+        if gridWidth > 0 && gridWidth < 2 * minimumTileWidth + Metrics.Space.three { return 1 }
+        return 2
+    }
 
     var body: some View {
         let perRow = columns
@@ -254,6 +264,8 @@ struct ProductGrid: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
     }
 }
 

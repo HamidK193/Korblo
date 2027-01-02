@@ -48,6 +48,7 @@ struct ListScreen: View {
                 FavoritesScreen(model: model)
             }
         }
+        .frame(maxWidth: 820)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .undoBar($undo)
         // „Einkaufen“ auf Start braucht die Ansicht „Einkauf“, auch wenn zuletzt „Favoriten“ offen war.

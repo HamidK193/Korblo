@@ -22,6 +22,8 @@ struct HomeScreen: View {
             HomeHeader(model: model, openNotifications: { showsNotifications = true },
                        openScanner: { showsScanner = true })
         }
+        .frame(maxWidth: 1080)
+        .frame(maxWidth: .infinity)
         .korbloScreen()
         // Der Titel steht nur am Zurück-Knopf der Unterseiten; die Leiste selbst ersetzt `HomeHeader`.
         .navigationTitle(Wording.tabHome)

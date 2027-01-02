@@ -26,6 +26,7 @@ struct OffersScreen: View {
                 .padding(.vertical, Metrics.Space.two)
             content(all: all, options: options, chosen: chosen, listing: listing)
         }
+        .frame(maxWidth: 1080)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .korbloScreen()
         // Der Titel steht nur für VoiceOver und Zurück-Knöpfe bereit; sichtbar ist die Überschrift oben.

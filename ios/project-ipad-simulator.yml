@@ -1,0 +1,24 @@
+# In einer eigenen temporären Kopie des Ordners ios ablegen.
+# xcodegen generate --spec project-ipad-simulator.yml
+include: project.yml
+settings:
+  base:
+    SUPPORTED_PLATFORMS: iphonesimulator
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+targets:
+  Preisfuchs:
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTED_PLATFORMS: iphonesimulator
+        PLUS_PURCHASE_ENABLED: "NO"
+        PLUS_SANDBOX_PREVIEW_ENABLED: "NO"
+        LANGUAGE_PREVIEW_ENABLED: "NO"
+    info:
+      properties:
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight

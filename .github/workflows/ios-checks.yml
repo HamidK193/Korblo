@@ -259,7 +259,12 @@ jobs:
         run: python3 scripts/prepare_store_languages.py
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: |
+          case "$SIM_PREFERRED" in
+            'iPad Pro 13-inch (M4)'|'iPad Pro 13-inch (M5)')
+              xcodegen generate --spec project-ipad-simulator.yml ;;
+            *) echo "::error::Dieser Zweig ist nur für den nativen iPad-13-Zoll-Simulator"; exit 1 ;;
+          esac
 
       - name: Pick simulator destination
         # Gleiche Simulatorwahl wie app-macos. Ist ein anderes Gerät gewünscht (Eingabe `simulator`) und fehlt es,

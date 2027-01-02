@@ -34,6 +34,8 @@ struct ShoppingModeScreen: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .frame(maxWidth: 820)
+            .frame(maxWidth: .infinity)
             .korbloScreen()
             .navigationTitle(LocalizedStringKey(Wording.shoppingMode))
             .navigationBarTitleDisplayMode(.inline)

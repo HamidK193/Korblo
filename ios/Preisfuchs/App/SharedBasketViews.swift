@@ -97,7 +97,13 @@ enum SystemShare {
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
         var top = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
         while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
-        top?.present(controller, animated: true)
+        guard let top, let source = top.viewIfLoaded, source.window != nil else { return }
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = source
+            popover.sourceRect = CGRect(x: source.bounds.midX, y: source.bounds.midY, width: 1, height: 1)
+            popover.permittedArrowDirections = []
+        }
+        top.present(controller, animated: true)
     }
 }
 

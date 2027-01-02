@@ -44,6 +44,8 @@ struct SearchScreen: View {
             ScrollView(.vertical, content: { searchContent(current, scroll: scroll) })
                 .scrollDismissesKeyboard(.immediately)
         }
+        .frame(maxWidth: 1080)
+        .frame(maxWidth: .infinity)
         .korbloScreen()
         .navigationTitle(LocalizedStringKey(Wording.tabSearch))
         // Ohne diese Angabe wechselt die Leiste beim Wischen in die große Form: Der Titel verschwindet,
