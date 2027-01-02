@@ -176,7 +176,8 @@ final class PriceListModel {
          snapshotCache: PriceSnapshotCache? = nil,
          geocode: (@Sendable (String) async -> GeoPoint?)? = nil,
          startPageService: (any StartPageServicing)? = nil,
-         startPageRetryDelay: Duration = .milliseconds(800)) {
+         startPageRetryDelay: Duration = .milliseconds(800),
+         simulatorPlusStore: (any PlusPurchasing)? = nil) {
         self.environment = environment
         self.snapshotCache = snapshotCache
         self.geocode = geocode
@@ -200,7 +201,7 @@ final class PriceListModel {
         } else {
             verifySandbox = nil
         }
-        let plusStore = environment.plusAppleKey.map {
+        let plusStore = simulatorPlusStore ?? environment.plusAppleKey.map {
             RevenueCatPlusStore(apiKey: $0, sandboxPreview: environment.plusSandboxPreview)
         }
         plus = PlusModel(account: account, server: environment.plusStatus, store: plusStore,
