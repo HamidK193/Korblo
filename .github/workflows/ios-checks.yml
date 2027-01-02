@@ -389,7 +389,6 @@ jobs:
             rm -f "$shot"
             sleep 10
           done
-          xcrun simctl shutdown "$udid"
 
       - name: Upload the native Duo display capture
         if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
@@ -400,10 +399,43 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      - name: Capture the six motifs in the active Duo pose
+        if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        timeout-minutes: 27
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Preisfuchs.xcodeproj -scheme Preisfuchs \
+            -destination "$SIM_DEST" -derivedDataPath "$RUNNER_TEMP/korblo-duo-build" \
+            -parallel-testing-enabled NO -only-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoActiveScreens \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 1500 \
+            -resultBundlePath DuoActiveUITestResults.xcresult \
+            2>&1 | tee duo-active-ui.log
+
+      - name: Export active Duo test attachments
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        run: |
+          if [ -d DuoActiveUITestResults.xcresult ]; then
+            xcrun xcresulttool export attachments --path DuoActiveUITestResults.xcresult \
+              --output-path "$RUNNER_TEMP/duo-active-attachments"
+          fi
+
+      - name: Upload active Duo test attachments
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-duo-active-motifs
+          path: |
+            ${{ runner.temp }}/duo-active-attachments
+            ios/duo-active-ui.log
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Select a Duo runtime that supports the hinge API
         if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
         timeout-minutes: 24
         run: |
+          xcrun simctl shutdown "${SIM_DEST##*id=}" || true
           python3 - <<'PY'
           import json, os, shutil, subprocess, sys
 
@@ -421,6 +453,8 @@ jobs:
           if not runtime:
               free = shutil.disk_usage(os.environ["RUNNER_TEMP"]).free // (1024 ** 3)
               print(f"Freier Platz auf dem Mac-Runner: {free} GiB", flush=True)
+              if free < 10:
+                  sys.exit("Nicht genügend Platz für den rund 9 GB großen iOS-27.3-Download.")
               subprocess.run(["xcodebuild", "-downloadPlatform", "iOS", "-buildVersion", "27.3",
                               "-architectureVariant", "arm64"], check=True, timeout=1000)
               runtime = compatible_runtime()
@@ -460,6 +494,7 @@ jobs:
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreFollowUpScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreAllScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoScreens")
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoActiveScreens")
           fi
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")

@@ -6,6 +6,7 @@ import XCTest
 /// Beispieldaten. Geprüft wird nur, dass die Seiten erreichbar sind – der Inhalt ändert sich täglich.
 final class LiveScreenshotTests: XCTestCase {
     private var captureDuoDisplays = false
+    private var captureDuoDefaultPose = false
 
     @MainActor
     func testLiveHome() {
@@ -345,6 +346,12 @@ final class LiveScreenshotTests: XCTestCase {
 
     #if targetEnvironment(simulator) && STORE_DUO_HINGE
     @MainActor
+    func testStoreDuoActiveScreens() throws {
+        captureDuoDefaultPose = true
+        try testStoreAllScreens()
+    }
+
+    @MainActor
     func testStoreDuoScreens() throws {
         let hinge = try XCTUnwrap(XCUIDevice.shared.hinge, "Der gewählte Simulator hat kein steuerbares Duo-Scharnier.")
         XCUIDevice.shared.orientation = .portrait
@@ -518,15 +525,27 @@ final class LiveScreenshotTests: XCTestCase {
     @MainActor
     private func storeFrames(in app: XCUIApplication, checkedItem: XCUIElement? = nil) -> [StoreFrame] {
         #if targetEnvironment(simulator) && STORE_DUO_HINGE
+        let displays: [(suffix: String, angle: CGFloat, width: Int, height: Int)] = [
+            ("-Aussen", 0, 1398, 2034), ("-Innen", .pi, 2007, 2853),
+        ]
+        if captureDuoDefaultPose {
+            let deadline = Date().addingTimeInterval(20)
+            repeat {
+                let shot = XCUIScreen.main.screenshot()
+                if let display = displays.first(where: { isStoreFrame(shot, width: $0.width, height: $0.height) }) {
+                    return [(display.suffix, shot)]
+                }
+                settle(1)
+            } while Date() < deadline
+            XCTFail("Der aktive Duo-Bildschirm lieferte kein natives Bild.")
+            return []
+        }
         if captureDuoDisplays, let hinge = XCUIDevice.shared.hinge {
             defer {
                 hinge.angle = 0
                 settle(2)
             }
             var frames: [StoreFrame] = []
-            let displays: [(suffix: String, angle: CGFloat, width: Int, height: Int)] = [
-                ("-Aussen", 0, 1398, 2034), ("-Innen", .pi, 2007, 2853),
-            ]
             for display in displays {
                 hinge.angle = display.angle
                 settle(2)
