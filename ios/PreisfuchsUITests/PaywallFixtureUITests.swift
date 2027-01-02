@@ -53,6 +53,25 @@ final class PaywallFixtureUITests: XCTestCase {
     }
 
     @MainActor
+    func testMonthlyTrialIsVisibleWhileAnnualWithoutTrialIsSelected() {
+        let app = launchApp(["--tab=Profil", "--appearance=dark", "--reset-language", "--plus-paywall-fixture=monthly-trial",
+                             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        openFixturePaywall(in: app)
+        let annual = app.buttons["plus.plan.plus_jahr"]
+        let monthly = app.buttons["plus.plan.plus_monat"]
+        XCTAssertTrue(annual.waitForExistence(timeout: 12))
+        XCTAssertTrue(annual.isSelected)
+        XCTAssertFalse(annual.label.contains("14 Tage"))
+        XCTAssertTrue(monthly.label.contains("14 Tage gratis"), monthly.label)
+        XCTAssertEqual(app.buttons["plus.buy.plus_jahr"].label, "Plus abonnieren")
+        guard scrollTo(monthly, in: app) else { return XCTFail("Der Monatstarif fehlt.") }
+        attachScreenshot(of: app, named: "Plus-Monatsprobe-dunkel-grosse-Schrift")
+        monthly.tap()
+        XCTAssertTrue(monthly.isSelected)
+        XCTAssertEqual(app.buttons["plus.buy.plus_monat"].label, "14 Tage kostenlos testen")
+    }
+
+    @MainActor
     private func openFixturePaywall(in app: XCUIApplication) {
         let entry = app.buttons["profile.plus"]
         guard scrollTo(entry, in: app) else { return XCTFail("Der Plus-Einstieg fehlt.") }

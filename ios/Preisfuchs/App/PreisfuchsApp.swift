@@ -15,9 +15,10 @@ struct PreisfuchsApp: App {
         if LaunchFlags.demoData, let mode = LaunchFlags.value(of: "--plus-paywall-fixture", in: LaunchFlags.arguments),
            let defaults = UserDefaults(suiteName: "korblo.ui.plus.\(UUID().uuidString)") {
             let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupBasketFixture(),
-                                             plusStatus: PaywallStatusFixture(salesEnabled: mode == "offers"))
+                                             plusStatus: PaywallStatusFixture(salesEnabled: mode != "paused"))
             _model = State(initialValue: PriceListModel(environment: environment, defaults: defaults,
-                                                        simulatorPlusStore: PaywallStoreFixture()))
+                                                        simulatorPlusStore: PaywallStoreFixture(
+                                                            trialTerm: mode == "monthly-trial" ? .month : .year)))
             AppRoot.prepareLaunch()
             return
         }
