@@ -361,6 +361,78 @@ jobs:
             echo "Keine Supabase-Werte: LiveScreenshotTests zeigen Beispieldaten"
           fi
 
+      - name: Capture the active Duo display before XCTest
+        if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          udid="${SIM_DEST##*id=}"
+          derived="$RUNNER_TEMP/korblo-duo-build"
+          xcodebuild build-for-testing -project Preisfuchs.xcodeproj -scheme Preisfuchs \
+            -destination "$SIM_DEST" -clonedSourcePackagesDirPath .spm \
+            -derivedDataPath "$derived" -parallel-testing-enabled NO \
+            LANGUAGE_PREVIEW_ENABLED=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > xcodebuild-ui.log 2>&1 || { tail -100 xcodebuild-ui.log; exit 1; }
+          xcrun simctl bootstatus "$udid" -b
+          app="$derived/Build/Products/Debug-iphonesimulator/Korblo.app"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl launch "$udid" "$bundle_id" --skip-intro --skip-onboarding --appearance=light \
+            --tab=Angebote -AppleLanguages '(de)' -AppleLocale de_DE -korbwert.location.postalCode 70173
+          sleep 25
+          shot="$RUNNER_TEMP/duo-angebote.png"
+          for attempt in 1 2 3 4 5 6; do
+            if xcrun simctl io "$udid" screenshot "$shot" && [ "$(stat -f %z "$shot")" -gt 40000 ]; then
+              sips -g pixelWidth -g pixelHeight "$shot"
+              break
+            fi
+            rm -f "$shot"
+            sleep 10
+          done
+          xcrun simctl shutdown "$udid"
+
+      - name: Upload the native Duo display capture
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-duo-active-display
+          path: ${{ runner.temp }}/duo-angebote.png
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Select a Duo runtime that supports the hinge API
+        if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        timeout-minutes: 24
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, sys
+
+          def list_simulators(kind):
+              return json.loads(subprocess.check_output(["xcrun", "simctl", "list", kind, "-j"]))[kind]
+
+          device_type = next(item["identifier"] for item in list_simulators("devicetypes") if item["name"] == "iPhone Duo")
+
+          def compatible_runtime():
+              return next((item["identifier"] for item in list_simulators("runtimes")
+                           if item.get("isAvailable") and item["version"].split(".")[:2] == ["27", "3"]
+                           and any(kind["identifier"] == device_type for kind in item.get("supportedDeviceTypes", []))), None)
+
+          runtime = compatible_runtime()
+          if not runtime:
+              free = shutil.disk_usage(os.environ["RUNNER_TEMP"]).free // (1024 ** 3)
+              print(f"Freier Platz auf dem Mac-Runner: {free} GiB", flush=True)
+              subprocess.run(["xcodebuild", "-downloadPlatform", "iOS", "-buildVersion", "27.3",
+                              "-architectureVariant", "arm64"], check=True, timeout=1000)
+              runtime = compatible_runtime()
+          if not runtime:
+              sys.exit("Keine verfügbare iOS-27.3-Laufzeit mit iPhone Duo gefunden.")
+          udid = subprocess.check_output(["xcrun", "simctl", "create", "iPhone Duo Korblo", device_type, runtime], text=True).strip()
+          print(f"Duo-Laufzeit für den Wechseltest: {runtime}, UDID {udid}", flush=True)
+          subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, timeout=360)
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write(f"SIM_DEST=platform=iOS Simulator,id={udid}\n")
+          PY
+
       # Ein hängender Test bricht nach 10 Minuten ab (testLiveScreens erlaubt sich selbst mehr), statt den Job zu
       # beenden. `ui_tests` wählt einzelne Tests, z. B. für die Bilder einer einzelnen Seite.
       - name: Run UI tests (simulator, unsigned)
@@ -401,12 +473,6 @@ jobs:
             udid="${SIM_DEST##*id=}"
             derived="$RUNNER_TEMP/korblo-duo-build"
             build_args+=(-derivedDataPath "$derived" -parallel-testing-enabled NO)
-            xcodebuild build-for-testing "${build_args[@]}" > xcodebuild-ui.log 2>&1 || { tail -100 xcodebuild-ui.log; exit 1; }
-            # Duo-Start und App-Installation vor XCTest prüfen, damit kein zweiter Simulator geklont wird.
-            python3 - "$udid" <<'PY'
-          import subprocess, sys
-          subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=360)
-          PY
             app="$derived/Build/Products/Debug-iphonesimulator/Korblo.app"
             bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
             xcrun simctl install "$udid" "$app"
