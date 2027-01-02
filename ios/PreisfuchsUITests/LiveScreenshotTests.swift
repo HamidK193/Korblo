@@ -335,15 +335,14 @@ final class LiveScreenshotTests: XCTestCase {
         let app = launchStoreApp()
         storeTab("Suche", in: app).tap()
         try enterStoreSearch("Jacobs", in: app)
-        let capsules = storeSearchCards(named: "Kaffee-Kapseln Jacobs", in: app).firstMatch
+        let capsules = storeSearchCards(named: "Kapseln", in: app).firstMatch
         let field = app.searchFields.firstMatch
-        let tabBar = app.tabBars.firstMatch
         let keyboard = app.keyboards.firstMatch
         var productID = "F083DC2E-EC4C-5BB0-A50C-E78D0CED37B7"
         var productName = "Jacobs 2 in 1 Classic"
         var packageSize = "124"
-        let visibleBottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
-        if capsules.exists, capsules.frame.minY < visibleBottom {
+        // Die schwebende Tab-Leiste lässt Inhalt bis zur unteren Fensterkante durchscheinen.
+        if capsules.waitForExistence(timeout: 3), capsules.frame.minY < app.frame.maxY {
             // Bei sichtbarer Kapselzeile den echten Suchzustand mit Tastatur zeigen.
             focus(field)
             if !keyboard.waitForExistence(timeout: 3) || (capsules.exists && capsules.frame.minY < keyboard.frame.minY) {
