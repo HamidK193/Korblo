@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
 import { activeColorScheme, Colors, Spacing, TOUCH } from '@/constants/theme';
@@ -35,6 +35,8 @@ export function PlusCheckout({ plans, selected, disabled, onSelect, onPurchase }
   onSelect: (plan: PaywallPlan) => void; onPurchase: () => void;
 }) {
   const { t, language } = useLanguage();
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
   const { monthlyEquivalent, saving } = annualPriceDetails(plans, language);
   const priceLabel = (plan: PaywallPlan) => t(plan.period === 'year' ? 'purchase.yearPrice' : 'purchase.monthPrice', { price: plan.price });
   const yearly = plans.find(({ period }) => period === 'year');
@@ -58,10 +60,10 @@ export function PlusCheckout({ plans, selected, disabled, onSelect, onPurchase }
               accessibilityRole="radio" aria-checked={checked} accessibilityState={{ disabled }}
               accessibilityLabel={[title, price, detail, trial, badge].filter(Boolean).join(', ')}
               style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 70,
+                flexDirection: 'row', alignItems: 'center', gap: compact ? 8 : 12, minHeight: 70,
                 borderRadius: 16, borderWidth: 2, borderColor: checked ? Colors.inverse : Colors.border,
                 backgroundColor: pressed ? Colors.tile : Colors.card,
-                paddingHorizontal: 14, paddingTop: badge ? 17 : 12, paddingBottom: 12,
+                paddingHorizontal: compact ? 12 : 14, paddingTop: badge ? 17 : 12, paddingBottom: 12,
               })}>
               {badge ? (
                 <View style={{ position: 'absolute', top: -11, left: 12, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: Colors.butter }}>
@@ -73,8 +75,8 @@ export function PlusCheckout({ plans, selected, disabled, onSelect, onPurchase }
                 {detail ? <AppText size={13} color={Colors.textSecondary} maxFontSizeMultiplier={0}>{detail}</AppText> : null}
                 {trial ? <AppText size={13} weight="semibold" color={Colors.textSecondary} maxFontSizeMultiplier={0}>{trial}</AppText> : null}
               </View>
-              <AppText size={19} weight="extrabold" maxFontSizeMultiplier={0}
-                style={{ flexShrink: 1, maxWidth: '56%', textAlign: 'right', fontVariant: ['tabular-nums'] }}>
+              <AppText size={compact ? 17 : 19} weight="extrabold" maxFontSizeMultiplier={0}
+                style={{ flexShrink: 1, maxWidth: compact ? '60%' : '56%', textAlign: 'right', fontVariant: ['tabular-nums'] }}>
                 {t(annual ? 'purchase.yearCompact' : 'purchase.monthCompact', { price: plan.price })}
               </AppText>
             </Pressable>
