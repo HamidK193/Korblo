@@ -99,7 +99,12 @@ import "./shop.css";
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
 // Tabs wie in den Apps: Start · Suche („products“) · Angebote · Korb · Profil; der Artikelkatalog hängt an der Suche.
 type Section = "start" | "products" | "offers" | "catalog" | "basket" | "profile" | "plus";
-type PlusReturnTarget = { section: Exclude<Section, "plus">; hash: string };
+type CompletedTrip = { summary: TripSummary; remaining: number };
+type PlusReturnTarget = {
+  section: Exclude<Section, "plus">;
+  hash: string;
+  shoppingState?: { userId: string | undefined; shopping: boolean; trip: CompletedTrip | null };
+};
 type PriceNotice = "demo" | "observed" | "mixed";
 type Removal = { label: string; items: Cart };
 
@@ -274,7 +279,7 @@ function App() {
   const [offerMarketsOpen, setOfferMarketsOpen] = useState(false);
   const [offerSort, setOfferSort] = useState<SortMode>("discount");
   const auth = useAuth(authService);
-  const { status: plusStatus, phase: plusStatusPhase } = usePlusStatus(supabaseConfigured ? loadSupabaseClient : null, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
+  const { status: plusStatus, phase: plusStatusPhase, retry: retryPlusStatus } = usePlusStatus(supabaseConfigured ? loadSupabaseClient : null, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
   // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
   const basketSync = useCloudBasket({
     service: listService,
@@ -324,7 +329,16 @@ function App() {
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const [checkedByList, setCheckedByList] = useState(loadChecked);
   const [shopping, setShopping] = useState(false);
-  const [trip, setTrip] = useState<{ summary: TripSummary; remaining: number } | null>(null);
+  const [trip, setTrip] = useState<CompletedTrip | null>(null);
+  const shoppingUserId = auth.state.user?.id;
+  const rememberPlusReturn = useCallback((hash: string) => {
+    if (section === "plus") return;
+    plusReturn.current = {
+      section,
+      hash,
+      shoppingState: section === "basket" ? { userId: shoppingUserId, shopping, trip } : undefined
+    };
+  }, [section, shoppingUserId, shopping, trip]);
   // „Mehr laden“: wie viele Karten der aktuellen Liste sichtbar sind (zurück auf eine Seite bei neuer Liste).
   const [paging, setPaging] = useState<{ key: string; count: number }>({ key: "", count: LIST_PAGE_SIZE });
   const [basics, setBasics] = useState<BasicSummary[]>([]);
@@ -424,14 +438,14 @@ function App() {
     const onHash = (event: HashChangeEvent) => {
       const next = linkedSections[window.location.hash];
       if (!next) return;
-      if (next === "plus" && section !== "plus") plusReturn.current = { section, hash: new URL(event.oldURL).hash };
+      if (next === "plus") rememberPlusReturn(new URL(event.oldURL).hash);
       setDetail(null);
       setSection(next);
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [section]);
+  }, [rememberPlusReturn]);
 
   useEffect(() => {
     try {
@@ -841,7 +855,7 @@ function App() {
   }
 
   function go(next: Section, hash?: string) {
-    if (next === "plus" && section !== "plus") plusReturn.current = { section, hash: window.location.hash };
+    if (next === "plus") rememberPlusReturn(window.location.hash);
     setListManagerFromBasket(false);
     if (next === "products") setActiveChain(null);
     if (next !== "basket") {
@@ -870,6 +884,12 @@ function App() {
     const previous = plusReturn.current;
     plusReturn.current = null;
     go(previous?.section ?? "start", previous?.hash ?? "");
+    const savedShopping = previous?.shoppingState;
+    if (previous?.section === "basket") {
+      const currentShopping = savedShopping?.userId === shoppingUserId ? savedShopping : undefined;
+      setShopping(currentShopping?.shopping ?? false);
+      setTrip(currentShopping?.trip ?? null);
+    }
     window.scrollTo({ top: 0 });
     document.getElementById("main-content")?.focus({ preventScroll: true });
   }
@@ -2097,6 +2117,7 @@ function App() {
               language={document.documentElement.lang}
               onClose={closePlus}
               onSignIn={signInFromPlus}
+              onRetry={retryPlusStatus}
             />
           ) : null}
           </Suspense>

@@ -6,16 +6,18 @@ import { PLUS_PLANS, plusUntilText, type PlusStatus, type PlusStatusPhase } from
 import { getPlusPageCopy } from "./plusPageCopy";
 import "./plus-page.css";
 
-export function PlusPage({ status, phase, authPhase, language, onClose, onSignIn }: {
+export function PlusPage({ status, phase, authPhase, language, onClose, onSignIn, onRetry }: {
   status: PlusStatus;
   phase: PlusStatusPhase;
   authPhase: AuthPhase;
   language: string;
   onClose: () => void;
   onSignIn: () => void;
+  onRetry?: () => void;
 }) {
   const copy = getPlusPageCopy(language);
   const title = useRef<HTMLHeadingElement>(null);
+  const statusBox = useRef<HTMLDivElement>(null);
   const checking = authPhase === "loading" || phase === "loading";
   const guest = authPhase === "signed-out" || authPhase === "code-sent";
   const showPricing = !checking && phase === "ready" && !status.active;
@@ -41,18 +43,26 @@ export function PlusPage({ status, phase, authPhase, language, onClose, onSignIn
           <p>{copy.intro}</p>
         </div>
 
-        {checking || phase === "error" ? (
-          <p className="plus-status-box" role="status">{checking ? copy.loading : copy.error}</p>
-        ) : status.active ? (
-          <div className="plus-status-box plus-status-active" role="status">
-            <CircleCheck size={20} aria-hidden="true" />
-            <div>
-              <strong>{copy.active}</strong>
-              <p>{status.source ? `${copy.status[status.source]}. ` : ""}{until ? `${copy.until(until)} ` : ""}{copy.access}</p>
+        {authPhase === "signed-in" || checking ? (
+          <div className={status.active ? "plus-status-box plus-status-active" : "plus-status-box"} ref={statusBox} tabIndex={-1}>
+            <div className="plus-status-message" role="status">
+              {checking || phase === "error" ? <p>{checking ? copy.loading : copy.error}</p> : status.active ? (
+                <>
+                  <CircleCheck size={20} aria-hidden="true" />
+                  <div>
+                    <strong>{copy.active}</strong>
+                    <p>{status.source ? `${copy.status[status.source]}. ` : ""}{until ? `${copy.until(until)} ` : ""}{copy.access}</p>
+                  </div>
+                </>
+              ) : <p>{copy.inactive}</p>}
             </div>
+            {!checking && phase === "error" && onRetry ? (
+              <button className="button button-outline" type="button" onClick={() => {
+                statusBox.current?.focus({ preventScroll: true });
+                onRetry();
+              }}>{copy.retry}</button>
+            ) : null}
           </div>
-        ) : authPhase === "signed-in" ? (
-          <p className="plus-status-box" role="status">{copy.inactive}</p>
         ) : null}
 
         <div className="plus-offer">

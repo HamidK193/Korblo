@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Geplante reguläre Store-Preise für Deutschland. Im Web gibt es keinen Checkout.
@@ -42,26 +42,30 @@ export function plusStatusText(status: PlusStatus): string {
 }
 
 // Rechte weiterhin erst nach serverseitiger Bestätigung anwenden. Die Plus-Seite unterscheidet den Abruf von „kein Plus“.
-export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>) | null, user: { id: string; email: string | null } | null, preview: boolean): { status: PlusStatus; phase: PlusStatusPhase } {
-  const [read, setRead] = useState<{ userId: string; status: PlusStatus; phase: "ready" | "error" }>();
+export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>) | null, user: { id: string; email: string | null } | null, preview: boolean): { status: PlusStatus; phase: PlusStatusPhase; retry?: () => void } {
+  const [read, setRead] = useState<{ userId: string; attempt: number; status: PlusStatus; phase: "ready" | "error" }>();
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
   const userId = user?.id;
   const email = user?.email ?? "";
 
   useEffect(() => {
     setRead(undefined);
     if (!userId || preview || !loadClient) return;
-    let current = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     const fail = () => {
-      if (current) setRead({ userId, status: NO_PLUS, phase: "error" });
+      if (!signal.aborted) setRead({ userId, attempt, status: NO_PLUS, phase: "error" });
     };
     void loadClient()
-      .then((client) => client?.rpc("my_plus"))
+      .then((client) => signal.aborted ? undefined : client?.rpc("my_plus").abortSignal(signal))
       .then((result) => {
+        if (signal.aborted) return;
         if (!result || result.error || typeof result.data?.active !== "boolean") return fail();
-        if (current) setRead({ userId, status: parsePlusStatus(result.data), phase: "ready" });
+        setRead({ userId, attempt, status: parsePlusStatus(result.data), phase: "ready" });
       }, fail);
-    return () => { current = false; };
-  }, [loadClient, userId, preview]);
+    return () => { controller.abort(); };
+  }, [loadClient, userId, preview, attempt]);
 
   if (!userId) return { status: NO_PLUS, phase: "ready" };
   if (preview) {
@@ -69,6 +73,6 @@ export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>)
     return { status, phase: "ready" };
   }
   if (!loadClient) return { status: NO_PLUS, phase: "error" };
-  if (read?.userId === userId) return read;
-  return { status: NO_PLUS, phase: "loading" };
+  if (read?.userId === userId && read.attempt === attempt) return { status: read.status, phase: read.phase, retry };
+  return { status: NO_PLUS, phase: "loading", retry };
 }

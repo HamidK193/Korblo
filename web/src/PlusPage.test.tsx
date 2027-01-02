@@ -43,10 +43,12 @@ describe("Plus-Ansicht im Web", () => {
       expect(html).not.toContain("Du nutzt Korblo kostenlos.");
       expect(html).not.toContain("Vielleicht später");
     }
-    const error = page({ authPhase: "signed-in", phase: "error" });
+    const error = page({ authPhase: "signed-in", phase: "error", onRetry: () => undefined });
     expect(error).toContain("Der Plus-Status konnte nicht geprüft werden.");
+    expect(error).toContain("Erneut versuchen");
     expect(error).not.toContain("Geplante Tarife");
     expect(error).not.toContain("Vielleicht später");
+    expect(page({ authPhase: "signed-in", phase: "loading", onRetry: () => undefined })).not.toContain("Erneut versuchen");
   });
 
   it("shows the real source and valid date for active access", () => {
