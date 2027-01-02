@@ -28,6 +28,20 @@ Schritten übereinander. Die Quellbelege und die Kontaktbögen liegen im Exporto
 [Aufnahmelauf 17 Pro](https://github.com/HamidK193/Korblo/actions/runs/53237507333) ·
 [Aufnahmelauf 17 Pro Max](https://github.com/HamidK193/Korblo/actions/runs/53239341822)
 
+### iPhone Duo außen
+
+Im selben NAS-Export liegt die Galerie unter `iPhone-Duo-Aussen_1398x2034/`.
+Die sechs RGB-PNGs ohne Alpha zeigen das native Außendisplay mit Seitennavigation.
+`Vorschau-iPhone-Duo-Aussen.png` zeigt alle Motive in Reihenfolge.
+
+Motiv 05 verbindet das native Produktdetail mit der nativen Suchkarte desselben Barilla-Artikels
+auf dem Duo. Die Karte verdeckt die hintere Händlerzeile. Penny, 0,79 €, 1,58 €/kg und das
+Beobachtungsdatum 31.12.26 sind vollständig lesbar. Die große Packung und die Korbaktion
+bleiben sichtbar. `Quellbeleg-iPhone-Duo-Aussen.json` nennt beide nativen Aufnahmen.
+Der Aufnahmeschritt für die Außenpose war erfolgreich und lieferte Artefakt 18442705977.
+Der anschließende Lauf der übrigen UI-Tests ist fehlgeschlagen.
+[Duo-Aufnahmelauf](https://github.com/HamidK193/Korblo/actions/runs/53238881708)
+
 ## Früherer iPhone-Dreiersatz für Version 1.0.1 (20)
 
 Am 02.01.2027 mit denselben Headlines, Markenfarben und Rahmen aus `a96152f` vorbereitet.
