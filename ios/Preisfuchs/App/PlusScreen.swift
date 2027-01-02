@@ -7,10 +7,16 @@ struct PlusScreen: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption2) private var savingsBadgeMidpoint: CGFloat = 10
     @State private var selectedTerm: PlusOffer.Term?
     @State private var comparesBenefits = false
     @State private var managesSubscription = false
+    @State private var showsHeroAtTop = true
+
+    private var heroTop: Color {
+        colorScheme == .dark ? Color(red: 0.37, green: 0.23, blue: 0.20)
+            : Color(red: 1, green: 190.0 / 255, blue: 81.0 / 255)
+    }
 
     private var selectedOffer: PlusOffer? {
         guard purchase.canBuy else { return nil }
@@ -49,7 +55,15 @@ struct PlusScreen: View {
                     .padding(.bottom, 24)
                 }
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: geometry.size.height, alignment: .top)
+                .background(AppColors.paper)
             }
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                scroll.contentOffset.y + scroll.contentInsets.top <= 0
+            } action: { _, isAtTop in
+                showsHeroAtTop = isAtTop
+            }
+            .background(showsHeroAtTop ? heroTop : AppColors.paper, ignoresSafeAreaEdges: .top)
         }
         .background(AppColors.paper.ignoresSafeArea())
         .navigationTitle("Korblo Plus")
@@ -80,13 +94,11 @@ struct PlusScreen: View {
             .frame(height: height)
             .background {
                 LinearGradient(stops: [
-                    .init(color: colorScheme == .dark ? Color(red: 0.37, green: 0.23, blue: 0.20)
-                          : Color(red: 1, green: 190.0 / 255, blue: 81.0 / 255), location: 0),
+                    .init(color: heroTop, location: 0),
                     .init(color: colorScheme == .dark ? Color(red: 0.23, green: 0.16, blue: 0.20)
                           : Color(red: 1, green: 228.0 / 255, blue: 155.0 / 255), location: 0.47),
                     .init(color: AppColors.paper, location: 1),
                 ], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
             }
             .overlay(alignment: .topTrailing) {
                 Button { dismiss() } label: {
@@ -171,13 +183,13 @@ struct PlusScreen: View {
     private func plan(_ offer: PlusOffer, selected: PlusOffer, savings: Int? = nil) -> some View {
         let isSelected = selected.term == offer.term
         let shape = RoundedRectangle(cornerRadius: 16)
-        let badgeOnBorder = !dynamicTypeSize.prefersStackedLayout
         return Button {
             selectedTerm = offer.term
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                if let savings, !badgeOnBorder {
+            VStack(alignment: .leading, spacing: 0) {
+                if let savings {
                     savingsBadge(savings)
+                        .padding(.leading, 14)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
@@ -190,22 +202,18 @@ struct PlusScreen: View {
                         planPrice(offer)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, savings == nil ? 13 : 6)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 13)
-            .background(AppColors.card, in: shape)
-            .overlay { shape.strokeBorder(isSelected ? AppColors.ink : AppColors.border, lineWidth: isSelected ? 2 : 1) }
-            .overlay(alignment: .topLeading) {
-                if let savings, badgeOnBorder {
-                    savingsBadge(savings)
-                        .alignmentGuide(.top) { $0[VerticalAlignment.center] }
-                        .padding(.leading, 14)
-                }
+            .padding(.bottom, 13)
+            .background {
+                shape.fill(AppColors.card)
+                    .overlay { shape.strokeBorder(isSelected ? AppColors.ink : AppColors.border, lineWidth: isSelected ? 2 : 1) }
+                    .padding(.top, savings == nil ? 0 : savingsBadgeMidpoint)
             }
-            .contentShape(shape)
+            .contentShape(Rectangle())
         }
-        .padding(.top, savings != nil && badgeOnBorder ? 10 : 0)
         .disabled(purchase.isWorking)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
