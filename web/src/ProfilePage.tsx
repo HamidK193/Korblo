@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { StoreMapSection, type StoreMapData } from "./StoreMapSection";
 import { ArrowLeft, BellRing, BookOpenText, ChevronRight, CircleHelp, Database, FileText, LogOut, MapPin, Moon, ReceiptText, Scale, Share2, ShoppingBasket, Sparkles, Store, UserRound, Users } from "lucide-react";
 import { APPLE_BROWSER_LOGIN_READY, accountInitial } from "./auth";
@@ -188,6 +188,7 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
   const displayName = signedIn ? personalDisplayName(state.user?.email) : "";
   // Ein Einladungslink öffnet die Gruppen. Ein bewusst geöffneter Korbmanager hat Vorrang.
   const [tab, setTab] = useState<ProfileTab>(() => {
+    if (window.location.hash === "#anmelden") return "overview";
     const linkedTab = tabFromHash(window.location.hash);
     if ((linkInvite.waiting || linkInvite.error || linkInvite.groupId) && linkedTab !== "lists") return "groups";
     return linkedTab ?? "overview";
@@ -254,10 +255,13 @@ export function ProfilePage({ auth, location, lists, alerts, plus, onOpenPlus, m
     if (ok) setDeleted(true);
     return ok;
   };
-  const showAccount = () => {
+  const showAccount = useCallback(() => {
     accountRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    accountRef.current?.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
-  };
+    accountRef.current?.querySelector<HTMLElement>("button:not(:disabled), input")?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (window.location.hash === "#anmelden" && state.phase !== "loading") showAccount();
+  }, [showAccount, state.phase]);
 
   const accountCard = (
     <div className="surface-card account-card" ref={accountRef}>

@@ -1161,43 +1161,8 @@ button.settings-row:hover strong { text-decoration: underline; text-underline-of
 .plus-icon { background: var(--primary); color: var(--on-primary); }
 .plus-card-action { font-weight: 800; font-size: 13px; color: var(--accent-text); white-space: nowrap; }
 .plus-card.active .plus-card-action { color: var(--green); }
-.plus-page { display: grid; gap: 16px; max-width: 760px; }
-.plus-back { display: inline-flex; align-items: center; gap: 6px; justify-self: start; color: var(--accent-text); padding-left: 0; }
-.plus-hero { justify-items: center; text-align: center; gap: 8px; padding: 28px 20px; }
-.plus-hero h1 { font-size: 34px; }
-.plus-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--primary-soft); color: var(--accent-text); }
-.plus-badge { padding: 4px 10px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.plus-badge.active { background: var(--green); }
-.plus-status-box { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-panel); background: var(--green-soft); color: var(--green-dark); }
-.plus-status-box p { margin: 2px 0 0; font-size: 13.5px; }
-.plus-benefits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.plus-benefit { display: grid; gap: 4px; align-content: start; padding: 14px; border-radius: var(--radius-panel); background: var(--card); font-size: 12.5px; color: var(--muted); }
-.plus-benefit strong { color: var(--ink); font-size: 14.5px; }
-.plus-benefit svg { margin-bottom: 4px; }
-.plus-benefit.tone-0 svg { color: var(--warning-text); }
-.plus-benefit.tone-1 svg { color: var(--accent-text); }
-.plus-benefit.tone-2 svg { color: var(--ink-lavender); }
-.plus-benefit.tone-3 svg { color: var(--green); }
-.plus-compare-card { padding: 0; overflow: hidden; }
-.plus-compare-note { margin: 0; padding: 10px 16px 14px; }
-.plus-compare { width: 100%; border-collapse: collapse; font-size: 14px; }
-.plus-compare th, .plus-compare td { padding: 10px 14px; border-top: 1px solid var(--divider); text-align: center; }
-.plus-compare thead th { border-top: 0; background: var(--tile); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.plus-compare th[scope="row"], .plus-compare thead th:first-child { text-align: left; font-weight: 600; color: var(--ink); }
-.plus-compare thead th:first-child { color: var(--muted); font-weight: 800; }
-.plus-compare td { color: var(--muted); }
-.plus-compare .plus-col { color: var(--ink); font-weight: 800; }
-.plus-compare thead .plus-col { color: var(--accent-text); }
-.plus-plans { display: grid; gap: 10px; margin: 0; }
-.plus-plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-panel); }
-.plus-plan dt { font-weight: 700; }
-.plus-plan-price { display: grid; justify-items: end; margin: 0; }
-.plus-plan-price strong { font-size: 18px; }
-.plus-plan-price small { font-size: 11.5px; color: var(--muted); }
 .link-button.inline { padding: 0; font-size: inherit; color: var(--accent-text); }
 @media (max-width: 760px) {
-  .plus-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .plus-hero h1 { font-size: 30px; }
   .plus-card-action { display: none; }
 }
 

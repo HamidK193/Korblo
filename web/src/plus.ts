@@ -3,39 +3,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // Geplante reguläre Store-Preise für Deutschland. Im Web gibt es keinen Checkout.
 export const PLUS_PLANS = [
-  { title: "Monatlich", price: "0,99 €", period: "pro Monat" },
-  { title: "Jährlich", price: "9,99 €", period: "pro Jahr" }
-];
-
-// Preisalarme und der grundlegende Preisverlauf stehen in Apps und Web zur Verfügung.
-export const PLUS_BENEFITS: { label: string; text: string }[] = [
-  { label: "Werbefrei", text: "Keine Anzeigen in App und Website" },
-  { label: "Unbegrenzte Preisalarme", text: "Statt 3 kostenlosen · in App und Website" },
-  { label: "Familie bis 6", text: "Alle Körbe live geteilt" },
-  { label: "12 Monate Preisverlauf", text: "Statt 8 Wochen · in der App" }
-];
-
-// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026): [Funktion, kostenlos, Plus].
-export const PLUS_COMPARISON: [string, string, string][] = [
-  ["Preisvergleich & Korb", "✓", "✓"],
-  ["Preise melden", "✓", "✓"],
-  ["Korb als Kopie senden", "✓", "✓"],
-  ["Personen pro Gruppe", "2", "bis 6"],
-  ["Gruppen (Familie, WG)", "1", "bis 3"],
-  ["Live geteilte Körbe", "1", "unbegrenzt"],
-  ["Wer kauft gerade was", "–", "✓"],
-  ["Preisalarme", "3", "unbegrenzt"],
-  ["Preisverlauf", "8 Wochen", "12 Monate in der App"],
-  ["Aufteilen auf Märkte", "2", "3"],
-  ["Ersparnis-Statistik", "Monat", "ausführlich"],
-  ["Werbefrei", "–", "✓"]
-];
+  { id: "year", price: "9,99\u00a0€" },
+  { id: "month", price: "0,99\u00a0€" }
+] as const;
 
 // Plus-Status des angemeldeten Kontos (Server: public.my_plus(), Migration …_plus_grants.sql).
 // „freigabe“ = ohne Abo freigeschaltet (Betreiber, Testkonten); „testphase“ = Plus für alle bis zur
 // Bezahlschranke (Migration …_plus_open_phase.sql); „abo“ folgt mit den Stores.
 export type PlusStatus = { active: boolean; source: "freigabe" | "testphase" | "abo" | null; until: string | null };
 export const NO_PLUS: PlusStatus = { active: false, source: null, until: null };
+export type PlusStatusPhase = "loading" | "ready" | "error";
 
 export function parsePlusStatus(value: unknown, now = Date.now()): PlusStatus {
   if (!value || typeof value !== "object") return NO_PLUS;
@@ -64,30 +41,34 @@ export function plusStatusText(status: PlusStatus): string {
   return `${prefix}, ${until ? `gültig bis ${until}` : open}.`;
 }
 
-// Lädt den Status nach jeder Anmeldung; abgemeldet oder bei Fehlern gilt: kein Plus.
-// Vorschau-Build: Adressen, die mit „plus“ beginnen, haben Plus (zum Prüfen der Anzeige).
-export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>) | null, user: { id: string; email: string | null } | null, preview: boolean): PlusStatus {
-  const [status, setStatus] = useState<{ userId?: string; value: PlusStatus }>({ value: NO_PLUS });
+// Rechte weiterhin erst nach serverseitiger Bestätigung anwenden. Die Plus-Seite unterscheidet den Abruf von „kein Plus“.
+export function usePlusStatus(loadClient: (() => Promise<SupabaseClient | null>) | null, user: { id: string; email: string | null } | null, preview: boolean): { status: PlusStatus; phase: PlusStatusPhase } {
+  const [read, setRead] = useState<{ userId: string; status: PlusStatus; phase: "ready" | "error" }>();
   const userId = user?.id;
   const email = user?.email ?? "";
 
   useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    if (preview) {
-      setStatus({ userId, value: email.startsWith("plus") ? { active: true, source: "freigabe", until: null } : NO_PLUS });
-      return;
-    }
-    if (!loadClient) return;
-    loadClient()
+    setRead(undefined);
+    if (!userId || preview || !loadClient) return;
+    let current = true;
+    const fail = () => {
+      if (current) setRead({ userId, status: NO_PLUS, phase: "error" });
+    };
+    void loadClient()
       .then((client) => client?.rpc("my_plus"))
       .then((result) => {
-        if (active && result && !result.error) setStatus({ userId, value: parsePlusStatus(result.data) });
-      }, () => undefined);
-    return () => {
-      active = false;
-    };
-  }, [loadClient, userId, email, preview]);
+        if (!result || result.error || typeof result.data?.active !== "boolean") return fail();
+        if (current) setRead({ userId, status: parsePlusStatus(result.data), phase: "ready" });
+      }, fail);
+    return () => { current = false; };
+  }, [loadClient, userId, preview]);
 
-  return userId && status.userId === userId ? status.value : NO_PLUS;
+  if (!userId) return { status: NO_PLUS, phase: "ready" };
+  if (preview) {
+    const status: PlusStatus = email.startsWith("plus") ? { active: true, source: "freigabe", until: null } : NO_PLUS;
+    return { status, phase: "ready" };
+  }
+  if (!loadClient) return { status: NO_PLUS, phase: "error" };
+  if (read?.userId === userId) return read;
+  return { status: NO_PLUS, phase: "loading" };
 }

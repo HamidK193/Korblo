@@ -1,96 +1,98 @@
-import type { ReactNode } from "react";
-import { Ban, BellRing, ChartLine, CircleCheck, Sparkles, Users } from "lucide-react";
-import {
-  PLUS_BENEFITS,
-  PLUS_COMPARISON,
-  PLUS_PLANS,
-  plusStatusText,
-  type PlusStatus
-} from "./plus";
-import { SubpageHead } from "./ProfilePage";
+import { useEffect, useRef } from "react";
+import { ChevronDown, CircleCheck, X } from "lucide-react";
+import plusBasket from "./assets/plus-basket.png";
+import type { AuthPhase } from "./auth";
+import { PLUS_PLANS, plusUntilText, type PlusStatus, type PlusStatusPhase } from "./plus";
+import { getPlusPageCopy } from "./plusPageCopy";
+import "./plus-page.css";
 
-const BENEFIT_ICONS: ReactNode[] = [
-  <Ban size={20} aria-hidden="true" />,
-  <BellRing size={20} aria-hidden="true" />,
-  <Users size={20} aria-hidden="true" />,
-  <ChartLine size={20} aria-hidden="true" />
-];
-
-// Vorteile, Kontostatus und die geplanten Tarife für den Abschluss in der App.
-export function PlusPage({ status, signedIn, onBack, onSignIn }: {
+export function PlusPage({ status, phase, authPhase, language, onClose, onSignIn }: {
   status: PlusStatus;
-  signedIn: boolean;
-  onBack: () => void;
+  phase: PlusStatusPhase;
+  authPhase: AuthPhase;
+  language: string;
+  onClose: () => void;
   onSignIn: () => void;
 }) {
+  const copy = getPlusPageCopy(language);
+  const title = useRef<HTMLHeadingElement>(null);
+  const checking = authPhase === "loading" || phase === "loading";
+  const guest = authPhase === "signed-out" || authPhase === "code-sent";
+  const showPricing = !checking && phase === "ready" && !status.active;
+  const until = status.active ? plusUntilText(status.until) : null;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    title.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <section className="plus-page" aria-labelledby="plus-title">
-      <SubpageHead title="Korblo Plus" titleId="plus-title" onBack={onBack} />
-
-      <div className="plus-hero surface-card">
-        <span className="plus-mark" aria-hidden="true"><Sparkles size={30} /></span>
-        <span className={status.active ? "plus-badge active" : "plus-badge"}>{status.active ? "Aktiv" : "Store-Abos geplant"}</span>
-        <h2 className="display-title">Mehr sparen, ohne Werbung</h2>
-        <p className="muted">Ein Zugang für deine ganze Familie oder WG.</p>
+      <div className="plus-hero">
+        <img src={plusBasket} width={960} height={800} alt="" />
+        <button className="round-button plus-close" type="button" onClick={onClose} aria-label={copy.close}>
+          <X size={21} aria-hidden="true" />
+        </button>
       </div>
 
-      {status.active ? (
-        <div className="plus-status-box" role="status">
-          <CircleCheck size={20} aria-hidden="true" />
-          <div>
-            <strong>Plus ist für dein Konto freigeschaltet</strong>
-            <p>{plusStatusText(status)}{status.source !== "abo" ? " Diese Freigabe ist kostenlos." : ""} Plus gilt in der App und hier auf der Website.</p>
+      <div className="plus-content">
+        <div className="plus-intro">
+          <h1 className="display-title" id="plus-title" ref={title} tabIndex={-1}>{copy.title}</h1>
+          <p>{copy.intro}</p>
+        </div>
+
+        {checking || phase === "error" ? (
+          <p className="plus-status-box" role="status">{checking ? copy.loading : copy.error}</p>
+        ) : status.active ? (
+          <div className="plus-status-box plus-status-active" role="status">
+            <CircleCheck size={20} aria-hidden="true" />
+            <div>
+              <strong>{copy.active}</strong>
+              <p>{status.source ? `${copy.status[status.source]}. ` : ""}{until ? `${copy.until(until)} ` : ""}{copy.access}</p>
+            </div>
+          </div>
+        ) : authPhase === "signed-in" ? (
+          <p className="plus-status-box" role="status">{copy.inactive}</p>
+        ) : null}
+
+        <div className="plus-offer">
+          {showPricing ? (
+            <section className="plus-pricing" aria-labelledby="plus-pricing-title">
+              <h2 id="plus-pricing-title">{copy.pricing}</h2>
+              <dl className="plus-plans">
+                {PLUS_PLANS.map(({ id, price }) => (
+                  <div className="plus-plan" key={id}>
+                    <dt>{copy[id][0]}</dt>
+                    <dd><strong>{price}</strong> <span>{copy[id][1]}</span></dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="plus-terms">{copy.terms} {copy.store}</p>
+            </section>
+          ) : null}
+
+          <div className="plus-actions">
+            {guest ? <button className="button button-primary button-block" type="button" onClick={onSignIn}>{copy.signIn}</button> : null}
+            <button className="button button-text button-block" type="button" onClick={onClose}>{guest ? copy.later : copy.back}</button>
           </div>
         </div>
-      ) : null}
 
-      <ul className="plus-benefits">
-        {PLUS_BENEFITS.map((benefit, index) => (
-          <li key={benefit.label} className={`plus-benefit tone-${index}`}>
-            {BENEFIT_ICONS[index]}
-            <strong>{benefit.label}</strong>
-            <span>{benefit.text}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="surface-card plus-compare-card">
-        <table className="plus-compare">
-          <caption className="sr-only">Kostenlos und Plus im Vergleich</caption>
-          <thead>
-            <tr><th scope="col">Funktion</th><th scope="col">Kostenlos</th><th scope="col" className="plus-col">Plus</th></tr>
-          </thead>
-          <tbody>
-            {PLUS_COMPARISON.map(([feature, free, plus]) => (
-              <tr key={feature}><th scope="row">{feature}</th><td>{free}</td><td className="plus-col">{plus}</td></tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="note plus-compare-note">Unter „Mitteilungen“ findest du deine Preisalarme. Im Artikel findest du den Preisverlauf für 8 Wochen.</p>
+        <details className="plus-compare">
+          <summary>{copy.compare}<ChevronDown size={18} aria-hidden="true" /></summary>
+          <table>
+            <caption className="sr-only">{copy.compare}</caption>
+            <thead>
+              <tr>{copy.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
+            </thead>
+            <tbody>
+              {copy.rows.map(([feature, free, plus]) => (
+                <tr key={feature}><th scope="row">{feature}</th><td>{free}</td><td>{plus}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p>{copy.free}</p>
+        </details>
       </div>
-
-      {!status.active ? (
-        <section className="surface-card" aria-labelledby="plus-pricing-title">
-          <h2 className="display-title" id="plus-pricing-title">Geplante Tarife in Deutschland</h2>
-          <dl className="plus-plans">
-            {PLUS_PLANS.map(({ title, price, period }) => (
-              <div key={title} className="plus-plan">
-                <dt>{title}</dt>
-                <dd className="plus-plan-price"><strong>{price}</strong><small>{period}</small></dd>
-              </div>
-            ))}
-          </dl>
-          <p className="note">Preise inkl. MwSt. Für berechtigte Store-Konten sind die ersten 14 Tage kostenlos. Danach ist das Abo kostenpflichtig und verlängert sich automatisch, sofern es nicht fristgerecht gekündigt wird.</p>
-          <p className="note">Der Abschluss ist in der Korblo-App über den jeweiligen Store vorgesehen. Plus gilt dann auch auf der Website.</p>
-          {!signedIn ? (
-            <p className="note">Plus hängt an deinem Korblo-Konto. <button className="link-button inline" type="button" onClick={onSignIn}>Jetzt anmelden oder registrieren</button></p>
-          ) : null}
-        </section>
-      ) : null}
-
-      <p className="note center">
-        Preisvergleich, Korb und Preise melden bleiben immer kostenlos. Die Preis-Rangliste ist nie käuflich.
-      </p>
     </section>
   );
 }

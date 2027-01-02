@@ -99,6 +99,7 @@ import "./shop.css";
 type StoreLoadState = "idle" | "loading" | "loaded" | "failed";
 // Tabs wie in den Apps: Start · Suche („products“) · Angebote · Korb · Profil; der Artikelkatalog hängt an der Suche.
 type Section = "start" | "products" | "offers" | "catalog" | "basket" | "profile" | "plus";
+type PlusReturnTarget = { section: Exclude<Section, "plus">; hash: string };
 type PriceNotice = "demo" | "observed" | "mixed";
 type Removal = { label: string; items: Cart };
 
@@ -135,7 +136,7 @@ function initialSection(): Section {
   if (window.location.hash === "#plus") return "plus";
   if (window.location.hash === "#preise" || window.location.hash === "#suche") return "products";
   if (window.location.hash === "#angebote") return "offers";
-  if (["#profil", "#gruppen", "#listen", "#alarme"].includes(window.location.hash) || invitedAtStart) return "profile";
+  if (["#profil", "#anmelden", "#gruppen", "#listen", "#alarme"].includes(window.location.hash) || invitedAtStart) return "profile";
   // Rückkehr von Google/Apple: ?code= bzw. ?error= gehört zur Anmeldung im Profil.
   const params = new URLSearchParams(window.location.search);
   if (params.has("code") || params.has("error_description")) return "profile";
@@ -259,6 +260,7 @@ function App() {
   const [nearRows, setNearRows] = useState<ReadonlySet<string>>(() => new Set(["first"]));
   const markRowNear = useCallback((row: string) => setNearRows((current) => current.has(row) ? current : new Set([...current, row])), []);
   const [section, setSection] = useState<Section>(initialSection);
+  const plusReturn = useRef<PlusReturnTarget | null>(null);
   const [listManagerFromBasket, setListManagerFromBasket] = useState(false);
   // Kacheln oder Liste: gilt für Suche und Angebote gemeinsam und bleibt gespeichert (wie in den Apps).
   const [viewMode, setViewMode] = useState<ViewMode>(loadViewMode);
@@ -272,7 +274,7 @@ function App() {
   const [offerMarketsOpen, setOfferMarketsOpen] = useState(false);
   const [offerSort, setOfferSort] = useState<SortMode>("discount");
   const auth = useAuth(authService);
-  const plusStatus = usePlusStatus(supabaseConfigured ? loadSupabaseClient : null, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
+  const { status: plusStatus, phase: plusStatusPhase } = usePlusStatus(supabaseConfigured ? loadSupabaseClient : null, auth.state.phase === "signed-in" ? auth.state.user : null, authPreviewMode);
   // Korb: abgemeldet im Browser, angemeldet die Liste aus dem Konto (wie in der App).
   const basketSync = useCloudBasket({
     service: listService,
@@ -419,16 +421,17 @@ function App() {
     const linkedSections: Partial<Record<string, Section>> = {
       "#plus": "plus", "#alarme": "profile", "#listen": "profile", "#gruppen": "profile", "#korb": "basket"
     };
-    const onHash = () => {
+    const onHash = (event: HashChangeEvent) => {
       const next = linkedSections[window.location.hash];
       if (!next) return;
+      if (next === "plus" && section !== "plus") plusReturn.current = { section, hash: new URL(event.oldURL).hash };
       setDetail(null);
       setSection(next);
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  }, [section]);
 
   useEffect(() => {
     try {
@@ -837,7 +840,8 @@ function App() {
     window.scrollTo({ top: 0 });
   }
 
-  function go(next: Section) {
+  function go(next: Section, hash?: string) {
+    if (next === "plus" && section !== "plus") plusReturn.current = { section, hash: window.location.hash };
     setListManagerFromBasket(false);
     if (next === "products") setActiveChain(null);
     if (next !== "basket") {
@@ -848,17 +852,31 @@ function App() {
     // Plus hat eine eigene Adresse (#plus), damit Startseite und Links direkt dorthin führen.
     try {
       const url = new URL(window.location.href);
-      if (next === "plus") url.hash = "plus";
+      if (hash !== undefined) url.hash = hash;
+      else if (next === "plus") url.hash = "plus";
       else if (next === "offers") url.hash = "angebote";
       else if (next === "basket" && section === "profile") url.hash = "korb";
       else if (url.hash === "#plus") url.hash = next === "profile" ? "profil" : "";
       else if (url.hash === "#angebote" || (url.hash === "#korb" && next !== "basket")) url.hash = "";
-      else if (next !== "profile" && ["#listen", "#gruppen"].includes(url.hash)) url.hash = "";
+      else if (next !== "profile" && ["#anmelden", "#listen", "#gruppen"].includes(url.hash)) url.hash = "";
       window.history.replaceState(window.history.state, "", url);
     } catch {
       // nur Komfort
     }
     if (next === "start") setQuery("");
+  }
+
+  function closePlus() {
+    const previous = plusReturn.current;
+    plusReturn.current = null;
+    go(previous?.section ?? "start", previous?.hash ?? "");
+    window.scrollTo({ top: 0 });
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }
+
+  function signInFromPlus() {
+    plusReturn.current = null;
+    go("profile", "anmelden");
   }
 
   function chooseCategory(categoryId: string, keepChain = false) {
@@ -1600,7 +1618,7 @@ function App() {
   );
 
   return (
-    <div className="app-shell">
+    <div className={section === "plus" ? "app-shell plus-route" : "app-shell"}>
       <a className="skip-link" href="#main-content">Zum Hauptinhalt</a>
       <aside className="rail" aria-label="Navigation">
         <div className="rail-brand"><Wordmark width={128} /></div>
@@ -2074,9 +2092,11 @@ function App() {
           {section === "plus" ? (
             <PlusPage
               status={plusStatus}
-              signedIn={auth.state.phase === "signed-in"}
-              onBack={() => go("profile")}
-              onSignIn={() => go("profile")}
+              phase={plusStatusPhase}
+              authPhase={auth.state.phase}
+              language={document.documentElement.lang}
+              onClose={closePlus}
+              onSignIn={signInFromPlus}
             />
           ) : null}
           </Suspense>
