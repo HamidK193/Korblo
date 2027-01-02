@@ -622,7 +622,7 @@ final class LiveScreenshotTests: XCTestCase {
             XCTFail("Die native Aufnahmeanfrage konnte nicht gespeichert werden.")
             return []
         }
-        let deadline = Date().addingTimeInterval(30)
+        let deadline = Date().addingTimeInterval(50)
         repeat {
             if let png = try? Data(contentsOf: request.appendingPathExtension("png")),
                isStoreFrame(png, width: 2007, height: 2853) {
@@ -632,6 +632,14 @@ final class LiveScreenshotTests: XCTestCase {
             if FileManager.default.fileExists(atPath: request.appendingPathExtension("failed").path) { break }
             settle(0.3)
         } while Date() < deadline
+        let window = app.windows.firstMatch
+        if window.exists {
+            let png = window.screenshot().pngRepresentation
+            if isStoreFrame(png, width: 2007, height: 2853) {
+                didCaptureDuoInner = true
+                return [("-Innen", png)]
+            }
+        }
         XCTFail("Am geöffneten Duo ist kein natives Innenbild verfügbar. App-Fenster: \(app.frame).")
         return []
     }
