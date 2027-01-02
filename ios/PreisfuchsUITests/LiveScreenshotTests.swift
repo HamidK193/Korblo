@@ -330,6 +330,59 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
+    func testStoreRegularBrandScreens() throws {
+        executionTimeAllowance = 900
+        let app = launchStoreApp()
+        storeTab("Suche", in: app).tap()
+        try enterStoreSearch("Jacobs", in: app)
+        let capsules = storeSearchCards(named: "Kaffee-Kapseln Jacobs", in: app).firstMatch
+        let field = app.searchFields.firstMatch
+        let tabBar = app.tabBars.firstMatch
+        let keyboard = app.keyboards.firstMatch
+        var productID = "F083DC2E-EC4C-5BB0-A50C-E78D0CED37B7"
+        var productName = "Jacobs 2 in 1 Classic"
+        var packageSize = "124"
+        let visibleBottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        if capsules.exists, capsules.frame.minY < visibleBottom {
+            // Bei sichtbarer Kapselzeile den echten Suchzustand mit Tastatur zeigen.
+            focus(field)
+            if !keyboard.waitForExistence(timeout: 3) || (capsules.exists && capsules.frame.minY < keyboard.frame.minY) {
+                try enterStoreSearch("Ferrero", in: app)
+                productID = "FE622099-B769-5031-8250-4033EBF91EA6"
+                productName = "Kinder-Schokolade Ferrero"
+                packageSize = "100"
+            }
+        }
+
+        let card = storeSearchCards(named: productName, in: app).matching(NSPredicate(
+            format: "identifier ENDSWITH[c] %@ AND label CONTAINS %@", ".\(productID)", packageSize
+        )).firstMatch
+        guard card.waitForExistence(timeout: 15), card.isHittable else {
+            XCTFail("Der geprüfte Katalogartikel fehlt: \(productName), \(packageSize) g.")
+            return
+        }
+        let search = app.screenshot()
+        if keyboard.exists { field.typeText("\n") }
+        card.tap()
+
+        let price = app.descendants(matching: .any)["product.bestPrice"].firstMatch
+        guard price.waitForExistence(timeout: 15), price.label.contains("Netto"), price.label.contains("Stand "),
+              price.label.range(of: #"Grundpreis \d+[,.]\d+\s*€ pro kg\b"#, options: .regularExpression) != nil,
+              !price.label.localizedCaseInsensitiveContains("gültig bis"), !price.label.contains("Demo-Preis") else {
+            XCTFail("Am geöffneten Artikel fehlt der reguläre Netto-Grundpreis mit Beobachtungsdatum.")
+            return
+        }
+
+        settle(3)
+        let attachment = XCTAttachment(screenshot: search)
+        attachment.name = "04-Produktsuche"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if !app.frame.contains(price.frame) { _ = scrollTo(price, in: app, swipes: 2) }
+        attachScreenshot(of: app, named: "05-Produktdetail-Grundpreis")
+    }
+
+    @MainActor
     func testStoreAllScreens() throws {
         executionTimeAllowance = 1500
         let app = launchStoreApp()

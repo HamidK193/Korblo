@@ -374,6 +374,7 @@ jobs:
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testPublicProfileWithoutPurchases")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreFollowUpScreens")
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreRegularBrandScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreAllScreens")
           fi
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
