@@ -33,11 +33,12 @@ das Orca-Projekt heissen Korblo.
 - Neue Screens folgen dem Stitch-Konzept und `docs/APP_SCREENS_PLAN.md`;
   Farben, Schrift und Zeichen nach `docs/BRANDING.md`.
 
-## Koordination (seit 12.12.2026)
+## Koordination (Stand 02.01.2027)
 
-- Arbeitsbereiche und Zustaendigkeiten stehen in `docs/KOORDINATION.md`. Jeder Chat bleibt in seinem Bereich:
-  Zentrale (Koordination, Produktbilder, Daten), Website (`web/`), Apps & Domain (`ios/`, `mobile/`, Stores,
-  Domain), Marketing, Monetarisierung, Steuer (nur lokal, nichts ins Repo).
+- Arbeitsbereiche und Zustaendigkeiten stehen in `docs/KOORDINATION.md`. In der Zentrale bleiben der
+  Koordinationschat, zentrale Entscheidungen und Meldungen. Agentenauftraege und Automationen starten im
+  zustaendigen Fach-Workspace. Das Produktstudio erstellt und prueft Produktbilder. Daten & Angebote
+  betreut Daten und Preisjobs. Store-Arbeit und Store-Monitoring gehoeren zu Apps & Domain.
 - Aenderungen in fremden Ordnern nicht selbst machen, sondern als Auftrag an den Chat „Koordination“ im
   Workspace „Zentrale“ geben. Dorthin gehen auch Meldungen: Meilenstein, Blocker, Entscheidung mit Wirkung
   auf andere Bereiche (Weg: `docs/KOORDINATION.md`, Abschnitt „Meldung an die Koordination“).
