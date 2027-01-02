@@ -46,7 +46,39 @@ struct PlusOffer: Identifiable, Equatable {
     let term: Term
     let price: String
     let hasTrial: Bool
+    let amount: Decimal?
+    let currencyCode: String?
     var id: String { term.rawValue }
+
+    init(term: Term, price: String, hasTrial: Bool, amount: Decimal? = nil, currencyCode: String? = nil) {
+        self.term = term
+        self.price = price
+        self.hasTrial = hasTrial
+        self.amount = amount
+        self.currencyCode = currencyCode
+    }
+
+    func monthlyEquivalent(locale: Locale) -> String? {
+        guard term == .year, let amount, amount > 0, let currencyCode, !currencyCode.isEmpty else { return nil }
+        return (amount / 12).formatted(.currency(code: currencyCode).locale(locale))
+    }
+
+    func savingsPercentage(comparedTo monthly: PlusOffer?) -> Int? {
+        guard term == .year, let monthly, monthly.term == .month,
+              let currencyCode, !currencyCode.isEmpty, currencyCode == monthly.currencyCode,
+              let amount, amount > 0, let monthlyAmount = monthly.amount, monthlyAmount > 0 else { return nil }
+        let yearOfMonthlyPayments = monthlyAmount * 12
+        guard amount < yearOfMonthlyPayments else { return nil }
+        var savings = (1 - amount / yearOfMonthlyPayments) * 100
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &savings, 0, .plain)
+        let percent = NSDecimalNumber(decimal: rounded).intValue
+        return percent > 0 ? min(percent, 99) : nil
+    }
+
+    static func selected(in offers: [Self], preferring term: Term?) -> Self? {
+        offers.first { $0.term == term } ?? offers.first { $0.term == .year } ?? offers.first
+    }
 }
 
 @MainActor
@@ -114,7 +146,8 @@ final class RevenueCatPlusStore: PlusPurchasing {
             // StoreKit applies introductions automatically. Skip products that could apply different terms.
             guard introduction != .unsupported else { continue }
             packages[term.rawValue] = package
-            offers.append(PlusOffer(term: term, price: price, hasTrial: introduction == .trial))
+            offers.append(PlusOffer(term: term, price: price, hasTrial: introduction == .trial,
+                                    amount: product.price, currencyCode: product.currencyCode))
         }
         return offers
     }

@@ -2,171 +2,351 @@ import PreisfuchsDomain
 import StoreKit
 import SwiftUI
 
-/// Korblo Plus: was es kostenlos und mit Plus gibt (docs/MONETARISIERUNG.md, wie mobile/src/app/plus.tsx).
 struct PlusScreen: View {
     @Environment(PlusModel.self) private var purchase
     @Environment(\.appLanguage) private var language
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var selectedTerm: PlusOffer.Term?
+    @State private var comparesBenefits = false
     @State private var managesSubscription = false
-    /// Grenzen nach docs/MONETARISIERUNG.md (Betreiberentscheidung 08.12.2026).
-    private struct Row: Identifiable {
-        let feature: String
-        let free: String
-        let plus: String
-        var id: String { feature }
+
+    private var selectedOffer: PlusOffer? {
+        guard purchase.canBuy else { return nil }
+        return PlusOffer.selected(in: purchase.offers, preferring: selectedTerm)
     }
 
-    private static let comparison: [Row] = [
-        Row(feature: "Preisvergleich & \(Wording.basket)", free: "✓", plus: "✓"),
-        Row(feature: "\(Wording.basket) als Kopie senden", free: "✓", plus: "✓"),
-        Row(feature: "Personen pro Gruppe", free: "2", plus: "bis 6"),
-        Row(feature: "Gruppen (Familie, WG)", free: "1", plus: "bis 3"),
-        Row(feature: "Live geteilte \(Wording.baskets)", free: "1", plus: "unbegrenzt"),
-        Row(feature: "Preisalarme", free: "3", plus: "unbegrenzt"),
-    ]
+    private var showsAccessStatus: Bool {
+        purchase.isWorking || purchase.result != nil || purchase.confirmation != .idle
+            || purchase.status?.active == true
+            || selectedOffer == nil && (purchase.activeAccount != nil || purchase.account.isAvailable)
+    }
 
-    private static func spoken(_ value: String) -> String {
-        switch value {
-        case "✓": "ja"
-        case "–": "nein"
-        default: value
+    var body: some View {
+        GeometryReader { geometry in
+            let inset: CGFloat = geometry.size.width < 380 ? 16 : 24
+            ScrollView {
+                VStack(spacing: 0) {
+                    hero(in: geometry, inset: inset)
+                    VStack(alignment: .leading, spacing: 24) {
+                        introduction
+                        if purchase.isSandboxPreview {
+                            ProfileNote("Der App Store simuliert den Kauf ohne Abbuchung.", title: "Kaufprobe in TestFlight",
+                                        systemImage: "checkmark.shield", tone: .green)
+                        }
+                        if let selectedOffer {
+                            plans(selected: selectedOffer)
+                        } else {
+                            highlights
+                            if showsAccessStatus { accessStatus }
+                        }
+                        comparison
+                        if purchase.storeConfigured { storeFooter }
+                    }
+                    .frame(maxWidth: 520, alignment: .leading)
+                    .padding(.horizontal, inset)
+                    .padding(.bottom, 24)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .background(AppColors.paper.ignoresSafeArea())
+        .navigationTitle("Korblo Plus")
+        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("plus.screen")
+        .accessibilityAction(.escape) { dismiss() }
+        .manageSubscriptionsSheet(isPresented: $managesSubscription)
+        .task(id: purchase.activeAccount) { await purchase.refreshAccount(loadOffers: true) }
+        .onChange(of: purchase.activeAccount) { selectedTerm = nil }
+        .onChange(of: purchase.offers) {
+            if !purchase.offers.contains(where: { $0.term == selectedTerm }) { selectedTerm = nil }
         }
     }
 
-    // MARK: Testphase
+    private func hero(in geometry: GeometryProxy, inset: CGFloat) -> some View {
+        let availableHeight = geometry.size.height + geometry.safeAreaInsets.top
+        let ratio = availableHeight < 700 ? 0.33 : 0.36
+        let height = max(124, min(availableHeight * ratio, 322) - geometry.safeAreaInsets.top)
+        return Image("PlusBasket")
+            .resizable()
+            .scaledToFit()
+            .accessibilityHidden(true)
+            .frame(width: min(geometry.size.width * 0.60, height * 1.15, 290), height: height - 20)
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background {
+                LinearGradient(stops: [
+                    .init(color: colorScheme == .dark ? Color(red: 0.37, green: 0.23, blue: 0.20)
+                          : Color(red: 1, green: 190.0 / 255, blue: 81.0 / 255), location: 0),
+                    .init(color: colorScheme == .dark ? Color(red: 0.23, green: 0.16, blue: 0.20)
+                          : Color(red: 1, green: 228.0 / 255, blue: 155.0 / 255), location: 0.47),
+                    .init(color: AppColors.paper, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+            }
+            .overlay(alignment: .topTrailing) {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(AppColors.ink)
+                        .frame(width: 44, height: 44)
+                        .background(AppColors.card, in: Circle())
+                }
+                .accessibilityLabel("Schließen")
+                .accessibilityIdentifier("plus.close")
+                .padding(.horizontal, inset)
+                .padding(.top, 4)
+            }
+    }
 
-    private static let openPhaseText = "Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto freigeschaltet. Du brauchst kein Abo, und es fallen keine Kosten an."
+    private var introduction: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Gemeinsam einkaufen mit Korblo Plus")
+                .korbloDisplay(32, bold: true, relativeTo: .largeTitle)
+                .foregroundStyle(AppColors.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("plus.title")
+            Text("Plant eure Einkäufe mit bis zu sechs Personen und setzt unbegrenzt Preisalarme.")
+                .korbloText(.body)
+                .foregroundStyle(AppColors.inkSecondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
 
-    @ScaledMetric(relativeTo: .footnote) private var freeWidth: CGFloat = 76
-    @ScaledMetric(relativeTo: .footnote) private var plusWidth: CGFloat = 84
+    private func plans(selected: PlusOffer) -> some View {
+        let month = purchase.offers.first { $0.term == .month }
+        let year = purchase.offers.first { $0.term == .year }
+        return VStack(spacing: 16) {
+            if let year { plan(year, selected: selected, savings: year.savingsPercentage(comparedTo: month)) }
+            if let month { plan(month, selected: selected) }
+            VStack(spacing: 4) {
+                if purchase.isSandboxPreview {
+                    if selected.hasTrial {
+                        Text("14 Tage Probe. Regulärer Tarif \(priceLabel(selected)).")
+                    } else {
+                        Text(priceLabel(selected))
+                    }
+                } else {
+                    if selected.hasTrial {
+                        Text("14 Tage kostenlos, danach \(priceLabel(selected)).")
+                    } else {
+                        Text(priceLabel(selected))
+                    }
+                    Text("Verlängert sich automatisch. Im App Store kündbar.")
+                }
+            }
+            .korbloText(13, relativeTo: .footnote)
+            .foregroundStyle(AppColors.inkSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("plus.terms")
+            if showsAccessStatus { accessStatus }
+            VStack(spacing: 8) {
+                Button {
+                    let account = purchase.activeAccount
+                    Task {
+                        guard purchase.activeAccount == account else { return }
+                        await purchase.buy(selected)
+                    }
+                } label: {
+                    Text(selected.hasTrial ? LocalizedStringKey("14 Tage kostenlos testen") : "Plus abonnieren")
+                        .foregroundStyle(AppColors.onInverse)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 4)
+                        .background(AppColors.inverse, in: Capsule())
+                }
+                .korbloText(.label)
+                .accessibilityIdentifier("plus.buy.\(selected.id)")
+                .disabled(purchase.isWorking)
+                laterButton
+            }
+        }
+    }
 
-    var body: some View {
-        ProfilePage {
-            hero
+    private func plan(_ offer: PlusOffer, selected: PlusOffer, savings: Int? = nil) -> some View {
+        let isSelected = selected.term == offer.term
+        let shape = RoundedRectangle(cornerRadius: 16)
+        let badgeOnBorder = !dynamicTypeSize.prefersStackedLayout
+        return Button {
+            selectedTerm = offer.term
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                if let savings, !badgeOnBorder {
+                    savingsBadge(savings)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        planName(offer)
+                        Spacer(minLength: 0)
+                        planPrice(offer)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        planName(offer)
+                        planPrice(offer)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .background(AppColors.card, in: shape)
+            .overlay { shape.strokeBorder(isSelected ? AppColors.ink : AppColors.border, lineWidth: isSelected ? 2 : 1) }
+            .overlay(alignment: .topLeading) {
+                if let savings, badgeOnBorder {
+                    savingsBadge(savings)
+                        .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+                        .padding(.leading, 14)
+                }
+            }
+            .contentShape(shape)
+        }
+        .padding(.top, savings != nil && badgeOnBorder ? 10 : 0)
+        .disabled(purchase.isWorking)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(savings.map { Text("\($0) % sparen") } ?? Text(""))
+        .accessibilityIdentifier("plus.plan.\(offer.id)")
+    }
+
+    private func savingsBadge(_ savings: Int) -> some View {
+        Text("\(savings) % sparen")
+            .korbloText(11, .bold, relativeTo: .caption2)
+            .foregroundStyle(AppColors.ink)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(AppColors.butter, in: Capsule())
+            .accessibilityHidden(true)
+    }
+
+    private func planName(_ offer: PlusOffer) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(offer.term == .year ? LocalizedStringKey("Jährlich") : "Monatlich")
+                .korbloText(.label)
+            if let equivalent = offer.monthlyEquivalent(locale: language.locale) {
+                let perMonth = language.text("plus.price.month.short", fallback: "%@/Monat", equivalent)
+                Text("Entspricht \(perMonth)")
+                    .korbloText(12, relativeTo: .caption)
+                    .foregroundStyle(AppColors.inkSecondary)
+            } else if offer.term == .month {
+                Text("Jeden Monat")
+                    .korbloText(12, relativeTo: .caption)
+                    .foregroundStyle(AppColors.inkSecondary)
+            }
+        }
+        .foregroundStyle(AppColors.ink)
+    }
+
+    private func planPrice(_ offer: PlusOffer) -> some View {
+        Text(offer.term == .year
+             ? language.text("plus.price.year.short", fallback: "%@/Jahr", offer.price)
+             : language.text("plus.price.month.short", fallback: "%@/Monat", offer.price))
+            .korbloDisplay(18, bold: true, relativeTo: .body)
+            .foregroundStyle(AppColors.ink)
+    }
+
+    private func priceLabel(_ offer: PlusOffer) -> String {
+        if offer.term == .year {
+            language.text("plus.price.year", fallback: "%@ pro Jahr", offer.price)
+        } else {
+            language.text("plus.price.month", fallback: "%@ pro Monat", offer.price)
+        }
+    }
+
+    private var laterButton: some View {
+        Button { dismiss() } label: {
+            Text("Vielleicht später")
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .korbloText(.label)
+        .foregroundStyle(AppColors.inkSecondary)
+        .accessibilityIdentifier("plus.later")
+    }
+
+    private var highlights: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Bis zu drei Gruppen", systemImage: "person.3")
+            Label("Unbegrenzt viele gemeinsam bearbeitete Körbe", systemImage: "basket")
+            Label("Unbegrenzte Preisalarme", systemImage: "bell")
+        }
+        .korbloText(.label)
+        .foregroundStyle(AppColors.ink)
+        .accessibilityIdentifier("plus.highlights")
+    }
+
+    private var accessStatus: some View {
+        VStack(alignment: .leading, spacing: 10) {
             if purchase.showsOpenPhase {
-                ProfileNote(Self.openPhaseText, title: "Testphase: Plus ist gerade für alle frei", systemImage: "gift", tone: .green)
+                ProfileNote("Solange Korblo getestet wird, ist Plus für jedes angemeldete Konto freigeschaltet. Du brauchst kein Abo, und es fallen keine Kosten an.",
+                            title: "Testphase: Plus ist gerade für alle frei", systemImage: "gift", tone: .green)
                     .accessibilityIdentifier("plus.openPhase")
                 if let until = purchase.status?.until {
                     Text("Testphase bis \(PriceFormatting.date(until)).")
-                        .korbloText(.body)
                 }
             } else if let status = purchase.status, status.active {
-                Text("Plus ist für dein Konto aktiv.").korbloText(.body)
                 if status.source == "freigabe", let until = status.until {
+                    Text("Plus ist für dein Konto aktiv.")
                     let date = PriceFormatting.date(until.addingTimeInterval(-1))
                     Text("Kostenlos bis \(date). Der Zugang endet automatisch.")
-                        .korbloText(.body)
+                } else if status.source == "abo" {
+                    Text("Dein Korblo-Konto hat ein bestätigtes Plus-Abo.")
+                } else {
+                    Text("Plus ist für dein Konto aktiv.")
                 }
             }
-            if purchase.storeConfigured {
-                storeActions
+            if purchase.isWorking { ProgressView("Plus wird geprüft …") }
+            if let result = purchase.result { resultText(result) }
+            if purchase.confirmation == .pending {
+                Text("Die Bestätigung für dein Korblo-Konto steht noch aus.")
+                Button("Bestätigung erneut prüfen") { Task { await purchase.retryConfirmation() } }
+                    .buttonStyle(.korbloSecondary)
+                    .accessibilityIdentifier("plus.retryConfirmation")
+            } else if purchase.activeAccount != nil,
+                      purchase.result == .storeUnavailable || purchase.result == .salesPaused || purchase.result == .sandboxUnavailable {
+                Button("Plus erneut laden") { Task { await purchase.refreshAccount(loadOffers: true) } }
+                    .buttonStyle(.korbloSecondary)
             } else if purchase.activeAccount == nil, purchase.account.isAvailable {
-                NavigationLink { LoginScreen(account: purchase.account, purpose: .account) } label: {
+                NavigationLink {
+                    LoginScreen(account: purchase.account, purpose: .account)
+                        .toolbar(.visible, for: .navigationBar)
+                } label: {
                     Text("Mit deinem Konto anmelden")
                 }
                 .buttonStyle(.korbloSecondary)
                 .accessibilityIdentifier("plus.account")
+            } else if purchase.activeAccount != nil, purchase.status?.active == false, selectedOffer == nil,
+                      purchase.result == nil, !purchase.isWorking {
+                Text("Plus ist für dein Konto aktuell nicht aktiv.")
             }
-            benefits
-            comparisonTable
         }
-        .navigationTitle("Korblo Plus")
-        .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("plus.screen")
-        .manageSubscriptionsSheet(isPresented: $managesSubscription)
-        .task(id: purchase.activeAccount) { await purchase.refreshAccount(loadOffers: true) }
+        .korbloText(.body)
+        .foregroundStyle(AppColors.inkSecondary)
+        .disabled(purchase.isWorking)
     }
 
-    // MARK: Kopf
-
-    private var hero: some View {
-        VStack(spacing: Metrics.Space.two) {
-            IconBadge(systemImage: "person.3", size: 56)
-            Text("Korblo Plus")
-                .korbloDisplay(30, bold: true, relativeTo: .largeTitle)
-                .foregroundStyle(AppColors.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text("Mit Plus kannst du größere Gruppen bilden, mehr Körbe gemeinsam bearbeiten und unbegrenzt Preisalarme einrichten.")
-                .korbloText(15, relativeTo: .subheadline)
-                .foregroundStyle(AppColors.inkSecondary)
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder
-    private var storeActions: some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.three) {
-            if purchase.isSandboxPreview {
-                ProfileNote("Der App Store simuliert den Kauf ohne Abbuchung.", title: "Kaufprobe in TestFlight",
-                            systemImage: "checkmark.shield", tone: .green)
-            }
-            if purchase.activeAccount == nil {
-                NavigationLink { LoginScreen(account: purchase.account, purpose: .account) } label: {
-                    Text("Für Korblo Plus anmelden")
-                }
-                .buttonStyle(.korbloPrimary)
-            } else if purchase.canBuy {
-                ForEach(purchase.offers) { offer in
-                    Button { Task { await purchase.buy(offer) } } label: { offerLabel(offer) }
-                        .buttonStyle(.korbloPrimary)
-                        .accessibilityIdentifier("plus.buy.\(offer.id)")
-                }
-            }
-
-            if purchase.isWorking { ProgressView("Plus wird geprüft …") }
-            if let result = purchase.result { resultText(result).korbloText(.body) }
-            if purchase.confirmation == .pending {
-                Text("Die Bestätigung für dein Korblo-Konto steht noch aus.")
-                    .korbloText(.body)
-                Button("Bestätigung erneut prüfen") { Task { await purchase.retryConfirmation() } }
-                    .buttonStyle(.korbloSecondary)
-            } else if purchase.confirmation == .confirmed {
-                Text("Dein Korblo-Konto hat ein bestätigtes Plus-Abo.")
-                    .korbloText(.body)
-            }
-            if purchase.activeAccount != nil,
-               purchase.result == .storeUnavailable || purchase.result == .salesPaused || purchase.result == .sandboxUnavailable {
-                Button("Plus erneut laden") { Task { await purchase.refreshAccount(loadOffers: true) } }
-                    .buttonStyle(.korbloSecondary)
-            }
+    private var storeFooter: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if purchase.activeAccount != nil, purchase.confirmation != .pending,
                !purchase.isSandboxPreview || purchase.salesEnabled {
                 Button("Käufe wiederherstellen") { Task { await purchase.restore() } }
-                    .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("plus.restore")
             }
-            if !purchase.isSandboxPreview, !purchase.offers.isEmpty {
-                Text("Das Abo verlängert sich automatisch. Du kannst es im App Store verwalten oder kündigen.")
-                    .korbloText(.body)
-            }
-            if !purchase.isSandboxPreview, purchase.activeAccount != nil {
+            if purchase.activeAccount != nil, !purchase.isSandboxPreview {
                 Button("Im App Store verwalten") { managesSubscription = true }
-                    .buttonStyle(.korbloSecondary)
                     .accessibilityIdentifier("plus.manage")
             }
             Link("Nutzungsbedingungen", destination: LegalLinks.subscriptionTerms)
             Link("Datenschutz", destination: LegalLinks.privacy)
         }
+        .buttonStyle(PlusFooterButtonStyle())
+        .korbloText(.label)
+        .foregroundStyle(AppColors.inkSecondary)
         .disabled(purchase.isWorking)
-    }
-
-    private func offerLabel(_ offer: PlusOffer) -> some View {
-        let price = offer.term == .month
-            ? language.text("plus.price.month", fallback: "%@ pro Monat", offer.price)
-            : language.text("plus.price.year", fallback: "%@ pro Jahr", offer.price)
-        return VStack(spacing: Metrics.Space.one) {
-            Text(price)
-            if offer.hasTrial {
-                Group {
-                    if purchase.isSandboxPreview {
-                        Text("14 Tage Probe. Regulärer Tarif \(price).")
-                    } else {
-                        Text("14 Tage kostenlos. Danach werden automatisch \(price) berechnet.")
-                    }
-                }
-                .korbloText(13, relativeTo: .footnote)
-            }
-        }
     }
 
     private func resultText(_ result: PlusModel.Result) -> Text {
@@ -184,106 +364,52 @@ struct PlusScreen: View {
         }
     }
 
-    // MARK: Vorteile
-
-    /// Nur Vorteile anzeigen, die für freigeschaltete Konten verfügbar sind.
-    private var benefits: some View {
-        VStack(spacing: Metrics.Space.two) {
-            HStack(alignment: .top, spacing: Metrics.Space.two) {
-                benefit("3 Gruppen", "Statt einer Gruppe", "person.2.fill")
-                benefit("Unbegrenzte Alarme", "Statt 3 kostenlosen", "bell.fill")
+    private var comparison: some View {
+        DisclosureGroup(isExpanded: $comparesBenefits) {
+            VStack(alignment: .leading, spacing: 0) {
+                comparisonRow("Preisvergleich & Korb", free: "Enthalten", plus: "Enthalten")
+                comparisonRow("Korb als Kopie senden", free: "Enthalten", plus: "Enthalten")
+                comparisonRow("Personen pro Gruppe", free: "2", plus: "bis 6")
+                comparisonRow("Gruppen (Familie, WG)", free: "1", plus: "bis 3")
+                comparisonRow("Live geteilte Körbe", free: "1", plus: "unbegrenzt")
+                comparisonRow("Preisalarme", free: "3", plus: "unbegrenzt")
             }
-            .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: Metrics.Space.two) {
-                benefit("Familie bis 6", "Statt 2 Personen pro Gruppe", "person.3.fill")
-                benefit("Gemeinsame Körbe", "Unbegrenzt statt einem", "basket.fill")
+            .padding(.top, 8)
+        } label: {
+            Text("Alle Vorteile vergleichen")
+                .korbloText(.label)
+                .frame(minHeight: 44, alignment: .leading)
+                .accessibilityIdentifier("plus.compare")
+        }
+        .foregroundStyle(AppColors.ink)
+    }
+
+    private func comparisonRow(_ feature: LocalizedStringKey, free: LocalizedStringKey, plus: LocalizedStringKey) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(feature).fontWeight(.semibold)
+                Spacer(minLength: 0)
+                Text("Kostenlos: \(Text(free))")
+                Text("Plus: \(Text(plus))")
             }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func benefit(_ title: String, _ text: String, _ systemImage: String) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.Space.two) {
-            Image(systemName: systemImage)
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(AppColors.inkSecondary)
-                .accessibilityHidden(true)
-            Text(LocalizedStringKey(title))
-                .korbloText(15, .bold, relativeTo: .subheadline)
-                .foregroundStyle(AppColors.ink)
-            Text(LocalizedStringKey(text))
-                .korbloText(12, relativeTo: .caption)
-                .foregroundStyle(AppColors.inkSecondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(Metrics.Inset.card)
-        .background(AppColors.card, in: RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Vergleich
-
-    private var comparisonTable: some View {
-        VStack(spacing: 0) {
-            comparisonHeader
-            ForEach(Self.comparison) { row in
-                comparisonRow(row)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(feature).fontWeight(.semibold)
+                Text("Kostenlos: \(Text(free))")
+                Text("Plus: \(Text(plus))")
             }
-        }
-        .background(AppColors.card)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Metrics.Radius.large, style: .continuous)
-                .strokeBorder(AppColors.border, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-    }
-
-    private var comparisonHeader: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-            Text("Funktion")
-                .foregroundStyle(AppColors.inkSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text("Kostenlos")
-                .foregroundStyle(AppColors.inkSecondary)
-                .frame(width: freeWidth)
-            Text("Plus")
-                .foregroundStyle(AppColors.accent)
-                .frame(width: plusWidth)
-        }
-        .korbloText(12, .bold, relativeTo: .caption)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .padding(Metrics.Inset.compact)
-        .background(AppColors.tile)
-        // Die Zeilen nennen „kostenlos“ und „mit Plus“ selbst.
-        .accessibilityHidden(true)
-    }
-
-    private func comparisonRow(_ row: Row) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Metrics.Space.two) {
-            Text(LocalizedStringKey(row.feature))
-                .foregroundStyle(AppColors.ink)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(LocalizedStringKey(row.free))
-                .foregroundStyle(AppColors.inkSecondary)
-                .multilineTextAlignment(.center)
-                .frame(width: freeWidth)
-            Text(LocalizedStringKey(row.plus))
-                .fontWeight(.bold)
-                .foregroundStyle(AppColors.ink)
-                .multilineTextAlignment(.center)
-                .frame(width: plusWidth)
         }
         .korbloText(13, relativeTo: .footnote)
-        .padding(Metrics.Inset.compact)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(AppColors.border)
-                .frame(height: 1)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(row.feature): kostenlos \(Self.spoken(row.free)), mit Plus \(Self.spoken(row.plus))")
+        .padding(.vertical, 8)
+        .overlay(alignment: .top) { Divider() }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct PlusFooterButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.65 : 1)
     }
 }

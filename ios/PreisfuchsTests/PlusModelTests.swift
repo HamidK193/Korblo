@@ -24,6 +24,34 @@ struct PlusModelTests {
         #expect(Introduction(freeTrial: false, days: 14, eligible: false) == .regular)
     }
 
+    @Test func selectsTheAvailableOfferAndPrefersAnnualByDefault() {
+        let year = PlusOffer(term: .year, price: "annual", hasTrial: true)
+        let month = PlusOffer(term: .month, price: "monthly", hasTrial: false)
+        #expect(PlusOffer.selected(in: [month, year], preferring: nil) == year)
+        #expect(PlusOffer.selected(in: [month, year], preferring: .month) == month)
+        #expect(PlusOffer.selected(in: [month], preferring: .year) == month)
+        #expect(PlusOffer.selected(in: [year], preferring: .month) == year)
+        #expect(PlusOffer.selected(in: [], preferring: .year) == nil)
+    }
+
+    @Test func comparesStoreAmountsInTheSameCurrencyOnly() {
+        let year = PlusOffer(term: .year, price: "annual", hasTrial: true, amount: 10, currencyCode: "EUR")
+        let month = PlusOffer(term: .month, price: "monthly", hasTrial: false, amount: 1, currencyCode: "EUR")
+        let otherCurrency = PlusOffer(term: .month, price: "monthly", hasTrial: false, amount: 1, currencyCode: "USD")
+        let cheaperMonth = PlusOffer(term: .month, price: "monthly", hasTrial: false,
+                                     amount: Decimal(string: "0.5"), currencyCode: "EUR")
+        let missingAmount = PlusOffer(term: .month, price: "1,00 €", hasTrial: false, currencyCode: "EUR")
+        let locale = Locale(identifier: "de_DE")
+
+        #expect(year.savingsPercentage(comparedTo: month) == 17)
+        #expect(year.savingsPercentage(comparedTo: otherCurrency) == nil)
+        #expect(year.savingsPercentage(comparedTo: cheaperMonth) == nil)
+        #expect(year.savingsPercentage(comparedTo: missingAmount) == nil)
+        #expect(year.savingsPercentage(comparedTo: nil) == nil)
+        #expect(year.monthlyEquivalent(locale: locale) == Decimal(0.83).formatted(.currency(code: "EUR").locale(locale)))
+        #expect(month.monthlyEquivalent(locale: locale) == nil)
+    }
+
     @Test func confirmationRetryNeverPurchasesAgain() async {
         let account = AccountModel(auth: PlusAuthFixture())
         _ = await account.signInWithApple(idToken: "fixture", rawNonce: "fixture")
