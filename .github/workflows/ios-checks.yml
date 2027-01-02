@@ -214,7 +214,6 @@ jobs:
 
   app-ui-tests:
     name: iOS UI-Tests ${{ matrix.store_device || '(nicht blockierend)' }}
-    needs: app-macos
     strategy:
       fail-fast: false
       matrix:
