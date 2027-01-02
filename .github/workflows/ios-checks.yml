@@ -502,6 +502,7 @@ jobs:
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreAllScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoActiveScreens")
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoInnerScreens")
           fi
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")
@@ -521,6 +522,13 @@ jobs:
             xcrun simctl launch "$udid" "$bundle_id" --skip-intro --skip-onboarding --appearance=light
             xcrun simctl terminate "$udid" "$bundle_id"
             action=test-without-building
+            if [ "$UI_TESTS" = 'LiveScreenshotTests/testStoreDuoInnerScreens' ]; then
+              runner="$derived/Build/Products/Debug-iphonesimulator/PreisfuchsUITests-Runner.app"
+              runner_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$runner/Info.plist")
+              python3 scripts/capture_duo_inner.py "$udid" "$runner_id" &
+              capture_pid=$!
+              trap 'kill "$capture_pid" 2>/dev/null || true' EXIT
+            fi
           fi
           xcodebuild "$action" "${build_args[@]}" "${selection[@]}" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 600 \

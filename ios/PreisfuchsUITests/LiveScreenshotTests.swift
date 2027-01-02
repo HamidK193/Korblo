@@ -7,6 +7,8 @@ import XCTest
 final class LiveScreenshotTests: XCTestCase {
     private var captureDuoDisplays = false
     private var captureDuoDefaultPose = false
+    private var captureDuoInnerOnly = false
+    private var didCaptureDuoInner = false
 
     @MainActor
     func testLiveHome() {
@@ -352,6 +354,33 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
+    func testStoreDuoInnerScreens() throws {
+        executionTimeAllowance = 1200
+        let hinge = try XCTUnwrap(XCUIDevice.shared.hinge)
+        hinge.angle = .pi
+        settle(4)
+        print("Duo-Scharnier beim Start: \(hinge.angle * 180 / .pi) Grad")
+        captureDuoInnerOnly = true
+        let app = launchStoreApp()
+        captureStoreOffers(in: app)
+        guard didCaptureDuoInner else { return }
+
+        let brandResult = try populateStoreBasket(in: app)
+        let basket = storeTab("Korb", in: app)
+        if basket.exists && basket.isHittable {
+            basket.tap()
+        } else {
+            app.terminate()
+            app.launchArguments.append("--tab=Korb")
+            app.launch()
+        }
+        captureOpenStoreBasket(in: app)
+        app.buttons["Schließen"].firstMatch.tap()
+        try captureStoreShopping(in: app)
+        try brandResult.get()
+    }
+
+    @MainActor
     func testStoreDuoScreens() throws {
         let hinge = try XCTUnwrap(XCUIDevice.shared.hinge, "Der gewählte Simulator hat kein steuerbares Duo-Scharnier.")
         XCUIDevice.shared.orientation = .portrait
@@ -395,6 +424,11 @@ final class LiveScreenshotTests: XCTestCase {
     @MainActor
     private func captureStoreBasket(in app: XCUIApplication) {
         storeTab("Korb", in: app).tap()
+        captureOpenStoreBasket(in: app)
+    }
+
+    @MainActor
+    private func captureOpenStoreBasket(in app: XCUIApplication) {
         let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 30))
         settle(3)
@@ -469,7 +503,7 @@ final class LiveScreenshotTests: XCTestCase {
                     attachStoreFrames(search, named: "04-Produktsuche")
                     if !app.frame.contains(price.frame) { _ = scrollTo(price, in: app, swipes: 2) }
                     #if targetEnvironment(simulator) && STORE_DUO_HINGE
-                    if captureDuoDisplays || captureDuoDefaultPose {
+                    if captureDuoDisplays || captureDuoDefaultPose || captureDuoInnerOnly {
                         revealDuoPriceDate(price, in: app)
                     }
                     #endif
@@ -515,12 +549,12 @@ final class LiveScreenshotTests: XCTestCase {
         attachStoreFrames(storeFrames(in: app, checkedItem: pricedRow), named: "06-Einkaufsmodus")
     }
 
-    private typealias StoreFrame = (suffix: String, screenshot: XCUIScreenshot)
+    private typealias StoreFrame = (suffix: String, png: Data)
 
     @MainActor
     private func attachStoreFrames(_ frames: [StoreFrame], named name: String) {
         for frame in frames {
-            let attachment = XCTAttachment(screenshot: frame.screenshot)
+            let attachment = XCTAttachment(data: frame.png, uniformTypeIdentifier: "public.png")
             attachment.name = name + frame.suffix
             attachment.lifetime = .keepAlways
             add(attachment)
@@ -533,10 +567,11 @@ final class LiveScreenshotTests: XCTestCase {
         let displays: [(suffix: String, angle: CGFloat, width: Int, height: Int)] = [
             ("-Aussen", 0, 1398, 2034), ("-Innen", .pi, 2007, 2853),
         ]
+        if captureDuoInnerOnly { return captureDuoInnerFrame(in: app) }
         if captureDuoDefaultPose {
             let deadline = Date().addingTimeInterval(20)
             repeat {
-                let shot = XCUIScreen.main.screenshot()
+                let shot = XCUIScreen.main.screenshot().pngRepresentation
                 if let display = displays.first(where: { isStoreFrame(shot, width: $0.width, height: $0.height) }) {
                     return [(display.suffix, shot)]
                 }
@@ -560,7 +595,7 @@ final class LiveScreenshotTests: XCTestCase {
                 }
                 let deadline = Date().addingTimeInterval(15)
                 repeat {
-                    let shot = XCUIScreen.main.screenshot()
+                    let shot = XCUIScreen.main.screenshot().pngRepresentation
                     if isStoreFrame(shot, width: display.width, height: display.height) {
                         frames.append((display.suffix, shot))
                         break
@@ -573,10 +608,34 @@ final class LiveScreenshotTests: XCTestCase {
             return frames
         }
         #endif
-        return [("", app.screenshot())]
+        return [("", app.screenshot().pngRepresentation)]
     }
 
     #if targetEnvironment(simulator) && STORE_DUO_HINGE
+    @MainActor
+    private func captureDuoInnerFrame(in app: XCUIApplication) -> [StoreFrame] {
+        // Der Host erfasst den expliziten inneren Simulatordisplay-Port. XCTest bleibt in derselben Ansicht.
+        let request = FileManager.default.temporaryDirectory.appendingPathComponent("korblo-duo-\(UUID().uuidString)")
+        do {
+            try Data().write(to: request.appendingPathExtension("request"), options: .atomic)
+        } catch {
+            XCTFail("Die native Aufnahmeanfrage konnte nicht gespeichert werden.")
+            return []
+        }
+        let deadline = Date().addingTimeInterval(30)
+        repeat {
+            if let png = try? Data(contentsOf: request.appendingPathExtension("png")),
+               isStoreFrame(png, width: 2007, height: 2853) {
+                didCaptureDuoInner = true
+                return [("-Innen", png)]
+            }
+            if FileManager.default.fileExists(atPath: request.appendingPathExtension("failed").path) { break }
+            settle(0.3)
+        } while Date() < deadline
+        XCTFail("Am geöffneten Duo ist kein natives Innenbild verfügbar. App-Fenster: \(app.frame).")
+        return []
+    }
+
     @MainActor
     private func revealDuoPriceDate(_ price: XCUIElement, in app: XCUIApplication) {
         let addToBasket = app.buttons["product.listAction"].firstMatch
@@ -590,8 +649,7 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func isStoreFrame(_ screenshot: XCUIScreenshot, width: Int, height: Int) -> Bool {
-        let png = screenshot.pngRepresentation
+    private func isStoreFrame(_ png: Data, width: Int, height: Int) -> Bool {
         guard png.count > 40_000, png.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else { return false }
         let dimensions = [16, 20].map { offset in
             png[offset..<(offset + 4)].reduce(0) { ($0 << 8) | Int($1) }
