@@ -57,12 +57,13 @@ struct PlusScreen: View {
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: geometry.size.height, alignment: .top)
                 .background(AppColors.paper)
+                .onGeometryChange(for: Bool.self) { content in
+                    content.frame(in: .named("plus-scroll")).minY >= -1
+                } action: { isAtTop in
+                    showsHeroAtTop = isAtTop
+                }
             }
-            .onScrollGeometryChange(for: Bool.self) { scroll in
-                scroll.contentOffset.y + scroll.contentInsets.top <= 0
-            } action: { _, isAtTop in
-                showsHeroAtTop = isAtTop
-            }
+            .coordinateSpace(.named("plus-scroll"))
             .background(showsHeroAtTop ? heroTop : AppColors.paper, ignoresSafeAreaEdges: .top)
         }
         .background(AppColors.paper.ignoresSafeArea())
