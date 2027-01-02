@@ -372,6 +372,29 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
+    func testStoreIPadSearchNavigationScreens() throws {
+        executionTimeAllowance = 1200
+        let app = launchStoreApp()
+        try openIPadTab("Suche", in: app)
+        let brandResult = Result { try captureStoreBrand(in: app) }
+        try addStoreBasketItems(in: app)
+
+        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Kerrygold")
+        let basket = app.buttons["search.openBasket"].firstMatch
+        guard basket.waitForExistence(timeout: 10), basket.isHittable else {
+            XCTFail("Der Korb ist aus der aktiven Suche nicht direkt erreichbar.")
+            return
+        }
+        attachScreenshot(of: app, named: "Nachweis-Korbaktion-in-Suche")
+        basket.tap()
+        let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["list.startShopping"].waitForExistence(timeout: 10))
+        attachScreenshot(of: app, named: "Nachweis-Gastkorb-aus-Suche")
+        try brandResult.get()
+    }
+
+    @MainActor
     private func launchStoreApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light",

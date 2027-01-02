@@ -1,6 +1,7 @@
 import PreisfuchsData
 import PreisfuchsDomain
 import SwiftUI
+import UIKit
 
 /// Suche nach UX v3 (docs/UX_V3_EINFACH.md „Suche“). Ohne Suchwort: Suchfeld mit Scanner, „Zuletzt gesucht“
 /// (höchstens fünf, je mit Löschen-x) und sechs Kategorie-Kacheln mit „Alle Kategorien“, sonst freie Fläche.
@@ -66,6 +67,11 @@ struct SearchScreen: View {
                 .accessibilityIdentifier("search.scanner")
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                IPadSearchActions(model: model)
+            }
+        }
         .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text(verbatim: language.text("Produkt oder Marke suchen")))
         .searchSuggestions {
@@ -114,6 +120,39 @@ struct SearchScreen: View {
         .padding(.horizontal, Metrics.page)
         .padding(.vertical, Metrics.Space.four)
         .id("search.content")
+    }
+}
+
+/// Bei der aktiven Suche kann iPadOS die gemeinsame Tab-Leiste ausblenden.
+/// Die Aktionen stehen innerhalb von searchable und bleiben beim Scrollen erreichbar.
+private struct IPadSearchActions: View {
+    let model: PriceListModel
+    @Environment(\.isSearching) private var isSearching
+    @Environment(\.dismissSearch) private var dismissSearch
+
+    var body: some View {
+        if isSearching || !model.searchText.isEmpty {
+            HStack(spacing: Metrics.Space.two) {
+                if isSearching {
+                    Button("Abbrechen") { dismissSearch() }
+                        .buttonStyle(.korbloSecondaryCompact)
+                        .accessibilityIdentifier("search.cancel")
+                }
+                Spacer(minLength: 0)
+                Button {
+                    dismissSearch()
+                    model.selectedTab = .list
+                } label: {
+                    Label(LocalizedStringKey(Wording.basket), systemImage: "basket")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.korbloPrimaryCompact)
+                .accessibilityIdentifier("search.openBasket")
+            }
+            .padding(.horizontal, Metrics.page)
+            .padding(.vertical, Metrics.Space.two)
+            .background(AppColors.paper)
+        }
     }
 }
 
