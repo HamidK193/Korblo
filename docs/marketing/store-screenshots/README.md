@@ -42,6 +42,18 @@ Der Aufnahmeschritt für die Außenpose war erfolgreich und lieferte Artefakt 18
 Der anschließende Lauf der übrigen UI-Tests ist fehlgeschlagen.
 [Duo-Aufnahmelauf](https://github.com/HamidK193/Korblo/actions/runs/53238881708)
 
+### iPad Pro 13 Zoll (M5)
+
+Der vollständige Satz liegt im selben NAS-Export unter `iPad-Pro-13-M5_2064x2752/`.
+Die sechs RGB-PNGs ohne Alpha verwenden einen neutralen Tabletrahmen und vollständige
+native iPad-Aufnahmen. `Vorschau-iPad-Pro-13-M5.png` zeigt alle Motive in Reihenfolge.
+Die Aufnahme für 01 stammt aus Lauf 53235595351. Die Motive 02, 03 und 06 stammen aus
+Lauf 53242401391, Artefakt 18442778455. Sie zeigen denselben Gastkorb mit drei Artikeln,
+ca. 8,07 €, beiden Teilen-Aktionen und einem abgehakten Artikel im Einkaufsmodus.
+Die Motive 04 und 05 dokumentieren den Aufnahmestand vor der Korrektur der Suchnavigation
+aus Lauf 53238012205. `Quellbeleg-iPad-Pro-13-M5.json` nennt die Originaldateien und Ausschnitte.
+[Nativer iPad-Korblauf](https://github.com/HamidK193/Korblo/actions/runs/53242401391)
+
 ## Früherer iPhone-Dreiersatz für Version 1.0.1 (20)
 
 Am 02.01.2027 mit denselben Headlines, Markenfarben und Rahmen aus `a96152f` vorbereitet.
