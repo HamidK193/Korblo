@@ -121,6 +121,7 @@
 @media (max-width: 359px) {
   .plus-route { --plus-footer-gutter: 16px; }
   .plus-page { --plus-gutter: 16px; }
+  .plus-intro h1 { font-size: 1.8125rem; }
 }
 
 @media (max-height: 620px) {
