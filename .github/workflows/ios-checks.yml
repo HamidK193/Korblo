@@ -13,6 +13,10 @@ on:
         description: "Store-Bilder mit echten Katalogdaten prüfen. Mit Simulatorwahl nur auf diesem Gerät aufnehmen."
         type: boolean
         default: false
+      duo_hinge_only:
+        description: "Für iPhone Duo nur den Displaywechsel auf iOS 27.3 prüfen"
+        type: boolean
+        default: false
       ui_tests:
         description: "Nur diese UI-Tests, mit Komma getrennt (z. B. LiveScreenshotTests/testLiveLogin); leer = alle"
         type: string
@@ -361,9 +365,11 @@ jobs:
             echo "Keine Supabase-Werte: LiveScreenshotTests zeigen Beispieldaten"
           fi
 
-      - name: Capture the active Duo display before XCTest
+      - name: Build the Duo app and capture its active display when requested
         if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
         timeout-minutes: 16
+        env:
+          DUO_HINGE_ONLY: ${{ inputs.duo_hinge_only }}
         run: |
           set -euo pipefail
           udid="${SIM_DEST##*id=}"
@@ -373,6 +379,7 @@ jobs:
             -derivedDataPath "$derived" -parallel-testing-enabled NO \
             LANGUAGE_PREVIEW_ENABLED=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             > xcodebuild-ui.log 2>&1 || { tail -100 xcodebuild-ui.log; exit 1; }
+          if [ "$DUO_HINGE_ONLY" = true ]; then exit 0; fi
           xcrun simctl bootstatus "$udid" -b
           app="$derived/Build/Products/Debug-iphonesimulator/Korblo.app"
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
@@ -391,7 +398,7 @@ jobs:
           done
 
       - name: Upload the native Duo display capture
-        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo' && !inputs.duo_hinge_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-duo-active-display
@@ -400,7 +407,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Capture the six motifs in the active Duo pose
-        if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        if: inputs.store_screenshots && inputs.simulator == 'iPhone Duo' && !inputs.duo_hinge_only
         timeout-minutes: 27
         continue-on-error: true
         run: |
@@ -413,7 +420,7 @@ jobs:
             2>&1 | tee duo-active-ui.log
 
       - name: Export active Duo test attachments
-        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo' && !inputs.duo_hinge_only
         run: |
           if [ -d DuoActiveUITestResults.xcresult ]; then
             xcrun xcresulttool export attachments --path DuoActiveUITestResults.xcresult \
@@ -421,7 +428,7 @@ jobs:
           fi
 
       - name: Upload active Duo test attachments
-        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo'
+        if: always() && inputs.store_screenshots && inputs.simulator == 'iPhone Duo' && !inputs.duo_hinge_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-duo-active-motifs

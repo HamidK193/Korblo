@@ -468,6 +468,11 @@ final class LiveScreenshotTests: XCTestCase {
                     settle(3)
                     attachStoreFrames(search, named: "04-Produktsuche")
                     if !app.frame.contains(price.frame) { _ = scrollTo(price, in: app, swipes: 2) }
+                    #if targetEnvironment(simulator) && STORE_DUO_HINGE
+                    if captureDuoDisplays || captureDuoDefaultPose {
+                        revealDuoPriceDate(price, in: app)
+                    }
+                    #endif
                     attachStoreFrames(storeFrames(in: app), named: "05-Produktdetail-Grundpreis")
                     setOpenProductQuantity(1, in: app)
                     close.tap()
@@ -555,8 +560,8 @@ final class LiveScreenshotTests: XCTestCase {
                 }
                 let deadline = Date().addingTimeInterval(15)
                 repeat {
-                    let shots = XCUIScreen.screens.map { $0.screenshot() }
-                    if let shot = shots.first(where: { isStoreFrame($0, width: display.width, height: display.height) }) {
+                    let shot = XCUIScreen.main.screenshot()
+                    if isStoreFrame(shot, width: display.width, height: display.height) {
                         frames.append((display.suffix, shot))
                         break
                     }
@@ -572,6 +577,18 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     #if targetEnvironment(simulator) && STORE_DUO_HINGE
+    @MainActor
+    private func revealDuoPriceDate(_ price: XCUIElement, in app: XCUIApplication) {
+        let addToBasket = app.buttons["product.listAction"].firstMatch
+        guard addToBasket.exists else { return }
+        let overlap = price.frame.maxY - addToBasket.frame.minY + 15
+        guard overlap >= 0 else { return }
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.65))
+        let end = start.withOffset(CGVector(dx: 0, dy: -max(17, overlap + 8)))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0)
+        settle(1)
+    }
+
     @MainActor
     private func isStoreFrame(_ screenshot: XCUIScreenshot, width: Int, height: Int) -> Bool {
         let png = screenshot.pngRepresentation
