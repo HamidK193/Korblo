@@ -314,14 +314,52 @@ final class LiveScreenshotTests: XCTestCase {
     @MainActor
     func testStoreScreens() {
         executionTimeAllowance = 1200
+        let app = launchStoreApp()
+        captureStoreOffers(in: app)
+        for _ in 0..<2 { fillBasket(in: app) }
+        captureStoreBasket(in: app)
+    }
+
+    @MainActor
+    func testStoreFollowUpScreens() throws {
+        executionTimeAllowance = 1200
+        let app = launchStoreApp()
+        try populateStoreBasket(in: app)
+        try captureStoreShopping(in: app)
+    }
+
+    @MainActor
+    func testStoreAllScreens() throws {
+        executionTimeAllowance = 1500
+        let app = launchStoreApp()
+        captureStoreOffers(in: app)
+        try populateStoreBasket(in: app)
+        captureStoreBasket(in: app)
+        app.buttons["Schließen"].firstMatch.tap()
+        try captureStoreShopping(in: app)
+    }
+
+    @MainActor
+    private func launchStoreApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light",
                                "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Start"].waitForExistence(timeout: 30))
+        XCTAssertTrue(storeTab("Start", in: app).waitForExistence(timeout: 30))
         setPostalCode("70173", in: app)
         settle(6)
-        app.tabBars.buttons["Angebote"].tap()
+        return app
+    }
+
+    @MainActor
+    private func storeTab(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        let tab = app.tabBars.buttons[title].firstMatch
+        return tab.exists ? tab : app.buttons[title].firstMatch
+    }
+
+    @MainActor
+    private func captureStoreOffers(in app: XCUIApplication) {
+        storeTab("Angebote", in: app).tap()
         showTiles(in: app, timeout: 60)
         let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "product.open."))
         guard cards.firstMatch.waitForExistence(timeout: 45) else {
@@ -330,8 +368,11 @@ final class LiveScreenshotTests: XCTestCase {
         }
         settle(6)
         attachScreenshot(of: app, named: "01-Angebote")
-        for _ in 0..<2 { fillBasket(in: app) }
-        app.tabBars.buttons["Korb"].tap()
+    }
+
+    @MainActor
+    private func captureStoreBasket(in app: XCUIApplication) {
+        storeTab("Korb", in: app).tap()
         let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 30))
         settle(3)
@@ -346,6 +387,98 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["share.copy"].firstMatch.label.contains("Als Kopie senden"))
         settle(1)
         attachScreenshot(of: app, named: "03-Korb-teilen")
+    }
+
+    @MainActor
+    private func populateStoreBasket(in app: XCUIApplication) throws {
+        storeTab("Suche", in: app).tap()
+        try captureStoreBrand(in: app)
+        for query in ["Jacobs Auslese", "Kerrygold", "Milch"] {
+            try enterStoreSearch(query, in: app)
+            let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
+                                                          "product.open.", "Stand ", "Demo-Preis"))
+            guard cards.firstMatch.waitForExistence(timeout: 10) else { continue }
+            let add = cards.allElementsBoundByIndex.first { card in
+                let id = String(card.identifier.dropFirst("product.open.".count))
+                let plus = app.buttons["product.basket.\(id)"].firstMatch
+                return card.isHittable && plus.exists && plus.isHittable && plus.label.contains("in den Korb legen")
+            }
+            if let add {
+                let id = String(add.identifier.dropFirst("product.open.".count))
+                app.buttons["product.basket.\(id)"].firstMatch.tap()
+            }
+        }
+    }
+
+    @MainActor
+    private func captureStoreBrand(in app: XCUIApplication) throws {
+        let price = app.descendants(matching: .any)["product.bestPrice"].firstMatch
+        let close = app.buttons["product.close"]
+        for (query, brand) in [("Pasta Barilla", "Barilla"), ("Jacobs Auslese", "Jacobs"),
+                               ("Kerrygold", "Kerrygold"), ("Weihenstephan", "Weihenstephan"),
+                               ("Dallmayr", "Dallmayr"), ("Melitta", "Melitta")] {
+            try enterStoreSearch(query, in: app)
+            let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS[c] %@ AND label CONTAINS %@ AND NOT label CONTAINS %@",
+                                                          "product.open.", brand, "Stand ", "Demo-Preis"))
+            guard cards.firstMatch.waitForExistence(timeout: 8) else { continue }
+            let visible = cards.allElementsBoundByIndex.filter(\.isHittable)
+            for card in visible.prefix(3) {
+                let search = app.screenshot()
+                card.tap()
+                XCTAssertTrue(close.waitForExistence(timeout: 10))
+                if price.waitForExistence(timeout: 8),
+                   price.label.range(of: #"Grundpreis \d+[,.]\d+\s*€ pro (kg|l)\b"#, options: .regularExpression) != nil,
+                   price.label.contains("Stand "), !price.label.contains("Demo-Preis") {
+                    settle(3)
+                    let attachment = XCTAttachment(screenshot: search)
+                    attachment.name = "04-Produktsuche"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                    if !app.frame.contains(price.frame) { _ = scrollTo(price, in: app, swipes: 2) }
+                    attachScreenshot(of: app, named: "05-Produktdetail-Grundpreis")
+                    setOpenProductQuantity(1, in: app)
+                    close.tap()
+                    return
+                }
+                close.tap()
+            }
+        }
+        throw StoreCaptureError.missingBrandedUnitPrice
+    }
+
+    @MainActor
+    private func enterStoreSearch(_ query: String, in app: XCUIApplication) throws {
+        let field = app.searchFields.firstMatch
+        guard field.waitForExistence(timeout: 10) else { throw StoreCaptureError.missingSearch }
+        focus(field)
+        if let text = field.value as? String, text != field.placeholderValue {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count))
+        }
+        field.typeText(query + "\n")
+        settle(3)
+    }
+
+    @MainActor
+    private func captureStoreShopping(in app: XCUIApplication) throws {
+        let start = app.buttons["list.startShopping"]
+        if !start.exists { storeTab("Korb", in: app).tap() }
+        guard scrollTo(start, in: app, swipes: 4) else { throw StoreCaptureError.missingShopping }
+        start.tap()
+        let done = app.buttons["shopping.done"]
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "shopping.item."))
+        guard done.waitForExistence(timeout: 20), rows.count >= 2 else { throw StoreCaptureError.missingShopping }
+        let pricedRow = rows.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "€", "Stand ")).firstMatch
+        guard pricedRow.waitForExistence(timeout: 8), scrollTo(pricedRow, in: app, swipes: 3) else {
+            throw StoreCaptureError.missingShopping
+        }
+        if pricedRow.value as? String == "offen" { pricedRow.tap() }
+        XCTAssertEqual(pricedRow.value as? String, "abgehakt")
+        settle(3)
+        attachScreenshot(of: app, named: "06-Einkaufsmodus")
+    }
+
+    private enum StoreCaptureError: Error {
+        case missingSearch, missingBrandedUnitPrice, missingShopping
     }
 
     @MainActor
