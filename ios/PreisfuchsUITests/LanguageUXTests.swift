@@ -57,7 +57,8 @@ final class LanguageUXTests: XCTestCase {
         let plus = app.buttons["profile.plus"]
         XCTAssertTrue(scrollTo(plus, in: app))
         plus.tap()
-        XCTAssertTrue(app.navigationBars["Korblo Plus"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["plus.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["plus.close"].isHittable)
         XCTAssertFalse(app.descendants(matching: .any)["plus.openPhase"].firstMatch.exists)
         XCTAssertFalse(app.buttons["plus.restore"].exists)
         XCTAssertFalse(app.buttons["plus.buy.plus_monat"].exists)
