@@ -342,6 +342,36 @@ final class LiveScreenshotTests: XCTestCase {
     }
 
     @MainActor
+    func testStoreIPadBasketScreens() throws {
+        executionTimeAllowance = 1200
+        let app = launchStoreApp()
+        try openIPadTab("Suche", in: app)
+        try addStoreBasketItems(in: app)
+
+        let closeSearch = app.navigationBars["Suche"].buttons.matching(NSPredicate(
+            format: "label IN %@", ["Abbrechen", "Suche schließen", "Suchen abbrechen"]
+        )).firstMatch
+        if closeSearch.exists, closeSearch.isHittable { closeSearch.tap() }
+        do {
+            try openIPadTab("Korb", in: app)
+        } catch {
+            // Bei aktiver iPad-Suche kann die Tab-Leiste komplett aus der Hierarchie verschwinden.
+            // Der reguläre Startparameter öffnet denselben lokal gespeicherten Gastkorb.
+            app.terminate()
+            app.launchArguments.append("--tab=Korb")
+            app.launch()
+        }
+        let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 45))
+
+        let shoppingResult = Result { try captureStoreShopping(in: app) }
+        let closeShopping = app.buttons["shopping.close"].firstMatch
+        if closeShopping.exists { closeShopping.tap() }
+        captureOpenStoreBasket(in: app)
+        try shoppingResult.get()
+    }
+
+    @MainActor
     private func launchStoreApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light",
@@ -375,6 +405,11 @@ final class LiveScreenshotTests: XCTestCase {
     @MainActor
     private func captureStoreBasket(in app: XCUIApplication) {
         storeTab("Korb", in: app).tap()
+        captureOpenStoreBasket(in: app)
+    }
+
+    @MainActor
+    private func captureOpenStoreBasket(in app: XCUIApplication) {
         let summary = app.descendants(matching: .any)["list.plan.summary"].firstMatch
         XCTAssertTrue(summary.waitForExistence(timeout: 30))
         settle(3)
@@ -396,6 +431,12 @@ final class LiveScreenshotTests: XCTestCase {
         storeTab("Suche", in: app).tap()
         // Auch wenn kein Artikel einen Grundpreis hat, bleibt der Einkaufsmodus prüfbar.
         let brandResult = Result { try captureStoreBrand(in: app) }
+        try addStoreBasketItems(in: app)
+        return brandResult
+    }
+
+    @MainActor
+    private func addStoreBasketItems(in app: XCUIApplication) throws {
         for (query, brand) in [("Pasta Barilla", "Barilla"), ("Jacobs Auslese", "Jacobs"), ("Kerrygold", "Kerrygold")] {
             try enterStoreSearch(query, in: app)
             let cards = storeSearchCards(named: brand, in: app)
@@ -408,7 +449,6 @@ final class LiveScreenshotTests: XCTestCase {
                 break
             }
         }
-        return brandResult
     }
 
     @MainActor
