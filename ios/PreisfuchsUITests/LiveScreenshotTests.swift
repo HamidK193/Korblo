@@ -5,6 +5,8 @@ import XCTest
 /// öffentlichen Supabase-Werte (ios-checks.yml, „Live data for screenshots“); ohne sie zeigt die App
 /// Beispieldaten. Geprüft wird nur, dass die Seiten erreichbar sind – der Inhalt ändert sich täglich.
 final class LiveScreenshotTests: XCTestCase {
+    private var captureDuoDisplays = false
+
     @MainActor
     func testLiveHome() {
         // Neue Startseite mit echten Daten (docs/APP_ABGLEICH.md „Start: neue Reihen“): nur Karten mit Bild,
@@ -339,6 +341,17 @@ final class LiveScreenshotTests: XCTestCase {
         try captureStoreShopping(in: app)
     }
 
+    #if targetEnvironment(simulator) && STORE_DUO_HINGE
+    @MainActor
+    func testStoreDuoScreens() throws {
+        let hinge = try XCTUnwrap(XCUIDevice.shared.hinge, "Der gewählte Simulator hat kein steuerbares Duo-Scharnier.")
+        XCUIDevice.shared.orientation = .portrait
+        hinge.angle = 0
+        captureDuoDisplays = true
+        try testStoreAllScreens()
+    }
+    #endif
+
     @MainActor
     private func launchStoreApp() -> XCUIApplication {
         let app = XCUIApplication()
@@ -367,7 +380,7 @@ final class LiveScreenshotTests: XCTestCase {
             return
         }
         settle(6)
-        attachScreenshot(of: app, named: "01-Angebote")
+        attachStoreFrames(storeFrames(in: app), named: "01-Angebote")
     }
 
     @MainActor
@@ -377,7 +390,7 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertTrue(summary.waitForExistence(timeout: 30))
         settle(3)
         XCTAssertTrue(summary.label.contains("Artikeln mit Preis") || summary.label.contains("Teilsumme"), summary.label)
-        attachScreenshot(of: app, named: "02-Korb")
+        attachStoreFrames(storeFrames(in: app), named: "02-Korb")
         let share = app.buttons["list.share"]
         XCTAssertTrue(share.waitForExistence(timeout: 8))
         share.tap()
@@ -386,7 +399,7 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertTrue(together.label.contains("Gemeinsam bearbeiten"))
         XCTAssertTrue(app.buttons["share.copy"].firstMatch.label.contains("Als Kopie senden"))
         settle(1)
-        attachScreenshot(of: app, named: "03-Korb-teilen")
+        attachStoreFrames(storeFrames(in: app), named: "03-Korb-teilen")
     }
 
     @MainActor
@@ -423,19 +436,16 @@ final class LiveScreenshotTests: XCTestCase {
             guard cards.firstMatch.waitForExistence(timeout: 8) else { continue }
             let visible = cards.allElementsBoundByIndex.filter(\.isHittable)
             for card in visible.prefix(3) {
-                let search = app.screenshot()
+                let search = storeFrames(in: app)
                 card.tap()
                 XCTAssertTrue(close.waitForExistence(timeout: 10))
                 if price.waitForExistence(timeout: 8),
                    price.label.range(of: #"Grundpreis \d+[,.]\d+\s*€ pro (kg|l)\b"#, options: .regularExpression) != nil,
                    price.label.contains("Stand "), !price.label.contains("Demo-Preis") {
                     settle(3)
-                    let attachment = XCTAttachment(screenshot: search)
-                    attachment.name = "04-Produktsuche"
-                    attachment.lifetime = .keepAlways
-                    add(attachment)
+                    attachStoreFrames(search, named: "04-Produktsuche")
                     if !app.frame.contains(price.frame) { _ = scrollTo(price, in: app, swipes: 2) }
-                    attachScreenshot(of: app, named: "05-Produktdetail-Grundpreis")
+                    attachStoreFrames(storeFrames(in: app), named: "05-Produktdetail-Grundpreis")
                     setOpenProductQuantity(1, in: app)
                     close.tap()
                     return
@@ -474,8 +484,69 @@ final class LiveScreenshotTests: XCTestCase {
         if pricedRow.value as? String == "offen" { pricedRow.tap() }
         XCTAssertEqual(pricedRow.value as? String, "abgehakt")
         settle(3)
-        attachScreenshot(of: app, named: "06-Einkaufsmodus")
+        attachStoreFrames(storeFrames(in: app, checkedItem: pricedRow), named: "06-Einkaufsmodus")
     }
+
+    private typealias StoreFrame = (suffix: String, screenshot: XCUIScreenshot)
+
+    @MainActor
+    private func attachStoreFrames(_ frames: [StoreFrame], named name: String) {
+        for frame in frames {
+            let attachment = XCTAttachment(screenshot: frame.screenshot)
+            attachment.name = name + frame.suffix
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
+    @MainActor
+    private func storeFrames(in app: XCUIApplication, checkedItem: XCUIElement? = nil) -> [StoreFrame] {
+        #if targetEnvironment(simulator) && STORE_DUO_HINGE
+        if captureDuoDisplays, let hinge = XCUIDevice.shared.hinge {
+            defer {
+                hinge.angle = 0
+                settle(2)
+            }
+            var frames: [StoreFrame] = []
+            let displays: [(suffix: String, angle: CGFloat, width: Int, height: Int)] = [
+                ("-Aussen", 0, 1398, 2034), ("-Innen", .pi, 2007, 2853),
+            ]
+            for display in displays {
+                hinge.angle = display.angle
+                settle(2)
+                if let checkedItem {
+                    XCTAssertTrue(checkedItem.waitForExistence(timeout: 10))
+                    XCTAssertEqual(checkedItem.value as? String, "abgehakt", "Der Abhakstatus muss beim Displaywechsel erhalten bleiben.")
+                }
+                let deadline = Date().addingTimeInterval(15)
+                repeat {
+                    let shots = XCUIScreen.screens.map { $0.screenshot() }
+                    if let shot = shots.first(where: { isStoreFrame($0, width: display.width, height: display.height) }) {
+                        frames.append((display.suffix, shot))
+                        break
+                    }
+                    settle(1)
+                } while Date() < deadline
+                XCTAssertTrue(frames.contains(where: { $0.suffix == display.suffix }),
+                              "Kein gerenderter Duo-Frame in \(display.width) × \(display.height).")
+            }
+            return frames
+        }
+        #endif
+        return [("", app.screenshot())]
+    }
+
+    #if targetEnvironment(simulator) && STORE_DUO_HINGE
+    @MainActor
+    private func isStoreFrame(_ screenshot: XCUIScreenshot, width: Int, height: Int) -> Bool {
+        let png = screenshot.pngRepresentation
+        guard png.count > 40_000, png.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) else { return false }
+        let dimensions = [16, 20].map { offset in
+            png[offset..<(offset + 4)].reduce(0) { ($0 << 8) | Int($1) }
+        }.sorted()
+        return dimensions == [width, height]
+    }
+    #endif
 
     private enum StoreCaptureError: Error {
         case missingSearch, missingBrandedUnitPrice, missingShopping

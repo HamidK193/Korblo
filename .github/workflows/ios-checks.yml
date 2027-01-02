@@ -228,7 +228,7 @@ jobs:
     timeout-minutes: 80
     continue-on-error: ${{ !inputs.store_screenshots }}
     env:
-      XCODE_APP: /Applications/Xcode_27.2.app
+      XCODE_APP: ${{ inputs.simulator == 'iPhone Duo' && '/Applications/Xcode_27.3.app' || '/Applications/Xcode_27.2.app' }}
       SIM_PREFERRED: ${{ matrix.store_device || inputs.simulator || 'iPhone 17' }}
       STORE_IMAGES: ${{ inputs.store_screenshots }}
       LANGUAGE_PREVIEW: ${{ inputs.language_preview && 'YES' || 'NO' }}
@@ -243,7 +243,11 @@ jobs:
 
       - name: Select Xcode
         run: |
-          if [ -d "$XCODE_APP" ]; then
+          if [ "$SIM_PREFERRED" = 'iPhone Duo' ]; then
+            test -d "$XCODE_APP/Contents/Developer" || { echo "::error::Xcode 27.3 fehlt für Duo"; exit 1; }
+            export DEVELOPER_DIR="$XCODE_APP/Contents/Developer"
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          elif [ -d "$XCODE_APP" ]; then
             sudo xcode-select -s "$XCODE_APP"
           else
             echo "::warning::$XCODE_APP fehlt im Image, nutze Default: $(xcode-select -p)"
@@ -259,7 +263,12 @@ jobs:
         run: python3 scripts/prepare_store_languages.py
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: |
+          if [ "$SIM_PREFERRED" = 'iPhone Duo' ]; then
+            xcodegen generate --spec project-duo-simulator.yml
+          else
+            xcodegen generate --spec project.yml
+          fi
 
       - name: Pick simulator destination
         # Gleiche Simulatorwahl wie app-macos. Ist ein anderes Gerät gewünscht (Eingabe `simulator`) und fehlt es,
@@ -324,6 +333,9 @@ jobs:
           )
           echo "Destination: $dest"
           echo "SIM_DEST=${dest%%  #*}" >> "$GITHUB_ENV"
+          if [ "$SIM_PREFERRED" = 'iPhone Duo' ]; then
+            xcrun simctl list runtimes available
+          fi
 
       # Nur für die Bilder mit echten Daten (LiveScreenshotTests): dieselben öffentlichen Werte wie in der
       # Website und im Store-Build. Alle anderen UI-Tests starten mit `--demo-data` und bleiben davon unberührt.
@@ -375,6 +387,7 @@ jobs:
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreFollowUpScreens")
             selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreAllScreens")
+            selection+=("-skip-testing:PreisfuchsUITests/LiveScreenshotTests/testStoreDuoScreens")
           fi
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")

@@ -1,0 +1,7 @@
+# Nur für die signaturfreie Duo-Aufnahme. Der Scharnier-Schalter gilt nur im Testtarget.
+include: project.yml
+targets:
+  PreisfuchsUITests:
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STORE_DUO_HINGE"
