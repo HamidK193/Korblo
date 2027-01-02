@@ -8879,6 +8879,11 @@
       "article_id": "b0b6c749-bd7a-5d19-8b91-895ee71d9515",
       "run": "studio-20270102-1959",
       "model": "imagegen"
+    },
+    "eigen_381ce2aae6ff54b29bd230fea605e2e8": {
+      "article_id": "381ce2aa-e6ff-54b2-9bd2-30fea605e2e8",
+      "run": "studio-20270102-2013",
+      "model": "imagegen"
     }
   }
 }
