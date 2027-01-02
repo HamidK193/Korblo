@@ -373,10 +373,25 @@ final class LiveScreenshotTests: XCTestCase {
 
     @MainActor
     func testStoreIPadSearchNavigationScreens() throws {
+        try captureIPadStoreBasketFlow(includeBrandScreens: true)
+    }
+
+    @MainActor
+    func testStoreIPadLiveBasketScreens() throws {
+        try captureIPadStoreBasketFlow(includeBrandScreens: false)
+    }
+
+    @MainActor
+    private func captureIPadStoreBasketFlow(includeBrandScreens: Bool) throws {
         executionTimeAllowance = 1200
-        let app = launchStoreApp()
-        try openIPadTab("Suche", in: app)
-        let brandResult = Result { try captureStoreBrand(in: app) }
+        let app = XCUIApplication()
+        app.launchArguments = ["--skip-intro", "--skip-onboarding", "--appearance=light", "--tab=Suche",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-korbwert.location.postalCode", "70173"]
+        app.launch()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 30))
+        let postalCodeNotice = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "70173")).firstMatch
+        XCTAssertTrue(postalCodeNotice.waitForExistence(timeout: 30))
+        let brandResult = Result { if includeBrandScreens { try captureStoreBrand(in: app) } }
         try addStoreBasketItems(in: app)
 
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Kerrygold")
@@ -391,6 +406,12 @@ final class LiveScreenshotTests: XCTestCase {
         XCTAssertTrue(summary.waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["list.startShopping"].waitForExistence(timeout: 10))
         attachScreenshot(of: app, named: "Nachweis-Gastkorb-aus-Suche")
+
+        let shoppingResult = Result { try captureStoreShopping(in: app) }
+        let closeShopping = app.buttons["shopping.close"].firstMatch
+        if closeShopping.exists { closeShopping.tap() }
+        captureOpenStoreBasket(in: app)
+        try shoppingResult.get()
         try brandResult.get()
     }
 
