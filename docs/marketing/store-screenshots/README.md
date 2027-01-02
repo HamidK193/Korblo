@@ -8,11 +8,30 @@ Stand 20.12.2026. Die Reihenfolge und Überschriften folgen dem [Koordinationsbe
 | 2 | Deinen Einkauf als Korb vergleichen | [PNG](iphone/02-korb.png) | [PNG](android/02-korb.png) |
 | 3 | Gemeinsam einkaufen | [PNG](iphone/03-gemeinsam.png) | [PNG](android/03-gemeinsam.png) |
 
-## Deutsches iPhone-Primärset für Version 1.0.1 (20)
+## Gestaltete iPhone-Sechserserie für Version 1.0.1 (20)
+
+Die bestätigte Gestaltung vom 21.12.2026 verbindet sechs Bilder durch ein durchgehendes Band,
+abwechselnd geneigte iPhone-Rahmen und vergrößerte App-Details. Die archivierten Originale und
+ihre Vorlage liegen auf dem NAS unter `Projekte/Korblo/Medien/Store-Bilder-Originale-20261221-iPhone-Sechserserie/`.
+Die separaten, aktuellen Barilla-Sätze zur Sichtfreigabe liegen unter
+`Projekte/Korblo/Exporte/Korblo_iPhone_App-Store_DE_Build-20_Sechserserie_20270102/`.
+
+| iPhone-Variante | Format | Native Quellen |
+| --- | --- | --- |
+| 17 Pro | 1206 × 2622, 6 RGB-PNGs | Lauf 53186261200 (01–03), Lauf 53237507333 (04–06) |
+| 17 Pro Max | 1320 × 2868, 6 RGB-PNGs | Lauf 53186261200 (01–03), Lauf 53239341822 (04–06) |
+
+Reihenfolge der Bilder ist Preise, Korb, Gemeinsam einkaufen, Produktsuche, Grundpreis und
+Einkaufsmodus. Die App-Ansichten stammen aus nativen Aufnahmen. Die vorstehenden Details sind
+Ausschnitte dieser Aufnahmen. Für das Teilen-Motiv liegen Korb und Teilen-Blatt aus aufeinanderfolgenden
+Schritten übereinander. Die Quellbelege und die Kontaktbögen liegen im Exportordner.
+[Aufnahmelauf 17 Pro](https://github.com/HamidK193/Korblo/actions/runs/53237507333) ·
+[Aufnahmelauf 17 Pro Max](https://github.com/HamidK193/Korblo/actions/runs/53239341822)
+
+## Früherer iPhone-Dreiersatz für Version 1.0.1 (20)
 
 Am 02.01.2027 mit denselben Headlines, Markenfarben und Rahmen aus `a96152f` vorbereitet.
-Der Auftrag zur Aktualisierung betrifft die eingebetteten App-Ansichten. Die abschließende
-Sichtfreigabe durch den Betreiber steht aus.
+Der Betreiber hat für die Store-Seite stattdessen die Gestaltung der zusammenhängenden Sechserserie gewählt.
 
 NAS-Export `Projekte/Korblo/Exporte/Korblo_iPhone_App-Store_DE_Build-20_1206x2622/`.
 Die Upload-Reihenfolge ist `01-preise.png`, `02-korb.png`, `03-gemeinsam.png`.
