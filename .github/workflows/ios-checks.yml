@@ -379,18 +379,32 @@ jobs:
           if [ "$LANGUAGE_PREVIEW" != YES ]; then
             selection+=("-skip-testing:PreisfuchsUITests/LanguageUXTests")
           fi
-          xcodebuild test \
-            -project Preisfuchs.xcodeproj -scheme Preisfuchs \
-            -destination "$SIM_DEST" \
-            "${selection[@]}" \
-            -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 600 \
-            -maximum-test-execution-time-allowance 1800 \
-            -clonedSourcePackagesDirPath .spm \
-            -resultBundlePath UITestResults.xcresult \
-            LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            2>&1 | tee xcodebuild-ui.log
+          build_args=(-project Preisfuchs.xcodeproj -scheme Preisfuchs
+                      -destination "$SIM_DEST" -clonedSourcePackagesDirPath .spm
+                      LANGUAGE_PREVIEW_ENABLED="$LANGUAGE_PREVIEW"
+                      CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="")
+          action=test
+          if [ "$STORE_IMAGES" = true ] && [ "$SIM_PREFERRED" = 'iPhone 17 Pro Max' ]; then
+            udid="${SIM_DEST##*id=}"
+            derived="$RUNNER_TEMP/korblo-pro-max-build"
+            build_args+=(-derivedDataPath "$derived" -parallel-testing-enabled NO)
+            xcodebuild build-for-testing "${build_args[@]}" > xcodebuild-ui.log 2>&1 || { tail -100 xcodebuild-ui.log; exit 1; }
+            # Nach dem Kaltstart-Timeout dieselbe native UDID vor XCTest installieren und starten.
+            python3 - "$udid" <<'PY'
+          import subprocess, sys
+          subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=360)
+          PY
+            app="$derived/Build/Products/Debug-iphonesimulator/Korblo.app"
+            bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+            xcrun simctl install "$udid" "$app"
+            xcrun simctl launch "$udid" "$bundle_id" --skip-intro --skip-onboarding --appearance=light
+            xcrun simctl terminate "$udid" "$bundle_id"
+            action=test-without-building
+          fi
+          xcodebuild "$action" "${build_args[@]}" "${selection[@]}" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 600 \
+            -maximum-test-execution-time-allowance 1800 -resultBundlePath UITestResults.xcresult \
+            2>&1 | tee -a xcodebuild-ui.log
 
       - name: Annotate UI test failures
         if: failure()
