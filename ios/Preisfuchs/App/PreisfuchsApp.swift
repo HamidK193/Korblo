@@ -11,6 +11,17 @@ struct PreisfuchsApp: App {
 
     init() {
         StartTiming.markLaunch()
+        #if DEBUG && targetEnvironment(simulator)
+        if LaunchFlags.demoData, let mode = LaunchFlags.value(of: "--plus-paywall-fixture", in: LaunchFlags.arguments),
+           let defaults = UserDefaults(suiteName: "korblo.ui.plus.\(UUID().uuidString)") {
+            let environment = AppEnvironment(origin: .demo, prices: DemoPriceService(), auth: GroupBasketFixture(),
+                                             plusStatus: PaywallStatusFixture(salesEnabled: mode == "offers"))
+            _model = State(initialValue: PriceListModel(environment: environment, defaults: defaults,
+                                                        simulatorPlusStore: PaywallStoreFixture()))
+            AppRoot.prepareLaunch()
+            return
+        }
+        #endif
         #if DEBUG
         if LaunchFlags.demoData, LaunchFlags.arguments.contains("--group-basket-fixture"),
            let defaults = UserDefaults(suiteName: "korblo.ui.group-baskets.\(UUID().uuidString)") {
